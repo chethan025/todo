@@ -229,8 +229,13 @@ button {
 /* FROM – TO DATE RANGE (scheduled tasks form) */
 .date-range {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
+}
+
+.date-range input {
+  width: 100%;
+  min-width: 0;
 }
 
 .date-range label {
@@ -243,4 +248,12 @@ button {
 .task-header .range {
   font-size: 12px;
   color: #a3a3a3;
+}
+
+/* On phones, stack the scheduled list above its add form */
+@media (max-width: 768px) {
+  .iii {
+    grid-auto-flow: row;
+    gap: 1rem;
+  }
 }
