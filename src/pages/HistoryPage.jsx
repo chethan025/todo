@@ -1,7 +1,7 @@
 import { useState } from "react";
 import useLoader from "../hooks/useLoader";
-import { loadHistoryDays, loadHistoryDay } from "../lib/api";
-import { formatDate, formatTime } from "../lib/date";
+import { loadHistoryPage, loadHistoryDay, loadHistoryStats } from "../lib/api";
+import { formatDate, formatTime, localDate } from "../lib/date";
 import TaskItem from "../ui/TaskItem";
 import Progress from "../ui/Progress";
 import Empty from "../ui/Empty";
@@ -15,15 +15,11 @@ function pct(done, total) {
 function DayDetails({ date }) {
   const { data, loading } = useLoader(() => loadHistoryDay(date), date);
   const rows = data ?? [];
-  const done = rows.filter((r) => r.completed).length;
 
+  if (loading) return <div className="day-details"><Skeleton rows={3} /></div>;
   return (
-    <section className="card">
-      <div className="panel-head">
-        <h2>{formatDate(date)}</h2>
-        {!loading && <span className="pill">{done}/{rows.length} done</span>}
-      </div>
-      {loading ? <Skeleton rows={4} /> : rows.length === 0 ? (
+    <div className="day-details">
+      {rows.length === 0 ? (
         <Empty icon="history">Nothing logged for this day.</Empty>
       ) : (
         <ul className="list">
@@ -44,21 +40,22 @@ function DayDetails({ date }) {
           })}
         </ul>
       )}
-    </section>
+    </div>
   );
 }
 
 export default function HistoryPage() {
-  const { data, loading } = useLoader(loadHistoryDays, "history");
-  const [picked, setPicked] = useState(null);
+  const today = localDate();
+  // cursors[i] = the date page i starts before (null = newest).
+  const [cursors, setCursors] = useState([null]);
+  const page = cursors.length - 1;
+  const { data, loading } = useLoader(() => loadHistoryPage(cursors[page]), `history-${cursors[page]}`);
+  const stats = useLoader(() => loadHistoryStats(today), today);
+  const [open, setOpen] = useState(null);
 
-  const days = data ?? [];
-  const selected = picked ?? days[0]?.date ?? null;
-  const last30 = days.slice(0, 30);
-  const avg30 = pct(
-    last30.reduce((s, d) => s + d.done, 0),
-    last30.reduce((s, d) => s + d.total, 0)
-  );
+  const days = data?.days ?? [];
+  const goNext = () => { setOpen(null); setCursors((c) => [...c, days[days.length - 1].date]); };
+  const goPrev = () => { setOpen(null); setCursors((c) => c.slice(0, -1)); };
 
   return (
     <div className="page">
@@ -68,36 +65,51 @@ export default function HistoryPage() {
           <h1>History</h1>
           <p className="muted">How your daily routines went, day by day.</p>
         </div>
-        {!loading && days.length > 0 && (
+        {stats.data && (
           <div className="head-stats">
-            <div><strong>{days.length}</strong><span>days logged</span></div>
-            <div><strong>{avg30}%</strong><span>done, last 30 days</span></div>
+            <div><strong>{stats.data.week.pct}%</strong><span>done, last 7 days</span></div>
+            <div><strong>{stats.data.month.pct}%</strong><span>done, last 30 days</span></div>
           </div>
         )}
       </div>
 
-      <div className="grid-history">
-        <section className="card days">
+      <section className="card">
+        <div className="panel-head">
           <h2>Days</h2>
-          {loading ? <Skeleton rows={6} /> : days.length === 0 ? (
-            <Empty icon="history">No history yet.</Empty>
-          ) : (
-            <ul className="day-list">
-              {days.map((d) => (
-                <li key={d.date}>
-                  <button type="button" className={`day ${d.date === selected ? "active" : ""}`} onClick={() => setPicked(d.date)}>
+          <span className="muted">Page {page + 1}</span>
+        </div>
+        {loading ? <Skeleton rows={5} /> : days.length === 0 ? (
+          <Empty icon="history">No history yet.</Empty>
+        ) : (
+          <ul className="day-list">
+            {days.map((d) => {
+              const isOpen = open === d.date;
+              return (
+                <li key={d.date} className={isOpen ? "day-open" : ""}>
+                  <button type="button" className={`day ${isOpen ? "active" : ""}`} aria-expanded={isOpen}
+                    onClick={() => setOpen(isOpen ? null : d.date)}>
                     <span className="day-date">{formatDate(d.date)}</span>
-                    <span className="day-score">{d.done}/{d.total}</span>
+                    <span className="day-score">{d.done}/{d.total} · {pct(d.done, d.total)}%
+                      <Icon name="right" size={16} className="day-chevron" /></span>
                     <Progress value={d.done} max={d.total} />
                   </button>
+                  {isOpen && <DayDetails date={d.date} />}
                 </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        {selected && <DayDetails date={selected} />}
-      </div>
+              );
+            })}
+          </ul>
+        )}
+        {(page > 0 || data?.hasMore) && (
+          <div className="pager">
+            <button type="button" className="btn btn-ghost btn-sm" onClick={goPrev} disabled={page === 0 || loading}>
+              <Icon name="left" size={16} /> Newer
+            </button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={goNext} disabled={!data?.hasMore || loading}>
+              Older <Icon name="right" size={16} />
+            </button>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

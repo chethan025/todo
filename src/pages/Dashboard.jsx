@@ -93,6 +93,10 @@ export default function Dashboard() {
     }
   };
 
+  // Every task and reminder, plus today's routines (not routine history).
+  const allTotal = totals.data && !daily.loading ? totals.data.total + routines.length : null;
+  const allDone = totals.data && !daily.loading ? totals.data.done + routinesDone : null;
+
   const leftToday = routines.length - routinesDone + todayTasks.length - todayDone;
 
   return (
@@ -112,10 +116,10 @@ export default function Dashboard() {
       </div>
 
       <div className="stats">
-        <StatCard href="#/history" icon="check" label="All tasks" className="stat-total"
-          value={totals.data ? <>{totals.data.done}<small>/{totals.data.total} completed</small></> : "–"}
-          sub={totals.data && <>{totals.data.total - totals.data.done} open<span className="stat-extra"> · {totals.data.tasks} tasks · {totals.data.reminders} reminders</span></>}>
-          <Progress value={totals.data?.done ?? 0} max={totals.data?.total ?? 0} />
+        <StatCard href="#/scheduled" icon="check" label="All tasks" className="stat-total"
+          value={allTotal != null ? <>{allDone}<small>/{allTotal} completed</small></> : "–"}
+          sub={allTotal != null && <>{allTotal - allDone} open<span className="stat-extra"> · {totals.data.tasks} tasks · {totals.data.reminders} reminders · {routines.length} routines today</span></>}>
+          <Progress value={allDone ?? 0} max={allTotal ?? 0} />
         </StatCard>
         <StatCard href="#/daily" icon="daily" label="Routines"
           value={<>{routinesDone}<small>/{routines.length}</small></>} >

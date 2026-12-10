@@ -4,6 +4,7 @@
 // return false.
 import { supabase } from "./supabase";
 import { logLoadError, reportSaveError } from "./errors";
+import { addDays } from "./date";
 
 async function load(what, query) {
   const { data, error } = await query;
@@ -21,17 +22,6 @@ async function save(what, query) {
     return false;
   }
   return true;
-}
-
-// Supabase returns at most 1000 rows per request; read a large table in pages.
-async function loadAll(what, makeQuery, pageSize = 1000) {
-  const rows = [];
-  for (let from = 0; ; from += pageSize) {
-    const page = await load(what, makeQuery().range(from, from + pageSize - 1));
-    if (!page) return null;
-    rows.push(...page);
-    if (page.length < pageSize) return rows;
-  }
 }
 
 // A task with its done state changed locally, before the save returns
@@ -224,14 +214,7 @@ export const deleteTodo = (id) =>
 /* ---------- History ---------- */
 
 // One entry per logged day, newest first: { date, done, total }.
-export async function loadHistoryDays() {
-  const rows = await loadAll("history", () =>
-    supabase.from("daily_routine_history")
-      .select("log_date, completed")
-      .order("log_date", { ascending: false })
-      .order("id")
-  );
-  if (!rows) return null;
+function groupDays(rows) {
   const byDate = new Map();
   for (const r of rows) {
     const d = byDate.get(r.log_date) ?? { date: r.log_date, done: 0, total: 0 };
@@ -240,6 +223,41 @@ export async function loadHistoryDays() {
     byDate.set(r.log_date, d);
   }
   return [...byDate.values()];
+}
+
+// One page of logged days (newest first) older than `before`, with
+// done/total per day. Only reads the few rows those days need.
+export async function loadHistoryPage(before, perPage = 5) {
+  for (let limit = 100; ; limit *= 4) {
+    let q = supabase.from("daily_routine_history")
+      .select("log_date, completed")
+      .order("log_date", { ascending: false })
+      .limit(limit);
+    if (before) q = q.lt("log_date", before);
+    const rows = await load("history", q);
+    if (!rows) return null;
+    let days = groupDays(rows);
+    const full = rows.length === limit;
+    // The last day of a full read may be cut off: don't trust it.
+    if (full) days = days.slice(0, -1);
+    if (days.length > perPage || !full) {
+      return { days: days.slice(0, perPage), hasMore: days.length > perPage || full };
+    }
+  }
+}
+
+// Done rate over the last 7 and 30 days.
+export async function loadHistoryStats(today) {
+  const rows = await load("history", supabase.from("daily_routine_history")
+    .select("log_date, completed")
+    .gt("log_date", addDays(today, -30))
+    .lte("log_date", today));
+  if (!rows) return null;
+  const rate = (from) => {
+    const r = rows.filter((x) => x.log_date > from);
+    return { days: groupDays(r).length, pct: r.length ? Math.round((r.filter((x) => x.completed).length / r.length) * 100) : 0 };
+  };
+  return { week: rate(addDays(today, -7)), month: rate(addDays(today, -30)) };
 }
 
 export const loadHistoryDay = (date) =>
