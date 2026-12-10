@@ -46,6 +46,56 @@ src/
 └── styles/app.css       # Theme and layout
 ```
 
+## Roadmap
+
+### Security: lock down the database (do this first)
+
+Every table (`daily_routines`, `daily_routine_history`, `scheduled_tasks`,
+`projects`, `todos`, `task_notes`) has row-level security switched off, and
+the anon key is public in the built JavaScript (normal for Supabase). Anyone
+with the site URL can read, change or delete all data, including truncating
+tables. This is worth fixing even while the app has a single user.
+
+### Multi-user support (per-user data)
+
+Most of the work is in the database; the app code changes very little.
+
+1. **Sign-in with Supabase Auth.** Enable a login method (email and password,
+   magic link or Google) and add the Vercel domain to the allowed redirect URLs.
+2. **Owner column.** Add `user_id uuid not null default auth.uid()
+   references auth.users on delete cascade` to all 6 tables. New rows get the
+   signed-in user automatically. Assign existing rows to the first account
+   once it has signed up (a one-time update).
+3. **Row-level security.** Enable RLS on every table with a policy allowing
+   reads and writes only where `user_id = auth.uid()`. Revoke the anon
+   role's write, delete and truncate grants so a logged-out visitor sees nothing.
+4. **App changes.** A login screen when there is no session, sign-out in the
+   header, and handling for expired sessions. Queries stay the same: the
+   database fills in `user_id` and filters every read.
+5. **Daily reset job.** `reset_daily_routines()` (pg_cron job `daily-reset`,
+   currently paused) must copy `user_id` into history. It also hard-codes
+   IST (+5:30), so users in other time zones need their own reset time.
+6. **Email.** Supabase's built-in email sends only a few messages an hour.
+   Connect a custom SMTP provider before opening sign-up to the public.
+
+**Rollout order** (so the live site never shows empty): add the columns and
+login → sign up and claim existing data → enable RLS together with the
+deploy that adds the login screen.
+
+**Decisions needed first:**
+- Login method: email and password, magic link, or Google
+- Open sign-up, or invite-only
+- Personal data only, or shared projects later (sharing needs extra
+  membership tables and policies, so decide before building)
+
+### Other ideas
+
+- **History page count:** a read-only `daily_routine_history_days` view
+  (one row per day with done/total) would let the History page show
+  "Page 2 of 44" and a total day count without loading every row.
+- **Completed dates for old tasks:** tasks completed before `completed_at`
+  was added show "Completed" without a date.
+
 ## Contributing
 
 1. Fork the repository
