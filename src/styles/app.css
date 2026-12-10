@@ -472,7 +472,7 @@ input[type="time"]::-webkit-calendar-picker-indicator { opacity: 0.6; cursor: po
   .main { padding: 20px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bottom)); }
   .page { gap: 18px; }
   .stack { gap: 18px; }
-  .grid-2, .grid-main { gap: 18px; }
+  .grid-2, .grid-main, .dash-top { gap: 18px; }
   h1 { font-size: 26px; }
   .card { padding: 18px; border-radius: 22px; }
   .stats { gap: 12px; }
@@ -664,7 +664,13 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /* ===== Dashboard: starred projects ===== */
 .starred { display: grid; gap: 14px; }
-.project-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.dash-top { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.dash-bottom { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.project-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.project-cards > .project-card:only-child { grid-column: 1 / -1; }
+@media (max-width: 900px) {
+  .dash-top, .dash-bottom { grid-template-columns: minmax(0, 1fr); }
+}
 .project-card { gap: 12px; padding: 18px; }
 .project-card-head { display: flex; align-items: center; gap: 10px; font-weight: 600; }
 .project-card-head .folder-icon { width: 34px; height: 34px; border-radius: var(--r-sm); }
