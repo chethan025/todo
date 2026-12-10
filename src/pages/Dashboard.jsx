@@ -3,9 +3,9 @@ import useLoader from "../hooks/useLoader";
 import {
   loadDaily, setDailyDone,
   loadScheduledOn, loadUpcoming, setScheduledDone, loadStarredProjects, taskDay,
-  loadTodos, addTodo, setTodoDone,
+  loadTodos, addTodo, setTodoDone, withDone,
 } from "../lib/api";
-import { addDays, formatDate, formatTime, greeting, localDate, relativeDay } from "../lib/date";
+import { addDays, completedText, formatDate, formatTime, greeting, localDate, relativeDay } from "../lib/date";
 import TaskItem from "../ui/TaskItem";
 import Progress from "../ui/Progress";
 import Empty from "../ui/Empty";
@@ -62,7 +62,7 @@ export default function Dashboard() {
   const thisWeek = (upcoming.data ?? []).filter((t) => taskDay(t, today) <= weekEnd);
 
   const toggle = (loader, save) => async (task, done) => {
-    loader.setData((list) => list.map((t) => (t.id === task.id ? { ...t, completed: done } : t)));
+    loader.setData((list) => list.map((t) => (t.id === task.id ? withDone(t, done) : t)));
     if (!(await save(task, done))) loader.reload();
   };
   const toggleRoutine = toggle(daily, (t, d) => setDailyDone(t.id, d, today));
@@ -70,7 +70,7 @@ export default function Dashboard() {
   const toggleTodo = toggle(todos, (t, d) => setTodoDone(t.id, d));
   const toggleProjectTask = async (task, done) => {
     starredProjects.setData((list) => list.map((p) => ({
-      ...p, tasks: p.tasks.map((t) => (t.id === task.id ? { ...t, completed: done } : t)),
+      ...p, tasks: p.tasks.map((t) => (t.id === task.id ? withDone(t, done) : t)),
     })));
     if (await setScheduledDone(task.id, done)) scheduled.reload();
     else starredProjects.reload();
@@ -184,6 +184,7 @@ export default function Dashboard() {
               <ul className="list">
                 {todayTasks.map((t) => (
                   <TaskItem key={t.id} title={t.title} done={t.completed}
+                    completed={completedText(t.completed_at)}
                     tag={<ProjectTag project={t.project} />}
                     meta={t.end_date && t.end_date !== t.date ? `Until ${formatDate(t.end_date)}` : t.note}
                     badge={<DueBadge task={t} />}

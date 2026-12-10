@@ -1,6 +1,7 @@
 import { useState } from "react";
 import useLoader from "../hooks/useLoader";
-import { loadTodos, addTodo, setTodoDone, deleteTodo } from "../lib/api";
+import { loadTodos, addTodo, setTodoDone, deleteTodo, withDone } from "../lib/api";
+import { completedText } from "../lib/date";
 import TaskItem from "../ui/TaskItem";
 import Empty from "../ui/Empty";
 import Skeleton from "../ui/Skeleton";
@@ -32,7 +33,7 @@ export default function RemindersPage() {
   const done = all.filter((t) => t.completed);
 
   const toggle = async (task, d) => {
-    setData((list) => list.map((t) => (t.id === task.id ? { ...t, completed: d } : t)));
+    setData((list) => list.map((t) => (t.id === task.id ? withDone(t, d) : t)));
     if (!(await setTodoDone(task.id, d))) reload();
   };
 
@@ -49,7 +50,8 @@ export default function RemindersPage() {
   };
 
   const row = (t) => (
-    <TaskItem key={t.id} title={t.title} done={t.completed} meta={t.note} onToggle={(d) => toggle(t, d)}>
+    <TaskItem key={t.id} title={t.title} done={t.completed} completed={completedText(t.completed_at)}
+      meta={t.note} onToggle={(d) => toggle(t, d)}>
       <Details task={t} onDeleted={reload} />
     </TaskItem>
   );

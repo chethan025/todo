@@ -2,9 +2,10 @@ import { useState } from "react";
 import useLoader from "../hooks/useLoader";
 import {
   loadScheduledOn, loadUpcoming, loadProjects, taskDay,
-  addScheduled, updateTask, setScheduledDone, deleteScheduled,
+  addScheduled, updateTask, setScheduledDone, deleteScheduled, withDone, noteCount,
 } from "../lib/api";
-import { addDays, formatDate, localDate, relativeDay, taskDateText as dateText } from "../lib/date";
+import TaskPanel from "../ui/TaskPanel";
+import { addDays, formatDate, localDate, relativeDay, taskDateText as dateText, completedText } from "../lib/date";
 import TaskItem from "../ui/TaskItem";
 import TaskForm from "../ui/TaskForm";
 import { ProjectTag, DueBadge } from "../ui/TaskBits";
@@ -26,28 +27,25 @@ export default function ScheduledPage() {
   const reloadAll = () => { tasks.reload(); upcoming.reload(); };
 
   const toggle = async (loader, task, done) => {
-    loader.setData((list) => list.map((t) => (t.id === task.id ? { ...t, completed: done } : t)));
+    loader.setData((list) => list.map((t) => (t.id === task.id ? withDone(t, done) : t)));
     if (!(await setScheduledDone(task.id, done))) loader.reload();
   };
 
   const row = (loader) => (t) => (
     <TaskItem key={t.id} title={t.title} done={t.completed}
+      completed={completedText(t.completed_at)}
       tag={<ProjectTag project={t.project} />}
-      meta={[rangeOnly(t), t.note].filter(Boolean).join(" · ") || null}
-      badge={<DueBadge task={t} />}
+      meta={[rangeOnly(t), noteCount(t) && `${noteCount(t)} note${noteCount(t) === 1 ? "" : "s"}`, t.note].filter(Boolean).join(" · ") || null}
+      badge={!t.completed && <DueBadge task={t} />}
       onToggle={(d) => toggle(loader, t, d)}>
-      <TaskForm initial={t} projects={projects.data ?? []} submitLabel="Save"
-        onSubmit={async (v) => {
+      <TaskPanel task={t} projects={projects.data ?? []}
+        onSave={async (v) => {
           const ok = await updateTask(t.id, v);
           if (ok) reloadAll();
           return ok;
-        }}>
-        <button type="button" className="btn btn-danger" onClick={async () => {
-          if (window.confirm(`Delete "${t.title}"?`) && (await deleteScheduled(t.id))) reloadAll();
-        }}>
-          <Icon name="trash" size={16} /> Delete
-        </button>
-      </TaskForm>
+        }}
+        onDelete={async () => { if (await deleteScheduled(t.id)) reloadAll(); }}
+        onNotesChanged={reloadAll} />
     </TaskItem>
   );
 

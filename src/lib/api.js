@@ -34,6 +34,14 @@ async function loadAll(what, makeQuery, pageSize = 1000) {
   }
 }
 
+// A task with its done state changed locally, before the save returns
+// (the database sets the real completed_at).
+export const withDone = (t, done) => ({
+  ...t,
+  completed: done,
+  completed_at: done ? t.completed_at ?? new Date().toISOString() : null,
+});
+
 /* ---------- Daily routines ---------- */
 
 // "completed" only counts if it was ticked today.
@@ -76,7 +84,7 @@ export const deleteDaily = (id) =>
 // means a one-day task); both are null for an undated project todo.
 // "due_date" is optional; "project_id" links a task to a project.
 
-const TASK_FIELDS = "*, project:projects(id, name)";
+const TASK_FIELDS = "*, project:projects(id, name), notes:task_notes(count)";
 
 // When a task belongs on the calendar: its first day if it has one,
 // otherwise its due date.
@@ -146,7 +154,7 @@ export const loadStarredProjects = () =>
     .order("created_at", { ascending: true }));
 
 export const loadProjectTasks = (projectId) =>
-  load("project todos", supabase.from("scheduled_tasks").select("*")
+  load("project todos", supabase.from("scheduled_tasks").select("*, notes:task_notes(count)")
     .eq("project_id", projectId)
     .order("created_at", { ascending: true }));
 
@@ -210,3 +218,24 @@ export const loadHistoryDay = (date) =>
   load("history", supabase.from("daily_routine_history").select("*")
     .eq("log_date", date)
     .order("start_time"));
+
+/* ---------- Task notes (project todos) ---------- */
+
+export const noteCount = (t) => t.notes?.[0]?.count ?? 0;
+
+export const loadTaskNotes = (taskId) =>
+  load("notes", supabase.from("task_notes").select("*")
+    .eq("task_id", taskId)
+    .order("note_date", { ascending: false })
+    .order("created_at", { ascending: false }));
+
+export const addTaskNote = ({ task_id, body, note_date }) =>
+  save("add the note", supabase.from("task_notes").insert([{ task_id, body, note_date }]));
+
+export const updateTaskNote = (id, { body, note_date }) =>
+  save("save the note", supabase.from("task_notes")
+    .update({ body, note_date, updated_at: new Date().toISOString() })
+    .eq("id", id));
+
+export const deleteTaskNote = (id) =>
+  save("delete the note", supabase.from("task_notes").delete().eq("id", id));

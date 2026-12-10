@@ -4,7 +4,7 @@ import Icon from "./Icon";
 
 // One task row: optional tick box, title, meta line, and an optional
 // panel that opens when the row is clicked.
-export default function TaskItem({ title, meta, tag, done, onToggle, children, badge }) {
+export default function TaskItem({ title, meta, tag, done, completed, onToggle, children, badge }) {
   const [open, setOpen] = useState(false);
   const expandable = Boolean(children);
 
@@ -28,8 +28,9 @@ export default function TaskItem({ title, meta, tag, done, onToggle, children, b
         )}
         <div className="task-main">
           <span className="task-title">{title}</span>
-          {(meta || tag) && (
+          {(meta || tag || (done && completed)) && (
             <span className="task-meta">
+              {done && completed && <span className="completed-on"><Icon name="check" size={12} />{completed}</span>}
               {tag}
               {meta && <span className="task-meta-text">{meta}</span>}
             </span>

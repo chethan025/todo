@@ -3,11 +3,13 @@ import useLoader from "../hooks/useLoader";
 import {
   loadProjects, addProject, updateProject, deleteProject,
   loadProjectTasks, addScheduled, updateTask, setScheduledDone, deleteScheduled,
+  withDone, noteCount,
 } from "../lib/api";
+import TaskPanel from "../ui/TaskPanel";
 import TaskItem from "../ui/TaskItem";
 import TaskForm from "../ui/TaskForm";
 import { DueBadge } from "../ui/TaskBits";
-import { taskDateText as dateText } from "../lib/date";
+import { taskDateText as dateText, completedText } from "../lib/date";
 import Progress from "../ui/Progress";
 import Empty from "../ui/Empty";
 import Skeleton from "../ui/Skeleton";
@@ -70,27 +72,25 @@ function ProjectView({ project, onChanged }) {
   const refresh = () => { tasks.reload(); onChanged(); };
 
   const toggle = async (task, d) => {
-    tasks.setData((list) => list.map((t) => (t.id === task.id ? { ...t, completed: d } : t)));
+    tasks.setData((list) => list.map((t) => (t.id === task.id ? withDone(t, d) : t)));
     if (await setScheduledDone(task.id, d)) onChanged();
     else tasks.reload();
   };
 
   const row = (t) => (
     <TaskItem key={t.id} title={t.title} done={t.completed}
-      meta={[dateText(t), t.note].filter(Boolean).join(" · ") || null}
-      badge={<DueBadge task={t} />}
+      completed={completedText(t.completed_at)}
+      meta={[dateText(t), noteCount(t) && `${noteCount(t)} note${noteCount(t) === 1 ? "" : "s"}`, t.note].filter(Boolean).join(" · ") || null}
+      badge={!t.completed && <DueBadge task={t} />}
       onToggle={(d) => toggle(t, d)}>
-      <TaskForm initial={t} submitLabel="Save" onSubmit={async (v) => {
-        const ok = await updateTask(t.id, { ...v, project_id: project.id });
-        if (ok) tasks.reload();
-        return ok;
-      }}>
-        <button type="button" className="btn btn-danger" onClick={async () => {
-          if (window.confirm(`Delete "${t.title}"?`) && (await deleteScheduled(t.id))) refresh();
-        }}>
-          <Icon name="trash" size={16} /> Delete
-        </button>
-      </TaskForm>
+      <TaskPanel task={t}
+        onSave={async (v) => {
+          const ok = await updateTask(t.id, { ...v, project_id: project.id });
+          if (ok) tasks.reload();
+          return ok;
+        }}
+        onDelete={async () => { if (await deleteScheduled(t.id)) refresh(); }}
+        onNotesChanged={tasks.reload} />
     </TaskItem>
   );
 

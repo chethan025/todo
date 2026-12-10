@@ -55,3 +55,13 @@ export function taskDateText(t) {
   const from = formatDate(t.date, { weekday: false });
   return t.end_date && t.end_date !== t.date ? `${from} – ${formatDate(t.end_date, { weekday: false })}` : from;
 }
+
+// "Completed today", "Completed 9 Dec", or "Completed" when the time
+// wasn't recorded (tasks finished before it was tracked).
+export function completedText(completedAt, today = localDate()) {
+  if (!completedAt) return "Completed";
+  const d = localDate(new Date(completedAt));
+  if (d === today) return "Completed today";
+  if (d === addDays(today, -1)) return "Completed yesterday";
+  return `Completed ${formatDate(d, { weekday: false })}`;
+}
