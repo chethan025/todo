@@ -181,7 +181,7 @@ export default function Dashboard() {
 
         <div className="stack">
           <Panel title="Scheduled today" href="#/scheduled" count={todayTasks.length || null}>
-            <div className="reserve-3">
+            <div className="reserve-4">
               {scheduled.loading ? <Skeleton rows={2} /> : todayTasks.length === 0 ? (
                 <Empty icon="calendar">Nothing scheduled for today.</Empty>
               ) : (

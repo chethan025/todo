@@ -664,15 +664,19 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /* ===== Dashboard: starred projects ===== */
 .starred { display: grid; gap: 14px; }
-.dash-top { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.dash-top { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px; align-items: stretch; }
+.dash-top > .stack { align-content: start; }
+/* The add-starred block stretches to fill the space left under the cards. */
+.dash-top > .starred { grid-template-rows: auto 1fr; }
 .dash-bottom { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.project-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.project-cards { display: flex; flex-direction: column; gap: 16px; }
 .add-starred {
   place-content: center;
   justify-items: center;
   text-align: center;
   gap: 6px;
-  min-height: 160px;
+  flex: 1;
+  min-height: 120px;
   border-style: dashed;
   border-color: var(--border-strong);
   background: transparent;
@@ -682,9 +686,9 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
 }
 .add-starred .icon { color: #ffd166; }
 .add-starred:hover { border-color: var(--text-2); color: var(--text); }
-/* Room for 3 todos, so the block doesn't jump as tasks come and go. */
-.reserve-3 { min-height: 224px; display: grid; align-content: start; }
-.reserve-3 > .empty { min-height: 224px; align-content: center; }
+/* Room for 4 todos, so the block doesn't jump as tasks come and go. */
+.reserve-4 { min-height: 300px; display: grid; align-content: start; }
+.reserve-4 > .empty { min-height: 300px; align-content: center; }
 .dash-bottom { align-items: stretch; }
 .dash-bottom > .panel { grid-template-rows: auto 1fr; }
 .dash-bottom > .panel:first-child > .list { align-content: start; }
