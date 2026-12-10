@@ -3,7 +3,7 @@ import useLoader from "../hooks/useLoader";
 import {
   loadDaily, setDailyDone,
   loadScheduledOn, loadUpcoming, setScheduledDone, loadStarredProjects, taskDay,
-  loadTodos, addTodo, setTodoDone, withDone,
+  loadTodos, addTodo, setTodoDone, withDone, loadTaskTotals,
 } from "../lib/api";
 import { addDays, completedText, formatDate, formatTime, greeting, localDate, relativeDay } from "../lib/date";
 import TaskItem from "../ui/TaskItem";
@@ -18,9 +18,9 @@ function timeRange(start, end) {
   return `${formatTime(start) || "…"} – ${formatTime(end) || "…"}`;
 }
 
-function StatCard({ href, icon, label, value, sub, children }) {
+function StatCard({ href, icon, label, value, sub, children, className = "" }) {
   return (
-    <a className="stat" href={href}>
+    <a className={`stat ${className}`} href={href}>
       <span className="stat-label"><Icon name={icon} size={16} />{label}</span>
       <span className="stat-value">{value}</span>
       {sub && <span className="stat-sub">{sub}</span>}
@@ -50,6 +50,7 @@ export default function Dashboard() {
   const upcoming = useLoader(() => loadUpcoming(today, 20), today);
   const todos = useLoader(loadTodos, "todos");
   const starredProjects = useLoader(loadStarredProjects, "starred");
+  const totals = useLoader(loadTaskTotals, "totals");
 
   const [quick, setQuick] = useState("");
   const [saving, setSaving] = useState(false);
@@ -63,7 +64,8 @@ export default function Dashboard() {
 
   const toggle = (loader, save) => async (task, done) => {
     loader.setData((list) => list.map((t) => (t.id === task.id ? withDone(t, done) : t)));
-    if (!(await save(task, done))) loader.reload();
+    if (await save(task, done)) totals.reload();
+    else loader.reload();
   };
   const toggleRoutine = toggle(daily, (t, d) => setDailyDone(t.id, d, today));
   const toggleTask = toggle(scheduled, (t, d) => setScheduledDone(t.id, d));
@@ -72,8 +74,10 @@ export default function Dashboard() {
     starredProjects.setData((list) => list.map((p) => ({
       ...p, tasks: p.tasks.map((t) => (t.id === task.id ? withDone(t, done) : t)),
     })));
-    if (await setScheduledDone(task.id, done)) scheduled.reload();
-    else starredProjects.reload();
+    if (await setScheduledDone(task.id, done)) {
+      scheduled.reload();
+      totals.reload();
+    } else starredProjects.reload();
   };
 
   const addQuick = async (e) => {
@@ -85,6 +89,7 @@ export default function Dashboard() {
     if (ok) {
       setQuick("");
       todos.reload();
+      totals.reload();
     }
   };
 
@@ -107,6 +112,11 @@ export default function Dashboard() {
       </div>
 
       <div className="stats">
+        <StatCard href="#/history" icon="check" label="All tasks" className="stat-total"
+          value={totals.data ? <>{totals.data.done}<small>/{totals.data.total} completed</small></> : "–"}
+          sub={totals.data && <>{totals.data.total - totals.data.done} open<span className="stat-extra"> · {totals.data.tasks} tasks · {totals.data.reminders} reminders</span></>}>
+          <Progress value={totals.data?.done ?? 0} max={totals.data?.total ?? 0} />
+        </StatCard>
         <StatCard href="#/daily" icon="daily" label="Routines"
           value={<>{routinesDone}<small>/{routines.length}</small></>} >
           <Progress value={routinesDone} max={routines.length} />

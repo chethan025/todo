@@ -180,6 +180,34 @@ export const deleteProject = (id) =>
 
 /* ---------- Reminders (todos) ---------- */
 
+// Counts across the whole app: scheduled + project tasks, and reminders.
+async function countRows(table, doneOnly) {
+  let q = supabase.from(table).select("id", { count: "exact", head: true });
+  if (doneOnly) q = q.eq("completed", true);
+  const { count, error } = await q;
+  if (error) {
+    logLoadError(`${table} count`, error);
+    throw error;
+  }
+  return count ?? 0;
+}
+
+export async function loadTaskTotals() {
+  try {
+    const [tasks, tasksDone, reminders, remindersDone] = await Promise.all([
+      countRows("scheduled_tasks"), countRows("scheduled_tasks", true),
+      countRows("todos"), countRows("todos", true),
+    ]);
+    return {
+      total: tasks + reminders,
+      done: tasksDone + remindersDone,
+      tasks, tasksDone, reminders, remindersDone,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export const loadTodos = () =>
   load("reminders", supabase.from("todos").select("*")
     .order("created_at", { ascending: false }));
