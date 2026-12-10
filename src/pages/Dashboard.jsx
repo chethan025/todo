@@ -141,11 +141,9 @@ export default function Dashboard() {
             <h2><Icon name="star" size={18} filled className="star-icon" /> Starred projects</h2>
             <a className="link" href="#/projects">All projects <Icon name="arrow" size={14} /></a>
           </div>
-          {starredProjects.loading ? <Skeleton rows={1} /> : (starredProjects.data ?? []).length === 0 ? (
-            <Empty icon="star">Star a project to pin it here. <a className="link" href="#/projects">Go to projects</a></Empty>
-          ) : (
+          {starredProjects.loading ? <Skeleton rows={1} /> : (
             <div className="project-cards">
-              {starredProjects.data.map((p) => {
+              {(starredProjects.data ?? []).map((p) => {
                 const done = p.tasks.filter((t) => t.completed).length;
                 const open = p.tasks
                   .filter((t) => !t.completed)
@@ -172,26 +170,33 @@ export default function Dashboard() {
                   </div>
                 );
               })}
+              <a className="card project-card add-starred" href="#/projects">
+                <Icon name="star" size={22} />
+                <strong>{starredProjects.data?.length ? "Add more starred projects" : "Add starred projects"}</strong>
+                <span className="muted small">Star a project to pin it here.</span>
+              </a>
             </div>
           )}
         </section>
 
         <div className="stack">
           <Panel title="Scheduled today" href="#/scheduled" count={todayTasks.length || null}>
-            {scheduled.loading ? <Skeleton rows={2} /> : todayTasks.length === 0 ? (
-              <Empty icon="calendar">Nothing scheduled for today.</Empty>
-            ) : (
-              <ul className="list">
-                {todayTasks.map((t) => (
-                  <TaskItem key={t.id} title={t.title} done={t.completed}
-                    completed={completedText(t.completed_at)}
-                    tag={<ProjectTag project={t.project} />}
-                    meta={t.end_date && t.end_date !== t.date ? `Until ${formatDate(t.end_date)}` : t.note}
-                    badge={<DueBadge task={t} />}
-                    onToggle={(d) => toggleTask(t, d)} />
-                ))}
-              </ul>
-            )}
+            <div className="reserve-3">
+              {scheduled.loading ? <Skeleton rows={2} /> : todayTasks.length === 0 ? (
+                <Empty icon="calendar">Nothing scheduled for today.</Empty>
+              ) : (
+                <ul className="list">
+                  {todayTasks.map((t) => (
+                    <TaskItem key={t.id} title={t.title} done={t.completed}
+                      completed={completedText(t.completed_at)}
+                      tag={<ProjectTag project={t.project} />}
+                      meta={t.end_date && t.end_date !== t.date ? `Until ${formatDate(t.end_date)}` : t.note}
+                      badge={<DueBadge task={t} />}
+                      onToggle={(d) => toggleTask(t, d)} />
+                  ))}
+                </ul>
+              )}
+            </div>
           </Panel>
           <Panel title="Coming up" href="#/scheduled">
             {upcoming.loading ? <Skeleton rows={2} /> : thisWeek.length === 0 ? (

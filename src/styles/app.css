@@ -667,7 +667,28 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
 .dash-top { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 .dash-bottom { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .project-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.project-cards > .project-card:only-child { grid-column: 1 / -1; }
+.add-starred {
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  gap: 6px;
+  min-height: 160px;
+  border-style: dashed;
+  border-color: var(--border-strong);
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-2);
+  transition: border-color 0.15s, color 0.15s;
+}
+.add-starred .icon { color: #ffd166; }
+.add-starred:hover { border-color: var(--text-2); color: var(--text); }
+/* Room for 3 todos, so the block doesn't jump as tasks come and go. */
+.reserve-3 { min-height: 224px; display: grid; align-content: start; }
+.reserve-3 > .empty { min-height: 224px; align-content: center; }
+.dash-bottom { align-items: stretch; }
+.dash-bottom > .panel { grid-template-rows: auto 1fr; }
+.dash-bottom > .panel:first-child > .list { align-content: start; }
+.dash-bottom > .panel > .empty { align-content: center; }
 @media (max-width: 900px) {
   .dash-top, .dash-bottom { grid-template-columns: minmax(0, 1fr); }
 }
