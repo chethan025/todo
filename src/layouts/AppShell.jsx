@@ -7,6 +7,7 @@ const NAV = [
   { route: "dashboard", label: "Dashboard", icon: "dashboard" },
   { route: "daily", label: "Daily", icon: "daily" },
   { route: "scheduled", label: "Scheduled", icon: "calendar" },
+  { route: "projects", label: "Projects", icon: "folder" },
   { route: "reminders", label: "Reminders", icon: "bell" },
   { route: "history", label: "History", icon: "history" },
 ];

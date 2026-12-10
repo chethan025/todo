@@ -5,23 +5,25 @@ import DailyPage from "./pages/DailyPage";
 import ScheduledPage from "./pages/ScheduledPage";
 import RemindersPage from "./pages/RemindersPage";
 import HistoryPage from "./pages/HistoryPage";
+import ProjectsPage from "./pages/ProjectsPage";
 import "./styles/app.css";
 
 const PAGES = {
   dashboard: Dashboard,
   daily: DailyPage,
   scheduled: ScheduledPage,
+  projects: ProjectsPage,
   reminders: RemindersPage,
   history: HistoryPage,
 };
 
 function App() {
-  const route = useRoute();
+  const { route, param } = useRoute();
   const Page = PAGES[route];
 
   return (
     <AppShell route={route}>
-      <Page />
+      <Page param={param} />
     </AppShell>
   );
 }

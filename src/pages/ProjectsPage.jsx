@@ -1,0 +1,238 @@
+import { useState } from "react";
+import useLoader from "../hooks/useLoader";
+import {
+  loadProjects, addProject, updateProject, deleteProject,
+  loadProjectTasks, addScheduled, updateTask, setScheduledDone, deleteScheduled,
+} from "../lib/api";
+import TaskItem from "../ui/TaskItem";
+import TaskForm from "../ui/TaskForm";
+import { DueBadge } from "../ui/TaskBits";
+import { taskDateText as dateText } from "../lib/date";
+import Progress from "../ui/Progress";
+import Empty from "../ui/Empty";
+import Skeleton from "../ui/Skeleton";
+import Icon from "../ui/Icon";
+
+const go = (hash) => { window.location.hash = hash; };
+
+function ProjectForm({ initial, submitLabel, onSubmit, onCancel }) {
+  const [name, setName] = useState(initial?.name ?? "");
+  const [description, setDescription] = useState(initial?.description ?? "");
+  return (
+    <form
+      className="form"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (name.trim()) await onSubmit({ name: name.trim(), description: description.trim() || null });
+      }}
+    >
+      <label className="field">Name
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Website relaunch" autoFocus />
+      </label>
+      <label className="field">Description
+        <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What is this project about? (optional)" />
+      </label>
+      <div className="actions">
+        {onCancel && <button type="button" className="btn btn-ghost" onClick={onCancel}>Cancel</button>}
+        <button className="btn btn-primary" disabled={!name.trim()}>{submitLabel}</button>
+      </div>
+    </form>
+  );
+}
+
+function StarButton({ starred, onClick }) {
+  return (
+    <button
+      type="button"
+      className={`icon-btn star ${starred ? "on" : ""}`}
+      aria-pressed={starred}
+      aria-label={starred ? "Unstar project" : "Star project (pins it to the dashboard)"}
+      title={starred ? "Starred: shown on the dashboard" : "Star: show on the dashboard"}
+      onClick={onClick}
+    >
+      <Icon name="star" size={18} filled={starred} />
+    </button>
+  );
+}
+
+function ProjectView({ project, onChanged }) {
+  const tasks = useLoader(() => loadProjectTasks(project.id), project.id);
+  const [editing, setEditing] = useState(false);
+  const [showDone, setShowDone] = useState(false);
+
+  const all = tasks.data ?? [];
+  const open = all.filter((t) => !t.completed);
+  const done = all.filter((t) => t.completed);
+  const refresh = () => { tasks.reload(); onChanged(); };
+
+  const toggle = async (task, d) => {
+    tasks.setData((list) => list.map((t) => (t.id === task.id ? { ...t, completed: d } : t)));
+    if (await setScheduledDone(task.id, d)) onChanged();
+    else tasks.reload();
+  };
+
+  const row = (t) => (
+    <TaskItem key={t.id} title={t.title} done={t.completed}
+      meta={[dateText(t), t.note].filter(Boolean).join(" · ") || null}
+      badge={<DueBadge task={t} />}
+      onToggle={(d) => toggle(t, d)}>
+      <TaskForm initial={t} submitLabel="Save" onSubmit={async (v) => {
+        const ok = await updateTask(t.id, { ...v, project_id: project.id });
+        if (ok) tasks.reload();
+        return ok;
+      }}>
+        <button type="button" className="btn btn-danger" onClick={async () => {
+          if (window.confirm(`Delete "${t.title}"?`) && (await deleteScheduled(t.id))) refresh();
+        }}>
+          <Icon name="trash" size={16} /> Delete
+        </button>
+      </TaskForm>
+    </TaskItem>
+  );
+
+  return (
+    <div className="stack">
+      <section className="card project-head">
+        <a className="back-link" href="#/projects"><Icon name="left" size={16} /> Projects</a>
+        {editing ? (
+          <ProjectForm initial={project} submitLabel="Save" onCancel={() => setEditing(false)}
+            onSubmit={async (fields) => {
+              if (await updateProject(project.id, fields)) { setEditing(false); onChanged(); }
+            }} />
+        ) : (
+          <>
+            <div className="project-title">
+              <span className="folder-icon"><Icon name="folder" size={22} /></span>
+              <h1>{project.name}</h1>
+              <div className="project-actions">
+                <StarButton starred={project.starred} onClick={async () => {
+                  if (await updateProject(project.id, { starred: !project.starred })) onChanged();
+                }} />
+                <button type="button" className="icon-btn" aria-label="Edit project" title="Edit" onClick={() => setEditing(true)}>
+                  <Icon name="edit" size={18} />
+                </button>
+                <button type="button" className="icon-btn danger" aria-label="Delete project" title="Delete" onClick={async () => {
+                  const n = all.length;
+                  const msg = `Delete "${project.name}"${n ? ` and its ${n} todo${n === 1 ? "" : "s"}` : ""}? This can't be undone.`;
+                  if (window.confirm(msg) && (await deleteProject(project.id))) { onChanged(); go("#/projects"); }
+                }}>
+                  <Icon name="trash" size={18} />
+                </button>
+              </div>
+            </div>
+            {project.description
+              ? <p className="project-desc">{project.description}</p>
+              : <p className="muted">No description. <button type="button" className="link-btn" onClick={() => setEditing(true)}>Add one</button></p>}
+            <div className="project-progress">
+              <span><strong>{done.length}</strong> of {all.length} done</span>
+              <Progress value={done.length} max={all.length} />
+            </div>
+          </>
+        )}
+      </section>
+
+      <div className="grid-main">
+        <section className="card">
+          <h2>Todos <span className="count">{open.length}</span></h2>
+          {tasks.loading ? <Skeleton rows={3} /> : open.length === 0 ? (
+            <Empty icon="folder">{all.length ? "All done here." : "No todos yet. Add the first one."}</Empty>
+          ) : (
+            <ul className="list">{open.map(row)}</ul>
+          )}
+          {done.length > 0 && (
+            <>
+              <button type="button" className="btn btn-ghost btn-sm toggle-done" onClick={() => setShowDone((s) => !s)}>
+                {showDone ? "Hide" : "Show"} completed ({done.length})
+              </button>
+              {showDone && <ul className="list">{done.map(row)}</ul>}
+            </>
+          )}
+        </section>
+
+        <section className="card side">
+          <h2>New todo</h2>
+          <TaskForm submitLabel="Add todo" onSubmit={async (v) => {
+            const ok = await addScheduled({ ...v, project_id: project.id });
+            if (ok) refresh();
+            return ok;
+          }} />
+        </section>
+      </div>
+    </div>
+  );
+}
+
+export default function ProjectsPage({ param }) {
+  const projects = useLoader(loadProjects, "projects");
+  const list = projects.data ?? [];
+  const creating = param === "new";
+  // With no project in the URL, desktop shows the first one; phones show the list.
+  const selected = creating ? null : param ? list.find((p) => p.id === param) : list[0];
+  const starred = list.filter((p) => p.starred);
+  const others = list.filter((p) => !p.starred);
+
+  const link = (p) => (
+    <li key={p.id}>
+      <a href={`#/projects/${p.id}`} className={`project-link ${selected?.id === p.id ? "active" : ""}`}
+        aria-current={selected?.id === p.id ? "page" : undefined}>
+        <Icon name={p.starred ? "star" : "folder"} size={18} filled={p.starred} className={p.starred ? "star-icon" : ""} />
+        <span className="project-name">{p.name}</span>
+        {p.total - p.done > 0 && <span className="count">{p.total - p.done}</span>}
+      </a>
+    </li>
+  );
+
+  return (
+    <div className="page">
+      <div className={`projects ${param ? "has-param" : ""}`}>
+        <aside className="card sidebar" aria-label="Projects">
+          <a href="#/projects/new" className={`new-project ${creating ? "active" : ""}`}>
+            <Icon name="plus" size={18} /> New project
+          </a>
+          {projects.loading ? <Skeleton rows={4} /> : (
+            <>
+              {starred.length > 0 && (
+                <div className="side-group">
+                  <h3 className="group-title">Starred</h3>
+                  <ul className="project-list">{starred.map(link)}</ul>
+                </div>
+              )}
+              {others.length > 0 && (
+                <div className="side-group">
+                  <h3 className="group-title">{starred.length ? "Other projects" : "Projects"}</h3>
+                  <ul className="project-list">{others.map(link)}</ul>
+                </div>
+              )}
+              {list.length === 0 && <p className="muted side-hint">No projects yet.</p>}
+            </>
+          )}
+        </aside>
+
+        <div className="project-pane">
+          {creating ? (
+            <section className="card">
+              <a className="back-link" href="#/projects"><Icon name="left" size={16} /> Projects</a>
+              <h1 className="pane-title">New project</h1>
+              <ProjectForm submitLabel="Create project" onCancel={() => go("#/projects")}
+                onSubmit={async (fields) => {
+                  const p = await addProject(fields);
+                  if (p) { projects.reload(); go(`#/projects/${p.id}`); }
+                }} />
+            </section>
+          ) : selected ? (
+            <ProjectView key={selected.id} project={selected} onChanged={projects.reload} />
+          ) : projects.loading ? (
+            <section className="card"><Skeleton rows={4} /></section>
+          ) : (
+            <section className="card">
+              <Empty icon="folder">
+                {param ? "This project doesn't exist any more." : "Group todos into projects."}{" "}
+                <a className="link" href="#/projects/new">Create a project</a>
+              </Empty>
+            </section>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

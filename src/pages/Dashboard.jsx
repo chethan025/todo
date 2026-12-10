@@ -2,7 +2,7 @@ import { useState } from "react";
 import useLoader from "../hooks/useLoader";
 import {
   loadDaily, setDailyDone,
-  loadScheduledOn, loadUpcoming, setScheduledDone,
+  loadScheduledOn, loadUpcoming, setScheduledDone, loadStarredProjects, taskDay,
   loadTodos, addTodo, setTodoDone,
 } from "../lib/api";
 import { addDays, formatDate, formatTime, greeting, localDate, relativeDay } from "../lib/date";
@@ -11,6 +11,7 @@ import Progress from "../ui/Progress";
 import Empty from "../ui/Empty";
 import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
+import { ProjectTag, DueBadge } from "../ui/TaskBits";
 
 function timeRange(start, end) {
   if (!start && !end) return null;
@@ -48,6 +49,7 @@ export default function Dashboard() {
   const scheduled = useLoader(() => loadScheduledOn(today), today);
   const upcoming = useLoader(() => loadUpcoming(today, 20), today);
   const todos = useLoader(loadTodos, "todos");
+  const starredProjects = useLoader(loadStarredProjects, "starred");
 
   const [quick, setQuick] = useState("");
 
@@ -56,7 +58,7 @@ export default function Dashboard() {
   const todayTasks = scheduled.data ?? [];
   const todayDone = todayTasks.filter((t) => t.completed).length;
   const openTodos = (todos.data ?? []).filter((t) => !t.completed);
-  const thisWeek = (upcoming.data ?? []).filter((t) => t.date <= weekEnd);
+  const thisWeek = (upcoming.data ?? []).filter((t) => taskDay(t, today) <= weekEnd);
 
   const toggle = (loader, save) => async (task, done) => {
     loader.setData((list) => list.map((t) => (t.id === task.id ? { ...t, completed: done } : t)));
@@ -65,6 +67,13 @@ export default function Dashboard() {
   const toggleRoutine = toggle(daily, (t, d) => setDailyDone(t.id, d, today));
   const toggleTask = toggle(scheduled, (t, d) => setScheduledDone(t.id, d));
   const toggleTodo = toggle(todos, (t, d) => setTodoDone(t.id, d));
+  const toggleProjectTask = async (task, done) => {
+    starredProjects.setData((list) => list.map((p) => ({
+      ...p, tasks: p.tasks.map((t) => (t.id === task.id ? { ...t, completed: done } : t)),
+    })));
+    if (await setScheduledDone(task.id, done)) scheduled.reload();
+    else starredProjects.reload();
+  };
 
   const addQuick = async (e) => {
     e.preventDefault();
@@ -105,8 +114,48 @@ export default function Dashboard() {
         <StatCard href="#/reminders" icon="bell" label="Open reminders"
           value={openTodos.length} sub={`${(todos.data ?? []).length - openTodos.length} done`} />
         <StatCard href="#/scheduled" icon="clock" label="Next 7 days"
-          value={thisWeek.length} sub={thisWeek[0] ? `Next: ${relativeDay(thisWeek[0].date, today)}` : "Nothing planned"} />
+          value={thisWeek.length} sub={thisWeek[0] ? `Next: ${relativeDay(taskDay(thisWeek[0], today), today)}` : "Nothing planned"} />
       </div>
+
+      <section className="starred">
+        <div className="panel-head">
+          <h2><Icon name="star" size={18} filled className="star-icon" /> Starred projects</h2>
+          <a className="link" href="#/projects">All projects <Icon name="arrow" size={14} /></a>
+        </div>
+        {starredProjects.loading ? <Skeleton rows={1} /> : (starredProjects.data ?? []).length === 0 ? (
+          <Empty icon="star">Star a project to pin it here. <a className="link" href="#/projects">Go to projects</a></Empty>
+        ) : (
+          <div className="project-cards">
+            {starredProjects.data.map((p) => {
+              const done = p.tasks.filter((t) => t.completed).length;
+              const open = p.tasks
+                .filter((t) => !t.completed)
+                .sort((a, b) => (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999") || a.created_at.localeCompare(b.created_at));
+              return (
+                <div key={p.id} className="card project-card">
+                  <a className="project-card-head" href={`#/projects/${p.id}`}>
+                    <span className="folder-icon"><Icon name="folder" size={18} /></span>
+                    <span className="project-name">{p.name}</span>
+                    <span className="muted small">{done}/{p.tasks.length}</span>
+                  </a>
+                  <Progress value={done} max={p.tasks.length} />
+                  {open.length === 0 ? (
+                    <p className="muted small">{p.tasks.length ? "All done." : "No todos yet."}</p>
+                  ) : (
+                    <ul className="list">
+                      {open.slice(0, 3).map((t) => (
+                        <TaskItem key={t.id} title={t.title} done={false} badge={<DueBadge task={t} />}
+                          onToggle={(d) => toggleProjectTask(t, d)} />
+                      ))}
+                    </ul>
+                  )}
+                  {open.length > 3 && <a className="link more" href={`#/projects/${p.id}`}>+{open.length - 3} more</a>}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
 
       <div className="grid-2">
         <Panel title="Today's routines" href="#/daily" count={routines.length || null}>
@@ -131,7 +180,9 @@ export default function Dashboard() {
               <ul className="list">
                 {todayTasks.map((t) => (
                   <TaskItem key={t.id} title={t.title} done={t.completed}
+                    tag={<ProjectTag project={t.project} />}
                     meta={t.end_date && t.end_date !== t.date ? `Until ${formatDate(t.end_date)}` : t.note}
+                    badge={<DueBadge task={t} />}
                     onToggle={(d) => toggleTask(t, d)} />
                 ))}
               </ul>
@@ -163,8 +214,9 @@ export default function Dashboard() {
               <ul className="list">
                 {thisWeek.map((t) => (
                   <TaskItem key={t.id} title={t.title}
+                    tag={<ProjectTag project={t.project} />}
                     meta={t.note}
-                    badge={<span className="pill">{relativeDay(t.date, today)}</span>} />
+                    badge={<span className="pill">{t.date && t.date > today ? relativeDay(t.date, today) : `Due ${relativeDay(t.due_date, today).toLowerCase()}`}</span>} />
                 ))}
               </ul>
             )}

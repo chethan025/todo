@@ -7,6 +7,7 @@ A comprehensive task management application built with React, Vite, and Supabase
 - **Dashboard**: today's progress at a glance (routines, scheduled tasks, open reminders, the next 7 days), with tick-off and a quick-add for reminders
 - **Daily**: recurring routines with start/end times, notes and a "for tomorrow" note; ticks reset each day
 - **Scheduled**: tasks for one day or a date range; a task shows on every day it covers. Browse day by day and see what's upcoming
+- **Projects**: folders of todos with descriptions, optional todo dates (or ranges) and due dates. Star a project to pin it to the top of the list and to the dashboard. Dated project todos show in Today and Scheduled with a project tag
 - **Reminders**: undated to-dos, with completed ones tucked away
 - **History**: how each day's routines went, with completion stats
 - **Responsive**: header navigation on desktop, bottom tab bar on phones; dark theme
@@ -34,7 +35,7 @@ Then `npm install` and `npm run dev`. Database changes are in `supabase/migratio
 src/
 ├── App.jsx              # Picks the page from the URL hash (#/daily, …)
 ├── layouts/AppShell.jsx # Header with logo + navigation, phone tab bar
-├── pages/               # Dashboard, Daily, Scheduled, Reminders, History
+├── pages/               # Dashboard, Daily, Scheduled, Projects, Reminders, History
 ├── ui/                  # Shared pieces: TaskItem, Checkbox, Icon, Toaster, …
 ├── hooks/               # useLoader (data loading), useRoute (hash routing)
 ├── lib/

@@ -71,26 +71,50 @@ export const updateDaily = (id, { title, start, end, note, next_day_reminder }) 
 export const deleteDaily = (id) =>
   save("delete the routine", supabase.from("daily_routines").delete().eq("id", id));
 
-/* ---------- Scheduled tasks ---------- */
-// "date" is the first day, "end_date" the last (null means a one-day task).
+/* ---------- Scheduled tasks and project todos ---------- */
+// One table for both. "date" is the first day, "end_date" the last (null
+// means a one-day task); both are null for an undated project todo.
+// "due_date" is optional; "project_id" links a task to a project.
 
+const TASK_FIELDS = "*, project:projects(id, name)";
+
+// When a task belongs on the calendar: its first day if it has one,
+// otherwise its due date.
+export const taskDay = (t, after) =>
+  (t.date && (!after || t.date > after) ? t.date : t.due_date) ?? t.date;
+
+// Tasks whose date range covers the given day, or that are due that day.
 export const loadScheduledOn = (date) =>
-  load("scheduled tasks", supabase.from("scheduled_tasks").select("*")
-    .lte("date", date)
-    .or(`end_date.gte.${date},and(end_date.is.null,date.eq.${date})`)
-    .order("date"));
+  load("scheduled tasks", supabase.from("scheduled_tasks").select(TASK_FIELDS)
+    .or(`and(date.lte.${date},end_date.gte.${date}),and(date.eq.${date},end_date.is.null),due_date.eq.${date}`)
+    .order("date", { nullsFirst: false }));
 
-// Tasks starting after the given date, soonest first.
-export const loadUpcoming = (after, limit = 100) =>
-  load("upcoming tasks", supabase.from("scheduled_tasks").select("*")
-    .gt("date", after)
-    .order("date")
+// Tasks starting, or due, after the given date, soonest first.
+export async function loadUpcoming(after, limit = 100) {
+  const data = await load("upcoming tasks", supabase.from("scheduled_tasks").select(TASK_FIELDS)
+    .or(`date.gt.${after},due_date.gt.${after}`)
     .limit(limit));
+  return data?.sort((a, b) => taskDay(a, after).localeCompare(taskDay(b, after))) ?? null;
+}
 
-export const addScheduled = ({ title, date, end_date, note }) =>
-  save("add the task", supabase.from("scheduled_tasks").insert([
-    { title, date, end_date: end_date || date, note: note || null },
-  ]));
+// Fields for a new or edited task; empty dates become null.
+function taskRow({ title, date, end_date, note, due_date, project_id }) {
+  const start = date || null;
+  return {
+    title,
+    date: start,
+    end_date: start ? end_date || start : null,
+    note: note || null,
+    due_date: due_date || null,
+    project_id: project_id || null,
+  };
+}
+
+export const addScheduled = (task) =>
+  save("add the task", supabase.from("scheduled_tasks").insert([taskRow(task)]));
+
+export const updateTask = (id, task) =>
+  save("save the task", supabase.from("scheduled_tasks").update(taskRow(task)).eq("id", id));
 
 export const setScheduledDone = (id, done) =>
   save("update the task", supabase.from("scheduled_tasks")
@@ -98,6 +122,53 @@ export const setScheduledDone = (id, done) =>
 
 export const deleteScheduled = (id) =>
   save("delete the task", supabase.from("scheduled_tasks").delete().eq("id", id));
+
+/* ---------- Projects ---------- */
+
+// All projects, starred first, each with its tasks' done state.
+export async function loadProjects() {
+  const data = await load("projects", supabase.from("projects")
+    .select("*, tasks:scheduled_tasks(id, completed)")
+    .order("starred", { ascending: false })
+    .order("created_at", { ascending: true }));
+  return data?.map(({ tasks, ...p }) => ({
+    ...p,
+    total: tasks.length,
+    done: tasks.filter((t) => t.completed).length,
+  })) ?? null;
+}
+
+// Starred projects with their tasks, for the dashboard.
+export const loadStarredProjects = () =>
+  load("starred projects", supabase.from("projects")
+    .select("*, tasks:scheduled_tasks(id, title, completed, date, end_date, due_date, created_at)")
+    .eq("starred", true)
+    .order("created_at", { ascending: true }));
+
+export const loadProjectTasks = (projectId) =>
+  load("project todos", supabase.from("scheduled_tasks").select("*")
+    .eq("project_id", projectId)
+    .order("created_at", { ascending: true }));
+
+// Returns the new project, or null on failure.
+export async function addProject({ name, description }) {
+  const { data, error } = await supabase.from("projects")
+    .insert([{ name, description: description || null }])
+    .select()
+    .single();
+  if (error) {
+    reportSaveError("create the project", error);
+    return null;
+  }
+  return data;
+}
+
+export const updateProject = (id, fields) =>
+  save("save the project", supabase.from("projects").update(fields).eq("id", id));
+
+// Also deletes the project's todos (on delete cascade).
+export const deleteProject = (id) =>
+  save("delete the project", supabase.from("projects").delete().eq("id", id));
 
 /* ---------- Reminders (todos) ---------- */
 

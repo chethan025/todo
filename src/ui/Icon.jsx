@@ -13,17 +13,21 @@ const PATHS = {
   clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",
   note: "M4 4h16v12l-4 4H4zM16 20v-4h4M8 9h8M8 13h5",
   arrow: "M5 12h14M13 6l6 6-6 6",
+  folder: "M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z",
+  star: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",
+  edit: "M4 20h4L19 9l-4-4L4 16zM14 6l4 4",
+  flag: "M5 21V4M5 4h11l-2 4 2 4H5",
   close: "M6 6l12 12M18 6L6 18",
 };
 
-export default function Icon({ name, size = 20, className = "" }) {
+export default function Icon({ name, size = 20, className = "", filled = false }) {
   return (
     <svg
       className={`icon ${className}`}
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill="none"
+      fill={filled ? "currentColor" : "none"}
       stroke="currentColor"
       strokeWidth="2"
       strokeLinecap="round"

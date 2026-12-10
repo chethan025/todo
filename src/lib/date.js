@@ -48,3 +48,10 @@ export function greeting(d = new Date()) {
   if (h < 17) return "Good afternoon";
   return "Good evening";
 }
+
+// "10 Dec – 15 Dec" for a range, "10 Dec" for one day, null if undated.
+export function taskDateText(t) {
+  if (!t.date) return null;
+  const from = formatDate(t.date, { weekday: false });
+  return t.end_date && t.end_date !== t.date ? `${from} – ${formatDate(t.end_date, { weekday: false })}` : from;
+}
