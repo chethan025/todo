@@ -711,3 +711,126 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
   :root { --tabbar-h: 60px; }
   .header-date { font-size: 12px; }
 }
+
+/* ===== Date range picker ===== */
+.drp { position: relative; min-width: 0; }
+.drp-trigger {
+  width: 100%;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s;
+}
+.drp-trigger .icon { color: var(--muted); }
+.drp-trigger:hover { border-color: #44444f; }
+.drp-trigger[aria-expanded="true"] { border-color: var(--text-2); background: var(--surface-3); }
+.drp-trigger.is-empty .drp-text { color: var(--muted); }
+.drp-trigger:disabled { opacity: 0.45; cursor: not-allowed; }
+.drp-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; }
+
+.drp-backdrop { position: fixed; inset: 0; z-index: 60; }
+.drp-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 61;
+  width: 600px;
+  max-width: calc(100vw - 32px);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-xl);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+  padding: 18px;
+  display: grid;
+  gap: 14px;
+  color: var(--text);
+  font-weight: 400;
+  animation: rise 0.15s ease;
+}
+.drp-head { min-height: 22px; }
+.drp-draft { font-size: 14px; font-weight: 500; color: var(--text); }
+
+.drp-presets { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.chip:hover { color: var(--text); background: var(--surface-3); }
+
+.drp-nav { display: grid; grid-template-columns: auto 1fr 1fr auto; align-items: center; gap: 12px; }
+.drp-month-label { text-align: center; font-weight: 600; font-size: 15px; }
+.drp-months { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+.cal-weekdays, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+.cal-weekdays span { text-align: center; font-size: 12px; color: var(--muted); padding-bottom: 6px; }
+.cal-grid { row-gap: 4px; }
+.cal-day {
+  position: relative;
+  height: 38px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: var(--r-sm);
+  z-index: 0;
+}
+.cal-day:hover { background: var(--surface-3); }
+.cal-day.today { font-weight: 600; box-shadow: inset 0 0 0 1px var(--border-strong); }
+/* Days inside the range get a continuous band */
+.cal-day.in-range { background: var(--surface-3); border-radius: 0; }
+.cal-day.selected { background: var(--primary); color: var(--primary-text); font-weight: 600; box-shadow: none; }
+.cal-day.start.has-range { border-radius: var(--r-sm) 0 0 var(--r-sm); }
+.cal-day.end:not(.start) { border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+
+.drp-foot { display: flex; align-items: center; gap: 8px; }
+.drp-foot .spacer { flex: 1; }
+
+/* Narrower screens and phones: one month, as a sheet from the bottom */
+@media (max-width: 760px) {
+  .drp-backdrop { background: rgba(0, 0, 0, 0.55); }
+  .drp-pop {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    max-width: none;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: var(--r-xl) var(--r-xl) 0 0;
+    padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+    animation: sheet 0.2s ease;
+  }
+  .drp-nav { grid-template-columns: auto 1fr auto; }
+  .drp-month-label.second, .drp-months .second { display: none; }
+  .drp-months { grid-template-columns: minmax(0, 1fr); }
+  .cal-day { height: 44px; font-size: 15px; }
+  .drp-foot .btn { height: 42px; padding: 0 18px; }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .drp-pop { width: 340px; }
+  .drp-nav { grid-template-columns: auto 1fr auto; }
+  .drp-month-label.second, .drp-months .second { display: none; }
+  .drp-months { grid-template-columns: minmax(0, 1fr); }
+}
+@keyframes sheet { from { transform: translateY(100%); } }

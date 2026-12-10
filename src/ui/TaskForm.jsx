@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Icon from "./Icon";
-import PickerInput from "./PickerInput";
+import DateRangePicker from "./DateRangePicker";
 
 const EMPTY = { title: "", note: "", date: "", end_date: "", due_date: "", project_id: "" };
 const CREATE_PROJECT = "__create__";
@@ -76,21 +76,25 @@ export default function TaskForm({ initial, projects, requireDate = false, defau
         </label>
       )}
 
-      <div className="row-2">
-        <label className="field">
-          <span>{requireDate ? "From" : "Todo date"} {!requireDate && <span className="optional">optional</span>}</span>
-          <PickerInput type="date" value={f.date} onChange={(e) => {
-            const date = e.target.value;
-            setF((s) => ({ ...s, date, end_date: s.end_date && s.end_date < date ? "" : s.end_date }));
-          }} />
-        </label>
-        <label className="field"><span>To <span className="optional">optional</span></span>
-          <PickerInput type="date" value={f.end_date} min={f.date || undefined} disabled={!f.date} onChange={set("end_date")} />
-        </label>
+      <div className="field">
+        <span>{requireDate ? "Dates" : "Todo dates"} <span className="optional">{requireDate ? "one day or a range" : "optional"}</span></span>
+        <DateRangePicker
+          label={requireDate ? "Dates" : "Todo dates"}
+          start={f.date}
+          end={f.end_date}
+          required={requireDate}
+          onChange={({ start, end }) => setF((s) => ({ ...s, date: start, end_date: end }))}
+        />
       </div>
-      <label className="field"><span>Due date <span className="optional">optional</span></span>
-        <PickerInput type="date" value={f.due_date} onChange={set("due_date")} />
-      </label>
+      <div className="field">
+        <span>Due date <span className="optional">optional</span></span>
+        <DateRangePicker
+          mode="single"
+          label="Due date"
+          start={f.due_date}
+          onChange={({ start }) => setF((s) => ({ ...s, due_date: start }))}
+        />
+      </div>
 
       <div className="actions">
         {children}
