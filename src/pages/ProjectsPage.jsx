@@ -18,12 +18,16 @@ const go = (hash) => { window.location.hash = hash; };
 function ProjectForm({ initial, submitLabel, onSubmit, onCancel }) {
   const [name, setName] = useState(initial?.name ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
+  const [saving, setSaving] = useState(false);
   return (
     <form
       className="form"
       onSubmit={async (e) => {
         e.preventDefault();
-        if (name.trim()) await onSubmit({ name: name.trim(), description: description.trim() || null });
+        if (!name.trim() || saving) return;
+        setSaving(true);
+        await onSubmit({ name: name.trim(), description: description.trim() || null });
+        setSaving(false);
       }}
     >
       <label className="field">Name
@@ -34,7 +38,7 @@ function ProjectForm({ initial, submitLabel, onSubmit, onCancel }) {
       </label>
       <div className="actions">
         {onCancel && <button type="button" className="btn btn-ghost" onClick={onCancel}>Cancel</button>}
-        <button className="btn btn-primary" disabled={!name.trim()}>{submitLabel}</button>
+        <button className="btn btn-primary" disabled={!name.trim() || saving}>{submitLabel}</button>
       </div>
     </form>
   );

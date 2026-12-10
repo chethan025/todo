@@ -52,6 +52,7 @@ export default function Dashboard() {
   const starredProjects = useLoader(loadStarredProjects, "starred");
 
   const [quick, setQuick] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const routines = daily.data ?? [];
   const routinesDone = routines.filter((t) => t.completed).length;
@@ -77,8 +78,11 @@ export default function Dashboard() {
 
   const addQuick = async (e) => {
     e.preventDefault();
-    if (!quick.trim()) return;
-    if (await addTodo({ title: quick.trim() })) {
+    if (!quick.trim() || saving) return;
+    setSaving(true);
+    const ok = await addTodo({ title: quick.trim() });
+    setSaving(false);
+    if (ok) {
       setQuick("");
       todos.reload();
     }
@@ -192,7 +196,7 @@ export default function Dashboard() {
           <Panel title="Reminders" href="#/reminders" count={openTodos.length || null}>
             <form className="quick-add" onSubmit={addQuick}>
               <input value={quick} onChange={(e) => setQuick(e.target.value)} placeholder="Add a reminder…" aria-label="New reminder" />
-              <button className="btn btn-primary btn-icon-only" aria-label="Add reminder"><Icon name="plus" size={18} /></button>
+              <button className="btn btn-primary btn-icon-only" aria-label="Add reminder" disabled={saving}><Icon name="plus" size={18} /></button>
             </form>
             {todos.loading ? <Skeleton rows={2} /> : openTodos.length === 0 ? (
               <Empty icon="bell">No open reminders.</Empty>

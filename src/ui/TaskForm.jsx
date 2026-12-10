@@ -29,12 +29,13 @@ export default function TaskForm({ initial, projects, requireDate = false, defau
     setF((s) => ({ ...s, date: defaultDate, end_date: s.end_date && s.end_date < defaultDate ? "" : s.end_date }));
   }
 
+  const [saving, setSaving] = useState(false);
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }));
   const valid = f.title.trim() && (!requireDate || f.date);
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!valid) return;
+    if (!valid || saving) return;
     if (f.end_date && !f.date) {
       window.dispatchEvent(new CustomEvent("app:toast", { detail: "Pick a start date for the range." }));
       return;
@@ -43,12 +44,14 @@ export default function TaskForm({ initial, projects, requireDate = false, defau
       window.dispatchEvent(new CustomEvent("app:toast", { detail: "The end date can't be before the start date." }));
       return;
     }
+    setSaving(true);
     const ok = await onSubmit({ ...f, title: f.title.trim(), note: f.note.trim() });
+    setSaving(false);
     if (ok && !editing) setF((s) => ({ ...EMPTY, date: requireDate ? s.date : "", project_id: s.project_id }));
   };
 
   return (
-    <form className="form" onSubmit={submit}>
+    <form className="form" onSubmit={submit} aria-busy={saving}>
       <label className="field">Title
         <input value={f.title} onChange={set("title")} placeholder="What needs doing?" />
       </label>
@@ -90,7 +93,7 @@ export default function TaskForm({ initial, projects, requireDate = false, defau
 
       <div className="actions">
         {children}
-        <button className={`btn btn-primary ${editing ? "" : "btn-block"}`} disabled={!valid}>
+        <button className={`btn btn-primary ${editing ? "" : "btn-block"}`} disabled={!valid || saving}>
           {!editing && <Icon name="plus" size={18} />} {submitLabel}
         </button>
       </div>

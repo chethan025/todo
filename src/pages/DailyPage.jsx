@@ -50,6 +50,7 @@ export default function DailyPage() {
   const { data, loading, reload, setData } = useLoader(() => loadDaily(today), today);
   const [f, setF] = useState({ title: "", start: "", end: "" });
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }));
+  const [saving, setSaving] = useState(false);
 
   const tasks = data ?? [];
   const done = tasks.filter((t) => t.completed).length;
@@ -61,8 +62,11 @@ export default function DailyPage() {
 
   const add = async (e) => {
     e.preventDefault();
-    if (!f.title.trim()) return;
-    if (await addDaily({ ...f, title: f.title.trim() })) {
+    if (!f.title.trim() || saving) return;
+    setSaving(true);
+    const ok = await addDaily({ ...f, title: f.title.trim() });
+    setSaving(false);
+    if (ok) {
       setF({ title: "", start: "", end: "" });
       reload();
     }
@@ -111,7 +115,7 @@ export default function DailyPage() {
               <label className="field">Start<input type="time" value={f.start} onChange={set("start")} /></label>
               <label className="field">End<input type="time" value={f.end} onChange={set("end")} /></label>
             </div>
-            <button className="btn btn-primary btn-block" disabled={!f.title.trim()}>
+            <button className="btn btn-primary btn-block" disabled={!f.title.trim() || saving}>
               <Icon name="plus" size={18} /> Add routine
             </button>
           </form>

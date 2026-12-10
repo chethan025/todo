@@ -25,6 +25,7 @@ export default function RemindersPage() {
   const { data, loading, reload, setData } = useLoader(loadTodos, "todos");
   const [f, setF] = useState({ title: "", note: "" });
   const [showDone, setShowDone] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const all = data ?? [];
   const open = all.filter((t) => !t.completed);
@@ -37,8 +38,11 @@ export default function RemindersPage() {
 
   const add = async (e) => {
     e.preventDefault();
-    if (!f.title.trim()) return;
-    if (await addTodo({ title: f.title.trim(), note: f.note.trim() })) {
+    if (!f.title.trim() || saving) return;
+    setSaving(true);
+    const ok = await addTodo({ title: f.title.trim(), note: f.note.trim() });
+    setSaving(false);
+    if (ok) {
       setF({ title: "", note: "" });
       reload();
     }
@@ -84,7 +88,7 @@ export default function RemindersPage() {
           <form className="form" onSubmit={add}>
             <label className="field">Title<input value={f.title} onChange={(e) => setF((s) => ({ ...s, title: e.target.value }))} placeholder="e.g. Call the bank" /></label>
             <label className="field">Note<textarea rows={2} value={f.note} onChange={(e) => setF((s) => ({ ...s, note: e.target.value }))} placeholder="Details (optional)" /></label>
-            <button className="btn btn-primary btn-block" disabled={!f.title.trim()}>
+            <button className="btn btn-primary btn-block" disabled={!f.title.trim() || saving}>
               <Icon name="plus" size={18} /> Add reminder
             </button>
           </form>
