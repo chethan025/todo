@@ -226,3 +226,21 @@ button {
   grid-auto-rows: auto;
   gap: 2rem;
 }
+/* FROM – TO DATE RANGE (scheduled tasks form) */
+.date-range {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.date-range label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  color: #a3a3a3;
+}
+
+.task-header .range {
+  font-size: 12px;
+  color: #a3a3a3;
+}

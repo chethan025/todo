@@ -2,13 +2,11 @@ import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { localDate } from "../lib/date";
 import { logLoadError, reportSaveError } from "../lib/errors";
+import { scheduledTasksOn, rangeLabel } from "../lib/scheduled";
 
 // Returns the tasks for one date, or null if loading failed.
 async function loadScheduled(date) {
-  const { data, error } = await supabase
-    .from("scheduled_tasks")
-    .select("*")
-    .eq("date", date);
+  const { data, error } = await scheduledTasksOn(date);
 
   if (error) {
     logLoadError("scheduled tasks", error);
@@ -21,6 +19,7 @@ function Scheduled() {
   const [tasks, setTasks] = useState([]);
   const [text, setText] = useState("");
   const [date, setDate] = useState("");
+  const [endDate, setEndDate] = useState("");
   const [note, setNote] = useState("");
   const [openId, setOpenId] = useState(null);
 
@@ -43,13 +42,21 @@ function Scheduled() {
   const addTask = async () => {
     if (!text || !date) return;
 
+    // "To" is optional: left empty, the task is for the "From" day only.
+    const end = endDate || date;
+    if (end < date) {
+      window.alert("The \"To\" date can't be before the \"From\" date.");
+      return;
+    }
+
     const { error } = await supabase.from("scheduled_tasks").insert([
-      { title: text, date, note }
+      { title: text, date, end_date: end, note }
     ]);
     if (error) return reportSaveError("add the task", error);
 
     setText("");
     setDate("");
+    setEndDate("");
     setNote("");
     refresh();
   };
@@ -92,6 +99,7 @@ function Scheduled() {
             <span onClick={(e) => { e.stopPropagation(); toggleTask(task); }}>
               {task.completed ? "✔" : "☐"} {task.title}
             </span>
+            {rangeLabel(task) && <span className="range">📅 {rangeLabel(task)}</span>}
           </div>
 
           {openId === task.id && (
@@ -107,7 +115,28 @@ function Scheduled() {
 
       <div className="add-bar2">
         <input value={text} onChange={(e)=>setText(e.target.value)} placeholder="Task"/>
-        <input type="date" value={date} onChange={(e)=>setDate(e.target.value)}/>
+        <div className="date-range">
+          <label>
+            From
+            <input
+              type="date"
+              value={date}
+              onChange={(e) => {
+                setDate(e.target.value);
+                if (endDate && endDate < e.target.value) setEndDate(e.target.value);
+              }}
+            />
+          </label>
+          <label>
+            To
+            <input
+              type="date"
+              value={endDate}
+              min={date || undefined}
+              onChange={(e)=>setEndDate(e.target.value)}
+            />
+          </label>
+        </div>
         <input value={note} onChange={(e)=>setNote(e.target.value)} placeholder="Note"/>
         <button className="btn" onClick={addTask}>✔</button>
       </div>

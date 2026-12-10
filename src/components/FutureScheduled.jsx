@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { localDate } from "../lib/date";
 import { logLoadError } from "../lib/errors";
+import { scheduledTasksOn, rangeLabel } from "../lib/scheduled";
 
 // Returns the distinct dates after today that have tasks, or null if
 // loading failed.
@@ -39,10 +40,7 @@ function FutureScheduled() {
   const fetchTasks = async (date) => {
     setSelectedDate(date);
 
-    const { data, error } = await supabase
-      .from("scheduled_tasks")
-      .select("*")
-      .eq("date", date);
+    const { data, error } = await scheduledTasksOn(date);
 
     if (error) {
       setTasks([]);
@@ -73,6 +71,7 @@ function FutureScheduled() {
             }
           >
             <span>{task.title}</span>
+            {rangeLabel(task) && <span className="range">📅 {rangeLabel(task)}</span>}
           </div>
 
           {openId === task.id && (
