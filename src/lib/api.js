@@ -137,11 +137,13 @@ export async function loadProjects() {
 }
 
 // Starred projects with their tasks, for the dashboard.
-export const loadStarredProjects = () =>
-  load("starred projects", supabase.from("projects")
+export async function loadStarredProjects() {
+  const data = await load("starred projects", supabase.from("projects")
     .select("*, tasks:scheduled_tasks(id, title, completed, date, end_date, due_date, created_at)")
     .eq("starred", true)
     .order("created_at", { ascending: true }));
+  return data?.filter((p) => !p.hidden) ?? null;
+}
 
 export const loadProjectTasks = (projectId) =>
   load("project todos", supabase.from("scheduled_tasks").select("*, notes:task_notes(count)")

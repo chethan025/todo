@@ -592,6 +592,28 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
   font-size: 14px;
 }
 .new-project:hover { background: #fff; }
+.new-project { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.project-item { position: relative; display: flex; align-items: center; }
+.project-item .project-link { flex: 1; min-width: 0; padding-right: 36px; }
+.hide-btn {
+  position: absolute;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: var(--r-sm, 8px);
+  background: transparent;
+  color: var(--muted);
+  opacity: 0.35;
+  cursor: pointer;
+}
+.hide-btn:hover, .hide-btn:focus-visible { opacity: 1; color: var(--text); background: var(--surface-3); }
+.project-item:has(.count) .project-link { padding-right: 40px; }
+.hidden-group { border-top: 1px dashed var(--border-strong); padding-top: 12px; }
+.hidden-group .group-title { display: flex; align-items: center; gap: 6px; }
+.hidden-group .group-title .link-btn { margin-left: auto; text-transform: none; letter-spacing: 0; font-size: 12px; }
 .side-group { display: grid; gap: 6px; }
 .side-group .group-title { padding: 0 10px; }
 .side-hint { padding: 0 10px; font-size: 14px; }

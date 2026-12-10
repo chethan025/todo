@@ -18,6 +18,8 @@ const PATHS = {
   edit: "M4 20h4L19 9l-4-4L4 16zM14 6l4 4",
   flag: "M5 21V4M5 4h11l-2 4 2 4H5",
   close: "M6 6l12 12M18 6L6 18",
+  eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+  eyeOff: "M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2M6.6 6.6C3.8 8.3 2 12 2 12s3.5 7 10 7c1.8 0 3.4-.5 4.8-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2",
 };
 
 export default function Icon({ name, size = 20, className = "", filled = false }) {

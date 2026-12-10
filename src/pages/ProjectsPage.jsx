@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import useLoader from "../hooks/useLoader";
 import {
   loadProjects, addProject, updateProject, deleteProject,
@@ -166,23 +166,72 @@ function ProjectView({ project, onChanged }) {
   );
 }
 
+const toast = (text) => window.dispatchEvent(new CustomEvent("app:toast", { detail: text }));
+
+// Long-pressing "New project" shows or hides the Hidden group;
+// a normal tap still opens the new-project form.
+function useLongPress(onLongPress, ms = 600) {
+  const timer = useRef(null);
+  const fired = useRef(false);
+  const cancel = () => clearTimeout(timer.current);
+  return {
+    onPointerDown: () => {
+      fired.current = false;
+      cancel();
+      timer.current = setTimeout(() => {
+        fired.current = true;
+        navigator.vibrate?.(15);
+        onLongPress();
+      }, ms);
+    },
+    onPointerUp: cancel,
+    onPointerLeave: cancel,
+    onPointerCancel: cancel,
+    onContextMenu: (e) => e.preventDefault(),
+    onClick: (e) => {
+      if (fired.current) {
+        e.preventDefault();
+        fired.current = false;
+      }
+    },
+  };
+}
+
 export default function ProjectsPage({ param }) {
   const projects = useLoader(loadProjects, "projects");
+  const [showHidden, setShowHidden] = useState(false);
+  const longPress = useLongPress(() => setShowHidden((s) => !s));
   const list = projects.data ?? [];
+  const visible = list.filter((p) => !p.hidden);
+  const hidden = list.filter((p) => p.hidden);
   const creating = param === "new";
   // With no project in the URL, desktop shows the first one; phones show the list.
-  const selected = creating ? null : param ? list.find((p) => p.id === param) : list[0];
-  const starred = list.filter((p) => p.starred);
-  const others = list.filter((p) => !p.starred);
+  const selected = creating ? null : param ? list.find((p) => p.id === param) : visible[0];
+  const starred = visible.filter((p) => p.starred);
+  const others = visible.filter((p) => !p.starred);
+
+  const setHidden = async (p, value) => {
+    projects.setData((all) => all.map((x) => (x.id === p.id ? { ...x, hidden: value } : x)));
+    if (!(await updateProject(p.id, { hidden: value }))) return projects.reload();
+    if (value) {
+      if (!showHidden) toast(`"${p.name}" hidden. Long-press New project to see hidden projects.`);
+      if (selected?.id === p.id && !showHidden) go("#/projects");
+    }
+  };
 
   const link = (p) => (
-    <li key={p.id}>
+    <li key={p.id} className="project-item">
       <a href={`#/projects/${p.id}`} className={`project-link ${selected?.id === p.id ? "active" : ""}`}
         aria-current={selected?.id === p.id ? "page" : undefined}>
-        <Icon name={p.starred ? "star" : "folder"} size={18} filled={p.starred} className={p.starred ? "star-icon" : ""} />
+        <Icon name={p.hidden ? "eyeOff" : p.starred ? "star" : "folder"} size={18} filled={p.starred && !p.hidden}
+          className={p.starred && !p.hidden ? "star-icon" : ""} />
         <span className="project-name">{p.name}</span>
         {p.total - p.done > 0 && <span className="count">{p.total - p.done}</span>}
       </a>
+      <button type="button" className="hide-btn" onClick={() => setHidden(p, !p.hidden)}
+        aria-label={p.hidden ? `Show ${p.name}` : `Hide ${p.name}`} title={p.hidden ? "Unhide" : "Hide"}>
+        <Icon name={p.hidden ? "eye" : "eyeOff"} size={15} />
+      </button>
     </li>
   );
 
@@ -190,7 +239,7 @@ export default function ProjectsPage({ param }) {
     <div className="page">
       <div className={`projects ${param ? "has-param" : ""}`}>
         <aside className="card sidebar" aria-label="Projects">
-          <a href="#/projects/new" className={`new-project ${creating ? "active" : ""}`}>
+          <a href="#/projects/new" className={`new-project ${creating ? "active" : ""}`} {...longPress}>
             <Icon name="plus" size={18} /> New project
           </a>
           {projects.loading ? <Skeleton rows={4} /> : (
@@ -207,7 +256,17 @@ export default function ProjectsPage({ param }) {
                   <ul className="project-list">{others.map(link)}</ul>
                 </div>
               )}
-              {list.length === 0 && <p className="muted side-hint">No projects yet.</p>}
+              {visible.length === 0 && <p className="muted side-hint">{hidden.length ? "All projects are hidden." : "No projects yet."}</p>}
+              {showHidden && (
+                <div className="side-group hidden-group">
+                  <h3 className="group-title">
+                    <Icon name="eyeOff" size={13} /> Hidden
+                    <button type="button" className="link-btn" onClick={() => setShowHidden(false)}>Close</button>
+                  </h3>
+                  {hidden.length ? <ul className="project-list">{hidden.map(link)}</ul>
+                    : <p className="muted side-hint">No hidden projects.</p>}
+                </div>
+              )}
             </>
           )}
         </aside>

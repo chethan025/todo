@@ -74,7 +74,7 @@ export default function TaskForm({ initial, projects, requireDate = false, defau
             }}
           >
             <option value="">No project</option>
-            {projects.map((p) => <option key={p.id} value={p.id}>{p.starred ? "★ " : ""}{p.name}</option>)}
+            {projects.filter((p) => !p.hidden || p.id === f.project_id).map((p) => <option key={p.id} value={p.id}>{p.starred ? "★ " : ""}{p.name}</option>)}
             <option value={CREATE_PROJECT}>+ Create project…</option>
           </select>
         </label>
