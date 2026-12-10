@@ -1,0 +1,95 @@
+import { useState } from "react";
+import useLoader from "../hooks/useLoader";
+import { loadTodos, addTodo, setTodoDone, deleteTodo } from "../lib/api";
+import TaskItem from "../ui/TaskItem";
+import Empty from "../ui/Empty";
+import Skeleton from "../ui/Skeleton";
+import Icon from "../ui/Icon";
+
+function Details({ task, onDeleted }) {
+  return (
+    <div className="details">
+      {task.note && <p><Icon name="note" size={16} /> {task.note}</p>}
+      <div className="actions">
+        <button type="button" className="btn btn-danger" onClick={async () => {
+          if (window.confirm(`Delete "${task.title}"?`) && (await deleteTodo(task.id))) onDeleted();
+        }}>
+          <Icon name="trash" size={16} /> Delete
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default function RemindersPage() {
+  const { data, loading, reload, setData } = useLoader(loadTodos, "todos");
+  const [f, setF] = useState({ title: "", note: "" });
+  const [showDone, setShowDone] = useState(false);
+
+  const all = data ?? [];
+  const open = all.filter((t) => !t.completed);
+  const done = all.filter((t) => t.completed);
+
+  const toggle = async (task, d) => {
+    setData((list) => list.map((t) => (t.id === task.id ? { ...t, completed: d } : t)));
+    if (!(await setTodoDone(task.id, d))) reload();
+  };
+
+  const add = async (e) => {
+    e.preventDefault();
+    if (!f.title.trim()) return;
+    if (await addTodo({ title: f.title.trim(), note: f.note.trim() })) {
+      setF({ title: "", note: "" });
+      reload();
+    }
+  };
+
+  const row = (t) => (
+    <TaskItem key={t.id} title={t.title} done={t.completed} meta={t.note} onToggle={(d) => toggle(t, d)}>
+      <Details task={t} onDeleted={reload} />
+    </TaskItem>
+  );
+
+  return (
+    <div className="page">
+      <div className="page-head">
+        <div>
+          <p className="eyebrow">Anytime</p>
+          <h1>Reminders</h1>
+          <p className="muted">Things to do without a fixed date.</p>
+        </div>
+      </div>
+
+      <div className="grid-main">
+        <section className="card">
+          <h2>Open <span className="count">{open.length}</span></h2>
+          {loading ? <Skeleton rows={4} /> : open.length === 0 ? (
+            <Empty icon="bell">Nothing open. Nice.</Empty>
+          ) : (
+            <ul className="list">{open.map(row)}</ul>
+          )}
+
+          {done.length > 0 && (
+            <>
+              <button type="button" className="btn btn-ghost btn-sm toggle-done" onClick={() => setShowDone((s) => !s)}>
+                {showDone ? "Hide" : "Show"} completed ({done.length})
+              </button>
+              {showDone && <ul className="list">{done.map(row)}</ul>}
+            </>
+          )}
+        </section>
+
+        <section className="card side">
+          <h2>New reminder</h2>
+          <form className="form" onSubmit={add}>
+            <label className="field">Title<input value={f.title} onChange={(e) => setF((s) => ({ ...s, title: e.target.value }))} placeholder="e.g. Call the bank" /></label>
+            <label className="field">Note<textarea rows={2} value={f.note} onChange={(e) => setF((s) => ({ ...s, note: e.target.value }))} placeholder="Details (optional)" /></label>
+            <button className="btn btn-primary btn-block" disabled={!f.title.trim()}>
+              <Icon name="plus" size={18} /> Add reminder
+            </button>
+          </form>
+        </section>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,39 @@
+import { useState } from "react";
+import Checkbox from "./Checkbox";
+import Icon from "./Icon";
+
+// One task row: optional tick box, title, meta line, and an optional
+// panel that opens when the row is clicked.
+export default function TaskItem({ title, meta, done, onToggle, children, badge }) {
+  const [open, setOpen] = useState(false);
+  const expandable = Boolean(children);
+
+  return (
+    <li className={`task ${done ? "done" : ""} ${open ? "open" : ""}`}>
+      <div
+        className="task-row"
+        onClick={expandable ? () => setOpen((o) => !o) : undefined}
+        role={expandable ? "button" : undefined}
+        tabIndex={expandable ? 0 : undefined}
+        aria-expanded={expandable ? open : undefined}
+        onKeyDown={expandable ? (e) => {
+          if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+            e.preventDefault();
+            setOpen((o) => !o);
+          }
+        } : undefined}
+      >
+        {onToggle && (
+          <Checkbox checked={done} onChange={onToggle} label={`Mark "${title}" ${done ? "not done" : "done"}`} />
+        )}
+        <div className="task-main">
+          <span className="task-title">{title}</span>
+          {meta && <span className="task-meta">{meta}</span>}
+        </div>
+        {badge}
+        {expandable && <Icon name="right" size={16} className="chevron" />}
+      </div>
+      {open && <div className="task-panel">{children}</div>}
+    </li>
+  );
+}

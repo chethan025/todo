@@ -3,8 +3,11 @@ export function logLoadError(what, error) {
   console.error(`Failed to load ${what}:`, error);
 }
 
-// A failed change is logged and shown, so it doesn't look like it was saved.
+// A failed change is logged and shown as a toast (see ui/Toaster.jsx),
+// so it doesn't look like it was saved.
 export function reportSaveError(what, error) {
   console.error(`Failed to ${what}:`, error);
-  window.alert(`Couldn't ${what}: ${error.message}`);
+  window.dispatchEvent(
+    new CustomEvent("app:toast", { detail: `Couldn't ${what}: ${error.message}` })
+  );
 }

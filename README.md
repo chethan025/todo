@@ -4,39 +4,45 @@ A comprehensive task management application built with React, Vite, and Supabase
 
 ## Features
 
-- **Reminders**: Quick todo items with optional notes
-- **Daily Routines**: Recurring tasks that reset daily with start/end times
-- **Scheduled Tasks**: Tasks assigned to specific dates
-- **Future Scheduled**: Plan ahead with future-dated tasks
-- **History**: View completed tasks from the past
-- **Responsive Design**: Optimized for both desktop and mobile devices
+- **Dashboard**: today's progress at a glance (routines, scheduled tasks, open reminders, the next 7 days), with tick-off and a quick-add for reminders
+- **Daily**: recurring routines with start/end times, notes and a "for tomorrow" note; ticks reset each day
+- **Scheduled**: tasks for one day or a date range; a task shows on every day it covers. Browse day by day and see what's upcoming
+- **Reminders**: undated to-dos, with completed ones tucked away
+- **History**: how each day's routines went, with completion stats
+- **Responsive**: header navigation on desktop, bottom tab bar on phones; dark theme
 
 ## Tech Stack
 
-- **Frontend**: React 19 with Vite
-- **Backend**: Supabase (PostgreSQL database)
-- **Styling**: Custom CSS
-- **Deployment**: Ready for static hosting
+- **Frontend**: React 19 with Vite, no UI or routing libraries (hash-based routing)
+- **Backend**: Supabase (PostgreSQL)
+- **Styling**: one CSS file with design tokens (`src/styles/app.css`)
+
+## Setup
+
+Create `.env.local` with your Supabase project's URL and anon key:
+
+```
+VITE_SUPABASE_URL=https://<project>.supabase.co
+VITE_SUPABASE_ANON_KEY=<anon key>
+```
+
+Then `npm install` and `npm run dev`. Database changes are in `supabase/migrations/`.
 
 ## Project Structure
 
 ```
 src/
-├── components/          # React components
-│   ├── Todos.jsx       # Reminders component
-│   ├── Daily.jsx       # Daily routines
-│   ├── Scheduled.jsx   # Date-specific tasks
-│   ├── FutureScheduled.jsx
-│   └── History.jsx     # Completed tasks history
-├── hooks/
-│   └── useIsMobile.js  # Responsive hook
-├── layouts/
-│   ├── DesktopView.jsx
-│   └── MobileView.jsx
+├── App.jsx              # Picks the page from the URL hash (#/daily, …)
+├── layouts/AppShell.jsx # Header with logo + navigation, phone tab bar
+├── pages/               # Dashboard, Daily, Scheduled, Reminders, History
+├── ui/                  # Shared pieces: TaskItem, Checkbox, Icon, Toaster, …
+├── hooks/               # useLoader (data loading), useRoute (hash routing)
 ├── lib/
-│   └── supabase.js     # Supabase client
-└── styles/
-    └── dashboard.css   # Main styles
+│   ├── api.js           # Every Supabase query
+│   ├── date.js          # Local-time date helpers
+│   ├── errors.js        # Error logging and toasts
+│   └── supabase.js      # Supabase client
+└── styles/app.css       # Theme and layout
 ```
 
 ## Contributing
