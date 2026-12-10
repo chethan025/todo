@@ -58,10 +58,16 @@ export function taskDateText(t) {
 
 // "Completed today", "Completed 9 Dec", or "Completed" when the time
 // wasn't recorded (tasks finished before it was tracked).
-export function completedText(completedAt, today = localDate()) {
-  if (!completedAt) return "Completed";
-  const d = localDate(new Date(completedAt));
-  if (d === today) return "Completed today";
-  if (d === addDays(today, -1)) return "Completed yesterday";
-  return `Completed ${formatDate(d, { weekday: false })}`;
+// "<label> today", "<label> yesterday", "<label> 9 Dec" for a timestamp.
+function dayLabel(label, ts, today) {
+  const d = localDate(new Date(ts));
+  if (d === today) return `${label} today`;
+  if (d === addDays(today, -1)) return `${label} yesterday`;
+  return `${label} ${formatDate(d, { weekday: false })}`;
 }
+
+export function completedText(completedAt, today = localDate()) {
+  return completedAt ? dayLabel("Completed", completedAt, today) : "Completed";
+}
+
+export const updatedText = (ts, today = localDate()) => dayLabel("Updated", ts, today);

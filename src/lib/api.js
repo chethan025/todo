@@ -271,7 +271,7 @@ export const loadHistoryDay = (date) =>
 
 export const noteCount = (t) => t.notes?.[0]?.count ?? 0;
 
-// Dated notes live in task_notes (project todos) and project_notes (projects).
+// Dated notes on project todos (task_notes).
 function notesApi(table, key) {
   return {
     load: (ownerId) =>
@@ -291,4 +291,18 @@ function notesApi(table, key) {
 }
 
 export const taskNotes = notesApi("task_notes", "task_id");
-export const projectNotes = notesApi("project_notes", "project_id");
+// Project notes: a title and optional details, newest change first.
+export const projectNotes = {
+  load: (projectId) =>
+    load("project notes", supabase.from("project_notes").select("*")
+      .eq("project_id", projectId)
+      .order("updated_at", { ascending: false })),
+  add: (projectId, { title, details }) =>
+    save("add the note", supabase.from("project_notes").insert([{ project_id: projectId, title, details }])),
+  update: (id, { title, details }) =>
+    save("save the note", supabase.from("project_notes")
+      .update({ title, details, updated_at: new Date().toISOString() })
+      .eq("id", id)),
+  remove: (id) =>
+    save("delete the note", supabase.from("project_notes").delete().eq("id", id)),
+};

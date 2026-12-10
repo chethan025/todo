@@ -915,6 +915,31 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
 .note-head { display: flex; align-items: center; gap: 8px; }
 .note-head .spacer { flex: 1; }
 .note-when { font-size: 12px; font-weight: 600; color: var(--text-2); }
+.note-form-row .spacer { flex: 1; }
+.project-notes .note-form { padding: 12px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface-2); }
+.pnote { border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface-2); }
+.pnote-head {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "title chevron" "date chevron";
+  gap: 2px 8px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pnote-title { grid-area: title; font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pnote-date { grid-area: date; font-size: 12px; color: var(--muted); }
+.pnote-chevron { grid-area: chevron; color: var(--muted); transition: transform 0.15s; }
+.pnote.open .pnote-chevron { transform: rotate(90deg); }
+.pnote-body { display: grid; gap: 8px; padding: 0 12px 10px; border-top: 1px solid var(--border); padding-top: 10px; }
+.pnote-actions { display: flex; gap: 6px; justify-content: flex-end; }
+.pnote-actions .danger:hover { color: var(--danger); }
 .note-body { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; color: var(--text); }
 .icon-btn.sm { width: 30px; height: 30px; border: 0; background: transparent; }
 .icon-btn.sm:hover { background: var(--surface-3); }

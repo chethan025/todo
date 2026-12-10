@@ -1,9 +1,10 @@
--- Dated notes on a project (shown above "New todo"). Deleted with the project.
+-- Notes on a project (shown above "New todo"): a title, optional details.
+-- Deleted with the project.
 create table if not exists project_notes (
   id uuid primary key default gen_random_uuid(),
   project_id uuid not null references projects(id) on delete cascade,
-  body text not null check (length(btrim(body)) > 0),
-  note_date date not null default current_date,
+  title text not null check (length(btrim(title)) > 0),
+  details text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
