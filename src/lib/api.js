@@ -271,19 +271,24 @@ export const loadHistoryDay = (date) =>
 
 export const noteCount = (t) => t.notes?.[0]?.count ?? 0;
 
-export const loadTaskNotes = (taskId) =>
-  load("notes", supabase.from("task_notes").select("*")
-    .eq("task_id", taskId)
-    .order("note_date", { ascending: false })
-    .order("created_at", { ascending: false }));
+// Dated notes live in task_notes (project todos) and project_notes (projects).
+function notesApi(table, key) {
+  return {
+    load: (ownerId) =>
+      load("notes", supabase.from(table).select("*")
+        .eq(key, ownerId)
+        .order("note_date", { ascending: false })
+        .order("created_at", { ascending: false })),
+    add: (ownerId, { body, note_date }) =>
+      save("add the note", supabase.from(table).insert([{ [key]: ownerId, body, note_date }])),
+    update: (id, { body, note_date }) =>
+      save("save the note", supabase.from(table)
+        .update({ body, note_date, updated_at: new Date().toISOString() })
+        .eq("id", id)),
+    remove: (id) =>
+      save("delete the note", supabase.from(table).delete().eq("id", id)),
+  };
+}
 
-export const addTaskNote = ({ task_id, body, note_date }) =>
-  save("add the note", supabase.from("task_notes").insert([{ task_id, body, note_date }]));
-
-export const updateTaskNote = (id, { body, note_date }) =>
-  save("save the note", supabase.from("task_notes")
-    .update({ body, note_date, updated_at: new Date().toISOString() })
-    .eq("id", id));
-
-export const deleteTaskNote = (id) =>
-  save("delete the note", supabase.from("task_notes").delete().eq("id", id));
+export const taskNotes = notesApi("task_notes", "task_id");
+export const projectNotes = notesApi("project_notes", "project_id");

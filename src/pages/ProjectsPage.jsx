@@ -3,9 +3,10 @@ import useLoader from "../hooks/useLoader";
 import {
   loadProjects, addProject, updateProject, deleteProject,
   loadProjectTasks, addScheduled, updateTask, setScheduledDone, deleteScheduled,
-  withDone, noteCount,
+  withDone, noteCount, projectNotes,
 } from "../lib/api";
 import TaskPanel from "../ui/TaskPanel";
+import TaskNotes from "../ui/TaskNotes";
 import TaskItem from "../ui/TaskItem";
 import TaskForm from "../ui/TaskForm";
 import { DueBadge } from "../ui/TaskBits";
@@ -153,14 +154,19 @@ function ProjectView({ project, onChanged }) {
           )}
         </section>
 
-        <section className="card side">
-          <h2>New todo</h2>
-          <TaskForm submitLabel="Add todo" onSubmit={async (v) => {
-            const ok = await addScheduled({ ...v, project_id: project.id });
-            if (ok) refresh();
-            return ok;
-          }} />
-        </section>
+        <div className="side stack project-side">
+          <TaskNotes api={projectNotes} ownerId={project.id} hideIfUnavailable className="card project-notes">
+            <h2>Notes</h2>
+          </TaskNotes>
+          <section className="card">
+            <h2>New todo</h2>
+            <TaskForm submitLabel="Add todo" onSubmit={async (v) => {
+              const ok = await addScheduled({ ...v, project_id: project.id });
+              if (ok) refresh();
+              return ok;
+            }} />
+          </section>
+        </div>
       </div>
     </div>
   );

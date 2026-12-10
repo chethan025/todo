@@ -1,6 +1,6 @@
 import { useState } from "react";
 import useLoader from "../hooks/useLoader";
-import { loadTaskNotes, addTaskNote, updateTaskNote, deleteTaskNote } from "../lib/api";
+import { taskNotes } from "../lib/api";
 import { formatDate, localDate, relativeDay } from "../lib/date";
 import DateRangePicker from "./DateRangePicker";
 import Icon from "./Icon";
@@ -33,17 +33,22 @@ function NoteForm({ initial, submitLabel, onSubmit, onCancel }) {
   );
 }
 
-// The dated notes of one task: add as many as you like, edit or delete each.
-export default function TaskNotes({ taskId, onChanged }) {
-  const { data, loading, reload } = useLoader(() => loadTaskNotes(taskId), taskId);
+// Dated notes: add as many as you like, edit or delete each.
+// `api` picks the table (taskNotes or projectNotes from lib/api); `ownerId`
+// is the task or project. `hideIfUnavailable` renders nothing if loading fails.
+export default function TaskNotes({ taskId, ownerId = taskId, api = taskNotes, onChanged, hideIfUnavailable = false, className = "", children }) {
+  const { data, loading, reload } = useLoader(() => api.load(ownerId), ownerId);
   const [editing, setEditing] = useState(null);
   const notes = data ?? [];
   const changed = () => { reload(); onChanged?.(); };
 
+  if (hideIfUnavailable && !loading && data === null) return null;
+
   return (
-    <div className="notes">
+    <div className={`notes ${className}`}>
+      {children}
       <NoteForm submitLabel="Add note" onSubmit={async (v) => {
-        const ok = await addTaskNote({ task_id: taskId, ...v });
+        const ok = await api.add(ownerId, v);
         if (ok) changed();
         return ok;
       }} />
@@ -57,7 +62,7 @@ export default function TaskNotes({ taskId, onChanged }) {
               {editing === n.id ? (
                 <NoteForm initial={n} submitLabel="Save" onCancel={() => setEditing(null)}
                   onSubmit={async (v) => {
-                    const ok = await updateTaskNote(n.id, v);
+                    const ok = await api.update(n.id, v);
                     if (ok) { setEditing(null); reload(); }
                     return ok;
                   }} />
@@ -71,7 +76,7 @@ export default function TaskNotes({ taskId, onChanged }) {
                       <Icon name="edit" size={15} />
                     </button>
                     <button type="button" className="icon-btn sm danger" aria-label="Delete note" onClick={async () => {
-                      if (window.confirm("Delete this note?") && (await deleteTaskNote(n.id))) changed();
+                      if (window.confirm("Delete this note?") && (await api.remove(n.id))) changed();
                     }}>
                       <Icon name="trash" size={15} />
                     </button>

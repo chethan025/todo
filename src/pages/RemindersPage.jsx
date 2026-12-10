@@ -66,7 +66,7 @@ export default function RemindersPage() {
         </div>
       </div>
 
-      <div className="grid-main">
+      <div className="grid-main reminders">
         <section className="card">
           <h2>Open <span className="count">{open.length}</span></h2>
           {loading ? <Skeleton rows={4} /> : open.length === 0 ? (
