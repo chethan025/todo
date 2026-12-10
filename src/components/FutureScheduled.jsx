@@ -3,6 +3,23 @@ import { supabase } from "../lib/supabase";
 import { localDate } from "../lib/date";
 import { logLoadError } from "../lib/errors";
 
+// Returns the distinct dates after today that have tasks, or null if
+// loading failed.
+async function loadFutureDates(today) {
+  const { data, error } = await supabase
+    .from("scheduled_tasks")
+    .select("date");
+
+  if (error) {
+    logLoadError("future dates", error);
+    return null;
+  }
+
+  return [
+    ...new Set(data.map(d => d.date).filter(d => d > today))
+  ].sort();
+}
+
 function FutureScheduled() {
   const [dates, setDates] = useState([]);
   const [tasks, setTasks] = useState([]);
@@ -11,23 +28,13 @@ function FutureScheduled() {
 
   const today = localDate();
 
-  const fetchDates = async () => {
-    const { data, error } = await supabase
-      .from("scheduled_tasks")
-      .select("date");
-
-    if (error) return logLoadError("future dates", error);
-
-    const future = [
-      ...new Set(data.map(d => d.date).filter(d => d > today))
-    ].sort();
-
-    setDates(future);
-  };
-
   useEffect(() => {
-    fetchDates();
-  }, []);
+    let cancelled = false;
+    loadFutureDates(today).then((future) => {
+      if (!cancelled && future) setDates(future);
+    });
+    return () => { cancelled = true; };
+  }, [today]);
 
   const fetchTasks = async (date) => {
     setSelectedDate(date);

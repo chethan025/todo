@@ -3,6 +3,20 @@ import { supabase } from "../lib/supabase";
 import { localDate } from "../lib/date";
 import { logLoadError, reportSaveError } from "../lib/errors";
 
+// Returns the tasks for one date, or null if loading failed.
+async function loadScheduled(date) {
+  const { data, error } = await supabase
+    .from("scheduled_tasks")
+    .select("*")
+    .eq("date", date);
+
+  if (error) {
+    logLoadError("scheduled tasks", error);
+    return null;
+  }
+  return data;
+}
+
 function Scheduled() {
   const [tasks, setTasks] = useState([]);
   const [text, setText] = useState("");
@@ -12,19 +26,19 @@ function Scheduled() {
 
   const [selectedDate, setSelectedDate] = useState(localDate);
 
-  const fetchTasks = async () => {
-    const { data, error } = await supabase
-      .from("scheduled_tasks")
-      .select("*")
-      .eq("date", selectedDate);
-
-    if (error) return logLoadError("scheduled tasks", error);
-    setTasks(data);
-  };
-
   useEffect(() => {
-    fetchTasks();
+    // Ignore a slow response for a date that is no longer selected.
+    let cancelled = false;
+    loadScheduled(selectedDate).then((data) => {
+      if (!cancelled && data) setTasks(data);
+    });
+    return () => { cancelled = true; };
   }, [selectedDate]);
+
+  const refresh = async () => {
+    const data = await loadScheduled(selectedDate);
+    if (data) setTasks(data);
+  };
 
   const addTask = async () => {
     if (!text || !date) return;
@@ -37,7 +51,7 @@ function Scheduled() {
     setText("");
     setDate("");
     setNote("");
-    fetchTasks();
+    refresh();
   };
 
   const toggleTask = async (task) => {
@@ -47,13 +61,13 @@ function Scheduled() {
       .eq("id", task.id);
     if (error) return reportSaveError("update the task", error);
 
-    fetchTasks();
+    refresh();
   };
 
   const deleteTask = async (id) => {
     const { error } = await supabase.from("scheduled_tasks").delete().eq("id", id);
     if (error) return reportSaveError("delete the task", error);
-    fetchTasks();
+    refresh();
   };
 
   return (

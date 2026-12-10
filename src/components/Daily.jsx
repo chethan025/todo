@@ -3,6 +3,36 @@ import { supabase } from "../lib/supabase";
 import { localDate } from "../lib/date";
 import { logLoadError, reportSaveError } from "../lib/errors";
 
+// Returns the routines with "completed" reset for any not ticked off today,
+// or null if loading failed.
+async function loadDailyTasks(today) {
+  const { data, error } = await supabase
+    .from("daily_routines")
+    .select("*")
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    logLoadError("daily tasks", error);
+    return null;
+  }
+
+  return data.map((task) =>
+    task.last_completed_date !== today ? { ...task, completed: false } : task
+  );
+}
+
+// The editable fields of each task, keyed by id.
+function editDataFor(tasks) {
+  const edit = {};
+  tasks.forEach((t) => {
+    edit[t.id] = {
+      note: t.note || "",
+      next_day_reminder: t.next_day_reminder || "",
+    };
+  });
+  return edit;
+}
+
 function Daily() {
   const [tasks, setTasks] = useState([]);
   const [openId, setOpenId] = useState(null);
@@ -14,36 +44,22 @@ function Daily() {
 
   const today = localDate();
 
-  const fetchTasks = async () => {
-  const { data, error } = await supabase
-    .from("daily_routines")
-    .select("*")
-    .order("created_at", { ascending: true });
-
-  if (error) return logLoadError("daily tasks", error);
-
-  const updated = data.map((task) => {
-    if (task.last_completed_date !== today) {
-      return { ...task, completed: false };
-    }
-    return task;
-  });
-
-  setTasks(updated);
-
-  const edit = {};
-  updated.forEach((t) => {
-    edit[t.id] = {
-      note: t.note || "",
-      next_day_reminder: t.next_day_reminder || "",
-    };
-  });
-  setEditData(edit);
-};
-
   useEffect(() => {
-    fetchTasks();
-  }, []);
+    let cancelled = false;
+    loadDailyTasks(today).then((updated) => {
+      if (cancelled || !updated) return;
+      setTasks(updated);
+      setEditData(editDataFor(updated));
+    });
+    return () => { cancelled = true; };
+  }, [today]);
+
+  const refresh = async () => {
+    const updated = await loadDailyTasks(today);
+    if (!updated) return;
+    setTasks(updated);
+    setEditData(editDataFor(updated));
+  };
 
   const addTask = async () => {
     if (!text.trim()) return;
@@ -56,7 +72,7 @@ function Daily() {
     setText("");
     setStartTime("");
     setEndTime("");
-    fetchTasks();
+    refresh();
   };
 
   const toggleTask = async (task) => {
@@ -65,7 +81,7 @@ function Daily() {
       .eq("id", task.id);
     if (error) return reportSaveError("update the task", error);
 
-    fetchTasks();
+    refresh();
   };
 
   const saveTask = async (id) => {
@@ -74,13 +90,13 @@ function Daily() {
       .eq("id", id);
     if (error) return reportSaveError("save the task", error);
 
-    fetchTasks();
+    refresh();
   };
 
   const deleteTask = async (id) => {
     const { error } = await supabase.from("daily_routines").delete().eq("id", id);
     if (error) return reportSaveError("delete the task", error);
-    fetchTasks();
+    refresh();
   };
 
   return (

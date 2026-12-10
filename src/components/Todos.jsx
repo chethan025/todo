@@ -2,21 +2,34 @@ import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { logLoadError, reportSaveError } from "../lib/errors";
 
+// Returns the reminders, or null if loading failed.
+async function loadTodos() {
+  const { data, error } = await supabase.from("todos").select("*");
+  if (error) {
+    logLoadError("reminders", error);
+    return null;
+  }
+  return data;
+}
+
 function Todos() {
   const [tasks, setTasks] = useState([]);
   const [text, setText] = useState("");
   const [note, setNote] = useState("");
   const [openId, setOpenId] = useState(null);
 
-  const fetchTasks = async () => {
-    const { data, error } = await supabase.from("todos").select("*");
-    if (error) return logLoadError("reminders", error);
-    setTasks(data);
-  };
-
   useEffect(() => {
-    fetchTasks();
+    let cancelled = false;
+    loadTodos().then((data) => {
+      if (!cancelled && data) setTasks(data);
+    });
+    return () => { cancelled = true; };
   }, []);
+
+  const refresh = async () => {
+    const data = await loadTodos();
+    if (data) setTasks(data);
+  };
 
   const addTask = async () => {
     if (!text) return;
@@ -26,7 +39,7 @@ function Todos() {
 
     setText("");
     setNote("");
-    fetchTasks();
+    refresh();
   };
 
   const toggleTask = async (task) => {
@@ -36,13 +49,13 @@ function Todos() {
       .eq("id", task.id);
     if (error) return reportSaveError("update the reminder", error);
 
-    fetchTasks();
+    refresh();
   };
 
   const deleteTask = async (id) => {
     const { error } = await supabase.from("todos").delete().eq("id", id);
     if (error) return reportSaveError("delete the reminder", error);
-    fetchTasks();
+    refresh();
   };
 
   return (

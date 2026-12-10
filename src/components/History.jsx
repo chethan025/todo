@@ -2,28 +2,34 @@ import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { logLoadError } from "../lib/errors";
 
+// Returns the distinct history dates, newest first, or null if loading failed.
+async function loadHistoryDates() {
+  const { data, error } = await supabase
+    .from("daily_routine_history")
+    .select("log_date");
+
+  if (error) {
+    logLoadError("history dates", error);
+    return null;
+  }
+
+  return [
+    ...new Set(data.map((d) => d.log_date)),
+  ].sort((a, b) => new Date(b) - new Date(a));
+}
+
 function History() {
   const [dates, setDates] = useState([]);
   const [selectedDate, setSelectedDate] = useState(null);
   const [tasks, setTasks] = useState([]);
   const [openId, setOpenId] = useState(null);
 
-  const fetchDates = async () => {
-    const { data, error } = await supabase
-      .from("daily_routine_history")
-      .select("log_date");
-
-    if (error) return logLoadError("history dates", error);
-
-    const uniqueDates = [
-      ...new Set(data.map((d) => d.log_date)),
-    ].sort((a, b) => new Date(b) - new Date(a));
-
-    setDates(uniqueDates);
-  };
-
   useEffect(() => {
-    fetchDates();
+    let cancelled = false;
+    loadHistoryDates().then((uniqueDates) => {
+      if (!cancelled && uniqueDates) setDates(uniqueDates);
+    });
+    return () => { cancelled = true; };
   }, []);
 
   const fetchTasks = async (date) => {
