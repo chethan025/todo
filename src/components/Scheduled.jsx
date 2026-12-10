@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
+import { localDate } from "../lib/date";
+import { logLoadError, reportSaveError } from "../lib/errors";
 
 function Scheduled() {
   const [tasks, setTasks] = useState([]);
@@ -8,16 +10,15 @@ function Scheduled() {
   const [note, setNote] = useState("");
   const [openId, setOpenId] = useState(null);
 
-  const [selectedDate, setSelectedDate] = useState(
-    new Date().toISOString().split("T")[0]
-  );
+  const [selectedDate, setSelectedDate] = useState(localDate);
 
   const fetchTasks = async () => {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("scheduled_tasks")
       .select("*")
       .eq("date", selectedDate);
 
+    if (error) return logLoadError("scheduled tasks", error);
     setTasks(data);
   };
 
@@ -28,9 +29,10 @@ function Scheduled() {
   const addTask = async () => {
     if (!text || !date) return;
 
-    await supabase.from("scheduled_tasks").insert([
+    const { error } = await supabase.from("scheduled_tasks").insert([
       { title: text, date, note }
     ]);
+    if (error) return reportSaveError("add the task", error);
 
     setText("");
     setDate("");
@@ -39,16 +41,18 @@ function Scheduled() {
   };
 
   const toggleTask = async (task) => {
-    await supabase
+    const { error } = await supabase
       .from("scheduled_tasks")
       .update({ completed: !task.completed })
       .eq("id", task.id);
+    if (error) return reportSaveError("update the task", error);
 
     fetchTasks();
   };
 
   const deleteTask = async (id) => {
-    await supabase.from("scheduled_tasks").delete().eq("id", id);
+    const { error } = await supabase.from("scheduled_tasks").delete().eq("id", id);
+    if (error) return reportSaveError("delete the task", error);
     fetchTasks();
   };
 
@@ -71,7 +75,7 @@ function Scheduled() {
               setOpenId(openId === task.id ? null : task.id)
             }
           >
-            <span onClick={()=>toggleTask(task)}>
+            <span onClick={(e) => { e.stopPropagation(); toggleTask(task); }}>
               {task.completed ? "✔" : "☐"} {task.title}
             </span>
           </div>

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
+import { localDate } from "../lib/date";
+import { logLoadError, reportSaveError } from "../lib/errors";
 
 function Daily() {
   const [tasks, setTasks] = useState([]);
@@ -10,13 +12,15 @@ function Daily() {
   const [endTime, setEndTime] = useState("");
   const [editData, setEditData] = useState({});
 
-  const today = new Date().toISOString().split("T")[0];
+  const today = localDate();
 
   const fetchTasks = async () => {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("daily_routines")
     .select("*")
-    .order("created_at", { ascending: true }); // 👈 THIS FIXES IT
+    .order("created_at", { ascending: true });
+
+  if (error) return logLoadError("daily tasks", error);
 
   const updated = data.map((task) => {
     if (task.last_completed_date !== today) {
@@ -44,9 +48,10 @@ function Daily() {
   const addTask = async () => {
     if (!text.trim()) return;
 
-    await supabase.from("daily_routines").insert([
+    const { error } = await supabase.from("daily_routines").insert([
       { title: text, "start-time": startTime, "end-time": endTime }
     ]);
+    if (error) return reportSaveError("add the task", error);
 
     setText("");
     setStartTime("");
@@ -55,23 +60,26 @@ function Daily() {
   };
 
   const toggleTask = async (task) => {
-    await supabase.from("daily_routines")
+    const { error } = await supabase.from("daily_routines")
       .update({ completed: !task.completed, last_completed_date: today })
       .eq("id", task.id);
+    if (error) return reportSaveError("update the task", error);
 
     fetchTasks();
   };
 
   const saveTask = async (id) => {
-    await supabase.from("daily_routines")
+    const { error } = await supabase.from("daily_routines")
       .update(editData[id])
       .eq("id", id);
+    if (error) return reportSaveError("save the task", error);
 
     fetchTasks();
   };
 
   const deleteTask = async (id) => {
-    await supabase.from("daily_routines").delete().eq("id", id);
+    const { error } = await supabase.from("daily_routines").delete().eq("id", id);
+    if (error) return reportSaveError("delete the task", error);
     fetchTasks();
   };
 
@@ -90,7 +98,7 @@ function Daily() {
         <div key={task.id} className="task">
 
           <div className="task-header" onClick={() => setOpenId(openId === task.id ? null : task.id)}>
-            <span onClick={() => toggleTask(task)}>
+            <span onClick={(e) => { e.stopPropagation(); toggleTask(task); }}>
               {task.completed ? "✔" : "☐"} {task.title}
             </span>
 

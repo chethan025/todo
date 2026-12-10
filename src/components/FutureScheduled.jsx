@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
+import { localDate } from "../lib/date";
+import { logLoadError } from "../lib/errors";
 
 function FutureScheduled() {
   const [dates, setDates] = useState([]);
@@ -7,12 +9,14 @@ function FutureScheduled() {
   const [selectedDate, setSelectedDate] = useState(null);
   const [openId, setOpenId] = useState(null);
 
-  const today = new Date().toISOString().split("T")[0];
+  const today = localDate();
 
   const fetchDates = async () => {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("scheduled_tasks")
       .select("date");
+
+    if (error) return logLoadError("future dates", error);
 
     const future = [
       ...new Set(data.map(d => d.date).filter(d => d > today))
@@ -28,11 +32,15 @@ function FutureScheduled() {
   const fetchTasks = async (date) => {
     setSelectedDate(date);
 
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("scheduled_tasks")
       .select("*")
       .eq("date", date);
 
+    if (error) {
+      setTasks([]);
+      return logLoadError("tasks", error);
+    }
     setTasks(data);
   };
 

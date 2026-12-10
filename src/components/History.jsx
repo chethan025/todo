@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
+import { logLoadError } from "../lib/errors";
 
 function History() {
   const [dates, setDates] = useState([]);
@@ -8,9 +9,11 @@ function History() {
   const [openId, setOpenId] = useState(null);
 
   const fetchDates = async () => {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("daily_routine_history")
       .select("log_date");
+
+    if (error) return logLoadError("history dates", error);
 
     const uniqueDates = [
       ...new Set(data.map((d) => d.log_date)),
@@ -26,12 +29,16 @@ function History() {
   const fetchTasks = async (date) => {
     setSelectedDate(date);
 
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("daily_routine_history")
       .select("*")
       .eq("log_date", date)
       .order("start_time");
 
+    if (error) {
+      setTasks([]);
+      return logLoadError("history", error);
+    }
     setTasks(data);
   };
 
