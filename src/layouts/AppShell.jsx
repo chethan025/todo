@@ -46,6 +46,7 @@ export default function AppShell({ route, children }) {
             href={`#/${n.route}`}
             className={`tab ${route === n.route ? "active" : ""}`}
             aria-current={route === n.route ? "page" : undefined}
+            aria-label={n.label}
           >
             <Icon name={n.icon} size={22} />
             <span>{n.label}</span>

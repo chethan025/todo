@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Icon from "./Icon";
+import PickerInput from "./PickerInput";
 
 const EMPTY = { title: "", note: "", date: "", end_date: "", due_date: "", project_id: "" };
 const CREATE_PROJECT = "__create__";
@@ -78,17 +79,17 @@ export default function TaskForm({ initial, projects, requireDate = false, defau
       <div className="row-2">
         <label className="field">
           <span>{requireDate ? "From" : "Todo date"} {!requireDate && <span className="optional">optional</span>}</span>
-          <input type="date" value={f.date} onChange={(e) => {
+          <PickerInput type="date" value={f.date} onChange={(e) => {
             const date = e.target.value;
             setF((s) => ({ ...s, date, end_date: s.end_date && s.end_date < date ? "" : s.end_date }));
           }} />
         </label>
         <label className="field"><span>To <span className="optional">optional</span></span>
-          <input type="date" value={f.end_date} min={f.date || undefined} disabled={!f.date} onChange={set("end_date")} />
+          <PickerInput type="date" value={f.end_date} min={f.date || undefined} disabled={!f.date} onChange={set("end_date")} />
         </label>
       </div>
       <label className="field"><span>Due date <span className="optional">optional</span></span>
-        <input type="date" value={f.due_date} onChange={set("due_date")} />
+        <PickerInput type="date" value={f.due_date} onChange={set("due_date")} />
       </label>
 
       <div className="actions">

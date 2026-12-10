@@ -7,6 +7,7 @@ import Progress from "../ui/Progress";
 import Empty from "../ui/Empty";
 import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
+import PickerInput from "../ui/PickerInput";
 
 function RoutineEditor({ task, onSaved, onDeleted }) {
   const [f, setF] = useState({
@@ -28,8 +29,8 @@ function RoutineEditor({ task, onSaved, onDeleted }) {
     >
       <label className="field">Title<input value={f.title} onChange={set("title")} /></label>
       <div className="row-2">
-        <label className="field">Start<input type="time" value={f.start} onChange={set("start")} /></label>
-        <label className="field">End<input type="time" value={f.end} onChange={set("end")} /></label>
+        <label className="field">Start<PickerInput type="time" value={f.start} onChange={set("start")} /></label>
+        <label className="field">End<PickerInput type="time" value={f.end} onChange={set("end")} /></label>
       </div>
       <label className="field">Note<textarea rows={2} value={f.note} onChange={set("note")} placeholder="How did it go?" /></label>
       <label className="field">For tomorrow<textarea rows={2} value={f.next_day_reminder} onChange={set("next_day_reminder")} placeholder="Something to remember next time" /></label>
@@ -112,8 +113,8 @@ export default function DailyPage() {
           <form className="form" onSubmit={add}>
             <label className="field">Title<input value={f.title} onChange={set("title")} placeholder="e.g. Morning walk" /></label>
             <div className="row-2">
-              <label className="field">Start<input type="time" value={f.start} onChange={set("start")} /></label>
-              <label className="field">End<input type="time" value={f.end} onChange={set("end")} /></label>
+              <label className="field">Start<PickerInput type="time" value={f.start} onChange={set("start")} /></label>
+              <label className="field">End<PickerInput type="time" value={f.end} onChange={set("end")} /></label>
             </div>
             <button className="btn btn-primary btn-block" disabled={!f.title.trim() || saving}>
               <Icon name="plus" size={18} /> Add routine

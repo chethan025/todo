@@ -663,3 +663,51 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
   .project-title h1 { font-size: 22px; }
   .project-cards { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ===== Date & time pickers (incl. iPhone Safari) ===== */
+.picker { position: relative; display: block; min-width: 0; }
+.picker input {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 46px;
+  min-height: 46px;
+  line-height: 22px;
+  text-align: left;
+}
+/* Safari: keep the value left-aligned and the box from collapsing or growing */
+.picker input::-webkit-date-and-time-value { text-align: left; margin: 0; min-height: 22px; }
+.picker input::-webkit-datetime-edit { padding: 0; }
+/* Empty: hide the browser's own "mm/dd/yyyy" and show our hint instead */
+.picker.is-empty input:not(:focus)::-webkit-datetime-edit { color: transparent; }
+.picker-hint {
+  position: absolute;
+  left: 13px;
+  right: 36px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 15px;
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.picker.is-empty:focus-within .picker-hint { display: none; }
+.picker.is-disabled .picker-hint { opacity: 0.45; }
+
+@media (max-width: 380px) {
+  /* Very narrow phones: stack From / To */
+  .row-2 { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 360px) {
+  /* Narrowest phones: icons only in the tab bar (the active tab is the white pill) */
+  .tab span { display: none; }
+  .tabbar { height: 60px; }
+  :root { --tabbar-h: 60px; }
+  .header-date { font-size: 12px; }
+}
