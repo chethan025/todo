@@ -114,6 +114,25 @@ export const addScheduled = (task) =>
 export const updateTask = (id, task) =>
   save("save the task", supabase.from("scheduled_tasks").update(taskRow(task)).eq("id", id));
 
+// Saves a dragged order: row i gets sort_order i (only rows that changed).
+export async function setSortOrders(table, orderedIds, rows) {
+  const current = new Map(rows.map((r) => [r.id, r.sort_order]));
+  const changed = orderedIds.filter((id, i) => current.get(id) !== i);
+  const results = await Promise.all(changed.map((id) =>
+    save("save the order", supabase.from(table).update({ sort_order: orderedIds.indexOf(id) }).eq("id", id))));
+  return results.every(Boolean);
+}
+
+// Manual order: sort_order (dragged), then `fallback` for rows never dragged.
+export const bySortOrder = (fallback, nullsFirst = false) => (a, b) => {
+  const x = a.sort_order ?? null;
+  const y = b.sort_order ?? null;
+  if (x === null && y === null) return fallback(a, b);
+  if (x === null) return nullsFirst ? -1 : 1;
+  if (y === null) return nullsFirst ? 1 : -1;
+  return x - y || fallback(a, b);
+};
+
 // Just the description (e.g. after ticking a "- [ ]" box in it).
 export const setTaskNote = (id, note) =>
   save("save the task", supabase.from("scheduled_tasks").update({ note }).eq("id", id));
@@ -312,6 +331,10 @@ export const projectNotes = {
       .eq("id", id)),
   remove: (id) =>
     save("delete the note", supabase.from("project_notes").delete().eq("id", id)),
+  // Pinning doesn't count as an update (updated_at is left alone).
+  pin: (id, pinned, sortOrder) =>
+    save(pinned ? "pin the note" : "unpin the note", supabase.from("project_notes")
+      .update({ pinned, sort_order: sortOrder }).eq("id", id)),
 };
 
 /* ---------- Search ---------- */

@@ -6,7 +6,8 @@ import Markdown from "./Markdown";
 // One task row: optional tick box, title, meta line, and an optional
 // panel that opens when the row is clicked.
 // focused: open it and scroll to it (e.g. when coming from search).
-export default function TaskItem({ title, meta, tag, done, completed, onToggle, children, badge, focused = false }) {
+// handle: an optional drag handle, shown first.
+export default function TaskItem({ title, meta, tag, done, completed, onToggle, children, badge, focused = false, handle }) {
   const [open, setOpen] = useState(focused && Boolean(children));
   const ref = useRef(null);
   useEffect(() => {
@@ -29,6 +30,7 @@ export default function TaskItem({ title, meta, tag, done, completed, onToggle, 
           }
         } : undefined}
       >
+        {handle}
         {onToggle && (
           <Checkbox checked={done} onChange={onToggle} label={`Mark "${title}" ${done ? "not done" : "done"}`} />
         )}

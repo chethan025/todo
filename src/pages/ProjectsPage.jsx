@@ -3,7 +3,7 @@ import useLoader from "../hooks/useLoader";
 import {
   loadProjects, addProject, updateProject, deleteProject,
   loadProjectTasks, addScheduled, updateTask, setScheduledDone, deleteScheduled,
-  withDone, noteCount,
+  withDone, noteCount, setSortOrders, bySortOrder,
 } from "../lib/api";
 import TaskPanel from "../ui/TaskPanel";
 import ProjectNotes from "../ui/ProjectNotes";
@@ -15,6 +15,8 @@ import Progress from "../ui/Progress";
 import Empty from "../ui/Empty";
 import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
+import useSortable from "../hooks/useSortable";
+import DragHandle from "../ui/DragHandle";
 import Markdown from "../ui/Markdown";
 
 const go = (hash) => { window.location.hash = hash; };
@@ -69,9 +71,18 @@ function ProjectView({ project, onChanged, focus }) {
   const [showDone, setShowDone] = useState(null); // null: closed, unless opening a completed item
 
   const all = tasks.data ?? [];
-  // Soonest due first (overdue, today, tomorrow…), then todos with no due date.
-  const open = all.filter((t) => !t.completed).sort((a, b) =>
-    (a.due_date ?? "9999-12-31").localeCompare(b.due_date ?? "9999-12-31") || a.created_at.localeCompare(b.created_at));
+  const openAll = all.filter((t) => !t.completed);
+  // Todos with a due date stay fixed at the top, soonest first (overdue,
+  // today, tomorrow…). The rest are in the order you drag them into.
+  const dueOpen = openAll.filter((t) => t.due_date)
+    .sort((a, b) => a.due_date.localeCompare(b.due_date) || a.created_at.localeCompare(b.created_at));
+  const freeOpen = openAll.filter((t) => !t.due_date)
+    .sort(bySortOrder((a, b) => a.created_at.localeCompare(b.created_at)));
+  const open = [...dueOpen, ...freeOpen];
+  const { listRef: freeListRef, start: dragStart, keyDown: dragKey } = useSortable(freeOpen.map((t) => t.id), async (ids) => {
+    tasks.setData((list) => list.map((t) => (ids.includes(t.id) ? { ...t, sort_order: ids.indexOf(t.id) } : t)));
+    if (!(await setSortOrders("scheduled_tasks", ids, freeOpen))) tasks.reload();
+  });
   const done = all.filter((t) => t.completed);
   // A completed todo opened from search shows the completed list.
   const showDoneNow = showDone ?? done.some((t) => t.id === focus);
@@ -83,8 +94,9 @@ function ProjectView({ project, onChanged, focus }) {
     else tasks.reload();
   };
 
-  const row = (t) => (
+  const row = (t, draggable = false) => (
     <TaskItem key={t.id} title={t.title} done={t.completed}
+      handle={draggable && <DragHandle start={dragStart} keyDown={dragKey} id={t.id} label={t.title} />}
       completed={completedText(t.completed_at)}
       meta={[dateText(t), noteCount(t) && `${noteCount(t)} note${noteCount(t) === 1 ? "" : "s"}`, t.note].filter(Boolean).join(" · ") || null}
       badge={!t.completed && <DueBadge task={t} />}
@@ -151,14 +163,21 @@ function ProjectView({ project, onChanged, focus }) {
           {tasks.loading ? <Skeleton rows={3} /> : open.length === 0 ? (
             <Empty icon="folder">{all.length ? "All done here." : "No todos yet. Add the first one."}</Empty>
           ) : (
-            <ul className="list">{open.map(row)}</ul>
+            <>
+              {dueOpen.length > 0 && <ul className="list">{dueOpen.map((t) => row(t))}</ul>}
+              {freeOpen.length > 0 && (
+                <ul className={`list sortable ${dueOpen.length ? "after-due" : ""}`} ref={freeListRef}>
+                  {freeOpen.map((t) => row(t, freeOpen.length > 1))}
+                </ul>
+              )}
+            </>
           )}
           {done.length > 0 && (
             <>
               <button type="button" className="btn btn-ghost btn-sm toggle-done" onClick={() => setShowDone(!showDoneNow)}>
                 {showDoneNow ? "Hide" : "Show"} completed ({done.length})
               </button>
-              {showDoneNow && <ul className="list">{done.map(row)}</ul>}
+              {showDoneNow && <ul className="list">{done.map((t) => row(t))}</ul>}
             </>
           )}
         </section>

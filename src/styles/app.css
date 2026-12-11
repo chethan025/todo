@@ -1033,6 +1033,57 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
 .note-form-row .spacer { flex: 1; }
 .project-notes .note-form { padding: 12px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface-2); }
 .pnote { border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface-2); }
+.pnote.pinned { border-color: rgba(255, 209, 102, 0.35); }
+.pinned-notes + .note-list { border-top: 1px dashed var(--border-strong); padding-top: 8px; }
+.pnote-row { display: flex; align-items: center; }
+.pnote-row .pnote-head { flex: 1; min-width: 0; }
+.pnote-row .drag-handle { margin-left: 4px; }
+.pin-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-right: 6px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--muted);
+  opacity: 0.4;
+  cursor: pointer;
+}
+.pin-btn:hover, .pin-btn:focus-visible { opacity: 1; color: var(--text); background: var(--surface-3); }
+.pin-btn.on { opacity: 1; color: #ffd166; }
+
+/* ===== Drag to reorder (hooks/useSortable) ===== */
+.drag-handle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 32px;
+  margin-left: -6px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--muted);
+  opacity: 0.5;
+  cursor: grab;
+  touch-action: none; /* lets a finger drag instead of scrolling the page */
+  -webkit-user-select: none;
+  user-select: none;
+}
+.drag-handle:hover, .drag-handle:focus-visible { opacity: 1; color: var(--text); background: var(--surface-3); }
+.sorting { cursor: grabbing; -webkit-user-select: none; user-select: none; }
+.sorting > * { transition: transform 0.15s ease; }
+.sorting > .dragging {
+  position: relative;
+  z-index: 5;
+  transition: none;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  border-color: var(--border-strong);
+}
+.list.after-due { margin-top: 8px; }
 .pnote-head {
   width: 100%;
   display: grid;
