@@ -943,6 +943,7 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
 .md th, .md td { border: 1px solid var(--border-strong); padding: 4px 8px; text-align: left; }
 .md hr { border: 0; border-top: 1px solid var(--border); margin: 10px 0; }
 .md-inline code { padding: 0 4px; }
+.md a.file-link { text-decoration-style: dashed; cursor: copy; }
 
 .notes { display: grid; gap: 12px; }
 .note-form { display: grid; gap: 8px; }

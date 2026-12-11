@@ -1,5 +1,5 @@
 import { Children, cloneElement, isValidElement, useState } from "react";
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkBreaks from "remark-breaks";
 import { toggleTaskAt } from "../lib/markdown";
@@ -18,9 +18,44 @@ const withoutNode = (props) => {
 
 const stop = (e) => e.stopPropagation();
 
+// Keep file:// links (normally stripped) so they can be copied; anything
+// else unsafe (javascript: …) is still removed.
+const urlTransform = (url) => (/^file:/i.test(url) ? url : defaultUrlTransform(url));
+
+// Bare file:///… paths become links, like bare https:// ones do.
+const linkFilePaths = (text) => text.replace(/(^|[\s(])(file:\/\/\/[^\s)<>]+)/gi, "$1<$2>");
+
+const toast = (detail) => window.dispatchEvent(new CustomEvent("app:toast", { detail }));
+
+// Browsers don't let a website open files on your computer, so a file://
+// link copies itself instead, to paste into the address bar.
+function FileLink({ href, children }) {
+  return (
+    <a href={href} className="file-link" title="Websites can't open files on your computer. Click to copy the link, then paste it into your browser's address bar."
+      onClick={async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        try {
+          await navigator.clipboard.writeText(href);
+          toast("File link copied. Paste it into your browser's address bar to open it.");
+        } catch {
+          toast(`Websites can't open files on your computer. Copy this link: ${href}`);
+        }
+      }}>
+      {children}
+    </a>
+  );
+}
+
 const baseComponents = {
   // Links open in a new tab, and clicking one doesn't also open or close the row.
-  a: (props) => <a {...withoutNode(props)} target="_blank" rel="noopener noreferrer" onClick={stop} />,
+  // A link whose address was removed as unsafe shows as plain text.
+  a: (props) => {
+    const { href, children } = props;
+    if (!href) return <span className="dead-link">{children}</span>;
+    if (/^file:/i.test(href)) return <FileLink href={href}>{children}</FileLink>;
+    return <a {...withoutNode(props)} target="_blank" rel="noopener noreferrer" onClick={stop} />;
+  },
   input: (props) => <input {...withoutNode(props)} disabled />,
 };
 
@@ -39,9 +74,9 @@ export default function Markdown({ text, inline = false, noLinks = false, classN
     const line = text.replace(/\s*\n\s*/g, " ");
     return (
       <span className={`md md-inline ${className}`}>
-        <ReactMarkdown remarkPlugins={[remarkGfm]} components={baseComponents} unwrapDisallowed
+        <ReactMarkdown remarkPlugins={[remarkGfm]} components={baseComponents} urlTransform={urlTransform} unwrapDisallowed
           allowedElements={noLinks ? INLINE_NO_LINKS : INLINE}>
-          {line}
+          {linkFilePaths(line)}
         </ReactMarkdown>
       </span>
     );
@@ -82,7 +117,9 @@ export default function Markdown({ text, inline = false, noLinks = false, classN
 
   return (
     <div className={`md ${className}`}>
-      <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]} components={components}>{shown}</ReactMarkdown>
+      <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]} components={components} urlTransform={urlTransform}>
+        {linkFilePaths(shown)}
+      </ReactMarkdown>
     </div>
   );
 }
