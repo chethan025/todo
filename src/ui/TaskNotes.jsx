@@ -4,6 +4,7 @@ import { taskNotes } from "../lib/api";
 import { formatDate, localDate, relativeDay } from "../lib/date";
 import DateRangePicker from "./DateRangePicker";
 import Icon from "./Icon";
+import Markdown from "./Markdown";
 
 function NoteForm({ initial, submitLabel, onSubmit, onCancel }) {
   const [body, setBody] = useState(initial?.body ?? "");
@@ -76,7 +77,7 @@ export default function TaskNotes({ taskId, onChanged }) {
                       <Icon name="trash" size={15} />
                     </button>
                   </div>
-                  <p className="note-body">{n.body}</p>
+                  <Markdown text={n.body} className="note-body" />
                 </>
               )}
             </li>

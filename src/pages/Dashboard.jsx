@@ -12,6 +12,7 @@ import Empty from "../ui/Empty";
 import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
 import { ProjectTag, DueBadge } from "../ui/TaskBits";
+import Markdown from "../ui/Markdown";
 
 function timeRange(start, end) {
   if (!start && !end) return null;
@@ -152,7 +153,7 @@ export default function Dashboard() {
                   <div key={p.id} className="card project-card">
                     <a className="project-card-head" href={`#/projects/${p.id}`}>
                       <span className="folder-icon"><Icon name="folder" size={18} /></span>
-                      <span className="project-name">{p.name}</span>
+                      <span className="project-name"><Markdown text={p.name} inline noLinks /></span>
                       <span className="muted small">{done}/{p.tasks.length}</span>
                     </a>
                     <Progress value={done} max={p.tasks.length} />

@@ -1,39 +1,67 @@
 import { useState } from "react";
 import TaskForm from "./TaskForm";
 import TaskNotes from "./TaskNotes";
+import Markdown from "./Markdown";
 import Icon from "./Icon";
 import { noteCount } from "../lib/api";
 
-// What opens under a task row: for a project todo, "Notes" and "Edit task"
-// tabs; for any other task, just the edit form.
+// What opens under a task row. For a project todo: its description, a pencil
+// to edit the task, and its notes. For any other task: the edit form.
 export default function TaskPanel({ task, projects, onSave, onDelete, onNotesChanged }) {
   const isProjectTask = Boolean(task.project_id);
-  const [tab, setTab] = useState(isProjectTask ? "notes" : "edit");
+  const [editing, setEditing] = useState(false);
   const count = noteCount(task);
 
-  const form = (
-    <TaskForm initial={task} projects={projects} submitLabel="Save" onSubmit={onSave}>
-      <button type="button" className="btn btn-danger" onClick={async () => {
-        if (window.confirm(`Delete "${task.title}"?`)) await onDelete();
-      }}>
-        <Icon name="trash" size={16} /> Delete
-      </button>
-    </TaskForm>
+  const deleteButton = (
+    <button type="button" className="btn btn-danger" onClick={async () => {
+      if (window.confirm(`Delete "${task.title}"?`)) await onDelete();
+    }}>
+      <Icon name="trash" size={16} /> Delete
+    </button>
   );
 
-  if (!isProjectTask) return form;
+  if (!isProjectTask) {
+    return <TaskForm initial={task} projects={projects} submitLabel="Save" onSubmit={onSave}>{deleteButton}</TaskForm>;
+  }
+
+  if (editing) {
+    return (
+      <div className="task-panel-body">
+        <div className="panel-section-head">
+          <h3>Edit todo</h3>
+        </div>
+        <TaskForm initial={task} projects={projects} submitLabel="Save"
+          onSubmit={async (v) => {
+            const ok = await onSave(v);
+            if (ok) setEditing(false);
+            return ok;
+          }}>
+          {deleteButton}
+          <button type="button" className="btn btn-ghost" onClick={() => setEditing(false)}>Cancel</button>
+        </TaskForm>
+      </div>
+    );
+  }
 
   return (
-    <div className="task-panel-tabs">
-      <div className="segmented" role="tablist">
-        <button type="button" role="tab" aria-selected={tab === "notes"} className={tab === "notes" ? "on" : ""} onClick={() => setTab("notes")}>
-          Notes{count ? ` (${count})` : ""}
-        </button>
-        <button type="button" role="tab" aria-selected={tab === "edit"} className={tab === "edit" ? "on" : ""} onClick={() => setTab("edit")}>
-          Edit task
-        </button>
-      </div>
-      {tab === "notes" ? <TaskNotes taskId={task.id} onChanged={onNotesChanged} /> : form}
+    <div className="task-panel-body">
+      <section className="panel-section">
+        <div className="panel-section-head">
+          <h3>Description</h3>
+          <button type="button" className="icon-btn sm" aria-label="Edit todo" title="Edit todo" onClick={() => setEditing(true)}>
+            <Icon name="edit" size={16} />
+          </button>
+        </div>
+        {task.note
+          ? <Markdown text={task.note} className="task-desc" />
+          : <p className="muted small">No description. <button type="button" className="link-btn" onClick={() => setEditing(true)}>Add one</button></p>}
+      </section>
+      <section className="panel-section">
+        <div className="panel-section-head">
+          <h3>Notes{count ? <span className="count">{count}</span> : null}</h3>
+        </div>
+        <TaskNotes taskId={task.id} onChanged={onNotesChanged} />
+      </section>
     </div>
   );
 }

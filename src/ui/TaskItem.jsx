@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Checkbox from "./Checkbox";
 import Icon from "./Icon";
+import Markdown from "./Markdown";
 
 // One task row: optional tick box, title, meta line, and an optional
 // panel that opens when the row is clicked.
@@ -27,12 +28,12 @@ export default function TaskItem({ title, meta, tag, done, completed, onToggle, 
           <Checkbox checked={done} onChange={onToggle} label={`Mark "${title}" ${done ? "not done" : "done"}`} />
         )}
         <div className="task-main">
-          <span className="task-title">{title}</span>
+          <span className="task-title"><Markdown text={title} inline /></span>
           {(meta || tag || (done && completed)) && (
             <span className="task-meta">
               {done && completed && <span className="completed-on"><Icon name="check" size={12} />{completed}</span>}
               {tag}
-              {meta && <span className="task-meta-text">{meta}</span>}
+              {meta && <span className="task-meta-text">{typeof meta === "string" ? <Markdown text={meta} inline /> : meta}</span>}
             </span>
           )}
         </div>

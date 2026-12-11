@@ -3,6 +3,7 @@ import useLoader from "../hooks/useLoader";
 import { projectNotes } from "../lib/api";
 import { updatedText } from "../lib/date";
 import Icon from "./Icon";
+import Markdown from "./Markdown";
 
 function NoteForm({ initial, submitLabel, onSubmit, onCancel }) {
   const [title, setTitle] = useState(initial?.title ?? "");
@@ -81,13 +82,13 @@ export default function ProjectNotes({ projectId }) {
                   <>
                     <button type="button" className="pnote-head" aria-expanded={isOpen}
                       onClick={() => setOpen(isOpen ? null : n.id)}>
-                      <span className="pnote-title">{n.title}</span>
+                      <span className="pnote-title"><Markdown text={n.title} inline noLinks /></span>
                       <span className="pnote-date">{updatedText(n.updated_at)}</span>
                       <Icon name="right" size={16} className="pnote-chevron" />
                     </button>
                     {isOpen && (
                       <div className="pnote-body">
-                        {n.details ? <p className="note-body">{n.details}</p> : <p className="muted small">No details.</p>}
+                        {n.details ? <Markdown text={n.details} className="note-body" /> : <p className="muted small">No details.</p>}
                         <div className="pnote-actions">
                           <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing(n.id)}>
                             <Icon name="edit" size={15} /> Edit

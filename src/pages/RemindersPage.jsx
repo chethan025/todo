@@ -6,11 +6,12 @@ import TaskItem from "../ui/TaskItem";
 import Empty from "../ui/Empty";
 import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
+import Markdown from "../ui/Markdown";
 
 function Details({ task, onDeleted }) {
   return (
     <div className="details">
-      {task.note && <p><Icon name="note" size={16} /> {task.note}</p>}
+      {task.note && <div className="detail-row"><Icon name="note" size={16} /><Markdown text={task.note} /></div>}
       <div className="actions">
         <button type="button" className="btn btn-danger" onClick={async () => {
           if (window.confirm(`Delete "${task.title}"?`) && (await deleteTodo(task.id))) onDeleted();

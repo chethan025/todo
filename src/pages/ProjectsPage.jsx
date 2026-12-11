@@ -15,6 +15,7 @@ import Progress from "../ui/Progress";
 import Empty from "../ui/Empty";
 import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
+import Markdown from "../ui/Markdown";
 
 const go = (hash) => { window.location.hash = hash; };
 
@@ -108,7 +109,7 @@ function ProjectView({ project, onChanged }) {
           <>
             <div className="project-title">
               <span className="folder-icon"><Icon name="folder" size={22} /></span>
-              <h1>{project.name}</h1>
+              <h1><Markdown text={project.name} inline /></h1>
               <div className="project-actions">
                 <StarButton starred={project.starred} onClick={async () => {
                   if (await updateProject(project.id, { starred: !project.starred })) onChanged();
@@ -126,7 +127,7 @@ function ProjectView({ project, onChanged }) {
               </div>
             </div>
             {project.description
-              ? <p className="project-desc">{project.description}</p>
+              ? <Markdown text={project.description} className="project-desc" />
               : <p className="muted">No description. <button type="button" className="link-btn" onClick={() => setEditing(true)}>Add one</button></p>}
             <div className="project-progress">
               <span><strong>{done.length}</strong> of {all.length} done</span>
@@ -229,7 +230,7 @@ export default function ProjectsPage({ param }) {
         aria-current={selected?.id === p.id ? "page" : undefined}>
         <Icon name={p.hidden ? "eyeOff" : p.starred ? "star" : "folder"} size={18} filled={p.starred && !p.hidden}
           className={p.starred && !p.hidden ? "star-icon" : ""} />
-        <span className="project-name">{p.name}</span>
+        <span className="project-name"><Markdown text={p.name} inline noLinks /></span>
         {p.total - p.done > 0 && <span className="count">{p.total - p.done}</span>}
       </a>
       <button type="button" className="hide-btn" onClick={() => setHidden(p, !p.hidden)}
