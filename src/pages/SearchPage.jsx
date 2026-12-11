@@ -1,0 +1,171 @@
+import { useEffect, useRef, useState } from "react";
+import { search } from "../lib/api";
+import { formatDate, taskDateText } from "../lib/date";
+import { plainText, snippet } from "../lib/text";
+import Empty from "../ui/Empty";
+import Skeleton from "../ui/Skeleton";
+import Icon from "../ui/Icon";
+
+const MIN = 2;
+
+// The query, with each match wrapped in <mark>.
+function Highlight({ text, q }) {
+  if (!text) return null;
+  const lower = text.toLowerCase();
+  const needle = q.toLowerCase();
+  const parts = [];
+  let at = 0;
+  for (let i = lower.indexOf(needle); i >= 0 && needle; i = lower.indexOf(needle, at)) {
+    if (i > at) parts.push(text.slice(at, i));
+    parts.push(<mark key={i}>{text.slice(i, i + needle.length)}</mark>);
+    at = i + needle.length;
+  }
+  parts.push(text.slice(at));
+  return <>{parts}</>;
+}
+
+function Result({ href, icon, title, context, body, done, q }) {
+  return (
+    <li>
+      <a className={`result ${done ? "done" : ""}`} href={href}>
+        <Icon name={icon} size={18} />
+        <span className="result-main">
+          <span className="result-title"><Highlight text={plainText(title)} q={q} /></span>
+          {context && <span className="result-context">{context}</span>}
+          {body && <span className="result-body"><Highlight text={snippet(body, q)} q={q} /></span>}
+        </span>
+        {done && <span className="pill">Done</span>}
+      </a>
+    </li>
+  );
+}
+
+function Group({ title, items, children }) {
+  if (!items.length) return null;
+  return (
+    <section className="card result-group">
+      <h2>{title} <span className="count">{items.length}</span></h2>
+      <ul className="result-list">{children}</ul>
+    </section>
+  );
+}
+
+// Matches title/body text, except when only the title matched: then no body line.
+const bodyIf = (body, q) => (body && body.toLowerCase().includes(q.toLowerCase()) ? body : null);
+
+export default function SearchPage({ param }) {
+  const [q, setQ] = useState(param ?? "");
+  // Back/forward to another #/search/<query> link updates the box.
+  const [linked, setLinked] = useState(param);
+  if (param !== linked) {
+    setLinked(param);
+    setQ(param ?? "");
+  }
+  const [results, setResults] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const latest = useRef(0);
+  const input = useRef(null);
+  const query = q.trim();
+
+  useEffect(() => { input.current?.focus(); }, []);
+
+  // Search as you type (after a short pause), keeping the query in the URL
+  // so back/refresh return to the same results.
+  useEffect(() => {
+    const id = ++latest.current;
+    const timer = setTimeout(async () => {
+      history.replaceState(null, "", query ? `#/search/${encodeURIComponent(query)}` : "#/search");
+      if (query.length < MIN) {
+        setResults(null);
+        setLoading(false);
+        return;
+      }
+      setLoading(true);
+      const r = await search(query);
+      if (id === latest.current) {
+        setResults(r);
+        setLoading(false);
+      }
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [query]);
+
+  const total = results ? Object.values(results).reduce((n, list) => n + list.length, 0) : 0;
+  const projectName = (t) => t.project?.name && plainText(t.project.name);
+
+  return (
+    <div className="page search-page">
+      <div className="page-head">
+        <div>
+          <p className="eyebrow">Find anything</p>
+          <h1>Search</h1>
+        </div>
+      </div>
+
+      <label className="search-box">
+        <Icon name="search" size={20} />
+        <input ref={input} type="search" value={q} onChange={(e) => setQ(e.target.value)}
+          placeholder="Search tasks, projects, reminders and notes…" aria-label="Search" />
+        {loading && <span className="spinner" aria-label="Searching" />}
+      </label>
+
+      {query.length < MIN ? (
+        <p className="muted search-hint">Type at least {MIN} letters. Hidden projects aren't searched.</p>
+      ) : !results ? (
+        <Skeleton rows={4} />
+      ) : total === 0 ? (
+        <Empty icon="search">Nothing matches "{query}".</Empty>
+      ) : (
+        <div className="results">
+          <p className="muted small">{total} result{total === 1 ? "" : "s"}</p>
+
+          <Group title="Projects" items={results.projects}>
+            {results.projects.map((p) => (
+              <Result key={p.id} q={query} href={`#/projects/${p.id}`} icon={p.starred ? "star" : "folder"}
+                title={p.name} body={bodyIf(p.description, query)} />
+            ))}
+          </Group>
+
+          <Group title="Project todos" items={results.projectTodos}>
+            {results.projectTodos.map((t) => (
+              <Result key={t.id} q={query} href={`#/projects/${t.project_id}/${t.id}`} icon="folder" done={t.completed}
+                title={t.title} context={[projectName(t), taskDateText(t), t.due_date && `Due ${formatDate(t.due_date, { weekday: false })}`].filter(Boolean).join(" · ")}
+                body={bodyIf(t.note, query)} />
+            ))}
+          </Group>
+
+          <Group title="Scheduled tasks" items={results.tasks}>
+            {results.tasks.map((t) => (
+              <Result key={t.id} q={query} href={`#/scheduled/${t.date}/${t.id}`} icon="calendar" done={t.completed}
+                title={t.title} context={taskDateText(t)} body={bodyIf(t.note, query)} />
+            ))}
+          </Group>
+
+          <Group title="Reminders" items={results.reminders}>
+            {results.reminders.map((t) => (
+              <Result key={t.id} q={query} href={`#/reminders/${t.id}`} icon="bell" done={t.completed}
+                title={t.title} body={bodyIf(t.note, query)} />
+            ))}
+          </Group>
+
+          <Group title="Routines" items={results.routines}>
+            {results.routines.map((t) => (
+              <Result key={t.id} q={query} href="#/daily" icon="daily" title={t.title} body={bodyIf(t.note, query)} />
+            ))}
+          </Group>
+
+          <Group title="Notes" items={results.notes}>
+            {results.notes.map((n) => n.kind === "project" ? (
+              <Result key={`p${n.id}`} q={query} href={`#/projects/${n.project.id}/note-${n.id}`} icon="note"
+                title={n.title} context={`Project note · ${plainText(n.project.name)}`} body={bodyIf(n.text, query)} />
+            ) : (
+              <Result key={`t${n.id}`} q={query} href={n.project ? `#/projects/${n.project.id}/${n.task.id}` : `#/scheduled/${n.task.date}/${n.task.id}`} icon="note"
+                title={snippet(n.text, query, 30, 60)}
+                context={`Note on "${plainText(n.task.title)}"${n.project ? ` · ${plainText(n.project.name)}` : ""} · ${formatDate(n.date, { weekday: false })}`} />
+            ))}
+          </Group>
+        </div>
+      )}
+    </div>
+  );
+}

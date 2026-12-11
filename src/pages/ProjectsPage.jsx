@@ -63,16 +63,18 @@ function StarButton({ starred, onClick }) {
   );
 }
 
-function ProjectView({ project, onChanged }) {
+function ProjectView({ project, onChanged, focus }) {
   const tasks = useLoader(() => loadProjectTasks(project.id), project.id);
   const [editing, setEditing] = useState(false);
-  const [showDone, setShowDone] = useState(false);
+  const [showDone, setShowDone] = useState(null); // null: closed, unless opening a completed item
 
   const all = tasks.data ?? [];
   // Soonest due first (overdue, today, tomorrow…), then todos with no due date.
   const open = all.filter((t) => !t.completed).sort((a, b) =>
     (a.due_date ?? "9999-12-31").localeCompare(b.due_date ?? "9999-12-31") || a.created_at.localeCompare(b.created_at));
   const done = all.filter((t) => t.completed);
+  // A completed todo opened from search shows the completed list.
+  const showDoneNow = showDone ?? done.some((t) => t.id === focus);
   const refresh = () => { tasks.reload(); onChanged(); };
 
   const toggle = async (task, d) => {
@@ -86,7 +88,7 @@ function ProjectView({ project, onChanged }) {
       completed={completedText(t.completed_at)}
       meta={[dateText(t), noteCount(t) && `${noteCount(t)} note${noteCount(t) === 1 ? "" : "s"}`, t.note].filter(Boolean).join(" · ") || null}
       badge={!t.completed && <DueBadge task={t} />}
-      onToggle={(d) => toggle(t, d)}>
+      onToggle={(d) => toggle(t, d)} focused={focus === t.id}>
       <TaskPanel task={t}
         onSave={async (v) => {
           const ok = await updateTask(t.id, { ...v, project_id: project.id });
@@ -153,16 +155,16 @@ function ProjectView({ project, onChanged }) {
           )}
           {done.length > 0 && (
             <>
-              <button type="button" className="btn btn-ghost btn-sm toggle-done" onClick={() => setShowDone((s) => !s)}>
-                {showDone ? "Hide" : "Show"} completed ({done.length})
+              <button type="button" className="btn btn-ghost btn-sm toggle-done" onClick={() => setShowDone(!showDoneNow)}>
+                {showDoneNow ? "Hide" : "Show"} completed ({done.length})
               </button>
-              {showDone && <ul className="list">{done.map(row)}</ul>}
+              {showDoneNow && <ul className="list">{done.map(row)}</ul>}
             </>
           )}
         </section>
 
         <div className="side stack project-side">
-          <ProjectNotes projectId={project.id} />
+          <ProjectNotes projectId={project.id} focusId={focus?.startsWith("note-") ? focus.slice(5) : null} />
           <section className="card">
             <h2>New todo</h2>
             <TaskForm submitLabel="Add todo" onSubmit={async (v) => {
@@ -208,7 +210,7 @@ function useLongPress(onLongPress, ms = 600) {
   };
 }
 
-export default function ProjectsPage({ param }) {
+export default function ProjectsPage({ param, focus }) {
   const projects = useLoader(loadProjects, "projects");
   const [showHidden, setShowHidden] = useState(false);
   const longPress = useLongPress(() => setShowHidden((s) => !s));
@@ -294,7 +296,7 @@ export default function ProjectsPage({ param }) {
                 }} />
             </section>
           ) : selected ? (
-            <ProjectView key={selected.id} project={selected} onChanged={projects.reload} />
+            <ProjectView key={selected.id} project={selected} onChanged={projects.reload} focus={focus} />
           ) : projects.loading ? (
             <section className="card"><Skeleton rows={4} /></section>
           ) : (

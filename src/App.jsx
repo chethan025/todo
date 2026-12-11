@@ -6,6 +6,7 @@ import ScheduledPage from "./pages/ScheduledPage";
 import RemindersPage from "./pages/RemindersPage";
 import HistoryPage from "./pages/HistoryPage";
 import ProjectsPage from "./pages/ProjectsPage";
+import SearchPage from "./pages/SearchPage";
 import "./styles/app.css";
 
 const PAGES = {
@@ -15,15 +16,16 @@ const PAGES = {
   projects: ProjectsPage,
   reminders: RemindersPage,
   history: HistoryPage,
+  search: SearchPage,
 };
 
 function App() {
-  const { route, param } = useRoute();
+  const { route, param, focus } = useRoute();
   const Page = PAGES[route];
 
   return (
     <AppShell route={route}>
-      <Page param={param} />
+      <Page param={param} focus={focus} />
     </AppShell>
   );
 }

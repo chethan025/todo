@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 
-export const ROUTES = ["dashboard", "daily", "scheduled", "projects", "reminders", "history"];
+export const ROUTES = ["dashboard", "daily", "scheduled", "projects", "reminders", "history", "search"];
 
-// "#/projects/abc" -> { route: "projects", param: "abc" }
+// "#/projects/abc/xyz" -> { route: "projects", param: "abc", focus: "xyz" }
+// `focus` names an item to open and scroll to (e.g. from search).
 function current() {
-  const [route, param = null] = window.location.hash.replace(/^#\/?/, "").split("/");
-  return ROUTES.includes(route) ? { route, param } : { route: "dashboard", param: null };
+  const [route, param = null, focus = null] = window.location.hash.replace(/^#\/?/, "").split("/");
+  return ROUTES.includes(route)
+    ? { route, param: param && decodeURIComponent(param), focus }
+    : { route: "dashboard", param: null, focus: null };
 }
 
 // The page comes from the URL hash (#/daily), so refreshing keeps it and
@@ -18,7 +21,8 @@ export default function useRoute() {
       const next = current();
       setLoc((prev) => {
         if (prev.route !== next.route) window.scrollTo(0, 0);
-        return next;
+        const same = prev.route === next.route && prev.param === next.param && prev.focus === next.focus;
+        return same ? prev : next;
       });
     };
     window.addEventListener("hashchange", onChange);

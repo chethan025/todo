@@ -10,7 +10,7 @@ const LIST = /^(\s*)([-*+]|\d+[.)])(\s+)(\[[ xX]\]\s+)?/;
 
 const isTextField = (el) =>
   el instanceof HTMLTextAreaElement ||
-  (el instanceof HTMLInputElement && (el.type === "text" || el.type === "search" || !el.getAttribute("type")));
+  (el instanceof HTMLInputElement && (el.type === "text" || !el.getAttribute("type")));
 
 // Replace [start, end) with text, keeping undo where the browser supports it,
 // then select [selStart, selEnd) (offsets within the new text).

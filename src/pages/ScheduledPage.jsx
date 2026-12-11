@@ -16,9 +16,17 @@ import Icon from "../ui/Icon";
 // The date range only when it's more than one day (the day is shown already).
 const rangeOnly = (t) => (t.end_date && t.end_date !== t.date ? dateText(t) : null);
 
-export default function ScheduledPage() {
+const isDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d ?? "");
+
+// #/scheduled/<day>/<taskId> opens that day with the task open (from search).
+export default function ScheduledPage({ param, focus }) {
   const today = localDate();
-  const [day, setDay] = useState(today);
+  const [day, setDay] = useState(isDay(param) ? param : today);
+  const [linked, setLinked] = useState(param);
+  if (param !== linked) {
+    setLinked(param);
+    if (isDay(param)) setDay(param);
+  }
   const tasks = useLoader(() => loadScheduledOn(day), day);
   const upcoming = useLoader(() => loadUpcoming(today), today);
   const projects = useLoader(loadProjects, "projects");
@@ -37,7 +45,7 @@ export default function ScheduledPage() {
       tag={<ProjectTag project={t.project} />}
       meta={[rangeOnly(t), noteCount(t) && `${noteCount(t)} note${noteCount(t) === 1 ? "" : "s"}`, t.note].filter(Boolean).join(" · ") || null}
       badge={!t.completed && <DueBadge task={t} />}
-      onToggle={(d) => toggle(loader, t, d)}>
+      onToggle={(d) => toggle(loader, t, d)} focused={loader === tasks && focus === t.id}>
       <TaskPanel task={t} projects={projects.data ?? []}
         onSave={async (v) => {
           const ok = await updateTask(t.id, v);

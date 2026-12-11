@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import useLoader from "../hooks/useLoader";
 import { projectNotes } from "../lib/api";
 import { updatedText } from "../lib/date";
@@ -35,9 +35,13 @@ function NoteForm({ initial, submitLabel, onSubmit, onCancel }) {
 // A project's notes: each shows its title and when it was last updated;
 // tap one to see its details, edit or delete it.
 // Shows nothing if the notes can't be loaded (e.g. the table doesn't exist yet).
-export default function ProjectNotes({ projectId }) {
+export default function ProjectNotes({ projectId, focusId = null }) {
   const { data, loading, reload } = useLoader(() => projectNotes.load(projectId), projectId);
-  const [open, setOpen] = useState(null);
+  const [open, setOpen] = useState(focusId);
+  const focusRef = useRef(null);
+  useEffect(() => {
+    if (focusId && !loading) focusRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [focusId, loading]);
   const [editing, setEditing] = useState(null);
   const [adding, setAdding] = useState(false);
 
@@ -70,7 +74,7 @@ export default function ProjectNotes({ projectId }) {
           {notes.map((n) => {
             const isOpen = open === n.id;
             return (
-              <li key={n.id} className={`pnote ${isOpen ? "open" : ""}`}>
+              <li key={n.id} ref={n.id === focusId ? focusRef : undefined} className={`pnote ${isOpen ? "open" : ""} ${n.id === focusId ? "focused" : ""}`}>
                 {editing === n.id ? (
                   <NoteForm initial={n} submitLabel="Save" onCancel={() => setEditing(null)}
                     onSubmit={async (v) => {

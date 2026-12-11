@@ -1,16 +1,21 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Checkbox from "./Checkbox";
 import Icon from "./Icon";
 import Markdown from "./Markdown";
 
 // One task row: optional tick box, title, meta line, and an optional
 // panel that opens when the row is clicked.
-export default function TaskItem({ title, meta, tag, done, completed, onToggle, children, badge }) {
-  const [open, setOpen] = useState(false);
+// focused: open it and scroll to it (e.g. when coming from search).
+export default function TaskItem({ title, meta, tag, done, completed, onToggle, children, badge, focused = false }) {
+  const [open, setOpen] = useState(focused && Boolean(children));
+  const ref = useRef(null);
+  useEffect(() => {
+    if (focused) ref.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [focused]);
   const expandable = Boolean(children);
 
   return (
-    <li className={`task ${done ? "done" : ""} ${open ? "open" : ""}`}>
+    <li ref={ref} className={`task ${done ? "done" : ""} ${open ? "open" : ""} ${focused ? "focused" : ""}`}>
       <div
         className="task-row"
         onClick={expandable ? () => setOpen((o) => !o) : undefined}

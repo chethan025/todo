@@ -10,6 +10,7 @@ A comprehensive task management application built with React, Vite, and Supabase
 - **Projects**: folders of todos with descriptions, optional todo dates (or ranges) and due dates. Star a project to pin it to the top of the list and to the dashboard. Dated project todos show in Today and Scheduled with a project tag
 - **Reminders**: undated to-dos, with completed ones tucked away
 - **History**: how each day's routines went, with completion stats
+- **Search**: one box for projects, project todos, scheduled tasks, reminders, routines and notes (press `/` or Ctrl/⌘+K). Hidden projects and their todos and notes are left out. A result opens the item where it lives
 - **Markdown**: titles, descriptions and notes support Markdown (bold, italics, links, lists, task lists, code, tables). Raw HTML is never rendered. `- [ ]` checkboxes can be ticked straight from the view. Shortcuts in any text field: Ctrl/⌘+B bold, +I italic, +E code, +K link, +Shift+X strikethrough, +Enter save; Enter continues a list
 - **Responsive**: header navigation on desktop, bottom tab bar on phones; dark theme
 

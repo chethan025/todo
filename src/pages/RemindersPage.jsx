@@ -27,15 +27,16 @@ function Details({ task, onChanged }) {
   );
 }
 
-export default function RemindersPage() {
+export default function RemindersPage({ param }) {
   const { data, loading, reload, setData } = useLoader(loadTodos, "todos");
   const [f, setF] = useState({ title: "", note: "" });
-  const [showDone, setShowDone] = useState(false);
+  const [showDone, setShowDone] = useState(null); // null: closed, unless opening a completed item
   const [saving, setSaving] = useState(false);
 
   const all = data ?? [];
   const open = all.filter((t) => !t.completed);
   const done = all.filter((t) => t.completed);
+  const showDoneNow = showDone ?? done.some((t) => t.id === param);
 
   const toggle = async (task, d) => {
     setData((list) => list.map((t) => (t.id === task.id ? withDone(t, d) : t)));
@@ -56,7 +57,7 @@ export default function RemindersPage() {
 
   const row = (t) => (
     <TaskItem key={t.id} title={t.title} done={t.completed} completed={completedText(t.completed_at)}
-      meta={t.note} onToggle={(d) => toggle(t, d)}>
+      meta={t.note} onToggle={(d) => toggle(t, d)} focused={param === t.id}>
       <Details task={t} onChanged={reload} />
     </TaskItem>
   );
@@ -82,10 +83,10 @@ export default function RemindersPage() {
 
           {done.length > 0 && (
             <>
-              <button type="button" className="btn btn-ghost btn-sm toggle-done" onClick={() => setShowDone((s) => !s)}>
-                {showDone ? "Hide" : "Show"} completed ({done.length})
+              <button type="button" className="btn btn-ghost btn-sm toggle-done" onClick={() => setShowDone(!showDoneNow)}>
+                {showDoneNow ? "Hide" : "Show"} completed ({done.length})
               </button>
-              {showDone && <ul className="list">{done.map(row)}</ul>}
+              {showDoneNow && <ul className="list">{done.map(row)}</ul>}
             </>
           )}
         </section>

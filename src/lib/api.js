@@ -313,3 +313,45 @@ export const projectNotes = {
   remove: (id) =>
     save("delete the note", supabase.from("project_notes").delete().eq("id", id)),
 };
+
+/* ---------- Search ---------- */
+
+// Each table is searched per column with ILIKE (case-insensitive "contains").
+// Hidden projects, and their todos and notes, are left out.
+const likePattern = (q) => `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+
+async function searchTable(table, select, columns, q, extra = (query) => query) {
+  const pattern = likePattern(q);
+  const pages = await Promise.all(columns.map((col) =>
+    load("search", extra(supabase.from(table).select(select).ilike(col, pattern)).limit(25))));
+  const byId = new Map();
+  for (const rows of pages) for (const r of rows ?? []) byId.set(r.id, r);
+  return [...byId.values()];
+}
+
+const visible = (project) => !project?.hidden;
+
+export async function search(q) {
+  const [projects, tasks, reminders, routines, projectNoteRows, taskNoteRows] = await Promise.all([
+    searchTable("projects", "id, name, description, starred", ["name", "description"], q, (x) => x.eq("hidden", false)),
+    searchTable("scheduled_tasks", "id, title, note, date, end_date, due_date, completed, project_id, project:projects(id, name, hidden)", ["title", "note"], q),
+    searchTable("todos", "id, title, note, completed", ["title", "note"], q),
+    searchTable("daily_routines", "id, title, note", ["title", "note"], q),
+    searchTable("project_notes", "id, title, details, updated_at, project:projects(id, name, hidden)", ["title", "details"], q),
+    searchTable("task_notes", "id, body, note_date, task:scheduled_tasks(id, title, date, project_id, project:projects(id, name, hidden))", ["body"], q),
+  ]);
+  const visibleTasks = tasks.filter((t) => visible(t.project));
+  return {
+    projects,
+    projectTodos: visibleTasks.filter((t) => t.project_id),
+    tasks: visibleTasks.filter((t) => !t.project_id),
+    reminders,
+    routines,
+    notes: [
+      ...projectNoteRows.filter((n) => n.project && visible(n.project))
+        .map((n) => ({ id: n.id, kind: "project", title: n.title, text: n.details, project: n.project })),
+      ...taskNoteRows.filter((n) => n.task && visible(n.task.project))
+        .map((n) => ({ id: n.id, kind: "task", text: n.body, date: n.note_date, task: n.task, project: n.task.project })),
+    ],
+  };
+}
