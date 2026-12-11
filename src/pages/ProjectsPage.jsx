@@ -69,7 +69,9 @@ function ProjectView({ project, onChanged }) {
   const [showDone, setShowDone] = useState(false);
 
   const all = tasks.data ?? [];
-  const open = all.filter((t) => !t.completed);
+  // Soonest due first (overdue, today, tomorrow…), then todos with no due date.
+  const open = all.filter((t) => !t.completed).sort((a, b) =>
+    (a.due_date ?? "9999-12-31").localeCompare(b.due_date ?? "9999-12-31") || a.created_at.localeCompare(b.created_at));
   const done = all.filter((t) => t.completed);
   const refresh = () => { tasks.reload(); onChanged(); };
 
