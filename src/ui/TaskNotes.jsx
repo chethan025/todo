@@ -1,6 +1,8 @@
 import { useState } from "react";
 import useLoader from "../hooks/useLoader";
-import { taskNotes } from "../lib/api";
+import { taskNotes, setSortOrders, bySortOrder } from "../lib/api";
+import useSortable from "../hooks/useSortable";
+import DragHandle from "./DragHandle";
 import { formatDate, localDate, relativeDay } from "../lib/date";
 import DateRangePicker from "./DateRangePicker";
 import Icon from "./Icon";
@@ -35,11 +37,74 @@ function NoteForm({ initial, submitLabel, onSubmit, onCancel }) {
 }
 
 // The dated notes of one task: add as many as you like, edit or delete each.
+// Pinned notes come first; both groups can be dragged into any order.
 export default function TaskNotes({ taskId, onChanged }) {
-  const { data, loading, reload } = useLoader(() => taskNotes.load(taskId), taskId);
+  const { data, loading, reload, setData } = useLoader(() => taskNotes.load(taskId), taskId);
   const [editing, setEditing] = useState(null);
-  const notes = data ?? [];
   const changed = () => { reload(); onChanged?.(); };
+
+  // Within each group: the dragged order, then notes never dragged, latest
+  // note date first (the order the API returns).
+  const all = data ?? [];
+  const byDate = (a, b) => all.indexOf(a) - all.indexOf(b);
+  const pinned = all.filter((n) => n.pinned).sort(bySortOrder(byDate, true));
+  const others = all.filter((n) => !n.pinned).sort(bySortOrder(byDate, true));
+
+  const reorder = (group) => async (ids) => {
+    setData((list) => list.map((n) => (ids.includes(n.id) ? { ...n, sort_order: ids.indexOf(n.id) } : n)));
+    if (!(await setSortOrders("task_notes", ids, group))) reload();
+  };
+  const { listRef: pinnedRef, start: pinnedStart, keyDown: pinnedKey } = useSortable(pinned.map((n) => n.id), reorder(pinned));
+  const { listRef: othersRef, start: othersStart, keyDown: othersKey } = useSortable(others.map((n) => n.id), reorder(others));
+
+  // A newly pinned note goes to the top of the pinned ones; an unpinned one
+  // to the top of the rest.
+  const togglePin = async (n) => {
+    const target = n.pinned ? others : pinned;
+    const top = Math.min(0, ...target.map((x) => x.sort_order ?? 0)) - 1;
+    setData((list) => list.map((x) => (x.id === n.id ? { ...x, pinned: !n.pinned, sort_order: top } : x)));
+    if (!(await taskNotes.pin(n.id, !n.pinned, top))) reload();
+  };
+
+  const renderNote = (n, dragStart, dragKey, draggable) => (
+    <li key={n.id} className={`note ${n.pinned ? "pinned" : ""}`}>
+      {editing === n.id ? (
+        <NoteForm initial={n} submitLabel="Save" onCancel={() => setEditing(null)}
+          onSubmit={async (v) => {
+            const ok = await taskNotes.update(n.id, v);
+            if (ok) { setEditing(null); reload(); }
+            return ok;
+          }} />
+      ) : (
+        <>
+          <div className="note-head">
+            {draggable && <DragHandle start={dragStart} keyDown={dragKey} id={n.id} label={`note from ${formatDate(n.note_date)}`} />}
+            <span className="note-when" title={formatDate(n.note_date)}>{relativeDay(n.note_date)}</span>
+            {n.updated_at && n.updated_at.slice(0, 19) !== n.created_at.slice(0, 19) && <span className="muted small">edited</span>}
+            <span className="spacer" />
+            <button type="button" className={`icon-btn sm note-pin ${n.pinned ? "on" : ""}`} aria-pressed={Boolean(n.pinned)}
+              aria-label={n.pinned ? "Unpin note" : "Pin note to the top"} title={n.pinned ? "Unpin" : "Pin to top"}
+              onClick={() => togglePin(n)}>
+              <Icon name="pin" size={15} filled={Boolean(n.pinned)} />
+            </button>
+            <button type="button" className="icon-btn sm" aria-label="Edit note" onClick={() => setEditing(n.id)}>
+              <Icon name="edit" size={15} />
+            </button>
+            <button type="button" className="icon-btn sm danger" aria-label="Delete note" onClick={async () => {
+              if (window.confirm("Delete this note?") && (await taskNotes.remove(n.id))) changed();
+            }}>
+              <Icon name="trash" size={15} />
+            </button>
+          </div>
+          <Markdown text={n.body} className="note-body" onChange={async (next) => {
+            const ok = await taskNotes.update(n.id, { body: next, note_date: n.note_date });
+            if (ok) reload();
+            return ok;
+          }} />
+        </>
+      )}
+    </li>
+  );
 
   return (
     <div className="notes">
@@ -49,44 +114,13 @@ export default function TaskNotes({ taskId, onChanged }) {
         return ok;
       }} />
 
-      {loading ? null : notes.length === 0 ? (
+      {loading ? null : all.length === 0 ? (
         <p className="muted small">No notes yet.</p>
       ) : (
-        <ul className="note-list">
-          {notes.map((n) => (
-            <li key={n.id} className="note">
-              {editing === n.id ? (
-                <NoteForm initial={n} submitLabel="Save" onCancel={() => setEditing(null)}
-                  onSubmit={async (v) => {
-                    const ok = await taskNotes.update(n.id, v);
-                    if (ok) { setEditing(null); reload(); }
-                    return ok;
-                  }} />
-              ) : (
-                <>
-                  <div className="note-head">
-                    <span className="note-when" title={formatDate(n.note_date)}>{relativeDay(n.note_date)}</span>
-                    {n.updated_at && n.updated_at.slice(0, 19) !== n.created_at.slice(0, 19) && <span className="muted small">edited</span>}
-                    <span className="spacer" />
-                    <button type="button" className="icon-btn sm" aria-label="Edit note" onClick={() => setEditing(n.id)}>
-                      <Icon name="edit" size={15} />
-                    </button>
-                    <button type="button" className="icon-btn sm danger" aria-label="Delete note" onClick={async () => {
-                      if (window.confirm("Delete this note?") && (await taskNotes.remove(n.id))) changed();
-                    }}>
-                      <Icon name="trash" size={15} />
-                    </button>
-                  </div>
-                  <Markdown text={n.body} className="note-body" onChange={async (next) => {
-                    const ok = await taskNotes.update(n.id, { body: next, note_date: n.note_date });
-                    if (ok) reload();
-                    return ok;
-                  }} />
-                </>
-              )}
-            </li>
-          ))}
-        </ul>
+        <div className="note-groups">
+          {pinned.length > 0 && <ul className="note-list pinned-notes" ref={pinnedRef}>{pinned.map((n) => renderNote(n, pinnedStart, pinnedKey, pinned.length > 1))}</ul>}
+          {others.length > 0 && <ul className="note-list" ref={othersRef}>{others.map((n) => renderNote(n, othersStart, othersKey, others.length > 1))}</ul>}
+        </div>
       )}
     </div>
   );

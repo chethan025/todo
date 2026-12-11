@@ -1029,6 +1029,12 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
 }
 .note-head { display: flex; align-items: center; gap: 8px; }
 .note-head .spacer { flex: 1; }
+.note.pinned { border-color: rgba(255, 209, 102, 0.35); }
+.note-groups { display: grid; gap: 8px; }
+.note-head .drag-handle { height: 26px; margin: -4px -2px -4px -8px; }
+.icon-btn.sm.note-pin { opacity: 0.45; }
+.icon-btn.sm.note-pin:hover, .icon-btn.sm.note-pin:focus-visible { opacity: 1; }
+.icon-btn.sm.note-pin.on { opacity: 1; color: #ffd166; }
 .note-when { font-size: 12px; font-weight: 600; color: var(--text-2); }
 .note-form-row .spacer { flex: 1; }
 .project-notes .note-form { padding: 12px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface-2); }

@@ -313,6 +313,10 @@ function notesApi(table, key) {
         .eq("id", id)),
     remove: (id) =>
       save("delete the note", supabase.from(table).delete().eq("id", id)),
+    // Pinning doesn't count as an edit (updated_at is left alone).
+    pin: (id, pinned, sortOrder) =>
+      save(pinned ? "pin the note" : "unpin the note", supabase.from(table)
+        .update({ pinned, sort_order: sortOrder }).eq("id", id)),
   };
 }
 
