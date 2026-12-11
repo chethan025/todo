@@ -932,6 +932,8 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
   transform: translateY(2px);
 }
 .md ul { list-style: disc; }
+.md li.tickable input { cursor: pointer; }
+.md li.tickable:has(input:checked) { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--border-strong); }
 .md a { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
 .md code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; background: var(--surface-3); border-radius: 6px; padding: 1px 5px; }
 .md pre { background: var(--surface-3); border-radius: var(--r-sm); padding: 10px 12px; overflow-x: auto; }

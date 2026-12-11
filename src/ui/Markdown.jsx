@@ -1,23 +1,26 @@
+import { Children, cloneElement, isValidElement, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkBreaks from "remark-breaks";
+import { toggleTaskAt } from "../lib/markdown";
 
 // Inline spots (titles, one-line previews) keep only inline formatting;
 // block structure such as lists or headings is flattened to its text.
 const INLINE = ["strong", "em", "del", "code", "a", "br"];
 const INLINE_NO_LINKS = INLINE.filter((t) => t !== "a");
 
-// Links open in a new tab, and clicking one doesn't also open or close the row.
-// (react-markdown also passes `node`, which mustn't reach the DOM.)
+// react-markdown also passes `node`, which mustn't reach the DOM.
 const withoutNode = (props) => {
   const rest = { ...props };
   delete rest.node;
   return rest;
 };
-const components = {
-  a: (props) => (
-    <a {...withoutNode(props)} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} />
-  ),
+
+const stop = (e) => e.stopPropagation();
+
+const baseComponents = {
+  // Links open in a new tab, and clicking one doesn't also open or close the row.
+  a: (props) => <a {...withoutNode(props)} target="_blank" rel="noopener noreferrer" onClick={stop} />,
   input: (props) => <input {...withoutNode(props)} disabled />,
 };
 
@@ -25,23 +28,61 @@ const components = {
 // links, **bold**, `code`…). A single newline is a line break, as typed.
 // Raw HTML is never rendered.
 // inline: for titles and previews. noLinks: when already inside a link.
-export default function Markdown({ text, inline = false, noLinks = false, className = "" }) {
+// onChange(newText) → Promise<boolean>: makes "- [ ]" checkboxes tickable;
+// the new text shows straight away and goes back if saving fails.
+export default function Markdown({ text, inline = false, noLinks = false, className = "", onChange }) {
+  const [local, setLocal] = useState(null);
   if (!text) return null;
+
   if (inline) {
     // One line: newlines become spaces, so a list or heading reads as text.
     const line = text.replace(/\s*\n\s*/g, " ");
     return (
       <span className={`md md-inline ${className}`}>
-        <ReactMarkdown remarkPlugins={[remarkGfm]} components={components} unwrapDisallowed
+        <ReactMarkdown remarkPlugins={[remarkGfm]} components={baseComponents} unwrapDisallowed
           allowedElements={noLinks ? INLINE_NO_LINKS : INLINE}>
           {line}
         </ReactMarkdown>
       </span>
     );
   }
+
+  const shown = local && local.base === text ? local.value : text;
+  const toggle = async (offset) => {
+    const next = toggleTaskAt(shown, offset);
+    if (next == null) return;
+    setLocal({ base: text, value: next });
+    if (!(await onChange(next))) setLocal(null);
+  };
+
+  const components = !onChange ? baseComponents : {
+    ...baseComponents,
+    li: ({ node, className: liClass, children, ...props }) => {
+      const offset = node?.position?.start?.offset;
+      if (!liClass?.includes("task-list-item") || offset == null) {
+        return <li className={liClass} {...props}>{children}</li>;
+      }
+      return (
+        <li className={`${liClass} tickable`} {...props}>
+          {Children.map(children, (c) =>
+            isValidElement(c) && c.props.type === "checkbox"
+              ? cloneElement(c, {
+                disabled: false,
+                readOnly: false,
+                "aria-label": c.props.checked ? "Mark not done" : "Mark done",
+                onClick: stop,
+                onChange: () => toggle(offset),
+              })
+              : c)}
+        </li>
+      );
+    },
+    input: (props) => <input {...withoutNode(props)} />,
+  };
+
   return (
     <div className={`md ${className}`}>
-      <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]} components={components}>{text}</ReactMarkdown>
+      <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]} components={components}>{shown}</ReactMarkdown>
     </div>
   );
 }

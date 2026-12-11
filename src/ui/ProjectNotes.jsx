@@ -88,7 +88,11 @@ export default function ProjectNotes({ projectId }) {
                     </button>
                     {isOpen && (
                       <div className="pnote-body">
-                        {n.details ? <Markdown text={n.details} className="note-body" /> : <p className="muted small">No details.</p>}
+                        {n.details ? <Markdown text={n.details} className="note-body" onChange={async (next) => {
+                          const ok = await projectNotes.update(n.id, { title: n.title, details: next });
+                          if (ok) reload();
+                          return ok;
+                        }} /> : <p className="muted small">No details.</p>}
                         <div className="pnote-actions">
                           <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing(n.id)}>
                             <Icon name="edit" size={15} /> Edit

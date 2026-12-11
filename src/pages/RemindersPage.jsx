@@ -1,6 +1,6 @@
 import { useState } from "react";
 import useLoader from "../hooks/useLoader";
-import { loadTodos, addTodo, setTodoDone, deleteTodo, withDone } from "../lib/api";
+import { loadTodos, addTodo, setTodoDone, setTodoNote, deleteTodo, withDone } from "../lib/api";
 import { completedText } from "../lib/date";
 import TaskItem from "../ui/TaskItem";
 import Empty from "../ui/Empty";
@@ -8,13 +8,17 @@ import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
 import Markdown from "../ui/Markdown";
 
-function Details({ task, onDeleted }) {
+function Details({ task, onChanged }) {
   return (
     <div className="details">
-      {task.note && <div className="detail-row"><Icon name="note" size={16} /><Markdown text={task.note} /></div>}
+      {task.note && <div className="detail-row"><Icon name="note" size={16} /><Markdown text={task.note} onChange={async (next) => {
+        const ok = await setTodoNote(task.id, next);
+        if (ok) onChanged();
+        return ok;
+      }} /></div>}
       <div className="actions">
         <button type="button" className="btn btn-danger" onClick={async () => {
-          if (window.confirm(`Delete "${task.title}"?`) && (await deleteTodo(task.id))) onDeleted();
+          if (window.confirm(`Delete "${task.title}"?`) && (await deleteTodo(task.id))) onChanged();
         }}>
           <Icon name="trash" size={16} /> Delete
         </button>
@@ -53,7 +57,7 @@ export default function RemindersPage() {
   const row = (t) => (
     <TaskItem key={t.id} title={t.title} done={t.completed} completed={completedText(t.completed_at)}
       meta={t.note} onToggle={(d) => toggle(t, d)}>
-      <Details task={t} onDeleted={reload} />
+      <Details task={t} onChanged={reload} />
     </TaskItem>
   );
 

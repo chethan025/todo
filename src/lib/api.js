@@ -114,6 +114,10 @@ export const addScheduled = (task) =>
 export const updateTask = (id, task) =>
   save("save the task", supabase.from("scheduled_tasks").update(taskRow(task)).eq("id", id));
 
+// Just the description (e.g. after ticking a "- [ ]" box in it).
+export const setTaskNote = (id, note) =>
+  save("save the task", supabase.from("scheduled_tasks").update({ note }).eq("id", id));
+
 export const setScheduledDone = (id, done) =>
   save("update the task", supabase.from("scheduled_tasks")
     .update({ completed: done }).eq("id", id));
@@ -209,6 +213,9 @@ export const addTodo = ({ title, note }) =>
 
 export const setTodoDone = (id, done) =>
   save("update the reminder", supabase.from("todos").update({ completed: done }).eq("id", id));
+
+export const setTodoNote = (id, note) =>
+  save("save the reminder", supabase.from("todos").update({ note }).eq("id", id));
 
 export const deleteTodo = (id) =>
   save("delete the reminder", supabase.from("todos").delete().eq("id", id));

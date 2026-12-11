@@ -3,7 +3,7 @@ import TaskForm from "./TaskForm";
 import TaskNotes from "./TaskNotes";
 import Markdown from "./Markdown";
 import Icon from "./Icon";
-import { noteCount } from "../lib/api";
+import { noteCount, setTaskNote } from "../lib/api";
 
 // What opens under a task row. For a project todo: its description, a pencil
 // to edit the task, and its notes. For any other task: the edit form.
@@ -53,7 +53,11 @@ export default function TaskPanel({ task, projects, onSave, onDelete, onNotesCha
           </button>
         </div>
         {task.note
-          ? <Markdown text={task.note} className="task-desc" />
+          ? <Markdown text={task.note} className="task-desc" onChange={async (next) => {
+            const ok = await setTaskNote(task.id, next);
+            if (ok) onNotesChanged?.();
+            return ok;
+          }} />
           : <p className="muted small">No description. <button type="button" className="link-btn" onClick={() => setEditing(true)}>Add one</button></p>}
       </section>
       <section className="panel-section">

@@ -129,7 +129,11 @@ function ProjectView({ project, onChanged }) {
               </div>
             </div>
             {project.description
-              ? <Markdown text={project.description} className="project-desc" />
+              ? <Markdown text={project.description} className="project-desc" onChange={async (next) => {
+                const ok = await updateProject(project.id, { description: next });
+                if (ok) onChanged();
+                return ok;
+              }} />
               : <p className="muted">No description. <button type="button" className="link-btn" onClick={() => setEditing(true)}>Add one</button></p>}
             <div className="project-progress">
               <span><strong>{done.length}</strong> of {all.length} done</span>

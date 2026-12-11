@@ -77,7 +77,11 @@ export default function TaskNotes({ taskId, onChanged }) {
                       <Icon name="trash" size={15} />
                     </button>
                   </div>
-                  <Markdown text={n.body} className="note-body" />
+                  <Markdown text={n.body} className="note-body" onChange={async (next) => {
+                    const ok = await taskNotes.update(n.id, { body: next, note_date: n.note_date });
+                    if (ok) reload();
+                    return ok;
+                  }} />
                 </>
               )}
             </li>

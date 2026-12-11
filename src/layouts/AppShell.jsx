@@ -1,7 +1,9 @@
+import { useEffect } from "react";
 import Logo from "../ui/Logo";
 import Icon from "../ui/Icon";
 import Toaster from "../ui/Toaster";
 import { formatDate, localDate } from "../lib/date";
+import { installMarkdownShortcuts } from "../lib/mdShortcuts";
 
 const NAV = [
   { route: "dashboard", label: "Dashboard", icon: "dashboard" },
@@ -15,6 +17,8 @@ const NAV = [
 // Header with logo and navigation; on phones the navigation moves to a
 // tab bar at the bottom of the screen.
 export default function AppShell({ route, children }) {
+  useEffect(installMarkdownShortcuts, []);
+
   return (
     <div className="app">
       <header className="header">
