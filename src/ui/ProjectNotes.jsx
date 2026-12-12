@@ -6,6 +6,8 @@ import DragHandle from "./DragHandle";
 import { updatedText } from "../lib/date";
 import Icon from "./Icon";
 import Markdown from "./Markdown";
+import MarkdownField from "./MarkdownField";
+
 
 function NoteForm({ initial, submitLabel, onSubmit, onCancel }) {
   const [title, setTitle] = useState(initial?.title ?? "");
@@ -24,7 +26,7 @@ function NoteForm({ initial, submitLabel, onSubmit, onCancel }) {
       }}
     >
       <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Note title" aria-label="Note title" />
-      <textarea rows={3} value={details} onChange={(e) => setDetails(e.target.value)} placeholder="Details (optional)" aria-label="Note details" />
+      <MarkdownField rows={3} value={details} onChange={setDetails} placeholder="Details (optional)" ariaLabel="Note details" />
       <div className="note-form-row">
         <span className="spacer" />
         {onCancel && <button type="button" className="btn btn-ghost btn-sm" onClick={onCancel}>Cancel</button>}

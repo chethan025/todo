@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import useLoader from "../hooks/useLoader";
+import MarkdownField from "../ui/MarkdownField";
 import {
   loadProjects, addProject, updateProject, deleteProject,
   loadProjectTasks, addScheduled, updateTask, setScheduledDone, deleteScheduled,
@@ -39,9 +40,9 @@ function ProjectForm({ initial, submitLabel, onSubmit, onCancel }) {
       <label className="field">Name
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Website relaunch" autoFocus />
       </label>
-      <label className="field">Description
-        <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What is this project about? (optional)" />
-      </label>
+      <div className="field">Description
+        <MarkdownField rows={3} value={description} onChange={setDescription} placeholder="What is this project about? (optional)" ariaLabel="Description" />
+      </div>
       <div className="actions">
         {onCancel && <button type="button" className="btn btn-ghost" onClick={onCancel}>Cancel</button>}
         <button className="btn btn-primary" disabled={!name.trim() || saving}>{submitLabel}</button>

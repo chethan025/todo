@@ -1120,3 +1120,61 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
 .note-body { overflow-wrap: anywhere; font-size: 14px; color: var(--text); }
 .icon-btn.sm { width: 30px; height: 30px; border: 0; background: transparent; }
 .icon-btn.sm:hover { background: var(--surface-3); }
+
+/* ===== Markdown field (ui/MarkdownField): formatted editor or raw text ===== */
+.md-field { position: relative; font-weight: 400; }
+.md-field textarea { padding-right: 44px; min-height: calc(var(--rows, 2) * 1.5em + 24px); }
+.rich-input {
+  display: block;
+  min-height: calc(var(--rows, 2) * 1.5em + 24px);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  cursor: text;
+  transition: border-color 0.15s, background 0.15s;
+}
+.rich-input:hover { border-color: #44444f; }
+.rich-input:focus-within { border-color: var(--text-2); background: var(--surface-3); }
+.rich-input .ProseMirror { min-height: calc(var(--rows, 2) * 1.5em + 22px); padding: 11px 44px 11px 14px; outline: none; white-space: pre-wrap; }
+.rich-input .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--muted);
+  pointer-events: none;
+}
+.rich-input.is-loading { opacity: 0.6; }
+.rich-input .md ul[data-type="taskList"] { list-style: none; padding-left: 0; }
+.rich-input .md ul[data-type="taskList"] > li { display: flex; gap: 8px; align-items: flex-start; margin: 2px 0; }
+.rich-input .md ul[data-type="taskList"] > li > label { flex: none; display: flex; padding-top: 0.3em; }
+.rich-input .md ul[data-type="taskList"] > li > label input {
+  all: revert;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--success);
+  cursor: pointer;
+}
+.rich-input .md ul[data-type="taskList"] > li > div { flex: 1; min-width: 0; }
+.rich-input .md ul[data-type="taskList"] > li[data-checked="true"] > div > p { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--border-strong); }
+.rich-input .md li > p { margin: 0; }
+.rich-input .md table p { margin: 0; }
+.md-toggle {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.md-toggle:hover, .md-toggle:focus-visible { color: var(--text); background: var(--surface-3); }
+.md-toggle.on { color: var(--text); background: var(--surface-3); }

@@ -7,6 +7,8 @@ import { formatDate, localDate, relativeDay } from "../lib/date";
 import DateRangePicker from "./DateRangePicker";
 import Icon from "./Icon";
 import Markdown from "./Markdown";
+import MarkdownField from "./MarkdownField";
+
 
 function NoteForm({ initial, submitLabel, onSubmit, onCancel }) {
   const [body, setBody] = useState(initial?.body ?? "");
@@ -24,7 +26,7 @@ function NoteForm({ initial, submitLabel, onSubmit, onCancel }) {
         if (ok && !initial) setBody("");
       }}
     >
-      <textarea rows={2} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Write a note…" aria-label="Note" />
+      <MarkdownField rows={2} value={body} onChange={setBody} placeholder="Write a note…" ariaLabel="Note" />
       <div className="note-form-row">
         <div className="note-date">
           <DateRangePicker mode="single" required label="Note date" start={date} onChange={({ start }) => setDate(start)} />

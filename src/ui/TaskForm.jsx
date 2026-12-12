@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Icon from "./Icon";
 import DateRangePicker from "./DateRangePicker";
+import MarkdownField from "./MarkdownField";
 
 const EMPTY = { title: "", note: "", date: "", end_date: "", due_date: "", project_id: "" };
 const CREATE_PROJECT = "__create__";
@@ -59,9 +60,9 @@ export default function TaskForm({ initial, projects, requireDate = false, defau
       <label className="field">Title
         <input value={f.title} onChange={set("title")} placeholder="What needs doing?" />
       </label>
-      <label className="field">Description
-        <textarea rows={2} value={f.note} onChange={set("note")} placeholder="Details (optional)" />
-      </label>
+      <div className="field">Description
+        <MarkdownField rows={2} value={f.note} onChange={(note) => setF((s) => ({ ...s, note }))} placeholder="Details (optional)" ariaLabel="Description" />
+      </div>
 
       {projects && (
         <label className="field"><span>Project <span className="optional">optional</span></span>

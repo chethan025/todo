@@ -8,6 +8,7 @@ import Empty from "../ui/Empty";
 import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
 import PickerInput from "../ui/PickerInput";
+import MarkdownField from "../ui/MarkdownField";
 
 function RoutineEditor({ task, onSaved, onDeleted }) {
   const [f, setF] = useState({
@@ -32,8 +33,8 @@ function RoutineEditor({ task, onSaved, onDeleted }) {
         <label className="field">Start<PickerInput type="time" value={f.start} onChange={set("start")} /></label>
         <label className="field">End<PickerInput type="time" value={f.end} onChange={set("end")} /></label>
       </div>
-      <label className="field">Note<textarea rows={2} value={f.note} onChange={set("note")} placeholder="How did it go?" /></label>
-      <label className="field">For tomorrow<textarea rows={2} value={f.next_day_reminder} onChange={set("next_day_reminder")} placeholder="Something to remember next time" /></label>
+      <div className="field">Note<MarkdownField rows={2} value={f.note} onChange={(note) => setF((s) => ({ ...s, note }))} placeholder="How did it go?" ariaLabel="Note" /></div>
+      <div className="field">For tomorrow<MarkdownField rows={2} value={f.next_day_reminder} onChange={(v) => setF((s) => ({ ...s, next_day_reminder: v }))} placeholder="Something to remember next time" ariaLabel="For tomorrow" /></div>
       <div className="actions">
         <button type="button" className="btn btn-danger" onClick={async () => {
           if (window.confirm(`Delete "${task.title}"?`) && (await deleteDaily(task.id))) onDeleted();

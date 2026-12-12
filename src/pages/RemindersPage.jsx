@@ -7,6 +7,7 @@ import Empty from "../ui/Empty";
 import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
 import Markdown from "../ui/Markdown";
+import MarkdownField from "../ui/MarkdownField";
 
 function Details({ task, onChanged }) {
   return (
@@ -95,7 +96,7 @@ export default function RemindersPage({ param }) {
           <h2>New reminder</h2>
           <form className="form" onSubmit={add}>
             <label className="field">Title<input value={f.title} onChange={(e) => setF((s) => ({ ...s, title: e.target.value }))} placeholder="e.g. Call the bank" /></label>
-            <label className="field">Note<textarea rows={2} value={f.note} onChange={(e) => setF((s) => ({ ...s, note: e.target.value }))} placeholder="Details (optional)" /></label>
+            <div className="field">Note<MarkdownField rows={2} value={f.note} onChange={(note) => setF((s) => ({ ...s, note }))} placeholder="Details (optional)" ariaLabel="Note" /></div>
             <button className="btn btn-primary btn-block" disabled={!f.title.trim() || saving}>
               <Icon name="plus" size={18} /> Add reminder
             </button>
