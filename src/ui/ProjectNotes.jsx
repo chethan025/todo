@@ -9,6 +9,23 @@ import Markdown from "./Markdown";
 import MarkdownField from "./MarkdownField";
 
 
+// A one-line title that wraps and grows instead of being cut off.
+// Enter saves (titles have no line breaks).
+function TitleInput({ value, onChange }) {
+  const fit = (el) => {
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight + 2}px`;
+  };
+  return (
+    <textarea className="title-input" rows={1} ref={fit} value={value} placeholder="Note title" aria-label="Note title"
+      onChange={(e) => { onChange(e.target.value.replace(/\n/g, " ")); fit(e.target); }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); }
+      }} />
+  );
+}
+
 function NoteForm({ initial, submitLabel, onSubmit, onCancel }) {
   const [title, setTitle] = useState(initial?.title ?? "");
   const [details, setDetails] = useState(initial?.details ?? "");
@@ -25,7 +42,7 @@ function NoteForm({ initial, submitLabel, onSubmit, onCancel }) {
         if (ok && !initial) { setTitle(""); setDetails(""); }
       }}
     >
-      <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Note title" aria-label="Note title" />
+      <TitleInput value={title} onChange={setTitle} />
       <MarkdownField rows={3} value={details} onChange={setDetails} placeholder="Details (optional)" ariaLabel="Note details" />
       <div className="note-form-row">
         <span className="spacer" />
@@ -96,6 +113,12 @@ export default function ProjectNotes({ projectId, focusId = null }) {
                 <span className="pnote-date">{updatedText(n.updated_at)}</span>
                 <Icon name="right" size={16} className="pnote-chevron" />
               </button>
+              {isOpen && (
+                <button type="button" className="pin-btn edit-btn" aria-label={`Edit "${n.title}"`} title="Edit note"
+                  onClick={() => setEditing(n.id)}>
+                  <Icon name="edit" size={15} />
+                </button>
+              )}
               <button type="button" className={`pin-btn ${n.pinned ? "on" : ""}`} aria-pressed={Boolean(n.pinned)}
                 aria-label={n.pinned ? `Unpin "${n.title}"` : `Pin "${n.title}" to the top`} title={n.pinned ? "Unpin" : "Pin to top"}
                 onClick={() => togglePin(n)}>
@@ -110,9 +133,6 @@ export default function ProjectNotes({ projectId, focusId = null }) {
                   return ok;
                 }} /> : <p className="muted small">No details.</p>}
                 <div className="pnote-actions">
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing(n.id)}>
-                    <Icon name="edit" size={15} /> Edit
-                  </button>
                   <button type="button" className="btn btn-ghost btn-sm danger" onClick={async () => {
                     if (window.confirm(`Delete the note "${n.title}"?`) && (await projectNotes.remove(n.id))) reload();
                   }}>

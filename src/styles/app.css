@@ -381,6 +381,7 @@ input, textarea {
 }
 input { height: 46px; }
 textarea { resize: vertical; min-height: 46px; }
+textarea.title-input { resize: none; overflow: hidden; line-height: 1.4; }
 input::placeholder, textarea::placeholder { color: var(--muted); }
 input:hover, textarea:hover { border-color: #44444f; }
 input:focus, textarea:focus { outline: none; border-color: var(--text-2); background: var(--surface-3); }
@@ -1065,6 +1066,9 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
 }
 .pin-btn:hover, .pin-btn:focus-visible { opacity: 1; color: var(--text); background: var(--surface-3); }
 .pin-btn.on { opacity: 1; color: #ffd166; }
+.pin-btn.edit-btn { opacity: 0.8; margin-right: 0; }
+.pnote-row .pin-btn { align-self: flex-start; margin-top: 7px; }
+.pnote-row .drag-handle { align-self: flex-start; margin-top: 7px; }
 
 /* ===== Drag to reorder (hooks/useSortable) ===== */
 .drag-handle {
@@ -1110,7 +1114,7 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
   text-align: left;
   cursor: pointer;
 }
-.pnote-title { grid-area: title; font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pnote-title { grid-area: title; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
 .pnote-date { grid-area: date; font-size: 12px; color: var(--muted); }
 .pnote-chevron { grid-area: chevron; color: var(--muted); transition: transform 0.15s; }
 .pnote.open .pnote-chevron { transform: rotate(90deg); }
@@ -1137,6 +1141,8 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
   transition: border-color 0.15s, background 0.15s;
 }
 .rich-input:hover { border-color: #44444f; }
+/* Drag the corner to make it taller, like a textarea. */
+.rich-input { resize: vertical; overflow: auto; }
 .rich-input:focus-within { border-color: var(--text-2); background: var(--surface-3); }
 .rich-input .ProseMirror { min-height: calc(var(--rows, 2) * 1.5em + 22px); padding: 11px 44px 11px 14px; outline: none; white-space: pre-wrap; }
 .rich-input .ProseMirror p.is-editor-empty:first-child::before {
