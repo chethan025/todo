@@ -989,19 +989,24 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
 .md h1 { font-size: 17px; }
 .md ul, .md ol { padding-left: 20px; }
 .md li { margin: 2px 0; }
-.md li.task-list-item { list-style: none; margin-left: -20px; display: flex; gap: 8px; align-items: baseline; }
-.md li.task-list-item input {
+/* Checklist items: box in the left gutter, text beside it, sub-items below. */
+.md li.task-list-item { list-style: none; position: relative; margin-left: -20px; padding-left: 22px; }
+.md li.task-list-item > input {
   all: revert;
-  flex: none;
+  position: absolute;
+  left: 0;
+  top: 0.3em;
   width: 14px;
   height: 14px;
   margin: 0;
   accent-color: var(--success);
-  transform: translateY(2px);
 }
+.md li.task-list-item > ul, .md li.task-list-item > ol { margin: 2px 0 0; }
+.md .task-text > p { margin: 0 0 4px; }
+.md .task-text > p:last-child { margin-bottom: 0; }
 .md ul { list-style: disc; }
-.md li.tickable input { cursor: pointer; }
-.md li.tickable:has(input:checked) { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--border-strong); }
+.md li.tickable > input { cursor: pointer; }
+.md li.tickable.checked > .task-text { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--border-strong); }
 .md a { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
 .md code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; background: var(--surface-3); border-radius: 6px; padding: 1px 5px; }
 .md pre { background: var(--surface-3); border-radius: var(--r-sm); padding: 10px 12px; overflow-x: auto; }

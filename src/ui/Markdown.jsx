@@ -47,6 +47,53 @@ function FileLink({ href, children }) {
   );
 }
 
+const isBox = (c) => isValidElement(c) && c.props.type === "checkbox";
+const isList = (c) => isValidElement(c) && (c.type === "ul" || c.type === "ol");
+
+// The checkbox of a checklist item, and its children without it. In a
+// "loose" list (items separated by blank lines) the box is inside the
+// item's first paragraph instead of directly in the item.
+function splitBox(children) {
+  const list = Children.toArray(children);
+  const i = list.findIndex(isBox);
+  if (i >= 0) return [list[i], list.filter((_, j) => j !== i)];
+  const p = list.findIndex((c) => isValidElement(c) && c.type === "p");
+  if (p >= 0) {
+    const inner = Children.toArray(list[p].props.children);
+    const k = inner.findIndex(isBox);
+    if (k >= 0) {
+      const rest = [...list];
+      rest[p] = cloneElement(list[p], {}, inner.filter((_, j) => j !== k));
+      return [inner[k], rest];
+    }
+  }
+  return [null, list];
+}
+
+// A checklist item: the box, then its text, then any nested list below
+// (not beside) it. The text is wrapped so that ticking strikes through
+// only this item, not the sub-items under it.
+function TaskItem({ className, box, children, ...props }) {
+  const parts = [];
+  let text = [];
+  const flush = () => {
+    if (text.some((c) => typeof c !== "string" || c.trim())) {
+      parts.push(<div key={`t${parts.length}`} className="task-text">{text}</div>);
+    }
+    text = [];
+  };
+  Children.toArray(children).forEach((c) => {
+    if (isList(c)) { flush(); parts.push(c); } else text.push(c);
+  });
+  flush();
+  return (
+    <li className={className} {...props}>
+      {box}
+      {parts}
+    </li>
+  );
+}
+
 const baseComponents = {
   // Links open in a new tab, and clicking one doesn't also open or close the row.
   // A link whose address was removed as unsafe shows as plain text.
@@ -57,6 +104,12 @@ const baseComponents = {
     return <a {...withoutNode(props)} target="_blank" rel="noopener noreferrer" onClick={stop} />;
   },
   input: (props) => <input {...withoutNode(props)} disabled />,
+  li: ({ node, className, children, ...props }) => {
+    void node;
+    if (!className?.includes("task-list-item")) return <li className={className} {...props}>{children}</li>;
+    const [box, rest] = splitBox(children);
+    return <TaskItem className={className} box={box} {...props}>{rest}</TaskItem>;
+  },
 };
 
 // Renders user text as Markdown (GitHub style: lists, task lists, tables,
@@ -97,19 +150,18 @@ export default function Markdown({ text, inline = false, noLinks = false, classN
       if (!liClass?.includes("task-list-item") || offset == null) {
         return <li className={liClass} {...props}>{children}</li>;
       }
+      const [box, rest] = splitBox(children);
       return (
-        <li className={`${liClass} tickable`} {...props}>
-          {Children.map(children, (c) =>
-            isValidElement(c) && c.props.type === "checkbox"
-              ? cloneElement(c, {
-                disabled: false,
-                readOnly: false,
-                "aria-label": c.props.checked ? "Mark not done" : "Mark done",
-                onClick: stop,
-                onChange: () => toggle(offset),
-              })
-              : c)}
-        </li>
+        <TaskItem className={`${liClass} tickable ${box?.props.checked ? "checked" : ""}`} {...props}
+          box={box && cloneElement(box, {
+            disabled: false,
+            readOnly: false,
+            "aria-label": box.props.checked ? "Mark not done" : "Mark done",
+            onClick: stop,
+            onChange: () => toggle(offset),
+          })}>
+          {rest}
+        </TaskItem>
       );
     },
     input: (props) => <input {...withoutNode(props)} />,
