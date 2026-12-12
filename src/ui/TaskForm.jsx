@@ -64,7 +64,7 @@ export default function TaskForm({ initial, projects, requireDate = false, defau
         <input value={f.title} onChange={set("title")} placeholder="What needs doing?" />
       </label>
       <div className="field">Description
-        <MarkdownField rows={2} value={f.note} onChange={(note) => setF((s) => ({ ...s, note }))} placeholder="Details (optional)" ariaLabel="Description" />
+        <MarkdownField rows={2} tall value={f.note} onChange={(note) => setF((s) => ({ ...s, note }))} placeholder="Details (optional)" ariaLabel="Description" />
       </div>
 
       {projects && (

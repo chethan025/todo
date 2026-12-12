@@ -42,7 +42,7 @@ function ProjectForm({ initial, submitLabel, onSubmit, onCancel }) {
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Website relaunch" autoFocus />
       </label>
       <div className="field">Description
-        <MarkdownField rows={3} value={description} onChange={setDescription} placeholder="What is this project about? (optional)" ariaLabel="Description" />
+        <MarkdownField rows={3} tall value={description} onChange={setDescription} placeholder="What is this project about? (optional)" ariaLabel="Description" />
       </div>
       <div className="actions">
         {onCancel && <button type="button" className="btn btn-ghost" onClick={onCancel}>Cancel</button>}
@@ -108,6 +108,7 @@ function ProjectView({ project, onChanged, focus }) {
     <TaskItem key={t.id} title={t.title} done={t.completed}
       handle={draggable && <DragHandle start={dragStart} keyDown={dragKey} id={t.id} label={t.title} />}
       completed={completedText(t.completed_at)}
+      checklist={t.note}
       tags={t.tags} onTagClick={(tag) => { if (!activeTags.includes(tag)) toggleTag(tag); setShowFilter(true); }}
       meta={[dateText(t), noteCount(t) && `${noteCount(t)} note${noteCount(t) === 1 ? "" : "s"}`, t.note].filter(Boolean).join(" · ") || null}
       badge={!t.completed && <DueBadge task={t} />}

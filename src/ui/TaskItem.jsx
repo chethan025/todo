@@ -2,13 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import Checkbox from "./Checkbox";
 import Icon from "./Icon";
 import Markdown from "./Markdown";
+import ChecklistCount from "./ChecklistCount";
+import { checklistProgress } from "../lib/markdown";
 
 // One task row: optional tick box, title, meta line, and an optional
 // panel that opens when the row is clicked.
 // focused: open it and scroll to it (e.g. when coming from search).
 // handle: an optional drag handle, shown first.
 // tags: the todo's tags; onTagClick(tag) makes them buttons (e.g. to filter).
-export default function TaskItem({ title, meta, tag, tags, onTagClick, done, completed, onToggle, children, badge, focused = false, handle }) {
+// checklist: Markdown (the description) whose "- [ ]" items are counted.
+export default function TaskItem({ title, meta, tag, tags, onTagClick, checklist, done, completed, onToggle, children, badge, focused = false, handle }) {
   const [open, setOpen] = useState(focused && Boolean(children));
   const ref = useRef(null);
   useEffect(() => {
@@ -37,9 +40,10 @@ export default function TaskItem({ title, meta, tag, tags, onTagClick, done, com
         )}
         <div className="task-main">
           <span className="task-title"><Markdown text={title} inline /></span>
-          {(meta || tag || tags?.length > 0 || (done && completed)) && (
+          {(meta || tag || tags?.length > 0 || (done && completed) || checklistProgress(checklist)) && (
             <span className="task-meta">
               {done && completed && <span className="completed-on"><Icon name="check" size={12} />{completed}</span>}
+              <ChecklistCount text={checklist} />
               {tag}
               {tags?.map((t) => onTagClick ? (
                 <button key={t} type="button" className="todo-tag" title={`Show todos tagged #${t}`}

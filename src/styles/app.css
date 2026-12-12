@@ -1192,6 +1192,9 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
   font-size: 13.5px;
   line-height: 1.55;
 }
+/* Descriptions: the raw box starts about 10 lines tall and grows with the
+   text, up to most of the screen (then scrolls). */
+.md-field.tall.is-raw textarea { min-height: calc(10 * 1.55em + 24px); max-height: 70vh; resize: vertical; }
 .md-field.is-raw textarea:focus { background: #050506; border-color: var(--text-2); }
 .md-field.is-raw .md-toggle.on { color: #0a0a0c; background: var(--text); }
 
@@ -1293,3 +1296,25 @@ button.todo-tag:hover, button.todo-tag:focus-visible { background: rgba(158, 203
 .result-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
 .search-tags { margin-top: 16px; display: grid; gap: 12px; }
 .search-tags h2 { display: flex; align-items: center; gap: 8px; }
+
+/* ===== Checklist progress (lib/markdown.js checklistProgress) ===== */
+.checklist-count {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+  background: var(--surface-3);
+  border-radius: var(--r-pill);
+  padding: 1px 8px 1px 6px;
+}
+.checklist-count.complete { color: var(--success); background: var(--success-soft); }
+.panel-section-head .checklist-progress { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; margin-right: 4px; }
+.checklist-progress-text { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.checklist-bar { width: 72px; height: 4px; border-radius: 4px; background: var(--surface-3); overflow: hidden; }
+.checklist-bar > span { display: block; height: 100%; background: var(--text-2); border-radius: 4px; transition: width 0.2s; }
+.checklist-progress.complete .checklist-bar > span { background: var(--success); }
+.checklist-progress.complete .checklist-progress-text { color: var(--success); }

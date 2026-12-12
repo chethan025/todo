@@ -43,6 +43,7 @@ export default function ScheduledPage({ param, focus }) {
     <TaskItem key={t.id} title={t.title} done={t.completed}
       completed={completedText(t.completed_at)}
       tag={<ProjectTag project={t.project} />}
+      checklist={t.note}
       meta={[rangeOnly(t), noteCount(t) && `${noteCount(t)} note${noteCount(t) === 1 ? "" : "s"}`, t.note].filter(Boolean).join(" · ") || null}
       badge={!t.completed && <DueBadge task={t} />}
       onToggle={(d) => toggle(loader, t, d)} focused={loader === tasks && focus === t.id}>

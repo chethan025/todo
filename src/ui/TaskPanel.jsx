@@ -4,6 +4,7 @@ import TaskNotes from "./TaskNotes";
 import Markdown from "./Markdown";
 import Icon from "./Icon";
 import { noteCount, setTaskNote } from "../lib/api";
+import { checklistProgress } from "../lib/markdown";
 
 // What opens under a task row. For a project todo: its description, a pencil
 // to edit the task, and its notes. For any other task: the edit form.
@@ -11,6 +12,7 @@ export default function TaskPanel({ task, projects, onSave, onDelete, onNotesCha
   const isProjectTask = Boolean(task.project_id);
   const [editing, setEditing] = useState(false);
   const count = noteCount(task);
+  const progress = checklistProgress(task.note);
 
   const deleteButton = (
     <button type="button" className="btn btn-danger" onClick={async () => {
@@ -48,6 +50,12 @@ export default function TaskPanel({ task, projects, onSave, onDelete, onNotesCha
       <section className="panel-section">
         <div className="panel-section-head">
           <h3>Description</h3>
+          {progress && (
+            <span className={`checklist-progress ${progress.done === progress.total ? "complete" : ""}`}>
+              <span className="checklist-progress-text">{progress.done} of {progress.total} done</span>
+              <span className="checklist-bar" aria-hidden="true"><span style={{ width: `${(progress.done / progress.total) * 100}%` }} /></span>
+            </span>
+          )}
           <button type="button" className="icon-btn sm" aria-label="Edit todo" title="Edit todo" onClick={() => setEditing(true)}>
             <Icon name="edit" size={16} />
           </button>

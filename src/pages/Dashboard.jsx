@@ -191,6 +191,7 @@ export default function Dashboard() {
                     <TaskItem key={t.id} title={t.title} done={t.completed}
                       completed={completedText(t.completed_at)}
                       tag={<ProjectTag project={t.project} />}
+                      checklist={t.note}
                       meta={t.end_date && t.end_date !== t.date ? `Until ${formatDate(t.end_date)}` : t.note}
                       badge={<DueBadge task={t} />}
                       onToggle={(d) => toggleTask(t, d)} />
@@ -207,6 +208,7 @@ export default function Dashboard() {
                 {thisWeek.map((t) => (
                   <TaskItem key={t.id} title={t.title}
                     tag={<ProjectTag project={t.project} />}
+                    checklist={t.note}
                     meta={t.note}
                     badge={<span className="pill">{t.date && t.date > today ? relativeDay(t.date, today) : `Due ${relativeDay(t.due_date, today).toLowerCase()}`}</span>} />
                 ))}
