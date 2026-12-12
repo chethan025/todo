@@ -7,7 +7,7 @@ import { noteCount, setTaskNote } from "../lib/api";
 
 // What opens under a task row. For a project todo: its description, a pencil
 // to edit the task, and its notes. For any other task: the edit form.
-export default function TaskPanel({ task, projects, onSave, onDelete, onNotesChanged }) {
+export default function TaskPanel({ task, projects, onSave, onDelete, onNotesChanged, tagSuggestions }) {
   const isProjectTask = Boolean(task.project_id);
   const [editing, setEditing] = useState(false);
   const count = noteCount(task);
@@ -30,7 +30,7 @@ export default function TaskPanel({ task, projects, onSave, onDelete, onNotesCha
         <div className="panel-section-head">
           <h3>Edit todo</h3>
         </div>
-        <TaskForm initial={task} projects={projects} submitLabel="Save"
+        <TaskForm initial={task} projects={projects} submitLabel="Save" tagSuggestions={tagSuggestions}
           onSubmit={async (v) => {
             const ok = await onSave(v);
             if (ok) setEditing(false);

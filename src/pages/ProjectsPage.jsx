@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import useLoader from "../hooks/useLoader";
 import MarkdownField from "../ui/MarkdownField";
+import { tagCounts, hasTags } from "../lib/tags";
 import {
   loadProjects, addProject, updateProject, deleteProject,
   loadProjectTasks, addScheduled, updateTask, setScheduledDone, deleteScheduled,
@@ -72,7 +73,15 @@ function ProjectView({ project, onChanged, focus }) {
   const [showDone, setShowDone] = useState(null); // null: closed, unless opening a completed item
 
   const all = tasks.data ?? [];
-  const openAll = all.filter((t) => !t.completed);
+  // Tag filter: only todos with every selected tag are shown.
+  const tagList = tagCounts(all);
+  const [tagFilter, setTagFilter] = useState([]);
+  const [showFilter, setShowFilter] = useState(false);
+  const activeTags = tagFilter.filter((t) => tagList.some((x) => x.tag === t));
+  const filtering = activeTags.length > 0;
+  const toggleTag = (tag) => setTagFilter((sel) => (sel.includes(tag) ? sel.filter((t) => t !== tag) : [...sel, tag]));
+  const shown = filtering ? all.filter((t) => hasTags(t, activeTags)) : all;
+  const openAll = shown.filter((t) => !t.completed);
   // Todos with a due date stay fixed at the top, soonest first (overdue,
   // today, tomorrow…). The rest are in the order you drag them into.
   const dueOpen = openAll.filter((t) => t.due_date)
@@ -84,7 +93,7 @@ function ProjectView({ project, onChanged, focus }) {
     tasks.setData((list) => list.map((t) => (ids.includes(t.id) ? { ...t, sort_order: ids.indexOf(t.id) } : t)));
     if (!(await setSortOrders("scheduled_tasks", ids, freeOpen))) tasks.reload();
   });
-  const done = all.filter((t) => t.completed);
+  const done = shown.filter((t) => t.completed);
   // A completed todo opened from search shows the completed list.
   const showDoneNow = showDone ?? done.some((t) => t.id === focus);
   const refresh = () => { tasks.reload(); onChanged(); };
@@ -99,10 +108,11 @@ function ProjectView({ project, onChanged, focus }) {
     <TaskItem key={t.id} title={t.title} done={t.completed}
       handle={draggable && <DragHandle start={dragStart} keyDown={dragKey} id={t.id} label={t.title} />}
       completed={completedText(t.completed_at)}
+      tags={t.tags} onTagClick={(tag) => { if (!activeTags.includes(tag)) toggleTag(tag); setShowFilter(true); }}
       meta={[dateText(t), noteCount(t) && `${noteCount(t)} note${noteCount(t) === 1 ? "" : "s"}`, t.note].filter(Boolean).join(" · ") || null}
       badge={!t.completed && <DueBadge task={t} />}
       onToggle={(d) => toggle(t, d)} focused={focus === t.id}>
-      <TaskPanel task={t}
+      <TaskPanel task={t} tagSuggestions={tagList.map((x) => x.tag)}
         onSave={async (v) => {
           const ok = await updateTask(t.id, { ...v, project_id: project.id });
           if (ok) tasks.reload();
@@ -160,15 +170,43 @@ function ProjectView({ project, onChanged, focus }) {
 
       <div className="grid-main">
         <section className="card">
-          <h2>Todos <span className="count">{open.length}</span></h2>
+          <div className="panel-head">
+            <h2>Todos <span className="count">{open.length}</span></h2>
+            <button type="button" className={`btn btn-ghost btn-sm filter-btn ${filtering ? "on" : ""}`}
+              aria-expanded={showFilter} onClick={() => setShowFilter((s) => !s)}>
+              <Icon name="filter" size={15} /> Filter{filtering && <span className="count">{activeTags.length}</span>}
+            </button>
+          </div>
+          {showFilter && (
+            <div className="tag-filter" role="group" aria-label="Filter by tag">
+              {tagList.length === 0 ? (
+                <p className="muted small">No tags yet. Add tags to a todo to filter by them.</p>
+              ) : (
+                <>
+                  <div className="tag-filter-list">
+                    {tagList.map(({ tag, count }) => (
+                      <button key={tag} type="button" className={`tag-chip ${activeTags.includes(tag) ? "on" : ""}`}
+                        aria-pressed={activeTags.includes(tag)} onClick={() => toggleTag(tag)}>
+                        #{tag} <span className="tag-count">{count}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <p className="muted small tag-filter-hint">
+                    {filtering ? <>Showing todos tagged {activeTags.map((t) => `#${t}`).join(" + ")}. <button type="button" className="link-btn" onClick={() => setTagFilter([])}>Clear</button></>
+                      : "Pick tags to show only the todos that have them."}
+                  </p>
+                </>
+              )}
+            </div>
+          )}
           {tasks.loading ? <Skeleton rows={3} /> : open.length === 0 ? (
-            <Empty icon="folder">{all.length ? "All done here." : "No todos yet. Add the first one."}</Empty>
+            <Empty icon={filtering ? "filter" : "folder"}>{filtering ? "No open todos with these tags." : all.length ? "All done here." : "No todos yet. Add the first one."}</Empty>
           ) : (
             <>
               {dueOpen.length > 0 && <ul className="list">{dueOpen.map((t) => row(t))}</ul>}
               {freeOpen.length > 0 && (
                 <ul className={`list sortable ${dueOpen.length ? "after-due" : ""}`} ref={freeListRef}>
-                  {freeOpen.map((t) => row(t, freeOpen.length > 1))}
+                  {freeOpen.map((t) => row(t, !filtering && freeOpen.length > 1))}
                 </ul>
               )}
             </>
@@ -187,7 +225,7 @@ function ProjectView({ project, onChanged, focus }) {
           <ProjectNotes projectId={project.id} focusId={focus?.startsWith("note-") ? focus.slice(5) : null} />
           <section className="card">
             <h2>New todo</h2>
-            <TaskForm submitLabel="Add todo" onSubmit={async (v) => {
+            <TaskForm submitLabel="Add todo" tagSuggestions={tagList.map((x) => x.tag)} onSubmit={async (v) => {
               const ok = await addScheduled({ ...v, project_id: project.id });
               if (ok) refresh();
               return ok;

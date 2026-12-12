@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { search } from "../lib/api";
+import { search, loadAllTags } from "../lib/api";
+import useLoader from "../hooks/useLoader";
 import { formatDate, taskDateText } from "../lib/date";
 import { plainText, snippet } from "../lib/text";
 import Empty from "../ui/Empty";
@@ -24,7 +25,7 @@ function Highlight({ text, q }) {
   return <>{parts}</>;
 }
 
-function Result({ href, icon, title, context, body, done, q }) {
+function Result({ href, icon, title, context, body, done, q, tags }) {
   return (
     <li>
       <a className={`result ${done ? "done" : ""}`} href={href}>
@@ -33,6 +34,11 @@ function Result({ href, icon, title, context, body, done, q }) {
           <span className="result-title"><Highlight text={plainText(title)} q={q} /></span>
           {context && <span className="result-context">{context}</span>}
           {body && <span className="result-body"><Highlight text={snippet(body, q)} q={q} /></span>}
+          {tags?.length > 0 && (
+            <span className="result-tags">
+              {tags.map((t) => <span key={t} className={`todo-tag ${q.replace(/^#/, "").toLowerCase() === t ? "hit" : ""}`}>#{t}</span>)}
+            </span>
+          )}
         </span>
         {done && <span className="pill">Done</span>}
       </a>
@@ -90,6 +96,7 @@ export default function SearchPage({ param }) {
     return () => clearTimeout(timer);
   }, [query]);
 
+  const tags = useLoader(loadAllTags, "all-tags");
   const total = results ? Object.values(results).reduce((n, list) => n + list.length, 0) : 0;
   const projectName = (t) => t.project?.name && plainText(t.project.name);
 
@@ -110,7 +117,21 @@ export default function SearchPage({ param }) {
       </label>
 
       {query.length < MIN ? (
-        <p className="muted search-hint">Type at least {MIN} letters. Hidden projects aren't searched.</p>
+        <>
+          <p className="muted search-hint">Type at least {MIN} letters, or #tag to find todos with that tag. Hidden projects aren't searched.</p>
+          {tags.data?.length > 0 && (
+            <section className="card search-tags">
+              <h2><Icon name="tag" size={16} /> Tags <span className="count">{tags.data.length}</span></h2>
+              <div className="tag-filter-list">
+                {tags.data.map(({ tag, count }) => (
+                  <button key={tag} type="button" className="tag-chip" onClick={() => setQ(`#${tag}`)}>
+                    #{tag} <span className="tag-count">{count}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+        </>
       ) : !results ? (
         <Skeleton rows={4} />
       ) : total === 0 ? (
@@ -130,7 +151,7 @@ export default function SearchPage({ param }) {
             {results.projectTodos.map((t) => (
               <Result key={t.id} q={query} href={`#/projects/${t.project_id}/${t.id}`} icon="folder" done={t.completed}
                 title={t.title} context={[projectName(t), taskDateText(t), t.due_date && `Due ${formatDate(t.due_date, { weekday: false })}`].filter(Boolean).join(" · ")}
-                body={bodyIf(t.note, query)} />
+                body={bodyIf(t.note, query)} tags={t.tags} />
             ))}
           </Group>
 

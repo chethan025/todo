@@ -7,7 +7,8 @@ import Markdown from "./Markdown";
 // panel that opens when the row is clicked.
 // focused: open it and scroll to it (e.g. when coming from search).
 // handle: an optional drag handle, shown first.
-export default function TaskItem({ title, meta, tag, done, completed, onToggle, children, badge, focused = false, handle }) {
+// tags: the todo's tags; onTagClick(tag) makes them buttons (e.g. to filter).
+export default function TaskItem({ title, meta, tag, tags, onTagClick, done, completed, onToggle, children, badge, focused = false, handle }) {
   const [open, setOpen] = useState(focused && Boolean(children));
   const ref = useRef(null);
   useEffect(() => {
@@ -36,10 +37,15 @@ export default function TaskItem({ title, meta, tag, done, completed, onToggle, 
         )}
         <div className="task-main">
           <span className="task-title"><Markdown text={title} inline /></span>
-          {(meta || tag || (done && completed)) && (
+          {(meta || tag || tags?.length > 0 || (done && completed)) && (
             <span className="task-meta">
               {done && completed && <span className="completed-on"><Icon name="check" size={12} />{completed}</span>}
               {tag}
+              {tags?.map((t) => onTagClick ? (
+                <button key={t} type="button" className="todo-tag" title={`Show todos tagged #${t}`}
+                  onClick={(e) => { e.stopPropagation(); onTagClick(t); }}
+                  onKeyDown={(e) => e.stopPropagation()}>#{t}</button>
+              ) : <span key={t} className="todo-tag">#{t}</span>)}
               {meta && <span className="task-meta-text">{typeof meta === "string" ? <Markdown text={meta} inline /> : meta}</span>}
             </span>
           )}

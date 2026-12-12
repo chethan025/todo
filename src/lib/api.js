@@ -3,6 +3,7 @@
 // Mutations return true on success; on failure they show an error and
 // return false.
 import { supabase } from "./supabase";
+import { normalizeTag, tagCounts } from "./tags";
 import { logLoadError, reportSaveError } from "./errors";
 import { addDays } from "./date";
 
@@ -96,7 +97,7 @@ export async function loadUpcoming(after, limit = 100) {
 }
 
 // Fields for a new or edited task; empty dates become null.
-function taskRow({ title, date, end_date, note, due_date, project_id }) {
+function taskRow({ title, date, end_date, note, due_date, project_id, tags }) {
   const start = date || null;
   return {
     title,
@@ -105,6 +106,7 @@ function taskRow({ title, date, end_date, note, due_date, project_id }) {
     note: note || null,
     due_date: due_date || null,
     project_id: project_id || null,
+    tags: tags ?? [],
   };
 }
 
@@ -358,15 +360,35 @@ async function searchTable(table, select, columns, q, extra = (query) => query) 
 
 const visible = (project) => !project?.hidden;
 
+const TODO_SEARCH_FIELDS = "id, title, note, tags, date, end_date, due_date, completed, project_id, project:projects(id, name, hidden)";
+
+// Every tag on todos outside hidden projects, with how many use it.
+export async function loadAllTags() {
+  const rows = await load("tags", supabase.from("scheduled_tasks")
+    .select("tags, project:projects(hidden)").neq("tags", "{}").limit(2000));
+  return rows ? tagCounts(rows.filter((r) => visible(r.project))) : null;
+}
+
+// "#tag" finds the todos with that tag; other searches also match tag names.
 export async function search(q) {
-  const [projects, tasks, reminders, routines, projectNoteRows, taskNoteRows] = await Promise.all([
+  if (q.startsWith("#")) {
+    const tag = normalizeTag(q);
+    const rows = tag ? await load("search", supabase.from("scheduled_tasks").select(TODO_SEARCH_FIELDS)
+      .contains("tags", [tag]).limit(100)) : [];
+    const tasks = (rows ?? []).filter((t) => visible(t.project));
+    return { projects: [], projectTodos: tasks.filter((t) => t.project_id), tasks: tasks.filter((t) => !t.project_id), reminders: [], routines: [], notes: [] };
+  }
+  const tag = normalizeTag(q);
+  const [projects, textTasks, tagTasks, reminders, routines, projectNoteRows, taskNoteRows] = await Promise.all([
     searchTable("projects", "id, name, description, starred", ["name", "description"], q, (x) => x.eq("hidden", false)),
-    searchTable("scheduled_tasks", "id, title, note, date, end_date, due_date, completed, project_id, project:projects(id, name, hidden)", ["title", "note"], q),
+    searchTable("scheduled_tasks", TODO_SEARCH_FIELDS, ["title", "note"], q),
+    tag ? load("search", supabase.from("scheduled_tasks").select(TODO_SEARCH_FIELDS).contains("tags", [tag]).limit(25)) : [],
     searchTable("todos", "id, title, note, completed", ["title", "note"], q),
     searchTable("daily_routines", "id, title, note", ["title", "note"], q),
     searchTable("project_notes", "id, title, details, updated_at, project:projects(id, name, hidden)", ["title", "details"], q),
     searchTable("task_notes", "id, body, note_date, task:scheduled_tasks(id, title, date, project_id, project:projects(id, name, hidden))", ["body"], q),
   ]);
+  const tasks = [...new Map([...textTasks, ...(tagTasks ?? [])].map((t) => [t.id, t])).values()];
   const visibleTasks = tasks.filter((t) => visible(t.project));
   return {
     projects,

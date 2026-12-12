@@ -2,15 +2,17 @@ import { useState } from "react";
 import Icon from "./Icon";
 import DateRangePicker from "./DateRangePicker";
 import MarkdownField from "./MarkdownField";
+import TagInput from "./TagInput";
 
-const EMPTY = { title: "", note: "", date: "", end_date: "", due_date: "", project_id: "" };
+const EMPTY = { title: "", note: "", date: "", end_date: "", due_date: "", project_id: "", tags: [] };
 const CREATE_PROJECT = "__create__";
 
 // Form for a new or existing task.
 // - projects: show a project picker (with "Create project…") when given
 // - requireDate: the From date is required (Scheduled); otherwise optional
+// - tagSuggestions: existing tags to offer in the Tags box
 // - onSubmit(values) returns true on success; a new-task form then clears
-export default function TaskForm({ initial, projects, requireDate = false, defaultDate = "", submitLabel, onSubmit, children }) {
+export default function TaskForm({ initial, projects, requireDate = false, defaultDate = "", submitLabel, onSubmit, children, tagSuggestions }) {
   const editing = Boolean(initial);
   const [f, setF] = useState(() => ({
     ...EMPTY,
@@ -22,6 +24,7 @@ export default function TaskForm({ initial, projects, requireDate = false, defau
       end_date: initial.end_date && initial.end_date !== initial.date ? initial.end_date : "",
       due_date: initial.due_date ?? "",
       project_id: initial.project_id ?? "",
+      tags: initial.tags ?? [],
     }),
   }));
   // Keep the default start date in step with the day being viewed.
@@ -34,8 +37,8 @@ export default function TaskForm({ initial, projects, requireDate = false, defau
   const [saving, setSaving] = useState(false);
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }));
   const valid = f.title.trim() && (!requireDate || f.date);
-  // Due dates belong to project todos: on a project page (no picker) always,
-  // elsewhere once a project is picked.
+  // Due dates and tags belong to project todos: on a project page (no
+  // picker) always, elsewhere once a project is picked.
   const showDue = !projects || Boolean(f.project_id);
 
   const submit = async (e) => {
@@ -50,7 +53,7 @@ export default function TaskForm({ initial, projects, requireDate = false, defau
       return;
     }
     setSaving(true);
-    const ok = await onSubmit({ ...f, title: f.title.trim(), note: f.note.trim(), due_date: showDue ? f.due_date : "" });
+    const ok = await onSubmit({ ...f, title: f.title.trim(), note: f.note.trim(), due_date: showDue ? f.due_date : "", tags: showDue ? f.tags : [] });
     setSaving(false);
     if (ok && !editing) setF((s) => ({ ...EMPTY, date: requireDate ? s.date : "", project_id: s.project_id }));
   };
@@ -99,6 +102,11 @@ export default function TaskForm({ initial, projects, requireDate = false, defau
           start={f.due_date}
           onChange={({ start }) => setF((s) => ({ ...s, due_date: start }))}
         />
+      </div>}
+
+      {showDue && <div className="field">
+        <span>Tags <span className="optional">optional</span></span>
+        <TagInput value={f.tags} onChange={(tags) => setF((s) => ({ ...s, tags }))} suggestions={tagSuggestions} />
       </div>}
 
       <div className="actions">
