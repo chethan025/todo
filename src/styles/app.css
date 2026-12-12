@@ -1184,3 +1184,13 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
 }
 .md-toggle:hover, .md-toggle:focus-visible { color: var(--text); background: var(--surface-3); }
 .md-toggle.on { color: var(--text); background: var(--surface-3); }
+/* Raw Markdown mode: a darker, code-style box so it's clearly different. */
+.md-field.is-raw textarea {
+  background: var(--bg);
+  border-style: dashed;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.md-field.is-raw textarea:focus { background: #050506; border-color: var(--text-2); }
+.md-field.is-raw .md-toggle.on { color: #0a0a0c; background: var(--text); }
