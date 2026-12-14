@@ -13,7 +13,7 @@ import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
 import { ProjectTag, DueBadge } from "../ui/TaskBits";
 import Markdown from "../ui/Markdown";
-import DashboardCountdown from "../ui/DashboardCountdown";
+import DashboardCountdowns from "../ui/DashboardCountdowns";
 
 function timeRange(start, end) {
   if (!start && !end) return null;
@@ -123,7 +123,7 @@ export default function Dashboard() {
           sub={allTotal != null && <>{allTotal - allDone} open<span className="stat-extra"> · {totals.data.tasks} tasks · {totals.data.reminders} reminders · {routines.length} routines today</span></>}>
           <Progress value={allDone ?? 0} max={allTotal ?? 0} />
         </StatCard>
-        <DashboardCountdown />
+        <DashboardCountdowns />
         <StatCard href="#/daily" icon="daily" label="Routines"
           value={<>{routinesDone}<small>/{routines.length}</small></>} >
           <Progress value={routinesDone} max={routines.length} />
