@@ -40,8 +40,9 @@ function NoteForm({ initial, submitLabel, onSubmit, onCancel }) {
 
 // The dated notes of one task: add as many as you like, edit or delete each.
 // Pinned notes come first; both groups can be dragged into any order.
-export default function TaskNotes({ taskId, onChanged }) {
-  const { data, loading, reload, setData } = useLoader(() => taskNotes.load(taskId), taskId);
+// api / table: another notes table with the same columns (e.g. event notes).
+export default function TaskNotes({ taskId, onChanged, api = taskNotes, table = "task_notes" }) {
+  const { data, loading, reload, setData } = useLoader(() => api.load(taskId), `${table}:${taskId}`);
   const [editing, setEditing] = useState(null);
   const changed = () => { reload(); onChanged?.(); };
 
@@ -54,7 +55,7 @@ export default function TaskNotes({ taskId, onChanged }) {
 
   const reorder = (group) => async (ids) => {
     setData((list) => list.map((n) => (ids.includes(n.id) ? { ...n, sort_order: ids.indexOf(n.id) } : n)));
-    if (!(await setSortOrders("task_notes", ids, group))) reload();
+    if (!(await setSortOrders(table, ids, group))) reload();
   };
   const { listRef: pinnedRef, start: pinnedStart, keyDown: pinnedKey } = useSortable(pinned.map((n) => n.id), reorder(pinned));
   const { listRef: othersRef, start: othersStart, keyDown: othersKey } = useSortable(others.map((n) => n.id), reorder(others));
@@ -65,7 +66,7 @@ export default function TaskNotes({ taskId, onChanged }) {
     const target = n.pinned ? others : pinned;
     const top = Math.min(0, ...target.map((x) => x.sort_order ?? 0)) - 1;
     setData((list) => list.map((x) => (x.id === n.id ? { ...x, pinned: !n.pinned, sort_order: top } : x)));
-    if (!(await taskNotes.pin(n.id, !n.pinned, top))) reload();
+    if (!(await api.pin(n.id, !n.pinned, top))) reload();
   };
 
   const renderNote = (n, dragStart, dragKey, draggable) => (
@@ -73,7 +74,7 @@ export default function TaskNotes({ taskId, onChanged }) {
       {editing === n.id ? (
         <NoteForm initial={n} submitLabel="Save" onCancel={() => setEditing(null)}
           onSubmit={async (v) => {
-            const ok = await taskNotes.update(n.id, v);
+            const ok = await api.update(n.id, v);
             if (ok) { setEditing(null); reload(); }
             return ok;
           }} />
@@ -93,13 +94,13 @@ export default function TaskNotes({ taskId, onChanged }) {
               <Icon name="edit" size={15} />
             </button>
             <button type="button" className="icon-btn sm danger" aria-label="Delete note" onClick={async () => {
-              if (window.confirm("Delete this note?") && (await taskNotes.remove(n.id))) changed();
+              if (window.confirm("Delete this note?") && (await api.remove(n.id))) changed();
             }}>
               <Icon name="trash" size={15} />
             </button>
           </div>
           <Markdown text={n.body} className="note-body" onChange={async (next) => {
-            const ok = await taskNotes.update(n.id, { body: next, note_date: n.note_date });
+            const ok = await api.update(n.id, { body: next, note_date: n.note_date });
             if (ok) reload();
             return ok;
           }} />
@@ -111,7 +112,7 @@ export default function TaskNotes({ taskId, onChanged }) {
   return (
     <div className="notes">
       <NoteForm submitLabel="Add note" onSubmit={async (v) => {
-        const ok = await taskNotes.add(taskId, v);
+        const ok = await api.add(taskId, v);
         if (ok) changed();
         return ok;
       }} />

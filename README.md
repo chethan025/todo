@@ -9,6 +9,7 @@ A comprehensive task management application built with React, Vite, and Supabase
 - **Scheduled**: tasks for one day or a date range; a task shows on every day it covers. Browse day by day and see what's upcoming
 - **Projects**: folders of todos with descriptions, optional todo dates (or ranges) and due dates. Star a project to pin it to the top of the list and to the dashboard. Dated project todos show in Today and Scheduled with a project tag
 - **Reminders**: undated to-dos, with completed ones tucked away
+- **Events**: count down to the days that matter. Each event has a name, description, date (and optional time) and a "Countdown starts" choice: now, tomorrow or a custom date. The Events page lists ongoing countdowns (live days/hours/minutes/seconds with a progress bar), upcoming events whose countdown hasn't started yet, and event history. Events have dated notes, like project todos. Running countdowns also show on the dashboard
 - **History**: how each day's routines went, with completion stats
 - **Search**: one box for projects, project todos, scheduled tasks, reminders, routines and notes (press `/` or Ctrl/⌘+K). Hidden projects and their todos and notes are left out. A result opens the item where it lives
 - **Markdown**: titles, descriptions and notes support Markdown (bold, italics, links, lists, task lists, code, tables). Raw HTML is never rendered. `- [ ]` checkboxes can be ticked straight from the view. Shortcuts in any text field: Ctrl/⌘+B bold, +I italic, +E code, +K link, +Shift+X strikethrough, +Enter save; Enter continues a list
@@ -37,12 +38,13 @@ Then `npm install` and `npm run dev`. Database changes are in `supabase/migratio
 src/
 ├── App.jsx              # Picks the page from the URL hash (#/daily, …)
 ├── layouts/AppShell.jsx # Header with logo + navigation, phone tab bar
-├── pages/               # Dashboard, Daily, Scheduled, Projects, Reminders, History
+├── pages/               # Dashboard, Daily, Scheduled, Projects, Reminders, Events, History
 ├── ui/                  # Shared pieces: TaskItem, Checkbox, Icon, Toaster, …
 ├── hooks/               # useLoader (data loading), useRoute (hash routing)
 ├── lib/
 │   ├── api.js           # Every Supabase query
 │   ├── date.js          # Local-time date helpers
+│   ├── events.js        # Event timing: countdowns, ongoing / upcoming / past
 │   ├── errors.js        # Error logging and toasts
 │   └── supabase.js      # Supabase client
 └── styles/app.css       # Theme and layout
@@ -53,7 +55,7 @@ src/
 ### Security: lock down the database (do this first)
 
 Every table (`daily_routines`, `daily_routine_history`, `scheduled_tasks`,
-`projects`, `todos`, `task_notes`) has row-level security switched off, and
+`projects`, `todos`, `task_notes`, `events`, `event_notes`) has row-level security switched off, and
 the anon key is public in the built JavaScript (normal for Supabase). Anyone
 with the site URL can read, change or delete all data, including truncating
 tables. This is worth fixing even while the app has a single user.

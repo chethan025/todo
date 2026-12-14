@@ -241,6 +241,38 @@ export const setTodoNote = (id, note) =>
 export const deleteTodo = (id) =>
   save("delete the reminder", supabase.from("todos").delete().eq("id", id));
 
+/* ---------- Events ---------- */
+// An event has a date (and optional time) and a countdown that starts at
+// countdown_from. See lib/events.js for ongoing / upcoming / past.
+
+export const loadEvents = () =>
+  load("events", supabase.from("events").select("*, notes:event_notes(count)")
+    .order("event_date", { ascending: true })
+    .order("event_time", { ascending: true, nullsFirst: true }));
+
+function eventRow({ name, description, event_date, event_time, countdown_from }) {
+  return {
+    name,
+    description: description || null,
+    event_date,
+    event_time: event_time || null,
+    countdown_from,
+  };
+}
+
+export const addEvent = (event) =>
+  save("add the event", supabase.from("events").insert([eventRow(event)]));
+
+export const updateEvent = (id, event) =>
+  save("save the event", supabase.from("events").update(eventRow(event)).eq("id", id));
+
+export const setEventDescription = (id, description) =>
+  save("save the event", supabase.from("events").update({ description }).eq("id", id));
+
+// Also deletes the event's notes (on delete cascade).
+export const deleteEvent = (id) =>
+  save("delete the event", supabase.from("events").delete().eq("id", id));
+
 /* ---------- History ---------- */
 
 // One entry per logged day, newest first: { date, done, total }.
@@ -323,6 +355,7 @@ function notesApi(table, key) {
 }
 
 export const taskNotes = notesApi("task_notes", "task_id");
+export const eventNotes = notesApi("event_notes", "event_id");
 // Project notes: a title and optional details, newest change first.
 export const projectNotes = {
   load: (projectId) =>

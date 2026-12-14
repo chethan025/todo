@@ -242,7 +242,9 @@ a { color: inherit; text-decoration: none; }
 .grid-main .side { position: sticky; top: calc(var(--header-h) + 24px); }
 
 /* ===== Stat cards ===== */
-.stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+/* All tasks and the countdown side by side, the other four cards below. */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.stat-total, .stat-countdown { grid-column: span 2; }
 .stat {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -259,7 +261,6 @@ a { color: inherit; text-decoration: none; }
 .stat-value small { font-size: 18px; color: var(--muted); font-weight: 500; }
 .stat-sub { color: var(--muted); font-size: 13px; }
 .stat .progress { margin-top: 6px; }
-.stat-extra { display: none; }
 
 /* ===== Progress ===== */
 .progress { height: 6px; border-radius: var(--r-pill); background: var(--surface-3); overflow: hidden; }
@@ -521,8 +522,7 @@ input[type="time"]::-webkit-calendar-picker-indicator { opacity: 0.6; cursor: po
   .nav-link { padding: 0 12px; }
   .header-date { display: none; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .stat-total { grid-column: 1 / -1; }
-  .stat-extra { display: inline; }
+  .stat-total, .stat-countdown { grid-column: span 1; }
 }
 
 @media (max-width: 900px) {
@@ -778,8 +778,9 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
 }
 
 @media (max-width: 760px) {
-  .tabbar { grid-template-columns: repeat(6, 1fr); padding: 5px; }
-  .tab { font-size: 9.5px; gap: 2px; }
+  .tabbar { grid-template-columns: repeat(7, 1fr); padding: 5px; left: 8px; right: 8px; }
+  .tab { font-size: 9px; gap: 2px; min-width: 0; }
+  .tab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .projects { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .sidebar { position: static; max-height: none; }
   /* Phones: the list on its own, or one project with a back link. */
@@ -1318,3 +1319,84 @@ button.todo-tag:hover, button.todo-tag:focus-visible { background: rgba(158, 203
 .checklist-bar > span { display: block; height: 100%; background: var(--text-2); border-radius: 4px; transition: width 0.2s; }
 .checklist-progress.complete .checklist-bar > span { background: var(--success); }
 .checklist-progress.complete .checklist-progress-text { color: var(--success); }
+
+/* ===== Events and countdowns ===== */
+.choice-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip.on { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+.field-hint { font-weight: 400; }
+.form-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+.event-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.event-card {
+  background: var(--surface-2);
+  border: 1px solid transparent;
+  border-radius: var(--r-lg);
+  display: grid;
+  transition: border-color 0.15s;
+}
+.event-card:hover, .event-card.open { border-color: var(--border-strong); }
+.event-card.focused { animation: focus-flash 1.6s ease-out; }
+.event-card.past .event-name { color: var(--text-2); }
+.event-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  background: none;
+  border: 0;
+  border-radius: inherit;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.event-card.open .chevron { transform: rotate(90deg); }
+.event-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-md);
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+.event-card.ongoing .event-icon { color: var(--success); background: var(--success-soft); }
+.event-main { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.event-name { font-weight: 600; overflow-wrap: anywhere; }
+.event-when, .event-sub { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; flex-wrap: wrap; }
+.event-notes-count { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; }
+.event-timer { display: grid; gap: 10px; padding: 0 14px 14px; }
+.event-details { display: grid; gap: 12px; padding: 4px 14px 16px; border-top: 1px solid var(--border); padding-top: 14px; }
+.event-details .actions { justify-content: flex-start; }
+
+.countdown { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.countdown-part {
+  display: grid;
+  justify-items: center;
+  padding: 10px 4px;
+  border-radius: var(--r-md);
+  background: var(--surface-3);
+}
+.countdown-value { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.countdown-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.countdown.compact { gap: 6px; }
+.countdown.compact .countdown-part { padding: 6px 2px; }
+.countdown.compact .countdown-value { font-size: 22px; }
+.countdown.is-now { display: block; }
+.countdown-now { display: block; padding: 10px; border-radius: var(--r-md); background: var(--success-soft); color: var(--success); font-weight: 600; text-align: center; }
+
+.stat-countdown { gap: 10px; }
+.stat-more { margin-left: auto; font-size: 12px; color: var(--text-2); background: var(--surface-3); border-radius: var(--r-pill); padding: 1px 9px; }
+.countdown-card-head { display: grid; gap: 2px; }
+.countdown-card-name { font-weight: 600; font-size: 17px; overflow-wrap: anywhere; }
+
+@media (max-width: 760px) {
+  .countdown-value { font-size: 22px; }
+}
+
+/* Phones: All tasks and the countdown each take a full row. */
+@media (max-width: 600px) {
+  .stat-total, .stat-countdown { grid-column: 1 / -1; }
+}
