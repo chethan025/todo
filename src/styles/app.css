@@ -794,6 +794,8 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
   .project-title h1 { font-size: 22px; }
   .project-cards { grid-template-columns: minmax(0, 1fr); }
   .add-starred { min-height: 0; }
+  /* "Star more projects" only fills a gap beside a card; phones have none. */
+  .add-starred:not(.wide) { display: none; }
 }
 
 /* ===== Date & time pickers (incl. iPhone Safari) ===== */
@@ -1416,5 +1418,7 @@ button.todo-tag:hover, button.todo-tag:focus-visible { background: rgba(158, 203
 /* Phones: All tasks and each countdown take a full row. */
 @media (max-width: 600px) {
   .stat-total, .stat-countdown { grid-column: 1 / -1; }
+  /* Likewise "Add more events" once the countdowns stack. */
+  .add-countdown:not(.wide) { display: none; }
 }
 .event-row .task-meta { white-space: normal; }
