@@ -736,16 +736,15 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
 .starred { display: grid; gap: 14px; }
 .dash-top { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px; align-items: stretch; }
 .dash-top > .stack { align-content: start; }
-/* The add-starred block stretches to fill the space left under the cards. */
-.dash-top > .starred { grid-template-rows: auto 1fr; }
 .dash-bottom { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.project-cards { display: flex; flex-direction: column; gap: 16px; }
+/* Two starred projects side by side; a placeholder fills an empty slot. */
+.project-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.add-starred.wide { grid-column: 1 / -1; }
 .add-starred {
   place-content: center;
   justify-items: center;
   text-align: center;
   gap: 6px;
-  flex: 1;
   min-height: 120px;
   border-style: dashed;
   border-color: var(--border-strong);
@@ -761,7 +760,7 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
 .reserve-4 > .empty { min-height: 300px; align-content: center; }
 .dash-bottom { align-items: stretch; }
 .dash-bottom > .panel { grid-template-rows: auto 1fr; }
-.dash-bottom > .panel:first-child > .list { align-content: start; }
+.dash-bottom > .panel > .list { align-content: start; }
 .dash-bottom > .panel > .empty { align-content: center; }
 @media (max-width: 900px) {
   .dash-top, .dash-bottom { grid-template-columns: minmax(0, 1fr); }
@@ -789,6 +788,7 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
   .back-link { display: inline-flex; }
   .project-title h1 { font-size: 22px; }
   .project-cards { grid-template-columns: minmax(0, 1fr); }
+  .add-starred { min-height: 0; }
 }
 
 /* ===== Date & time pickers (incl. iPhone Safari) ===== */
@@ -1412,3 +1412,4 @@ button.todo-tag:hover, button.todo-tag:focus-visible { background: rgba(158, 203
 @media (max-width: 600px) {
   .stat-total, .stat-countdown { grid-column: 1 / -1; }
 }
+.event-row .task-meta { white-space: normal; }

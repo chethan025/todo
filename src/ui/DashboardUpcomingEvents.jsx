@@ -1,0 +1,50 @@
+import useLoader from "../hooks/useLoader";
+import useNow from "../hooks/useNow";
+import { loadEvents } from "../lib/api";
+import { daysFromToday, eventStatus, eventWhen } from "../lib/events";
+import { localDate } from "../lib/date";
+import Empty from "./Empty";
+import Icon from "./Icon";
+import Markdown from "./Markdown";
+import Skeleton from "./Skeleton";
+
+const SHOWN = 5;
+
+// Events whose countdown hasn't started yet, soonest event first (as on the
+// Events page; running countdowns are in the cards at the top).
+export default function DashboardUpcomingEvents() {
+  const events = useLoader(loadEvents, "events");
+  const now = useNow(60000);
+  const today = localDate(now);
+  const upcoming = (events.data ?? []).filter((e) => eventStatus(e, now) === "upcoming");
+
+  return (
+    <section className="card panel">
+      <div className="panel-head">
+        <h2>Upcoming events{upcoming.length > 0 && <span className="count">{upcoming.length}</span>}</h2>
+        <a className="link" href="#/events">View all <Icon name="arrow" size={14} /></a>
+      </div>
+      {events.loading ? <Skeleton rows={2} /> : upcoming.length === 0 ? (
+        <Empty icon="hourglass">No upcoming events. <a className="link" href="#/events">Add one</a></Empty>
+      ) : (
+        <ul className="list">
+          {upcoming.slice(0, SHOWN).map((e) => (
+            <li key={e.id} className="task event-row">
+              <a className="task-row" href={`#/events/${e.id}`}>
+                <span className="event-icon"><Icon name="hourglass" size={16} /></span>
+                <span className="task-main">
+                  <span className="task-title"><Markdown text={e.name} inline noLinks /></span>
+                  <span className="task-meta">
+                    {eventWhen(e)} · countdown starts {daysFromToday(localDate(new Date(e.countdown_from)), today)}
+                  </span>
+                </span>
+                <span className="pill">{daysFromToday(e.event_date, today)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+      {upcoming.length > SHOWN && <a className="link more" href="#/events">+{upcoming.length - SHOWN} more</a>}
+    </section>
+  );
+}
