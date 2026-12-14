@@ -242,7 +242,9 @@ a { color: inherit; text-decoration: none; }
 .grid-main .side { position: sticky; top: calc(var(--header-h) + 24px); }
 
 /* ===== Stat cards ===== */
-.stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+/* All tasks and the countdown side by side, the other four cards below. */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.stat-total, .stat-countdown { grid-column: span 2; }
 .stat {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -259,7 +261,6 @@ a { color: inherit; text-decoration: none; }
 .stat-value small { font-size: 18px; color: var(--muted); font-weight: 500; }
 .stat-sub { color: var(--muted); font-size: 13px; }
 .stat .progress { margin-top: 6px; }
-.stat-extra { display: none; }
 
 /* ===== Progress ===== */
 .progress { height: 6px; border-radius: var(--r-pill); background: var(--surface-3); overflow: hidden; }
@@ -521,8 +522,7 @@ input[type="time"]::-webkit-calendar-picker-indicator { opacity: 0.6; cursor: po
   .nav-link { padding: 0 12px; }
   .header-date { display: none; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .stat-total { grid-column: 1 / -1; }
-  .stat-extra { display: inline; }
+  .stat-total, .stat-countdown { grid-column: span 1; }
 }
 
 @media (max-width: 900px) {
@@ -1387,27 +1387,16 @@ button.todo-tag:hover, button.todo-tag:focus-visible { background: rgba(158, 203
 .countdown.is-now { display: block; }
 .countdown-now { display: block; padding: 10px; border-radius: var(--r-md); background: var(--success-soft); color: var(--success); font-weight: 600; text-align: center; }
 
-.dash-countdowns { display: grid; gap: 14px; }
-.countdown-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
-.countdown-card { gap: 10px; transition: border-color 0.15s, transform 0.1s; }
-.countdown-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
-.countdown-card-name { font-weight: 600; font-size: 16px; overflow-wrap: anywhere; }
-.countdown-card .muted { margin-top: -8px; }
-.add-countdown {
-  grid-column: 1 / -1;
-  justify-items: center;
-  text-align: center;
-  gap: 4px;
-  border-style: dashed;
-  border-color: var(--border-strong);
-  background: transparent;
-  box-shadow: none;
-  color: var(--text-2);
-}
-.add-countdown .muted { margin-top: 0; }
-.add-countdown:hover { border-color: var(--text-2); color: var(--text); }
+.stat-countdown { gap: 10px; }
+.stat-more { margin-left: auto; font-size: 12px; color: var(--text-2); background: var(--surface-3); border-radius: var(--r-pill); padding: 1px 9px; }
+.countdown-card-head { display: grid; gap: 2px; }
+.countdown-card-name { font-weight: 600; font-size: 17px; overflow-wrap: anywhere; }
 
 @media (max-width: 760px) {
   .countdown-value { font-size: 22px; }
-  .countdown-cards { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Phones: All tasks and the countdown each take a full row. */
+@media (max-width: 600px) {
+  .stat-total, .stat-countdown { grid-column: 1 / -1; }
 }
