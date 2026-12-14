@@ -3,11 +3,14 @@ import { search, loadAllTags } from "../lib/api";
 import useLoader from "../hooks/useLoader";
 import { formatDate, taskDateText } from "../lib/date";
 import { plainText, snippet } from "../lib/text";
+import { eventStatus, eventWhen } from "../lib/events";
 import Empty from "../ui/Empty";
 import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
 
 const MIN = 2;
+
+const EVENT_STATUS = { ongoing: "Counting down", upcoming: "Upcoming", past: "Past" };
 
 // The query, with each match wrapped in <mark>.
 function Highlight({ text, q }) {
@@ -112,7 +115,7 @@ export default function SearchPage({ param }) {
       <label className="search-box">
         <Icon name="search" size={20} />
         <input ref={input} type="search" value={q} onChange={(e) => setQ(e.target.value)}
-          placeholder="Search tasks, projects, reminders and notes…" aria-label="Search" />
+          placeholder="Search tasks, projects, reminders, events and notes…" aria-label="Search" />
         {loading && <span className="spinner" aria-label="Searching" />}
       </label>
 
@@ -175,8 +178,19 @@ export default function SearchPage({ param }) {
             ))}
           </Group>
 
+          <Group title="Events" items={results.events}>
+            {results.events.map((e) => (
+              <Result key={e.id} q={query} href={`#/events/${e.id}`} icon="hourglass" title={e.name}
+                context={`${eventWhen(e)} · ${EVENT_STATUS[eventStatus(e)]}`} body={bodyIf(e.description, query)} />
+            ))}
+          </Group>
+
           <Group title="Notes" items={results.notes}>
-            {results.notes.map((n) => n.kind === "project" ? (
+            {results.notes.map((n) => n.kind === "event" ? (
+              <Result key={`e${n.id}`} q={query} href={`#/events/${n.event.id}`} icon="note"
+                title={snippet(n.text, query, 30, 60)}
+                context={`Note on event "${plainText(n.event.name)}" · ${formatDate(n.date, { weekday: false })}`} />
+            ) : n.kind === "project" ? (
               <Result key={`p${n.id}`} q={query} href={`#/projects/${n.project.id}/note-${n.id}`} icon="note"
                 title={n.title} context={`Project note · ${plainText(n.project.name)}`} body={bodyIf(n.text, query)} />
             ) : (

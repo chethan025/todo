@@ -11,7 +11,7 @@ A comprehensive task management application built with React, Vite, and Supabase
 - **Reminders**: undated to-dos, with completed ones tucked away
 - **Events**: count down to the days that matter. Each event has a name, description, date (and optional time) and a "Countdown starts" choice: now, tomorrow or a custom date. The Events page lists ongoing countdowns (live days/hours/minutes/seconds with a progress bar), upcoming events whose countdown hasn't started yet, and event history. Events have dated notes, like project todos. Running countdowns also show on the dashboard
 - **History**: how each day's routines went, with completion stats
-- **Search**: one box for projects, project todos, scheduled tasks, reminders, routines and notes (press `/` or Ctrl/⌘+K). Hidden projects and their todos and notes are left out. A result opens the item where it lives
+- **Search**: one box for projects, project todos, scheduled tasks, reminders, routines, events and notes (including event notes) (press `/` or Ctrl/⌘+K). Hidden projects and their todos and notes are left out. A result opens the item where it lives
 - **Markdown**: titles, descriptions and notes support Markdown (bold, italics, links, lists, task lists, code, tables). Raw HTML is never rendered. `- [ ]` checkboxes can be ticked straight from the view. Shortcuts in any text field: Ctrl/⌘+B bold, +I italic, +E code, +K link, +Shift+X strikethrough, +Enter save; Enter continues a list
 - **Responsive**: header navigation on desktop, bottom tab bar on phones; dark theme
 

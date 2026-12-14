@@ -409,17 +409,19 @@ export async function search(q) {
     const rows = tag ? await load("search", supabase.from("scheduled_tasks").select(TODO_SEARCH_FIELDS)
       .contains("tags", [tag]).limit(100)) : [];
     const tasks = (rows ?? []).filter((t) => visible(t.project));
-    return { projects: [], projectTodos: tasks.filter((t) => t.project_id), tasks: tasks.filter((t) => !t.project_id), reminders: [], routines: [], notes: [] };
+    return { projects: [], projectTodos: tasks.filter((t) => t.project_id), tasks: tasks.filter((t) => !t.project_id), reminders: [], routines: [], events: [], notes: [] };
   }
   const tag = normalizeTag(q);
-  const [projects, textTasks, tagTasks, reminders, routines, projectNoteRows, taskNoteRows] = await Promise.all([
+  const [projects, textTasks, tagTasks, reminders, routines, events, projectNoteRows, taskNoteRows, eventNoteRows] = await Promise.all([
     searchTable("projects", "id, name, description, starred", ["name", "description"], q, (x) => x.eq("hidden", false)),
     searchTable("scheduled_tasks", TODO_SEARCH_FIELDS, ["title", "note"], q),
     tag ? load("search", supabase.from("scheduled_tasks").select(TODO_SEARCH_FIELDS).contains("tags", [tag]).limit(25)) : [],
     searchTable("todos", "id, title, note, completed", ["title", "note"], q),
     searchTable("daily_routines", "id, title, note", ["title", "note"], q),
+    searchTable("events", "id, name, description, event_date, event_time, countdown_from", ["name", "description"], q),
     searchTable("project_notes", "id, title, details, updated_at, project:projects(id, name, hidden)", ["title", "details"], q),
     searchTable("task_notes", "id, body, note_date, task:scheduled_tasks(id, title, date, project_id, project:projects(id, name, hidden))", ["body"], q),
+    searchTable("event_notes", "id, body, note_date, event:events(id, name)", ["body"], q),
   ]);
   const tasks = [...new Map([...textTasks, ...(tagTasks ?? [])].map((t) => [t.id, t])).values()];
   const visibleTasks = tasks.filter((t) => visible(t.project));
@@ -429,11 +431,14 @@ export async function search(q) {
     tasks: visibleTasks.filter((t) => !t.project_id),
     reminders,
     routines,
+    events: events.sort((a, b) => b.event_date.localeCompare(a.event_date)),
     notes: [
       ...projectNoteRows.filter((n) => n.project && visible(n.project))
         .map((n) => ({ id: n.id, kind: "project", title: n.title, text: n.details, project: n.project })),
       ...taskNoteRows.filter((n) => n.task && visible(n.task.project))
         .map((n) => ({ id: n.id, kind: "task", text: n.body, date: n.note_date, task: n.task, project: n.task.project })),
+      ...eventNoteRows.filter((n) => n.event)
+        .map((n) => ({ id: n.id, kind: "event", text: n.body, date: n.note_date, event: n.event })),
     ],
   };
 }
