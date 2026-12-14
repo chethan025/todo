@@ -736,6 +736,11 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
 .starred { display: grid; gap: 14px; }
 .dash-top { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px; align-items: stretch; }
 .dash-top > .stack { align-content: start; }
+/* Today's routines stretches to the bottom of the right-hand column. */
+.dash-top > .stack:first-child { grid-template-rows: auto 1fr; align-content: stretch; }
+.dash-top > .stack:first-child > .panel { grid-template-rows: auto 1fr; }
+.dash-top > .stack:first-child > .panel > .list { align-content: start; }
+.dash-top > .stack:first-child > .panel > .empty { align-content: center; }
 .dash-bottom { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 /* Two starred projects side by side; a placeholder fills an empty slot. */
 .project-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
