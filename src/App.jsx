@@ -5,6 +5,7 @@ import DailyPage from "./pages/DailyPage";
 import ScheduledPage from "./pages/ScheduledPage";
 import RemindersPage from "./pages/RemindersPage";
 import HistoryPage from "./pages/HistoryPage";
+import EventsPage from "./pages/EventsPage";
 import ProjectsPage from "./pages/ProjectsPage";
 import SearchPage from "./pages/SearchPage";
 import "./styles/app.css";
@@ -15,6 +16,7 @@ const PAGES = {
   scheduled: ScheduledPage,
   projects: ProjectsPage,
   reminders: RemindersPage,
+  events: EventsPage,
   history: HistoryPage,
   search: SearchPage,
 };

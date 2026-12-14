@@ -10,6 +10,7 @@ const PATHS = {
   left: "M15 18l-6-6 6-6",
   right: "M9 18l6-6-6-6",
   check: "M5 12l5 5L20 7",
+  hourglass: "M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9",
   clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",
   note: "M4 4h16v12l-4 4H4zM16 20v-4h4M8 9h8M8 13h5",
   arrow: "M5 12h14M13 6l6 6-6 6",
