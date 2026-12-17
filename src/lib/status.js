@@ -7,6 +7,7 @@ export const STATUSES = [
   { value: "test", label: "Test" },
   { value: "debug", label: "Debug" },
   { value: "review", label: "Review" },
+  { value: "approved", label: "Approved" },
   { value: "ongoing", label: "Ongoing" },
   { value: "completed", label: "Completed" },
   { value: "launched", label: "Launched" },

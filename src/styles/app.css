@@ -1665,7 +1665,8 @@ button.todo-tag:hover, button.todo-tag:focus-visible { background: var(--tag-bg-
 .st-test { --st: #facc15; }
 .st-debug { --st: #f87171; }
 .st-review { --st: #c084fc; }
-.st-ongoing { --st: #22d3ee; }
+.st-approved { --st: #2dd4bf; }
+.st-ongoing { --st: #38bdf8; }
 .st-completed { --st: #4ade80; }
 .st-launched { --st: #f472b6; }
 :root[data-theme="light"] .st-overview { --st: #c2410c; }
@@ -1674,7 +1675,8 @@ button.todo-tag:hover, button.todo-tag:focus-visible { background: var(--tag-bg-
 :root[data-theme="light"] .st-test { --st: #a16207; }
 :root[data-theme="light"] .st-debug { --st: #dc2626; }
 :root[data-theme="light"] .st-review { --st: #9333ea; }
-:root[data-theme="light"] .st-ongoing { --st: #0e7490; }
+:root[data-theme="light"] .st-approved { --st: #0f766e; }
+:root[data-theme="light"] .st-ongoing { --st: #0369a1; }
 :root[data-theme="light"] .st-completed { --st: #15803d; }
 :root[data-theme="light"] .st-launched { --st: #db2777; }
 .todo-status {
