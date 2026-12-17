@@ -1628,3 +1628,4 @@ button.todo-tag:hover, button.todo-tag:focus-visible { background: var(--tag-bg-
   .nav-link { padding: 0 10px; }
   .nav-link:not(.active) .nav-label { display: none; }
 }
+.quote-add { font-style: normal; text-decoration: underline; text-underline-offset: 3px; }

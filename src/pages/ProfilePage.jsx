@@ -43,7 +43,7 @@ function ProfileForm({ profile, userId }) {
         <textarea rows={3} value={bio} onChange={(e) => setBio(e.target.value)} placeholder="A line or two about you" />
       </label>
       <label className="field">Quotes <span className="muted small">one per line; the dashboard shows a different one each day</span>
-        <textarea rows={5} value={quotes} onChange={(e) => setQuotes(e.target.value)} placeholder="Fuck your life before life fucks you." />
+        <textarea rows={5} value={quotes} onChange={(e) => setQuotes(e.target.value)} placeholder="Add a quote" />
       </label>
       <div className="actions">
         {saved && <span className="muted small saved-note"><Icon name="check" size={15} /> Saved</span>}

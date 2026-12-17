@@ -9,7 +9,6 @@ import Icon from "./Icon";
 // the profile page (the pencil button) and saved in the profiles table, so
 // they follow you to every device.
 
-const DEFAULT_QUOTES = ["Fuck your life before life fucks you."];
 
 // Name and quotes saved in this browser by the version before sign-in.
 function takeLocal() {
@@ -30,7 +29,7 @@ const dayNumber = () => Math.floor(Date.parse(localDate()) / 86400000);
 export default function DashboardHello({ subtitle, userId }) {
   const profile = useLoader(() => loadProfile(userId), `profile-${userId}`);
   const name = profile.data?.display_name ?? "";
-  const quotes = profile.data?.quotes?.length ? profile.data.quotes : DEFAULT_QUOTES;
+  const quotes = profile.data?.quotes ?? [];
   const [offset, setOffset] = useState(0);
 
   const save = async (fields) => {
@@ -61,7 +60,7 @@ export default function DashboardHello({ subtitle, userId }) {
       </div>
       <figure className="quote">
         <span className="quote-mark" aria-hidden="true">“</span>
-        <blockquote>{quote ?? <span className="muted">Add a quote that keeps you going.</span>}</blockquote>
+        <blockquote>{quote ?? <a className="muted quote-add" href="#/profile">Add a quote</a>}</blockquote>
         <div className="quote-actions">
           {quotes.length > 1 && (
             <button type="button" className="icon-btn sm" aria-label="Next quote" title="Next quote"
