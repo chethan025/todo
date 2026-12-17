@@ -107,6 +107,9 @@ export default function DateRangePicker({
   // The next tap sets the start ("start") or the end ("end") of the range.
   const [phase, setPhase] = useState("start");
   const [view, setView] = useState(monthStart(start || today));
+  // Open on the side with more room when the calendar (~480px) wouldn't fit
+  // below the trigger, capped to that room (it scrolls inside if needed).
+  const [place, setPlace] = useState({ up: false, room: null });
   const rootRef = useRef(null);
 
   const show = () => {
@@ -115,6 +118,11 @@ export default function DateRangePicker({
     setView(monthStart(start || today));
     setHover("");
     setPhase("start");
+    const r = rootRef.current?.getBoundingClientRect();
+    const header = document.querySelector(".header")?.getBoundingClientRect().bottom ?? 0;
+    const below = r ? innerHeight - r.bottom - 16 : Infinity;
+    const above = r ? r.top - header - 16 : 0;
+    setPlace(below < 480 && above > below ? { up: true, room: above } : { up: false, room: below < 480 ? below : null });
     setOpen(true);
   };
   const close = () => setOpen(false);
@@ -179,7 +187,7 @@ export default function DateRangePicker({
       {open && (
         <>
           <div className="drp-backdrop" onClick={close} />
-          <div className="drp-pop" role="dialog" aria-label={label || "Choose dates"}>
+          <div className={`drp-pop${place.up ? " up" : ""}`} style={place.room ? { "--drp-room": `${Math.max(place.room, 260)}px` } : undefined} role="dialog" aria-label={label || "Choose dates"}>
             <div className="drp-head">
               <span className="drp-draft">{draftText}</span>
             </div>

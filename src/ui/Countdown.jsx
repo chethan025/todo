@@ -1,14 +1,20 @@
-import { eventStart, timeLeft } from "../lib/events";
+import { eventDay, eventStart, timeLeft } from "../lib/events";
 
 const pad = (n) => String(n).padStart(2, "0");
 
 // A live countdown to an event: days, hours, minutes, seconds.
-// On the day of an all-day event (or once its time is reached) it says so.
+// Once the event has started it says "Ongoing" (with "Day 2 of 4" for an
+// event over several days) until the end of its last day.
 // compact: smaller digits, for the dashboard.
 export default function Countdown({ event, now, compact = false }) {
   const left = timeLeft(eventStart(event), now);
   if (left.done) {
-    return <div className={`countdown is-now ${compact ? "compact" : ""}`}><span className="countdown-now">It's today!</span></div>;
+    const on = eventDay(event, now);
+    return (
+      <div className={`countdown is-now ${compact ? "compact" : ""}`}>
+        <span className="countdown-now">Ongoing{on ? ` · Day ${on.day} of ${on.of}` : event.event_time ? "" : " · today"}</span>
+      </div>
+    );
   }
   const parts = [
     { label: left.days === 1 ? "day" : "days", value: left.days },

@@ -53,7 +53,7 @@ export default function DashboardCountdowns() {
   }
 
   const ongoing = (events.data ?? [])
-    .filter((e) => eventStatus(e, now) === "ongoing")
+    .filter((e) => ["countdown", "ongoing"].includes(eventStatus(e, now)))
     .sort((a, b) => eventStart(a) - eventStart(b));
 
   if (ongoing.length === 0) {

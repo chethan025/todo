@@ -617,7 +617,9 @@ input[type="time"]::-webkit-calendar-picker-indicator { opacity: 0.6; cursor: po
   .stat-value { font-size: 26px; }
   .head-progress { min-width: 0; width: 100%; }
   .head-stats { width: 100%; }
-  .head-stats > div { flex: 1; }
+  .head-stats { gap: 8px; }
+  .head-stats > div { flex: 1 1 0; min-width: 0; padding: 10px 12px; }
+  .head-stats span { overflow-wrap: anywhere; }
   .toaster { left: 16px; right: 16px; bottom: calc(var(--tabbar-h) + 24px + env(safe-area-inset-bottom)); max-width: none; }
 
   .tabbar {
@@ -967,6 +969,8 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
   font-weight: 400;
   animation: rise 0.15s ease;
 }
+.drp-pop.up { top: auto; bottom: calc(100% + 8px); }
+@media (min-width: 761px) { .drp-pop { max-height: var(--drp-room, none); overflow-y: auto; } }
 .drp-head { min-height: 22px; }
 .drp-draft { font-size: 14px; font-weight: 500; color: var(--text); }
 
@@ -1017,7 +1021,7 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
 /* Narrower screens and phones: one month, as a sheet from the bottom */
 @media (max-width: 760px) {
   .drp-backdrop { background: var(--overlay); }
-  .drp-pop {
+  .drp-pop, .drp-pop.up {
     position: fixed;
     top: auto;
     left: 0;
@@ -1423,7 +1427,7 @@ button.todo-tag:hover, button.todo-tag:focus-visible { background: var(--tag-bg-
 }
 .event-card:hover, .event-card.open { border-color: var(--border-strong); }
 .event-card.focused { animation: focus-flash 1.6s ease-out; }
-.event-card.past .event-name { color: var(--text-2); }
+.event-card.is-past .event-name { color: var(--text-2); }
 .event-head {
   display: flex;
   align-items: center;
@@ -1449,7 +1453,9 @@ button.todo-tag:hover, button.todo-tag:focus-visible { background: var(--tag-bg-
   background: var(--surface-3);
   color: var(--text-2);
 }
-.event-card.ongoing .event-icon { color: var(--success); background: var(--success-soft); }
+.event-card.is-countdown .event-icon { color: var(--success); background: var(--success-soft); }
+.event-card.is-ongoing { border-color: var(--success-soft); }
+.event-card.is-ongoing .event-icon { color: var(--primary-text); background: var(--success); }
 .event-main { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .event-name { font-weight: 600; overflow-wrap: anywhere; }
 .event-when, .event-sub { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; flex-wrap: wrap; }

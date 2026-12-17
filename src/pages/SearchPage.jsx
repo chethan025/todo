@@ -10,7 +10,7 @@ import Icon from "../ui/Icon";
 
 const MIN = 2;
 
-const EVENT_STATUS = { ongoing: "Counting down", upcoming: "Upcoming", past: "Past" };
+const EVENT_STATUS = { countdown: "Counting down", ongoing: "Ongoing", upcoming: "Upcoming", past: "Past" };
 
 // The query, with each match wrapped in <mark>.
 function Highlight({ text, q }) {
