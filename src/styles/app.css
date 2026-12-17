@@ -1418,11 +1418,14 @@ button.todo-tag:hover, button.todo-tag:focus-visible { background: var(--tag-bg-
 .form-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
 .event-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+/* Desktop and tablets: two cards per row */
+@media (min-width: 600px) { .event-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .event-card {
   background: var(--surface-2);
   border: 1px solid transparent;
   border-radius: var(--r-lg);
   display: grid;
+  align-content: start;
   transition: border-color 0.15s;
 }
 .event-card:hover, .event-card.open { border-color: var(--border-strong); }
