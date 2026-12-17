@@ -1,4 +1,5 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import Modal from "../ui/Modal";
 import Logo from "../ui/Logo";
 import Icon from "../ui/Icon";
 import Toaster from "../ui/Toaster";
@@ -11,24 +12,55 @@ import Avatar from "../ui/Avatar";
 import { currentTheme, setTheme } from "../lib/theme";
 
 const NAV = [
-  { route: "dashboard", label: "Dashboard", icon: "dashboard" },
+  { route: "dashboard", label: "Dashboard", short: "Today", icon: "dashboard", tab: true },
   { route: "daily", label: "Daily", icon: "daily" },
-  { route: "scheduled", label: "Scheduled", icon: "calendar" },
-  { route: "projects", label: "Projects", icon: "folder" },
-  { route: "reminders", label: "Reminders", icon: "bell" },
+  { route: "scheduled", label: "Scheduled", icon: "calendar", tab: true },
+  { route: "projects", label: "Projects", icon: "folder", tab: true },
+  { route: "reminders", label: "Reminders", icon: "bell", tab: true },
   { route: "events", label: "Events", icon: "hourglass" },
   { route: "history", label: "History", icon: "history" },
 ];
+// Phones: four tabs and More (the rest, plus search and your profile).
+const TABS = NAV.filter((n) => n.tab);
+const MORE = [
+  ...NAV.filter((n) => !n.tab),
+  { route: "search", label: "Search", icon: "search" },
+  { route: "profile", label: "Profile & theme", icon: "sun" },
+];
 
 // Header with logo and navigation; on phones the navigation moves to a
-// tab bar at the bottom of the screen.
-// "/" or Ctrl/⌘+K (when not typing in a field) opens search.
-// Ctrl/⌘+Z undoes the last change, Ctrl/⌘+Shift+Z or Ctrl+Y redoes it
-// (in a text field they undo typing instead).
-function onSearchKey(e) {
-  const t = e.target;
-  const typing = t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement || t?.isContentEditable;
-  if (typing || e.altKey) return;
+// tab bar at the bottom of the screen, which slides away while you scroll
+// down and comes back when you scroll up.
+//
+// Keyboard (when not typing in a field):
+//   / or Ctrl/⌘+K  search            N  new task (the page's quick-add bar)
+//   J / K          next / previous task   X  tick the focused task
+//   Enter          open the focused task  ?  list these shortcuts
+//   Ctrl/⌘+Z undo, Ctrl/⌘+Shift+Z or Ctrl+Y redo (in a text field they
+//   undo typing instead).
+const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
+const MOD = isMac ? "⌘" : "Ctrl+";
+
+const typingIn = (t) => t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement || t?.isContentEditable;
+
+// The task rows on screen (not those behind an open modal).
+function taskRows() {
+  const scope = document.querySelector(".modal") ?? document;
+  return [...scope.querySelectorAll("[data-task-row]")].filter((el) => el.offsetParent !== null);
+}
+
+function moveTaskFocus(step) {
+  const rows = taskRows();
+  if (!rows.length) return;
+  const current = rows.findIndex((r) => r.contains(document.activeElement));
+  const next = rows[current < 0 ? (step > 0 ? 0 : rows.length - 1) : Math.min(rows.length - 1, Math.max(0, current + step))];
+  const target = next.querySelector(".task-open") ?? next.querySelector(".check");
+  target?.focus();
+  target?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+function onKey(e, showHelp) {
+  if (typingIn(e.target) || e.altKey) return;
   const mod = e.metaKey || e.ctrlKey;
   const key = e.key.toLowerCase();
   if ((e.key === "/" && !mod) || (mod && key === "k")) {
@@ -40,11 +72,67 @@ function onSearchKey(e) {
   } else if (mod && key === "y" && !e.metaKey) {
     e.preventDefault();
     redo();
+  } else if (mod || document.querySelector(".modal")) {
+    // Other shortcuts don't apply with a modifier or while a dialog is open.
+  } else if (key === "n") {
+    e.preventDefault();
+    window.dispatchEvent(new CustomEvent("app:new-task", { cancelable: true }));
+  } else if (key === "j" || key === "k") {
+    e.preventDefault();
+    moveTaskFocus(key === "j" ? 1 : -1);
+  } else if (key === "x") {
+    const row = taskRows().find((r) => r.contains(document.activeElement));
+    const box = row?.querySelector(".check");
+    if (box) { e.preventDefault(); box.click(); }
+  } else if (e.key === "?") {
+    e.preventDefault();
+    showHelp();
   }
 }
 
-const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
-const MOD = isMac ? "⌘" : "Ctrl+";
+const SHORTCUTS = [
+  ["N", "New task (jumps to the add bar)"],
+  ["J / K", "Next / previous task"],
+  ["Enter", "Open the focused task"],
+  ["X", "Tick the focused task"],
+  ["/", "Search"],
+  ["Esc", "Close a dialog"],
+  ["?", "Show these shortcuts"],
+];
+
+function ShortcutsHelp({ onClose }) {
+  return (
+    <Modal title="Keyboard shortcuts" onClose={onClose}>
+      <dl className="shortcuts">
+        {SHORTCUTS.map(([k, what]) => (
+          <div key={k}><dt><kbd>{k}</kbd></dt><dd>{what}</dd></div>
+        ))}
+        <div><dt><kbd>{MOD}Z</kbd></dt><dd>Undo</dd></div>
+        <div><dt><kbd>{MOD}{isMac ? "⇧Z" : "Y"}</kbd></dt><dd>Redo</dd></div>
+      </dl>
+    </Modal>
+  );
+}
+
+// True while the page is scrolling down (to tuck the tab bar away).
+function useScrollingDown() {
+  const [down, setDown] = useState(false);
+  const last = useRef(0);
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      const dy = y - last.current;
+      if (Math.abs(dy) < 6) return;
+      setDown(dy > 0 && y > 80);
+      last.current = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return down;
+}
+
+
 
 // Link to your profile page, shown as your initials.
 function ProfileLink({ user, active }) {
@@ -93,14 +181,28 @@ function UndoButtons() {
 }
 
 export default function AppShell({ route, user, children }) {
+  const [help, setHelp] = useState(false);
+  const [more, setMore] = useState(false);
+  const hideBar = useScrollingDown();
   useEffect(installMarkdownShortcuts, []);
   useEffect(() => {
-    document.addEventListener("keydown", onSearchKey);
-    return () => document.removeEventListener("keydown", onSearchKey);
+    const handler = (e) => onKey(e, () => setHelp(true));
+    document.addEventListener("keydown", handler);
+    return () => document.removeEventListener("keydown", handler);
   }, []);
+  // N on a page without a quick-add bar: add to Scheduled.
+  useEffect(() => {
+    const fallback = (e) => setTimeout(() => {
+      if (!e.defaultPrevented) window.location.hash = "#/scheduled";
+    });
+    window.addEventListener("app:new-task", fallback);
+    return () => window.removeEventListener("app:new-task", fallback);
+  }, []);
+  const inMore = MORE.some((n) => n.route === route);
 
   return (
     <div className="app">
+      <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>Skip to content</a>
       <header className="header">
         <div className="header-inner">
           <Logo />
@@ -121,6 +223,9 @@ export default function AppShell({ route, user, children }) {
           <div className="header-end">
             <UndoButtons />
             <ThemeButton />
+            <button type="button" className="icon-btn keys-btn" aria-label="Keyboard shortcuts" title="Keyboard shortcuts ( ? )" onClick={() => setHelp(true)}>
+              <Icon name="keyboard" size={17} />
+            </button>
             <a href="#/search" className={`search-btn ${route === "search" ? "active" : ""}`} aria-label="Search" title="Search ( / )">
               <Icon name="search" size={18} />
               <span className="search-btn-label">Search</span>
@@ -132,10 +237,10 @@ export default function AppShell({ route, user, children }) {
         </div>
       </header>
 
-      <main className={`main route-${route}`}>{children}</main>
+      <main id="main" tabIndex={-1} className={`main route-${route}`}>{children}</main>
 
-      <nav className="tabbar" aria-label="Main">
-        {NAV.map((n) => (
+      <nav className={`tabbar ${hideBar && !more ? "tucked" : ""}`} aria-label="Main">
+        {TABS.map((n) => (
           <a
             key={n.route}
             href={`#/${n.route}`}
@@ -144,10 +249,31 @@ export default function AppShell({ route, user, children }) {
             aria-label={n.label}
           >
             <Icon name={n.icon} size={22} />
-            <span>{n.label}</span>
+            <span>{n.short ?? n.label}</span>
           </a>
         ))}
+        <button type="button" className={`tab ${inMore ? "active" : ""}`} aria-haspopup="dialog" aria-expanded={more}
+          onClick={() => setMore(true)}>
+          <Icon name="more" size={22} />
+          <span>More</span>
+        </button>
       </nav>
+
+      {more && (
+        <Modal title="More" onClose={() => setMore(false)} className="more-sheet">
+          <ul className="more-list">
+            {MORE.map((n) => (
+              <li key={n.route}>
+                <a href={`#/${n.route}`} className={route === n.route ? "active" : ""} onClick={() => setMore(false)}
+                  aria-current={route === n.route ? "page" : undefined}>
+                  <Icon name={n.icon} size={20} /> {n.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Modal>
+      )}
+      {help && <ShortcutsHelp onClose={() => setHelp(false)} />}
 
       <Toaster />
     </div>

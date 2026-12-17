@@ -10,9 +10,13 @@ import Markdown from "./Markdown";
 import MarkdownField from "./MarkdownField";
 
 
+// A note's text, and its date: today unless you pick another ("Set date"),
+// which most notes don't need.
 function NoteForm({ initial, submitLabel, onSubmit, onCancel }) {
+  const today = localDate();
   const [body, setBody] = useState(initial?.body ?? "");
-  const [date, setDate] = useState(initial?.note_date ?? localDate());
+  const [date, setDate] = useState(initial?.note_date ?? today);
+  const [pickDate, setPickDate] = useState(Boolean(initial && initial.note_date !== today));
   const [saving, setSaving] = useState(false);
   return (
     <form
@@ -23,16 +27,23 @@ function NoteForm({ initial, submitLabel, onSubmit, onCancel }) {
         setSaving(true);
         const ok = await onSubmit({ body: body.trim(), note_date: date });
         setSaving(false);
-        if (ok && !initial) setBody("");
+        if (ok && !initial) { setBody(""); setDate(today); setPickDate(false); }
       }}
     >
       <MarkdownField rows={2} value={body} onChange={setBody} placeholder="Write a note…" ariaLabel="Note" />
       <div className="note-form-row">
-        <div className="note-date">
-          <DateRangePicker mode="single" required label="Note date" start={date} onChange={({ start }) => setDate(start)} />
-        </div>
+        {pickDate ? (
+          <div className="note-date">
+            <DateRangePicker mode="single" required label="Note date" start={date} onChange={({ start }) => setDate(start)} />
+          </div>
+        ) : (
+          <button type="button" className="link-btn note-date-toggle" onClick={() => setPickDate(true)}>
+            <Icon name="calendar" size={14} /> Set date
+          </button>
+        )}
+        <span className="spacer" />
         {onCancel && <button type="button" className="btn btn-ghost btn-sm" onClick={onCancel}>Cancel</button>}
-        <button className="btn btn-primary btn-sm" disabled={!body.trim() || saving}>{submitLabel}</button>
+        <button className="btn btn-primary btn-sm" disabled={!body.trim() || saving} title={body.trim() ? undefined : "Write something first"}>{submitLabel}</button>
       </div>
     </form>
   );

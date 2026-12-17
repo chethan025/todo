@@ -153,7 +153,7 @@ export default function SearchPage({ param }) {
           <Group title="Project todos" items={results.projectTodos}>
             {results.projectTodos.map((t) => (
               <Result key={t.id} q={query} href={`#/projects/${t.project_id}/${t.id}`} icon="folder" done={t.completed}
-                title={t.title} context={[projectName(t), taskDateText(t), t.due_date && `Due ${formatDate(t.due_date, { weekday: false })}`].filter(Boolean).join(" · ")}
+                title={t.title} context={[projectName(t), taskDateText(t)].filter(Boolean).join(" · ")}
                 body={bodyIf(t.note, query)} tags={t.tags} />
             ))}
           </Group>

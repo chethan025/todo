@@ -4,18 +4,21 @@ import MarkdownField from "../ui/MarkdownField";
 import { tagCounts, hasTags } from "../lib/tags";
 import {
   loadProjects, addProject, updateProject, deleteProject,
-  loadProjectTasks, addScheduled, updateTask, setScheduledDone, deleteScheduled,
-  withDone, noteCount, taskChecklist, setSortOrders, setTaskStatus, bySortOrder,
+  loadProjectTasks, addScheduled, setScheduledDone, deleteScheduled,
+  withDone, withStatus, setSortOrders, setTaskStatus, bySortOrder,
 } from "../lib/api";
-import TaskPanel from "../ui/TaskPanel";
+import { localDate } from "../lib/date";
+import { PROJECT_COLORS, PROJECT_ICONS, projectColor } from "../lib/projectStyle";
+import ProjectIcon from "../ui/ProjectIcon";
 import ProjectNotes from "../ui/ProjectNotes";
-import TaskItem from "../ui/TaskItem";
-import StatusPicker from "../ui/StatusPicker";
+import TaskRow from "../ui/TaskRow";
 import TaskForm from "../ui/TaskForm";
-import { DueBadge } from "../ui/TaskBits";
-import { taskDateText as dateText, completedText } from "../lib/date";
+import TaskEditor from "../ui/TaskEditor";
+import Board from "../ui/Board";
+import Modal from "../ui/Modal";
+import QuickAdd, { Fab } from "../ui/QuickAdd";
 import Progress from "../ui/Progress";
-import Empty from "../ui/Empty";
+import Empty, { Examples } from "../ui/Empty";
 import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
 import useSortable from "../hooks/useSortable";
@@ -24,30 +27,86 @@ import Markdown from "../ui/Markdown";
 
 const go = (hash) => { window.location.hash = hash; };
 
-function ProjectForm({ initial, submitLabel, onSubmit, onCancel }) {
-  const [name, setName] = useState(initial?.name ?? "");
-  const [description, setDescription] = useState(initial?.description ?? "");
+const remember = (key, fallback) => {
+  try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
+};
+const keep = (key, value) => {
+  try { localStorage.setItem(key, value); } catch { /* private mode */ }
+};
+
+// New or existing project: name, description, colour and icon; when
+// editing, also Hide and Delete. While editing, the heading keeps the
+// project's name in view.
+function ProjectForm({ initial, submitLabel, onSubmit, onCancel, onHide, onDelete }) {
+  const [f, setF] = useState({
+    name: initial?.name ?? "",
+    description: initial?.description ?? "",
+    color: initial?.color ?? "indigo",
+    icon: initial?.icon ?? "folder",
+  });
   const [saving, setSaving] = useState(false);
+  const valid = Boolean(f.name.trim());
   return (
     <form
-      className="form"
+      className="form project-form"
       onSubmit={async (e) => {
         e.preventDefault();
-        if (!name.trim() || saving) return;
+        if (!valid || saving) return;
         setSaving(true);
-        await onSubmit({ name: name.trim(), description: description.trim() || null });
+        await onSubmit({ ...f, name: f.name.trim(), description: f.description.trim() || null });
         setSaving(false);
       }}
     >
       <label className="field">Name
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Website relaunch" autoFocus />
+        <input value={f.name} onChange={(e) => setF((s) => ({ ...s, name: e.target.value }))} placeholder="e.g. Website relaunch" autoFocus />
       </label>
-      <div className="field">Description
-        <MarkdownField rows={3} tall value={description} onChange={setDescription} placeholder="What is this project about? (optional)" ariaLabel="Description" />
+      <div className="field">
+        <span>Colour</span>
+        <div className="swatches" role="radiogroup" aria-label="Colour">
+          {PROJECT_COLORS.map((c) => (
+            <button key={c.value} type="button" role="radio" aria-checked={f.color === c.value} aria-label={c.label} title={c.label}
+              className={`swatch ${f.color === c.value ? "on" : ""}`} style={{ "--pc": c.hex }}
+              onClick={() => setF((s) => ({ ...s, color: c.value }))}>
+              {f.color === c.value && <Icon name="check" size={14} />}
+            </button>
+          ))}
+        </div>
       </div>
-      <div className="actions">
-        {onCancel && <button type="button" className="btn btn-ghost" onClick={onCancel}>Cancel</button>}
-        <button className="btn btn-primary" disabled={!name.trim() || saving}>{submitLabel}</button>
+      <div className="field">
+        <span>Icon</span>
+        <div className="icon-choices" role="radiogroup" aria-label="Icon">
+          {PROJECT_ICONS.map((name) => (
+            <button key={name} type="button" role="radio" aria-checked={f.icon === name} aria-label={name} title={name}
+              className={`icon-choice ${f.icon === name ? "on" : ""}`} style={{ "--pc": projectColor(f) }}
+              onClick={() => setF((s) => ({ ...s, icon: name }))}>
+              <Icon name={name} size={18} />
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="field"><span>Description <span className="optional">optional</span></span>
+        <MarkdownField rows={3} tall value={f.description} onChange={(description) => setF((s) => ({ ...s, description }))} placeholder="What is this project about?" ariaLabel="Description" />
+      </div>
+      {onHide && (
+        <label className="check-field">
+          <input type="checkbox" checked={Boolean(initial.hidden)} onChange={(e) => onHide(e.target.checked)} />
+          <span>
+            Hide this project
+            <span className="muted small">Its todos are left out of the dashboard, Scheduled and search.</span>
+          </span>
+        </label>
+      )}
+      <div className="form-foot">
+        {!valid && <p className="form-hint">Add a name to save.</p>}
+        <div className="actions">
+          {onDelete && (
+            <button type="button" className="btn btn-danger-solid actions-start" onClick={onDelete}>
+              <Icon name="trash" size={16} /> Delete project
+            </button>
+          )}
+          {onCancel && <button type="button" className="btn btn-ghost" onClick={onCancel}>Cancel</button>}
+          <button className="btn btn-primary" disabled={!valid || saving}>{submitLabel}</button>
+        </div>
       </div>
     </form>
   );
@@ -68,10 +127,17 @@ function StarButton({ starred, onClick }) {
   );
 }
 
-function ProjectView({ project, onChanged, focus }) {
+const VIEWS = [["list", "rows", "List"], ["board", "board", "Board"], ["notes", "note", "Notes"]];
+
+function ProjectView({ project, onChanged, focus, onHide, sidebarOpen, onToggleSidebar, showFab }) {
+  const today = localDate();
   const tasks = useLoader(() => loadProjectTasks(project.id), `project-tasks:${project.id}`);
   const [editing, setEditing] = useState(false);
+  const [view, setViewState] = useState(() => (focus?.startsWith("note-") ? "notes" : remember("project-view", "list")));
+  const setView = (v) => { setViewState(v); keep("project-view", v); };
   const [showDone, setShowDone] = useState(null); // null: closed, unless opening a completed item
+  const [openId, setOpenId] = useState(focus && !focus.startsWith("note-") ? focus : null);
+  const [creating, setCreating] = useState(null);
 
   const all = tasks.data ?? [];
   // Tag filter: only todos with every selected tag are shown.
@@ -101,84 +167,96 @@ function ProjectView({ project, onChanged, focus }) {
   // A completed todo opened from search shows the completed list.
   const showDoneNow = status === "done" || (status === "all" && (showDone ?? done.some((t) => t.id === focus)));
   const refresh = () => { tasks.reload(); onChanged(); };
+  const opened = openId && all.find((t) => t.id === openId);
 
   const toggle = async (task, d) => {
     tasks.setData((list) => list.map((t) => (t.id === task.id ? withDone(t, d) : t)));
-    if (await setScheduledDone(task.id, d)) onChanged();
+    if (await setScheduledDone(task, d)) onChanged();
     else tasks.reload();
   };
 
-  const changeStatus = async (task, status) => {
-    tasks.setData((list) => list.map((t) => (t.id === task.id ? { ...t, status } : t)));
-    if (!(await setTaskStatus(task.id, status))) tasks.reload();
+  const changeStatus = async (task, s) => {
+    tasks.setData((list) => list.map((t) => (t.id === task.id ? withStatus(t, s) : t)));
+    if (await setTaskStatus(task, s)) onChanged();
+    else tasks.reload();
+  };
+
+  const add = async (v) => {
+    const ok = await addScheduled({ ...v, project_id: project.id });
+    if (ok) refresh();
+    return ok;
   };
 
   const row = (t, draggable = false) => (
-    <TaskItem key={t.id} title={t.title} done={t.completed}
+    <TaskRow key={t.id} task={t} today={today} focused={focus === t.id}
       handle={draggable && <DragHandle start={dragStart} keyDown={dragKey} id={t.id} label={t.title} />}
-      completed={completedText(t.completed_at)}
-      status={t.status && <StatusPicker compact value={t.status} onChange={(s) => changeStatus(t, s)} />}
-      checklist={taskChecklist(t)}
-      tags={t.tags} onTagClick={(tag) => { if (!activeTags.includes(tag)) toggleTag(tag); setShowFilter(true); }}
-      meta={[dateText(t), noteCount(t) && `${noteCount(t)} note${noteCount(t) === 1 ? "" : "s"}`, t.note_preview].filter(Boolean).join(" · ") || null}
-      badge={!t.completed && <DueBadge task={t} />}
-      onToggle={(d) => toggle(t, d)} focused={focus === t.id}>
-      <TaskPanel task={t} tagSuggestions={tagList.map((x) => x.tag)}
-        onSave={async (v) => {
-          const ok = await updateTask(t.id, { ...v, project_id: project.id });
-          if (ok) tasks.reload();
-          return ok;
-        }}
-        onDelete={async () => { if (await deleteScheduled(t.id)) refresh(); }}
-        onNotesChanged={tasks.reload} onStatusChange={(s) => changeStatus(t, s)} />
-    </TaskItem>
+      onToggle={(d) => toggle(t, d)} onStatus={(s) => changeStatus(t, s)} onOpen={() => setOpenId(t.id)} />
   );
 
   return (
     <div className="project-view">
-      <div className="project-main stack">
-        <section className="card project-head">
-          <a className="back-link" href="#/projects"><Icon name="left" size={16} /> Projects</a>
-          {editing ? (
+      <section className="card project-head" style={{ "--pc": projectColor(project) }}>
+        <a className="back-link" href="#/projects"><Icon name="left" size={16} /> Projects</a>
+        {editing ? (
+          <>
+            <h1 className="edit-heading"><span className="muted">Editing</span> <Markdown text={project.name} inline /></h1>
             <ProjectForm initial={project} submitLabel="Save" onCancel={() => setEditing(false)}
+              onHide={(value) => onHide(project, value)}
+              onDelete={async () => { if (await deleteProject(project.id)) { onChanged(); go("#/projects"); } }}
               onSubmit={async (fields) => {
                 if (await updateProject(project.id, fields)) { setEditing(false); onChanged(); }
               }} />
-          ) : (
-            <>
-              <div className="project-title">
-                <span className="folder-icon"><Icon name="folder" size={22} /></span>
-                <h1><Markdown text={project.name} inline /></h1>
-                <div className="project-actions">
-                  <StarButton starred={project.starred} onClick={async () => {
-                    if (await updateProject(project.id, { starred: !project.starred })) onChanged();
-                  }} />
-                  <button type="button" className="icon-btn" aria-label="Edit project" title="Edit" onClick={() => setEditing(true)}>
-                    <Icon name="edit" size={18} />
-                  </button>
-                  <button type="button" className="icon-btn danger" aria-label="Delete project" title="Delete" onClick={async () => {
-                    if (await deleteProject(project.id)) { onChanged(); go("#/projects"); }
-                  }}>
-                    <Icon name="trash" size={18} />
-                  </button>
-                </div>
-              </div>
-              {project.description
-                ? <Markdown text={project.description} className="project-desc" onChange={async (next) => {
-                  const ok = await updateProject(project.id, { description: next });
-                  if (ok) onChanged();
-                  return ok;
+          </>
+        ) : (
+          <>
+            <div className="project-title">
+              <button type="button" className="icon-btn sidebar-toggle" onClick={onToggleSidebar}
+                aria-label={sidebarOpen ? "Hide the project list" : "Show the project list"} aria-pressed={sidebarOpen}
+                title={sidebarOpen ? "Hide project list" : "Show project list"}>
+                <Icon name="sidebar" size={18} />
+              </button>
+              <ProjectIcon project={project} size={22} />
+              <h1><Markdown text={project.name} inline /></h1>
+              <div className="project-actions">
+                <StarButton starred={project.starred} onClick={async () => {
+                  if (await updateProject(project.id, { starred: !project.starred })) onChanged();
                 }} />
-                : <p className="muted">No description. <button type="button" className="link-btn" onClick={() => setEditing(true)}>Add one</button></p>}
-              <div className="project-progress">
-                <span><strong>{done.length}</strong> of {all.length} done</span>
-                <Progress value={done.length} max={all.length} />
+                <button type="button" className="icon-btn" aria-label="Edit project" title="Edit project" onClick={() => setEditing(true)}>
+                  <Icon name="edit" size={18} />
+                </button>
               </div>
-            </>
-          )}
-        </section>
+            </div>
+            {project.hidden && <p className="muted small"><Icon name="eyeOff" size={13} /> Hidden project</p>}
+            {project.description
+              ? <Markdown text={project.description} className="project-desc" onChange={async (next) => {
+                const ok = await updateProject(project.id, { description: next });
+                if (ok) onChanged();
+                return ok;
+              }} />
+              : <p className="muted">No description. <button type="button" className="link-btn" onClick={() => setEditing(true)}>Add one</button></p>}
+            <div className="project-progress">
+              <span><strong>{done.length}</strong> of {all.length} done</span>
+              <Progress value={done.length} max={all.length} />
+            </div>
+          </>
+        )}
+      </section>
 
+      <div className="view-tabs" role="tablist" aria-label="View">
+        {VIEWS.map(([value, icon, label]) => (
+          <button key={value} type="button" role="tab" aria-selected={view === value}
+            className={`view-tab ${view === value ? "on" : ""}`} onClick={() => setView(value)}>
+            <Icon name={icon} size={16} /> {label}
+          </button>
+        ))}
+      </div>
+
+      {view === "notes" ? (
+        <ProjectNotes projectId={project.id} focusId={focus?.startsWith("note-") ? focus.slice(5) : null} />
+      ) : (
         <section className="card">
+          <QuickAdd placeholder="Add a todo…" label="New todo" onAdd={(title) => add({ title })}
+            onDetails={(title) => setCreating({ title })} />
           <div className="panel-head">
             <h2>{status === "done" ? "Completed" : "Todos"} <span className="count">{status === "done" ? done.length : open.length}</span></h2>
             <button type="button" className={`btn btn-ghost btn-sm filter-btn ${filterCount > 0 ? "on" : ""}`}
@@ -197,7 +275,7 @@ function ProjectView({ project, onChanged, focus }) {
                 ))}
               </div>
               {tagList.length === 0 ? (
-                <p className="muted small">No tags yet. Add tags to a todo to filter by them.</p>
+                <p className="muted small">No tags yet. Add tags to a todo (open it) to filter by them.</p>
               ) : (
                 <>
                   <div className="tag-filter-list">
@@ -216,45 +294,61 @@ function ProjectView({ project, onChanged, focus }) {
               )}
             </div>
           )}
-          {status === "done" ? null : tasks.loading ? <Skeleton rows={3} /> : open.length === 0 ? (
-            <Empty icon={filtering ? "filter" : "folder"}>{filtering ? "No open todos with these tags." : all.length ? "All done here." : "No todos yet. Add the first one."}</Empty>
+
+          {view === "board" ? (
+            tasks.loading ? <Skeleton rows={3} /> : (
+              <Board tasks={status === "done" ? done : status === "open" ? openAll : shown} today={today}
+                onStatus={changeStatus} onToggle={toggle} onOpen={(t) => setOpenId(t.id)} />
+            )
           ) : (
             <>
-              {dueOpen.length > 0 && <ul className="list">{dueOpen.map((t) => row(t))}</ul>}
-              {freeOpen.length > 0 && (
-                <ul className={`list sortable ${dueOpen.length ? "after-due" : ""}`} ref={freeListRef}>
-                  {freeOpen.map((t) => row(t, !filtering && freeOpen.length > 1))}
-                </ul>
+              {status === "done" ? null : tasks.loading ? <Skeleton rows={3} /> : open.length === 0 ? (
+                <Empty icon={filtering ? "filter" : "folder"}>
+                  {filtering ? "No open todos with these tags." : all.length ? "All done here." : "No todos yet."}
+                  {!filtering && !all.length && <Examples items={["Write a brief", "List the next steps"]} onPick={(title) => add({ title })} />}
+                </Empty>
+              ) : (
+                <>
+                  {dueOpen.length > 0 && <ul className="list">{dueOpen.map((t) => row(t))}</ul>}
+                  {freeOpen.length > 0 && (
+                    <ul className={`list sortable ${dueOpen.length ? "after-due" : ""}`} ref={freeListRef}>
+                      {freeOpen.map((t) => row(t, !filtering && freeOpen.length > 1))}
+                    </ul>
+                  )}
+                </>
               )}
-            </>
-          )}
-          {status === "done" && !tasks.loading && done.length === 0 && (
-            <Empty icon="check">{filtering ? "No completed todos with these tags." : "Nothing completed yet."}</Empty>
-          )}
-          {status !== "open" && done.length > 0 && (
-            <>
-              {status === "all" && (
-                <button type="button" className="btn btn-ghost btn-sm toggle-done" onClick={() => setShowDone(!showDoneNow)}>
-                  {showDoneNow ? "Hide" : "Show"} completed ({done.length})
-                </button>
+              {status === "done" && !tasks.loading && done.length === 0 && (
+                <Empty icon="check">{filtering ? "No completed todos with these tags." : "Nothing completed yet."}</Empty>
               )}
-              {showDoneNow && <ul className="list">{done.map((t) => row(t))}</ul>}
+              {status !== "open" && done.length > 0 && (
+                <>
+                  {status === "all" && (
+                    <button type="button" className="btn btn-ghost btn-sm toggle-done" onClick={() => setShowDone(!showDoneNow)}>
+                      {showDoneNow ? "Hide" : "Show"} completed ({done.length})
+                    </button>
+                  )}
+                  {showDoneNow && <ul className="list">{done.map((t) => row(t))}</ul>}
+                </>
+              )}
             </>
           )}
         </section>
-      </div>
+      )}
 
-      <div className="side stack project-side">
-        <ProjectNotes projectId={project.id} focusId={focus?.startsWith("note-") ? focus.slice(5) : null} />
-        <section className="card">
-          <h2>New todo</h2>
-          <TaskForm submitLabel="Add todo" tagSuggestions={tagList.map((x) => x.tag)} onSubmit={async (v) => {
-            const ok = await addScheduled({ ...v, project_id: project.id });
-            if (ok) refresh();
-            return ok;
-          }} />
-        </section>
-      </div>
+      {showFab && view !== "notes" && <Fab label="New todo" onClick={() => setCreating({})} />}
+
+      {creating && (
+        <Modal title={<h2>New todo <span className="muted">in {project.name}</span></h2>} ariaLabel="New todo" onClose={() => setCreating(null)}>
+          <TaskForm initial={creating} inProject submitLabel="Add todo" tagSuggestions={tagList.map((x) => x.tag)}
+            onCancel={() => setCreating(null)} onSubmit={add} />
+        </Modal>
+      )}
+
+      {opened && (
+        <TaskEditor key={opened.id} task={{ ...opened, project }} tagSuggestions={tagList.map((x) => x.tag)}
+          onClose={() => setOpenId(null)} onChanged={refresh} onToggle={toggle}
+          onDelete={async () => { if (await deleteScheduled(opened.id)) refresh(); }} />
+      )}
     </div>
   );
 }
@@ -303,6 +397,16 @@ export default function ProjectsPage({ param, focus }) {
   const starred = visible.filter((p) => p.starred);
   const others = visible.filter((p) => !p.starred);
 
+  // The project list (desktop) can be folded away; it starts folded when
+  // there's only one project to show.
+  const [sidebar, setSidebar] = useState(() => remember("projects-sidebar", null));
+  const sidebarOpen = sidebar ? sidebar === "open" : visible.length > 1 || creating;
+  const toggleSidebar = () => {
+    const next = sidebarOpen ? "closed" : "open";
+    setSidebar(next);
+    keep("projects-sidebar", next);
+  };
+
   const setHidden = async (p, value) => {
     projects.setData((all) => all.map((x) => (x.id === p.id ? { ...x, hidden: value } : x)));
     if (!(await updateProject(p.id, { hidden: value }))) return projects.reload();
@@ -316,9 +420,9 @@ export default function ProjectsPage({ param, focus }) {
     <li key={p.id} className="project-item">
       <a href={`#/projects/${p.id}`} className={`project-link ${selected?.id === p.id ? "active" : ""}`}
         aria-current={selected?.id === p.id ? "page" : undefined}>
-        <Icon name={p.hidden ? "eyeOff" : p.starred ? "star" : "folder"} size={18} filled={p.starred && !p.hidden}
-          className={p.starred && !p.hidden ? "star-icon" : ""} />
+        {p.hidden ? <span className="folder-icon sm"><Icon name="eyeOff" size={16} /></span> : <ProjectIcon project={p} size={16} />}
         <span className="project-name"><Markdown text={p.name} inline noLinks /></span>
+        {p.starred && !p.hidden && <Icon name="star" size={13} filled className="star-icon" />}
         {p.total - p.done > 0 && <span className="count">{p.total - p.done}</span>}
       </a>
       <button type="button" className="hide-btn" onClick={() => setHidden(p, !p.hidden)}
@@ -330,11 +434,13 @@ export default function ProjectsPage({ param, focus }) {
 
   return (
     <div className="page">
-      <div className={`projects ${param ? "has-param" : ""}`}>
+      <div className={`projects ${param ? "has-param" : ""} ${sidebarOpen ? "" : "sidebar-closed"}`}>
         <aside className="card sidebar" aria-label="Projects">
-          <a href="#/projects/new" className={`new-project ${creating ? "active" : ""}`} {...longPress}>
-            <Icon name="plus" size={18} /> New project
-          </a>
+          <div className="sidebar-head">
+            <a href="#/projects/new" className={`new-project ${creating ? "active" : ""}`} {...longPress}>
+              <Icon name="plus" size={18} /> New project
+            </a>
+          </div>
           {projects.loading ? <Skeleton rows={4} /> : (
             <>
               {starred.length > 0 && (
@@ -376,7 +482,8 @@ export default function ProjectsPage({ param, focus }) {
                 }} />
             </section>
           ) : selected ? (
-            <ProjectView key={selected.id} project={selected} onChanged={projects.reload} focus={focus} />
+            <ProjectView key={selected.id} project={selected} onChanged={projects.reload} focus={focus}
+              onHide={setHidden} sidebarOpen={sidebarOpen} onToggleSidebar={toggleSidebar} showFab={Boolean(param)} />
           ) : projects.loading ? (
             <section className="card"><Skeleton rows={4} /></section>
           ) : (

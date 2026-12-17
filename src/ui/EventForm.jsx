@@ -19,10 +19,10 @@ const toast = (text) => window.dispatchEvent(new CustomEvent("app:toast", { deta
 // now, tomorrow, or on a chosen date. Editing keeps the current start
 // unless another choice is picked.
 // onSubmit(values) returns true on success; a new-event form then clears.
-export default function EventForm({ initial, submitLabel, onSubmit, onCancel }) {
+export default function EventForm({ initial, defaultName = "", submitLabel, onSubmit, onCancel }) {
   const editing = Boolean(initial);
   const [f, setF] = useState(() => ({
-    name: initial?.name ?? "",
+    name: initial?.name ?? defaultName,
     description: initial?.description ?? "",
     event_date: initial?.event_date ?? "",
     end_date: initial?.end_date ?? "",
@@ -33,7 +33,12 @@ export default function EventForm({ initial, submitLabel, onSubmit, onCancel }) 
   const [saving, setSaving] = useState(false);
   const set = (k, v) => setF((s) => ({ ...s, [k]: v }));
 
-  const valid = f.name.trim() && f.event_date && (f.from !== "custom" || f.from_date);
+  const missing = [
+    !f.name.trim() && "a name",
+    !f.event_date && "a date",
+    f.from === "custom" && !f.from_date && "a countdown start date",
+  ].filter(Boolean);
+  const valid = missing.length === 0;
 
   const submit = async (e) => {
     e.preventDefault();
@@ -62,7 +67,7 @@ export default function EventForm({ initial, submitLabel, onSubmit, onCancel }) 
   return (
     <form className="form event-form" onSubmit={submit}>
       <label className="field">Event name
-        <input value={f.name} onChange={(e) => set("name", e.target.value)} placeholder="e.g. Trip to Goa" autoFocus={editing} />
+        <input value={f.name} onChange={(e) => set("name", e.target.value)} placeholder="e.g. Trip to Goa" autoFocus />
       </label>
       <div className="field"><span>Description <span className="optional">optional</span></span>
         <MarkdownField rows={2} value={f.description} onChange={(v) => set("description", v)} placeholder="What's happening?" ariaLabel="Event description" />
@@ -91,11 +96,14 @@ export default function EventForm({ initial, submitLabel, onSubmit, onCancel }) 
             onChange={({ start }) => set("from_date", start)} placeholder="Pick a start date" />
         )}
       </div>
-      <div className={onCancel ? "form-actions" : undefined}>
-        {onCancel && <button type="button" className="btn btn-ghost" onClick={onCancel}>Cancel</button>}
-        <button className={`btn btn-primary ${onCancel ? "" : "btn-block"}`} disabled={!valid || saving}>
-          {!editing && <Icon name="plus" size={18} />} {submitLabel}
-        </button>
+      <div className="form-foot">
+        {!valid && <p className="form-hint">Add {missing.join(" and ").replace(/ and (?=.* and )/g, ", ")} to save.</p>}
+        <div className="actions">
+          {onCancel && <button type="button" className="btn btn-ghost" onClick={onCancel}>Cancel</button>}
+          <button className="btn btn-primary" disabled={!valid || saving}>
+            {!editing && <Icon name="plus" size={18} />} {submitLabel}
+          </button>
+        </div>
       </div>
     </form>
   );

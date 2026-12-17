@@ -8,6 +8,11 @@ import { normalizeTag, tagCounts } from "./tags";
 import { logLoadError, reportSaveError } from "./errors";
 import { addDays } from "./date";
 import { record } from "./undo";
+import { doneFields, statusFields } from "./status";
+import { plainText } from "./text";
+
+// A title for a toast: Markdown stripped, cut to 40 characters.
+const plainTitle = (md) => { const t = plainText(md ?? ""); return t.length > 40 ? `${t.slice(0, 39)}…` : t; };
 
 // Two parts of a page asking for the same thing at once (e.g. the dashboard's
 // two event cards, or the header and dashboard both wanting your profile)
@@ -42,9 +47,15 @@ async function save(what, query) {
 // (the database sets the real completed_at).
 export const withDone = (t, done) => ({
   ...t,
-  completed: done,
+  ...doneFields(t, done),
   completed_at: done ? t.completed_at ?? new Date().toISOString() : null,
 });
+
+// A task with a new status, as the database will have it (see statusFields).
+export const withStatus = (t, status) => {
+  const next = { ...t, ...statusFields(t, status) };
+  return next.completed === t.completed ? next : withDone(next, next.completed);
+};
 
 /* ---------- Undoable changes ---------- */
 
@@ -136,7 +147,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 // can't be listed, so those tables read the whole row).
 const columnList = (keys) => (keys.some((k) => k.includes("-")) ? "*" : keys.join(","));
 
-async function updateTracked(table, id, fields, what, label, extra = []) {
+async function updateTracked(table, id, fields, what, label, extra = [], recordOptions = {}) {
   const { data: before } = await supabase.from(table)
     .select(columnList([...Object.keys(fields), ...extra])).eq("id", id).maybeSingle();
   if (!(await save(what, supabase.from(table).update(fields).eq("id", id)))) return false;
@@ -156,7 +167,7 @@ async function updateTracked(table, id, fields, what, label, extra = []) {
           return save("undo it", supabase.from(table).update(old).eq("id", id));
         },
         redo: () => save("redo it", supabase.from(table).update(redoFields).eq("id", id)),
-      });
+      }, recordOptions);
     }
   }
   return true;
@@ -228,7 +239,7 @@ export const deleteDaily = (id) =>
 // database keeps up to date. The description itself is loaded when a task
 // is opened (loadTaskNote).
 const LIST_FIELDS = "id, title, status, date, end_date, due_date, completed, completed_at, created_at, project_id, sort_order, tags, note_preview, checklist_done, checklist_total, notes:task_notes(count)";
-const TASK_FIELDS = `${LIST_FIELDS}, project:projects(id, name, hidden)`;
+const TASK_FIELDS = `${LIST_FIELDS}, project:projects(id, name, hidden, color, icon)`;
 
 // { done, total } of a list row's checklist, or null.
 export const taskChecklist = (t) => (t.checklist_total ? { done: t.checklist_done, total: t.checklist_total } : null);
@@ -253,6 +264,17 @@ export async function loadScheduledOn(date) {
   return data?.filter(notHidden) ?? null;
 }
 
+// Open tasks whose due date (or, with none, last day) is before the given
+// day, oldest first (not those of hidden projects).
+export async function loadOverdue(today) {
+  const data = await load("overdue tasks", supabase.from("scheduled_tasks").select(TASK_FIELDS)
+    .eq("completed", false)
+    .or(`due_date.lt.${today},and(due_date.is.null,end_date.lt.${today})`)
+    .limit(100));
+  const day = (t) => t.due_date ?? t.end_date ?? t.date;
+  return data?.filter(notHidden).sort((a, b) => day(a).localeCompare(day(b))) ?? null;
+}
+
 // Tasks starting, or due, after the given date, soonest first (not those
 // of hidden projects).
 export async function loadUpcoming(after, limit = 100) {
@@ -265,18 +287,40 @@ export async function loadUpcoming(after, limit = 100) {
 }
 
 // Fields for a new or edited task; empty dates become null.
-function taskRow({ title, status, date, end_date, note, due_date, project_id, tags }) {
+// A task runs from its start (date) to its due date. end_date mirrors the
+// due date (or the start, for a one-day task) so day queries can use it.
+function taskRow({ title, status, date, note, due_date, project_id, tags }) {
   const start = date || null;
+  const due = due_date || null;
   return {
     title,
     status: status || null,
     date: start,
-    end_date: start ? end_date || start : null,
+    end_date: start ? (due && due >= start ? due : start) : null,
     note: note || null,
-    due_date: due_date || null,
+    due_date: due,
     project_id: project_id || null,
     tags: tags ?? [],
   };
+}
+
+// Changes only some fields of a task (e.g. from the task editor), so an
+// unloaded description is never overwritten. Changing the start or due
+// date keeps end_date in step (see taskRow).
+export function patchTask(task, fields, label = "Task edited") {
+  const next = { ...fields };
+  if ("date" in fields || "due_date" in fields) {
+    const start = ("date" in fields ? fields.date : task.date) || null;
+    const due = ("due_date" in fields ? fields.due_date : task.due_date) || null;
+    next.date = start;
+    next.due_date = due;
+    next.end_date = start ? (due && due >= start ? due : start) : null;
+  }
+  if ("status" in fields) Object.assign(next, statusFields(task, fields.status));
+  if ("tags" in fields) next.tags = fields.tags ?? [];
+  if ("note" in fields) next.note = fields.note || null;
+  if ("project_id" in fields) next.project_id = fields.project_id || null;
+  return updateTracked("scheduled_tasks", task.id, next, "save the task", label, DONE_FIELDS);
 }
 
 const taskLabel = (task, verb) => `${task.project_id ? "Todo" : "Task"} ${verb}`;
@@ -287,9 +331,10 @@ export const addScheduled = async (task) =>
 export const updateTask = (id, task) =>
   updateTracked("scheduled_tasks", id, taskRow(task), "save the task", taskLabel(task, "edited"));
 
-// Sets a todo's status (null = none).
-export const setTaskStatus = (id, status) =>
-  updateTracked("scheduled_tasks", id, { status: status || null }, "save the status", "Status changed");
+// Sets a todo's status (null = none). Picking Completed or Launched ticks
+// it; moving off them unticks it (see statusFields).
+export const setTaskStatus = (task, status) =>
+  updateTracked("scheduled_tasks", task.id, statusFields(task, status), "save the status", "Status changed", DONE_FIELDS);
 
 // Saves a dragged order: row i gets sort_order i (only rows that changed).
 export async function setSortOrders(table, orderedIds, rows) {
@@ -323,9 +368,11 @@ export const bySortOrder = (fallback, nullsFirst = false) => (a, b) => {
 export const setTaskNote = (id, note) =>
   updateTracked("scheduled_tasks", id, { note }, "save the task", "Description edited");
 
-export const setScheduledDone = (id, done) =>
-  updateTracked("scheduled_tasks", id, { completed: done }, "update the task",
-    done ? "Task completed" : "Task reopened", DONE_FIELDS);
+// Ticks or unticks a task (and moves its status along, see doneFields).
+// Completing shows a toast with Undo.
+export const setScheduledDone = (task, done) =>
+  updateTracked("scheduled_tasks", task.id, doneFields(task, done), "update the task",
+    done ? `Completed "${plainTitle(task.title)}"` : "Task reopened", DONE_FIELDS, { withToast: done });
 
 export const deleteScheduled = (id) =>
   deleteTracked("scheduled_tasks", id, "delete the task", "Task deleted");
@@ -360,8 +407,8 @@ export const loadProjectTasks = (projectId) =>
     .order("created_at", { ascending: true }));
 
 // Returns the new project, or null on failure.
-export async function addProject({ name, description }) {
-  const rows = await insertTracked("projects", [{ name, description: description || null }],
+export async function addProject({ name, description, color, icon }) {
+  const rows = await insertTracked("projects", [{ name, description: description || null, color: color || null, icon: icon || null }],
     "create the project", "Project created");
   return rows?.[0] ?? null;
 }
@@ -421,9 +468,12 @@ export const loadTodos = () =>
 export const addTodo = async ({ title, note }) =>
   !!(await insertTracked("todos", [{ title, note: note || null }], "add the reminder", "Reminder added"));
 
-export const setTodoDone = (id, done) =>
-  updateTracked("todos", id, { completed: done }, "update the reminder",
-    done ? "Reminder completed" : "Reminder reopened", DONE_FIELDS);
+export const setTodoDone = (task, done) =>
+  updateTracked("todos", task.id, { completed: done }, "update the reminder",
+    done ? `Completed "${plainTitle(task.title)}"` : "Reminder reopened", DONE_FIELDS, { withToast: done });
+
+export const updateTodo = (id, { title, note }) =>
+  updateTracked("todos", id, { title, note: note || null }, "save the reminder", "Reminder edited");
 
 export const setTodoNote = (id, note) =>
   updateTracked("todos", id, { note }, "save the reminder", "Reminder edited");
@@ -511,6 +561,25 @@ export async function loadHistoryStats(today) {
     return { days: groupDays(r).length, pct: r.length ? Math.round((r.filter((x) => x.completed).length / r.length) * 100) : 0 };
   };
   return { week: rate(addDays(today, -7)), month: rate(addDays(today, -30)) };
+}
+
+// Tasks and reminders completed since `from` (a YYYY-MM-DD day, local
+// time), newest first, for the weekly summary.
+export async function loadCompletedSince(from) {
+  const since = new Date(`${from}T00:00:00`).toISOString();
+  const [tasks, reminders] = await Promise.all([
+    load("completed tasks", supabase.from("scheduled_tasks")
+      .select("id, title, completed_at, project_id, project:projects(id, name, hidden, color, icon)")
+      .eq("completed", true).gte("completed_at", since).order("completed_at", { ascending: false }).limit(500)),
+    load("completed reminders", supabase.from("todos")
+      .select("id, title, completed_at")
+      .eq("completed", true).gte("completed_at", since).order("completed_at", { ascending: false }).limit(500)),
+  ]);
+  if (!tasks || !reminders) return null;
+  return [
+    ...tasks.filter(notHidden).map((t) => ({ ...t, kind: "task" })),
+    ...reminders.map((t) => ({ ...t, kind: "reminder" })),
+  ].sort((a, b) => b.completed_at.localeCompare(a.completed_at));
 }
 
 export const loadHistoryDay = (date) =>

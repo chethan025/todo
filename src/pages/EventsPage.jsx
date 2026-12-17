@@ -8,6 +8,8 @@ import Countdown from "../ui/Countdown";
 import EventForm from "../ui/EventForm";
 import TaskNotes from "../ui/TaskNotes";
 import Empty from "../ui/Empty";
+import Modal from "../ui/Modal";
+import QuickAdd, { Fab } from "../ui/QuickAdd";
 import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
 import Markdown from "../ui/Markdown";
@@ -45,13 +47,13 @@ const EventDetails = memo(function EventDetails({ event, onChanged }) {
         Countdown {new Date(event.countdown_from) > new Date() ? "starts" : "started"} {formatDate(localDate(new Date(event.countdown_from)))}
       </p>
       <div className="actions">
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing(true)}>
-          <Icon name="edit" size={15} /> Edit
-        </button>
-        <button type="button" className="btn btn-danger btn-sm" onClick={async () => {
+        <button type="button" className="btn btn-danger-solid btn-sm actions-start" onClick={async () => {
           if (await deleteEvent(event.id)) onChanged();
         }}>
           <Icon name="trash" size={15} /> Delete
+        </button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing(true)}>
+          <Icon name="edit" size={15} /> Edit
         </button>
       </div>
       <section className="panel-section">
@@ -65,19 +67,6 @@ const EventDetails = memo(function EventDetails({ event, onChanged }) {
 });
 
 // The "New event" form, kept out of the per-second re-render too.
-const NewEvent = memo(function NewEvent({ onAdded }) {
-  return (
-    <section className="card side">
-      <h2>New event</h2>
-      <EventForm submitLabel="Add event" onSubmit={async (v) => {
-        const ok = await addEvent(v);
-        if (ok) onAdded();
-        return ok;
-      }} />
-    </section>
-  );
-});
-
 // One event. Ongoing events show the live countdown; the others a line
 // saying when the countdown starts or how long ago the event was.
 function EventCard({ event, status, now, focused, onChanged }) {
@@ -130,6 +119,7 @@ export default function EventsPage({ param }) {
   const { data, loading, reload } = useLoader(loadEvents, "events");
   const now = useNow(1000);
   const [showPast, setShowPast] = useState(null); // null: closed, unless opening a past event
+  const [creating, setCreating] = useState(null); // the new-event form's name, or null
 
   const all = data ?? [];
   const ongoing = all.filter((e) => eventStatus(e, now) === "ongoing");
@@ -161,8 +151,11 @@ export default function EventsPage({ param }) {
         )}
       </div>
 
-      <div className="grid-main events">
-        <div className="stack">
+      <div className="stack events">
+          <section className="card">
+            <QuickAdd placeholder="Add an event… (then pick its date)" label="New event"
+              onAdd={(name) => { setCreating(name); return true; }} onDetails={(name) => setCreating(name)} />
+          </section>
           {ongoing.length > 0 && (
             <section className="card">
               <h2>Ongoing events <span className="count">{ongoing.length}</span></h2>
@@ -207,10 +200,19 @@ export default function EventsPage({ param }) {
               <p className="muted small">{past.length} past event{past.length === 1 ? "" : "s"}, latest {daysFromToday(past[0].end_date ?? past[0].event_date, localDate(now))}.</p>
             )}
           </section>
-        </div>
-
-        <NewEvent onAdded={reload} />
       </div>
+
+      <Fab label="New event" onClick={() => setCreating("")} />
+      {creating != null && (
+        <Modal title="New event" onClose={() => setCreating(null)}>
+          <EventForm defaultName={creating} submitLabel="Add event" onCancel={() => setCreating(null)}
+            onSubmit={async (v) => {
+              const ok = await addEvent(v);
+              if (ok) { reload(); setCreating(null); }
+              return ok;
+            }} />
+        </Modal>
+      )}
     </div>
   );
 }
