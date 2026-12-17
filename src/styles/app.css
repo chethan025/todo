@@ -1113,9 +1113,9 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
 .pnote-head {
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "title chevron" "date chevron";
-  gap: 2px 8px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "title" "date";
+  gap: 2px;
   align-items: center;
   padding: 10px 12px;
   border: 0;
@@ -1127,7 +1127,8 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
 }
 .pnote-title { grid-area: title; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
 .pnote-date { grid-area: date; font-size: 12px; color: var(--muted); }
-.pnote-chevron { grid-area: chevron; color: var(--muted); transition: transform 0.15s; }
+.pnote-chevron { transition: transform 0.15s; }
+.pin-btn.chevron-btn { opacity: 0.8; }
 .pnote.open .pnote-chevron { transform: rotate(90deg); }
 .pnote-body { display: grid; gap: 8px; padding: 0 12px 10px; border-top: 1px solid var(--border); padding-top: 10px; }
 .pnote-actions { display: flex; gap: 6px; justify-content: flex-end; }
@@ -1181,6 +1182,7 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
 .rich-input .md table p { margin: 0; }
 .md-toggle {
   position: absolute;
+  z-index: 2;
   top: 7px;
   right: 7px;
   display: grid;
@@ -1416,6 +1418,8 @@ button.todo-tag:hover, button.todo-tag:focus-visible { background: rgba(158, 203
 
 @media (max-width: 760px) {
   .countdown-value { font-size: 22px; }
+  /* Phones only: countdowns go below the other stat cards. */
+  .stat-countdown { order: 1; }
 }
 
 /* Phones: All tasks and each countdown take a full row. */

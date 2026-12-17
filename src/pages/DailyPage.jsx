@@ -37,7 +37,7 @@ function RoutineEditor({ task, onSaved, onDeleted }) {
       <div className="field">For tomorrow<MarkdownField rows={2} value={f.next_day_reminder} onChange={(v) => setF((s) => ({ ...s, next_day_reminder: v }))} placeholder="Something to remember next time" ariaLabel="For tomorrow" /></div>
       <div className="actions">
         <button type="button" className="btn btn-danger" onClick={async () => {
-          if (window.confirm(`Delete "${task.title}"?`) && (await deleteDaily(task.id))) onDeleted();
+          if (await deleteDaily(task.id)) onDeleted();
         }}>
           <Icon name="trash" size={16} /> Delete
         </button>

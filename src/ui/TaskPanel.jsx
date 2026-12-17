@@ -15,9 +15,7 @@ export default function TaskPanel({ task, projects, onSave, onDelete, onNotesCha
   const progress = checklistProgress(task.note);
 
   const deleteButton = (
-    <button type="button" className="btn btn-danger" onClick={async () => {
-      if (window.confirm(`Delete "${task.title}"?`)) await onDelete();
-    }}>
+    <button type="button" className="btn btn-danger" onClick={onDelete}>
       <Icon name="trash" size={16} /> Delete
     </button>
   );

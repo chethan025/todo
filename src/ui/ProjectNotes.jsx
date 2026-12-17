@@ -111,7 +111,6 @@ export default function ProjectNotes({ projectId, focusId = null }) {
                 onClick={() => setOpen(isOpen ? null : n.id)}>
                 <span className="pnote-title"><Markdown text={n.title} inline noLinks /></span>
                 <span className="pnote-date">{updatedText(n.updated_at)}</span>
-                <Icon name="right" size={16} className="pnote-chevron" />
               </button>
               {isOpen && (
                 <button type="button" className="pin-btn edit-btn" aria-label={`Edit "${n.title}"`} title="Edit note"
@@ -124,6 +123,11 @@ export default function ProjectNotes({ projectId, focusId = null }) {
                 onClick={() => togglePin(n)}>
                 <Icon name="pin" size={15} filled={Boolean(n.pinned)} />
               </button>
+              <button type="button" className="pin-btn chevron-btn" aria-expanded={isOpen}
+                aria-label={isOpen ? `Close "${n.title}"` : `Open "${n.title}"`} title={isOpen ? "Close" : "Open"}
+                onClick={() => setOpen(isOpen ? null : n.id)}>
+                <Icon name="right" size={16} className="pnote-chevron" />
+              </button>
             </div>
             {isOpen && (
               <div className="pnote-body">
@@ -134,7 +138,7 @@ export default function ProjectNotes({ projectId, focusId = null }) {
                 }} /> : <p className="muted small">No details.</p>}
                 <div className="pnote-actions">
                   <button type="button" className="btn btn-ghost btn-sm danger" onClick={async () => {
-                    if (window.confirm(`Delete the note "${n.title}"?`) && (await projectNotes.remove(n.id))) reload();
+                    if (await projectNotes.remove(n.id)) reload();
                   }}>
                     <Icon name="trash" size={15} /> Delete
                   </button>

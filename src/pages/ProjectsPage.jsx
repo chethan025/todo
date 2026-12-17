@@ -146,9 +146,7 @@ function ProjectView({ project, onChanged, focus }) {
                   <Icon name="edit" size={18} />
                 </button>
                 <button type="button" className="icon-btn danger" aria-label="Delete project" title="Delete" onClick={async () => {
-                  const n = all.length;
-                  const msg = `Delete "${project.name}"${n ? ` and its ${n} todo${n === 1 ? "" : "s"}` : ""}? You can undo this.`;
-                  if (window.confirm(msg) && (await deleteProject(project.id))) { onChanged(); go("#/projects"); }
+                  if (await deleteProject(project.id)) { onChanged(); go("#/projects"); }
                 }}>
                   <Icon name="trash" size={18} />
                 </button>

@@ -94,7 +94,7 @@ export default function TaskNotes({ taskId, onChanged, api = taskNotes, table = 
               <Icon name="edit" size={15} />
             </button>
             <button type="button" className="icon-btn sm danger" aria-label="Delete note" onClick={async () => {
-              if (window.confirm("Delete this note?") && (await api.remove(n.id))) changed();
+              if (await api.remove(n.id)) changed();
             }}>
               <Icon name="trash" size={15} />
             </button>
