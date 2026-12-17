@@ -26,7 +26,7 @@ export default function Modal({ title, ariaLabel, onClose, children, footer, siz
     const onKey = (e) => {
       if (e.key === "Escape") {
         // A date picker or menu inside handles its own Escape first.
-        if (e.defaultPrevented || document.querySelector(".drp-pop")) return;
+        if (e.defaultPrevented || document.querySelector(".drp-pop, .status-menu")) return;
         e.stopPropagation();
         close.current();
       } else if (e.key === "Tab" && el) {

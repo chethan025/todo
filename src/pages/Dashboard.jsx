@@ -199,7 +199,7 @@ export default function Dashboard({ user }) {
       </section>
 
 
-      <div className="grid-2">
+      <div className="grid-2 dash-row">
         <section className="starred">
           <div className="panel-head">
             <h2><Icon name="star" size={18} filled className="star-icon" /> Starred projects
@@ -236,10 +236,10 @@ export default function Dashboard({ user }) {
                   </div>
                 );
               })}
-              {shownProjects.length === 0 && (
-                <a className="card project-card add-starred wide" href="#/projects">
+              {shownProjects.length < 2 && (
+                <a className={`card project-card add-starred ${shownProjects.length === 0 ? "wide" : ""}`} href="#/projects">
                   <Icon name="star" size={22} />
-                  <strong>Add starred projects</strong>
+                  <strong>{shownProjects.length ? "Star more projects" : "Add starred projects"}</strong>
                   <span className="muted small">Star a project to pin it here.</span>
                 </a>
               )}
@@ -264,7 +264,7 @@ export default function Dashboard({ user }) {
         </Panel>
       </div>
 
-      <div className="grid-2">
+      <div className="grid-2 dash-row">
         <Panel title="Reminders" href="#/reminders" count={openTodos.length || null}>
           <QuickAdd placeholder="Add a reminder…" label="New reminder" onAdd={addReminder} />
           {todos.loading ? <Skeleton rows={2} /> : openTodos.length === 0 ? (

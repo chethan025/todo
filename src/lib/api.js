@@ -275,6 +275,17 @@ export async function loadOverdue(today) {
   return data?.filter(notHidden).sort((a, b) => day(a).localeCompare(day(b))) ?? null;
 }
 
+// Tasks ticked off on the given day (local time), latest first (not
+// those of hidden projects).
+export async function loadCompletedOn(day) {
+  const from = new Date(`${day}T00:00:00`).toISOString();
+  const to = new Date(`${addDays(day, 1)}T00:00:00`).toISOString();
+  const data = await load("completed tasks", supabase.from("scheduled_tasks").select(TASK_FIELDS)
+    .eq("completed", true).gte("completed_at", from).lt("completed_at", to)
+    .order("completed_at", { ascending: false }).limit(200));
+  return data?.filter(notHidden) ?? null;
+}
+
 // Tasks starting, or due, after the given date, soonest first (not those
 // of hidden projects).
 export async function loadUpcoming(after, limit = 100) {
