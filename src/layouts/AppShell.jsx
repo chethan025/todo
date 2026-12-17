@@ -4,7 +4,8 @@ import Icon from "../ui/Icon";
 import Toaster from "../ui/Toaster";
 import { formatDate, localDate } from "../lib/date";
 import { installMarkdownShortcuts } from "../lib/mdShortcuts";
-import { undo, redo, undoState, subscribe } from "../lib/undo";
+import { undo, redo, undoState, subscribe, clearUndo } from "../lib/undo";
+import { supabase } from "../lib/supabase";
 import { currentTheme, setTheme } from "../lib/theme";
 
 const NAV = [
@@ -55,6 +56,16 @@ function ThemeButton() {
   );
 }
 
+function SignOutButton({ user }) {
+  const label = `Sign out (${user.email})`;
+  return (
+    <button type="button" className="icon-btn theme-btn" aria-label={label} title={label}
+      onClick={async () => { clearUndo(); await supabase.auth.signOut(); window.location.hash = "#/dashboard"; }}>
+      <Icon name="logout" size={17} />
+    </button>
+  );
+}
+
 function UndoButtons() {
   const s = useSyncExternalStore(subscribe, undoState);
   const undoTitle = s.undoLabel ? `Undo: ${s.undoLabel} (${MOD}Z)` : "Nothing to undo";
@@ -73,7 +84,7 @@ function UndoButtons() {
   );
 }
 
-export default function AppShell({ route, children }) {
+export default function AppShell({ route, user, children }) {
   useEffect(installMarkdownShortcuts, []);
   useEffect(() => {
     document.addEventListener("keydown", onSearchKey);
@@ -101,6 +112,7 @@ export default function AppShell({ route, children }) {
           <div className="header-end">
             <UndoButtons />
             <ThemeButton />
+            <SignOutButton user={user} />
             <a href="#/search" className={`search-btn ${route === "search" ? "active" : ""}`} aria-label="Search" title="Search ( / )">
               <Icon name="search" size={18} />
               <span className="search-btn-label">Search</span>

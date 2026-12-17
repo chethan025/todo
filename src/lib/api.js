@@ -140,6 +140,16 @@ async function updateTracked(table, id, fields, what, label, extra = []) {
 
 const DONE_FIELDS = ["completed_at"];
 
+/* ---------- Your profile (the profiles table) ---------- */
+// One row per user, made when the invite is accepted: name and quotes.
+
+export const loadProfile = (userId) =>
+  load("your profile", supabase.from("profiles").select("*").eq("id", userId).maybeSingle());
+
+export const updateProfile = (userId, fields) =>
+  save("save your profile", supabase.from("profiles")
+    .update({ ...fields, updated_at: new Date().toISOString() }).eq("id", userId));
+
 /* ---------- Hidden projects ---------- */
 
 // Ids of hidden projects ([] if none, null on failure).

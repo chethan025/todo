@@ -4,7 +4,7 @@ A comprehensive task management application built with React, Vite, and Supabase
 
 ## Features
 
-- **Dashboard**: a greeting with your name and a quote of the day from your own list (pencil button; kept in this browser), and today's progress at a glance (routines, scheduled tasks, open reminders, the next 7 days), with tick-off and a quick-add for reminders
+- **Dashboard**: a greeting with your name and a quote of the day from your own list (pencil button; saved in your profile), and today's progress at a glance (routines, scheduled tasks, open reminders, the next 7 days), with tick-off and a quick-add for reminders
 - **Daily**: recurring routines with start/end times, notes and a "for tomorrow" note; ticks reset each day
 - **Scheduled**: tasks for one day or a date range; a task shows on every day it covers. Browse day by day and see what's upcoming
 - **Projects**: folders of todos (on wide screens the page fills the window: the project list and the notes / new-todo column stay put while the todos scroll; filter todos by All / Uncompleted / Completed and by tag) with descriptions, optional todo dates (or ranges) and due dates. Star a project to pin it to the top of the list and to the dashboard. Dated project todos show in Today and Scheduled with a project tag
@@ -18,6 +18,14 @@ A comprehensive task management application built with React, Vite, and Supabase
 - **Markdown**: titles, descriptions and notes support Markdown (bold, italics, links, lists, task lists, code, tables). Raw HTML is never rendered. `- [ ]` checkboxes can be ticked straight from the view. Shortcuts in any text field: Ctrl/⌘+B bold, +I italic, +E code, +K link, +Shift+X strikethrough, +Enter save; Enter continues a list
 - **Responsive**: header navigation on desktop, bottom tab bar on phones
 - **Light and dark theme**: the sun/moon button in the header; the choice is remembered
+
+## Accounts (invite-only)
+
+- **Sign-in**: email and password. Public sign-up is switched off; invite people from Supabase → Authentication → Users → **Invite user**. The invite email opens the app to pick a name and password. "Forgot your password?" sends a reset link.
+- **Your data only**: every table has a `user_id` (filled in by the database) and row-level security, so each person sees and changes only their own rows. Logged-out visitors can't read or write anything.
+- **Users table**: `profiles` has one row per user (email, display name, quotes), made automatically when an invite is accepted.
+- **Existing data**: the first account created claims every row from before sign-in existed, so invite yourself first.
+- **Email links** go to the Site URL set in Supabase Auth (`https://todo-kappa-hazel.vercel.app`). Supabase's built-in email sends only a few messages an hour; connect custom SMTP if you invite many people.
 
 ## Tech Stack
 
@@ -57,45 +65,12 @@ src/
 
 ## Roadmap
 
-### Security: lock down the database (do this first)
+### Accounts: next steps
 
-Every table (`daily_routines`, `daily_routine_history`, `scheduled_tasks`,
-`projects`, `todos`, `task_notes`, `events`, `event_notes`) has row-level security switched off, and
-the anon key is public in the built JavaScript (normal for Supabase). Anyone
-with the site URL can read, change or delete all data, including truncating
-tables. This is worth fixing even while the app has a single user.
-
-### Multi-user support (per-user data)
-
-Most of the work is in the database; the app code changes very little.
-
-1. **Sign-in with Supabase Auth.** Enable a login method (email and password,
-   magic link or Google) and add the Vercel domain to the allowed redirect URLs.
-2. **Owner column.** Add `user_id uuid not null default auth.uid()
-   references auth.users on delete cascade` to all 6 tables. New rows get the
-   signed-in user automatically. Assign existing rows to the first account
-   once it has signed up (a one-time update).
-3. **Row-level security.** Enable RLS on every table with a policy allowing
-   reads and writes only where `user_id = auth.uid()`. Revoke the anon
-   role's write, delete and truncate grants so a logged-out visitor sees nothing.
-4. **App changes.** A login screen when there is no session, sign-out in the
-   header, and handling for expired sessions. Queries stay the same: the
-   database fills in `user_id` and filters every read.
-5. **Daily reset job.** `reset_daily_routines()` (pg_cron job `daily-reset`,
-   currently paused) must copy `user_id` into history. It also hard-codes
-   IST (+5:30), so users in other time zones need their own reset time.
-6. **Email.** Supabase's built-in email sends only a few messages an hour.
-   Connect a custom SMTP provider before opening sign-up to the public.
-
-**Rollout order** (so the live site never shows empty): add the columns and
-login → sign up and claim existing data → enable RLS together with the
-deploy that adds the login screen.
-
-**Decisions needed first:**
-- Login method: email and password, magic link, or Google
-- Open sign-up, or invite-only
-- Personal data only, or shared projects later (sharing needs extra
-  membership tables and policies, so decide before building)
+- **Daily reset per time zone:** `reset_daily_routines()` (pg_cron job
+  `daily-reset`, paused) keeps each routine's owner but still uses IST
+  (+5:30) for everyone.
+- **Shared projects** would need membership tables and policies.
 
 ### Other ideas
 

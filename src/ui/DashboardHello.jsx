@@ -1,25 +1,27 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import useLoader from "../hooks/useLoader";
+import { loadProfile, updateProfile } from "../lib/api";
 import { formatDate, greeting, localDate } from "../lib/date";
 import Icon from "./Icon";
 
 // The dashboard's greeting with your name, and a quote from your own list
 // (a different one each day; the arrow shows the next). Both are set with
-// the pencil button and kept in this browser (localStorage).
+// the pencil button and saved in your profile (the profiles table), so
+// they follow you to every device.
 
-const NAME_KEY = "profile-name";
-const QUOTES_KEY = "quotes";
 const DEFAULT_QUOTES = ["Fuck your life before life fucks you."];
 
-function read(key, fallback) {
+// Name and quotes saved in this browser by the version before sign-in.
+function takeLocal() {
   try {
-    const v = localStorage.getItem(key);
-    return v === null ? fallback : JSON.parse(v);
+    const name = JSON.parse(localStorage.getItem("profile-name") ?? "null");
+    const quotes = JSON.parse(localStorage.getItem("quotes") ?? "null");
+    localStorage.removeItem("profile-name");
+    localStorage.removeItem("quotes");
+    return { name, quotes };
   } catch {
-    return fallback;
+    return {};
   }
-}
-function write(key, value) {
-  try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode */ }
 }
 
 // Days since 1970, so the quote changes once a day.
@@ -47,10 +49,29 @@ function SettingsForm({ name, quotes, onSave, onCancel }) {
   );
 }
 
-export default function DashboardHello({ subtitle }) {
-  const [name, setName] = useState(() => read(NAME_KEY, ""));
-  const [quotes, setQuotes] = useState(() => read(QUOTES_KEY, DEFAULT_QUOTES));
+export default function DashboardHello({ subtitle, userId }) {
+  const profile = useLoader(() => loadProfile(userId), `profile-${userId}`);
+  const name = profile.data?.display_name ?? "";
+  const quotes = profile.data?.quotes?.length ? profile.data.quotes : DEFAULT_QUOTES;
   const [offset, setOffset] = useState(0);
+
+  const save = async (fields) => {
+    profile.setData((p) => ({ ...p, ...fields }));
+    if (!(await updateProfile(userId, fields))) profile.reload();
+  };
+
+  // Move a name and quotes set before sign-in into the profile, once.
+  const p = profile.data;
+  useEffect(() => {
+    if (!p || p.display_name || p.quotes?.length) return;
+    const local = takeLocal();
+    const fields = {};
+    if (local.name) fields.display_name = local.name;
+    if (local.quotes?.length) fields.quotes = local.quotes;
+    if (Object.keys(fields).length) save(fields);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [p?.id]);
+
   const [editing, setEditing] = useState(false);
   const quote = quotes.length ? quotes[(dayNumber() + offset) % quotes.length] : null;
 
@@ -64,8 +85,7 @@ export default function DashboardHello({ subtitle }) {
       {editing ? (
         <SettingsForm name={name} quotes={quotes} onCancel={() => setEditing(false)}
           onSave={(n, q) => {
-            setName(n); write(NAME_KEY, n);
-            setQuotes(q); write(QUOTES_KEY, q);
+            save({ display_name: n || null, quotes: q });
             setOffset(0); setEditing(false);
           }} />
       ) : (

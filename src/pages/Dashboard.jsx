@@ -45,7 +45,7 @@ function Panel({ title, href, count, children }) {
   );
 }
 
-export default function Dashboard() {
+export default function Dashboard({ user }) {
   const today = localDate();
   const weekEnd = addDays(today, 7);
 
@@ -108,7 +108,7 @@ export default function Dashboard() {
 
   return (
     <div className="page">
-      <DashboardHello subtitle={daily.loading || scheduled.loading
+      <DashboardHello userId={user.id} subtitle={daily.loading || scheduled.loading
         ? "Loading your day…"
         : leftToday === 0
           ? "You're all done for today."
