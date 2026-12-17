@@ -3,7 +3,7 @@ import useLoader from "../hooks/useLoader";
 import {
   loadDaily, setDailyDone,
   loadScheduledOn, loadUpcoming, setScheduledDone, loadStarredProjects, taskDay,
-  loadTodos, addTodo, setTodoDone, withDone, loadTaskTotals,
+  loadTodos, addTodo, setTodoDone, withDone, loadTaskTotals, taskChecklist,
 } from "../lib/api";
 import { addDays, completedText, formatDate, formatTime, localDate, relativeDay } from "../lib/date";
 import TaskItem from "../ui/TaskItem";
@@ -208,8 +208,8 @@ export default function Dashboard({ user }) {
                     <TaskItem key={t.id} title={t.title} done={t.completed}
                       completed={completedText(t.completed_at)}
                       tag={<ProjectTag project={t.project} />}
-                      checklist={t.note}
-                      meta={t.end_date && t.end_date !== t.date ? `Until ${formatDate(t.end_date)}` : t.note}
+                      checklist={taskChecklist(t)}
+                      meta={t.end_date && t.end_date !== t.date ? `Until ${formatDate(t.end_date)}` : t.note_preview}
                       badge={<DueBadge task={t} />}
                       onToggle={(d) => toggleTask(t, d)} />
                   ))}
@@ -225,8 +225,8 @@ export default function Dashboard({ user }) {
                 {thisWeek.map((t) => (
                   <TaskItem key={t.id} title={t.title}
                     tag={<ProjectTag project={t.project} />}
-                    checklist={t.note}
-                    meta={t.note}
+                    checklist={taskChecklist(t)}
+                    meta={t.note_preview}
                     badge={<span className="pill">{t.date && t.date > today ? relativeDay(t.date, today) : `Due ${relativeDay(t.due_date, today).toLowerCase()}`}</span>} />
                 ))}
               </ul>

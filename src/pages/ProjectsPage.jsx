@@ -5,7 +5,7 @@ import { tagCounts, hasTags } from "../lib/tags";
 import {
   loadProjects, addProject, updateProject, deleteProject,
   loadProjectTasks, addScheduled, updateTask, setScheduledDone, deleteScheduled,
-  withDone, noteCount, setSortOrders, bySortOrder,
+  withDone, noteCount, taskChecklist, setSortOrders, bySortOrder,
 } from "../lib/api";
 import TaskPanel from "../ui/TaskPanel";
 import ProjectNotes from "../ui/ProjectNotes";
@@ -111,9 +111,9 @@ function ProjectView({ project, onChanged, focus }) {
     <TaskItem key={t.id} title={t.title} done={t.completed}
       handle={draggable && <DragHandle start={dragStart} keyDown={dragKey} id={t.id} label={t.title} />}
       completed={completedText(t.completed_at)}
-      checklist={t.note}
+      checklist={taskChecklist(t)}
       tags={t.tags} onTagClick={(tag) => { if (!activeTags.includes(tag)) toggleTag(tag); setShowFilter(true); }}
-      meta={[dateText(t), noteCount(t) && `${noteCount(t)} note${noteCount(t) === 1 ? "" : "s"}`, t.note].filter(Boolean).join(" · ") || null}
+      meta={[dateText(t), noteCount(t) && `${noteCount(t)} note${noteCount(t) === 1 ? "" : "s"}`, t.note_preview].filter(Boolean).join(" · ") || null}
       badge={!t.completed && <DueBadge task={t} />}
       onToggle={(d) => toggle(t, d)} focused={focus === t.id}>
       <TaskPanel task={t} tagSuggestions={tagList.map((x) => x.tag)}

@@ -9,6 +9,17 @@ import { logLoadError, reportSaveError } from "./errors";
 import { addDays } from "./date";
 import { record } from "./undo";
 
+// Two parts of a page asking for the same thing at once (e.g. the dashboard's
+// two event cards, or the header and dashboard both wanting your profile)
+// share one request.
+const inFlight = new Map();
+function shared(key, run) {
+  if (!inFlight.has(key)) {
+    inFlight.set(key, run().finally(() => setTimeout(() => inFlight.delete(key), 0)));
+  }
+  return inFlight.get(key);
+}
+
 async function load(what, query) {
   const { data, error } = await query;
   if (error) {
@@ -62,10 +73,16 @@ async function snapshot(table, ids, column = "id") {
   return parts;
 }
 
+// Columns the database computes; they can't be inserted.
+const GENERATED = { scheduled_tasks: ["note_preview", "checklist_done", "checklist_total"] };
+const insertable = (table, rows) => (GENERATED[table]
+  ? rows.map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => !GENERATED[table].includes(k))))
+  : rows);
+
 async function restore(parts) {
   if (!parts) return false;
   for (const { table, rows } of parts) {
-    if (rows.length && !(await save("restore it", supabase.from(table).insert(rows)))) return false;
+    if (rows.length && !(await save("restore it", supabase.from(table).insert(insertable(table, rows))))) return false;
   }
   return true;
 }
@@ -115,8 +132,13 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // Updates a row; undo puts back the old values of the changed fields
 // (and of `extra` fields, e.g. completed_at, which a trigger sets).
+// Reads only the columns being changed (a column with a "-" in its name
+// can't be listed, so those tables read the whole row).
+const columnList = (keys) => (keys.some((k) => k.includes("-")) ? "*" : keys.join(","));
+
 async function updateTracked(table, id, fields, what, label, extra = []) {
-  const { data: before } = await supabase.from(table).select("*").eq("id", id).maybeSingle();
+  const { data: before } = await supabase.from(table)
+    .select(columnList([...Object.keys(fields), ...extra])).eq("id", id).maybeSingle();
   if (!(await save(what, supabase.from(table).update(fields).eq("id", id)))) return false;
   if (before) {
     const keys = Object.keys(fields);
@@ -127,7 +149,9 @@ async function updateTracked(table, id, fields, what, label, extra = []) {
         label,
         undo: async () => {
           // Keep the trigger-set fields of the new state for redo.
-          const { data: now } = await supabase.from(table).select("*").eq("id", id).maybeSingle();
+          const { data: now } = extra.length
+            ? await supabase.from(table).select(columnList(extra)).eq("id", id).maybeSingle()
+            : { data: null };
           if (now) redoFields = { ...fields, ...pick(now, extra) };
           return save("undo it", supabase.from(table).update(old).eq("id", id));
         },
@@ -143,8 +167,8 @@ const DONE_FIELDS = ["completed_at"];
 /* ---------- Your profile (the profiles table) ---------- */
 // One row per user, made when the invite is accepted: name and quotes.
 
-export const loadProfile = (userId) =>
-  load("your profile", supabase.from("profiles").select("*").eq("id", userId).maybeSingle());
+export const loadProfile = (userId) => shared(`profile:${userId}`, () =>
+  load("your profile", supabase.from("profiles").select("*").eq("id", userId).maybeSingle()));
 
 export const updateProfile = (userId, fields) =>
   save("save your profile", supabase.from("profiles")
@@ -199,7 +223,21 @@ export const deleteDaily = (id) =>
 // means a one-day task); both are null for an undated project todo.
 // "due_date" is optional; "project_id" links a task to a project.
 
-const TASK_FIELDS = "*, project:projects(id, name, hidden), notes:task_notes(count)";
+// Lists don't load the full description (often several KB): just the first
+// 280 characters (note_preview) and its checklist counts, which the
+// database keeps up to date. The description itself is loaded when a task
+// is opened (loadTaskNote).
+const LIST_FIELDS = "id, title, date, end_date, due_date, completed, completed_at, created_at, project_id, sort_order, tags, note_preview, checklist_done, checklist_total, notes:task_notes(count)";
+const TASK_FIELDS = `${LIST_FIELDS}, project:projects(id, name, hidden)`;
+
+// { done, total } of a list row's checklist, or null.
+export const taskChecklist = (t) => (t.checklist_total ? { done: t.checklist_done, total: t.checklist_total } : null);
+
+// The full description of one task ("" if it has none), or null on failure.
+export async function loadTaskNote(id) {
+  const data = await load("the description", supabase.from("scheduled_tasks").select("note").eq("id", id).maybeSingle());
+  return data ? data.note ?? "" : null;
+}
 
 // When a task belongs on the calendar: its first day if it has one,
 // otherwise its due date.
@@ -312,7 +350,7 @@ export async function loadStarredProjects() {
 }
 
 export const loadProjectTasks = (projectId) =>
-  load("project todos", supabase.from("scheduled_tasks").select("*, notes:task_notes(count)")
+  load("project todos", supabase.from("scheduled_tasks").select(LIST_FIELDS)
     .eq("project_id", projectId)
     .order("created_at", { ascending: true }));
 
@@ -392,10 +430,10 @@ export const deleteTodo = (id) =>
 // An event has a date (and optional time) and a countdown that starts at
 // countdown_from. See lib/events.js for ongoing / upcoming / past.
 
-export const loadEvents = () =>
+export const loadEvents = () => shared("events", () =>
   load("events", supabase.from("events").select("*, notes:event_notes(count)")
     .order("event_date", { ascending: true })
-    .order("event_time", { ascending: true, nullsFirst: true }));
+    .order("event_time", { ascending: true, nullsFirst: true })));
 
 function eventRow({ name, description, event_date, event_time, countdown_from }) {
   return {
