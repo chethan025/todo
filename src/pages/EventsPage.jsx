@@ -17,7 +17,7 @@ import { plainText } from "../lib/markdown";
 
 // The description, edit / delete, and the event's notes.
 // Memoized so the countdown's tick every second doesn't re-render editors.
-const EventDetails = memo(function EventDetails({ event, onChanged }) {
+const EventDetails = memo(function EventDetails({ event, onChanged, onDeleted }) {
   const [editing, setEditing] = useState(false);
   const count = noteCount(event);
 
@@ -48,6 +48,7 @@ const EventDetails = memo(function EventDetails({ event, onChanged }) {
       </p>
       <div className="actions">
         <button type="button" className="btn btn-danger-solid btn-sm actions-start" onClick={async () => {
+          onDeleted?.();
           if (await deleteEvent(event.id)) onChanged();
         }}>
           <Icon name="trash" size={15} /> Delete
@@ -66,11 +67,10 @@ const EventDetails = memo(function EventDetails({ event, onChanged }) {
   );
 });
 
-// The "New event" form, kept out of the per-second re-render too.
-// One event. Ongoing events show the live countdown; the others a line
-// saying when the countdown starts or how long ago the event was.
-function EventCard({ event, status, now, focused, onChanged }) {
-  const [open, setOpen] = useState(focused);
+// One event. Counting down and ongoing events show the live countdown;
+// the others a line saying when the countdown starts or how long ago the
+// event was. Clicking the card opens it in a dialog (onOpen).
+function EventCard({ event, status, now, focused, onOpen }) {
   const ref = useRef(null);
   useEffect(() => {
     if (focused) ref.current?.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -89,8 +89,8 @@ function EventCard({ event, status, now, focused, onChanged }) {
   }
 
   return (
-    <li ref={ref} className={`event-card is-${status} ${open ? "open" : ""} ${focused ? "focused" : ""}`}>
-      <button type="button" className="event-head" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+    <li ref={ref} className={`event-card is-${status} ${focused ? "focused" : ""}`}>
+      <button type="button" className="event-head" aria-haspopup="dialog" onClick={onOpen}>
         <span className="event-icon"><Icon name={status === "past" ? "check" : "clock"} size={18} /></span>
         <span className="event-main">
           <span className="event-name"><Markdown text={event.name} inline noLinks /></span>
@@ -99,7 +99,7 @@ function EventCard({ event, status, now, focused, onChanged }) {
             {count > 0 && <span className="event-notes-count"><Icon name="note" size={13} />{count}</span>}
           </span>
           {sub && <span className="event-sub">{sub}</span>}
-          {!open && preview && <span className="event-desc">{preview}</span>}
+          {preview && <span className="event-desc">{preview}</span>}
         </span>
         {status === "upcoming" && <span className="pill">{shortLeft(timeLeft(new Date(event.countdown_from), now))}</span>}
         <Icon name="right" size={16} className="chevron" />
@@ -110,8 +110,30 @@ function EventCard({ event, status, now, focused, onChanged }) {
           <div className="progress" aria-hidden="true"><span style={{ width: `${countdownProgress(event, now)}%` }} /></div>
         </div>
       )}
-      {open && <EventDetails event={event} onChanged={onChanged} />}
     </li>
+  );
+}
+
+// An event opened in a dialog: the live countdown, its description, edit
+// and delete, and its notes.
+function EventDialog({ event, now, onChanged, onClose }) {
+  const status = eventStatus(event, now);
+  return (
+    <Modal size="lg" onClose={onClose} ariaLabel={`Event: ${event.name}`} className="event-dialog"
+      title={
+        <div className="event-dialog-title">
+          <h2><Markdown text={event.name} inline /></h2>
+          <span className="muted small"><Icon name="calendar" size={13} /> {eventWhen(event)}</span>
+        </div>
+      }>
+      {(status === "countdown" || status === "ongoing") && (
+        <div className="event-timer">
+          <Countdown event={event} now={now} />
+          <div className="progress" aria-hidden="true"><span style={{ width: `${countdownProgress(event, now)}%` }} /></div>
+        </div>
+      )}
+      <EventDetails event={event} onChanged={onChanged} onDeleted={onClose} />
+    </Modal>
   );
 }
 
@@ -120,6 +142,13 @@ export default function EventsPage({ param }) {
   const now = useNow(1000);
   const [showPast, setShowPast] = useState(null); // null: closed, unless opening a past event
   const [creating, setCreating] = useState(null); // the new-event form's name, or null
+  // The event open in the dialog (from search: the one in the URL).
+  const [openId, setOpenId] = useState(param);
+  const [linked, setLinked] = useState(param);
+  if (param !== linked) {
+    setLinked(param);
+    if (param) setOpenId(param);
+  }
 
   const all = data ?? [];
   const ongoing = all.filter((e) => eventStatus(e, now) === "ongoing");
@@ -128,9 +157,10 @@ export default function EventsPage({ param }) {
     .sort((a, b) => a.countdown_from.localeCompare(b.countdown_from));
   const past = all.filter((e) => eventStatus(e, now) === "past").reverse();
   const showPastNow = showPast ?? past.some((e) => e.id === param);
+  const opened = openId && all.find((e) => e.id === openId);
 
   const card = (status) => (e) => (
-    <EventCard key={e.id} event={e} status={status} now={now} focused={param === e.id} onChanged={reload} />
+    <EventCard key={e.id} event={e} status={status} now={now} focused={param === e.id} onOpen={() => setOpenId(e.id)} />
   );
 
   return (
@@ -203,6 +233,7 @@ export default function EventsPage({ param }) {
       </div>
 
       <Fab label="New event" onClick={() => setCreating("")} />
+      {opened && <EventDialog key={opened.id} event={opened} now={now} onChanged={reload} onClose={() => setOpenId(null)} />}
       {creating != null && (
         <Modal title="New event" onClose={() => setCreating(null)}>
           <EventForm defaultName={creating} submitLabel="Add event" onCancel={() => setCreating(null)}

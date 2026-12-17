@@ -2162,3 +2162,47 @@ button.tab { border: 0; background: transparent; font: inherit; font-size: 10.5p
   .task .chevron { display: none; }
   .task-side { margin-left: auto; }
 }
+
+/* Status pill as a button, and its menu of coloured statuses. */
+button.todo-status { font-family: inherit; cursor: pointer; }
+.status-menu {
+  position: fixed;
+  z-index: 270;
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  min-width: 180px;
+  max-height: min(420px, calc(100vh - 16px));
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  box-shadow: var(--pop-shadow);
+  animation: rise 0.12s ease;
+}
+.status-option { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 8px; border-radius: 8px; cursor: pointer; color: var(--text-2); }
+.status-option:hover, .status-option:focus { background: var(--surface-2); outline: none; }
+.status-option:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.status-option .todo-status { font-size: 12.5px; line-height: 22px; padding: 0 10px; }
+
+/* Start → Due: one calendar filling the row. */
+.start-due .drp { flex: 1; min-width: 0; }
+
+/* Dashboard rows: the two sections side by side are the same height. A
+   shorter one stretches, with its empty message or cards filling the
+   space. */
+.dash-row { align-items: stretch; }
+.dash-row > .panel { display: flex; flex-direction: column; }
+.dash-row > .panel > .list { align-content: start; }
+.dash-row > .panel > .empty { flex: 1; align-content: center; }
+.dash-row > .starred { display: flex; flex-direction: column; }
+.dash-row > .starred > .project-cards { flex: 1; align-items: stretch; }
+.dash-row > .starred > .project-cards > .project-card { align-content: start; }
+.dash-row > .starred > .project-cards > .add-starred { align-content: center; }
+.group-toggle { background: none; border: 0; padding: 4px 0; font-family: inherit; cursor: pointer; justify-self: start; }
+.group-toggle:hover { color: var(--text); }
+.group-chevron { transition: transform 0.2s; }
+.group-toggle[aria-expanded="false"] .group-chevron { transform: rotate(-90deg); }
+.done-group { margin-top: 6px; }
+.event-dialog-title { display: grid; gap: 4px; }
+.event-dialog-title .muted { display: inline-flex; align-items: center; gap: 6px; }

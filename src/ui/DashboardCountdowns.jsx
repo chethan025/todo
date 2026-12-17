@@ -1,13 +1,18 @@
 import useLoader from "../hooks/useLoader";
 import useNow from "../hooks/useNow";
 import { loadEvents } from "../lib/api";
-import { countdownProgress, eventDay, eventStart, eventStatus, shortLeft, timeLeft } from "../lib/events";
+import { countdownProgress, eventDay, eventStart, eventStatus, timeLeft } from "../lib/events";
+
+const pad = (n) => String(n).padStart(2, "0");
+// "5d 04h 37m 31s" (days only when there are any).
+const withSeconds = ({ days, hours, minutes, seconds }) =>
+  `${days ? `${days}d ` : ""}${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`;
 import Icon from "./Icon";
 import Markdown from "./Markdown";
 
 // The dashboard's countdowns as one compact strip (tasks get the space):
 // a chip per running countdown, soonest event first, with the time left
-// and a thin progress line. Its own component so the per-second tick only
+// (to the second) and a thin progress line. Its own component so the per-second tick only
 // re-renders the strip. Nothing shows while there are no countdowns.
 export default function DashboardCountdowns() {
   const events = useLoader(loadEvents, "events");
@@ -30,7 +35,7 @@ export default function DashboardCountdowns() {
             <li key={e.id}>
               <a className="strip-chip" href={`#/events/${e.id}`}>
                 <span className="strip-name"><Markdown text={e.name} inline noLinks /></span>
-                <span className="strip-left">{left.done ? (on ? `Day ${on.day} of ${on.of}` : "Today") : shortLeft(left)}</span>
+                <span className="strip-left">{left.done ? (on ? `Day ${on.day} of ${on.of}` : "Today") : withSeconds(left)}</span>
                 <span className="strip-bar" aria-hidden="true"><span style={{ width: `${countdownProgress(e, now)}%` }} /></span>
               </a>
             </li>

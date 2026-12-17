@@ -1,7 +1,7 @@
 import { useState } from "react";
 import useLoader from "../hooks/useLoader";
 import {
-  loadScheduledOn, loadUpcoming, loadOverdue, loadProjects, taskDay,
+  loadScheduledOn, loadUpcoming, loadOverdue, loadCompletedOn, loadProjects, taskDay,
   addScheduled, setScheduledDone, deleteScheduled, withDone, withStatus, setTaskStatus,
 } from "../lib/api";
 import { addDays, formatDate, localDate, relativeDay } from "../lib/date";
@@ -34,16 +34,18 @@ export default function ScheduledPage({ param, focus }) {
   const tasks = useLoader(() => loadScheduledOn(day), `scheduled:${day}`);
   const overdue = useLoader(() => loadOverdue(today), `overdue:${today}`);
   const upcoming = useLoader(() => loadUpcoming(today), `upcoming:${today}`);
+  const finished = useLoader(() => loadCompletedOn(day), `completed-on:${day}`);
+  const [showDone, setShowDone] = useState(true);
   const projects = useLoader(loadProjects, "projects");
 
   const goTo = (d) => { if (d) setDay(d); };
-  const loaders = [tasks, overdue, upcoming];
+  const loaders = [tasks, overdue, upcoming, finished];
   const reloadAll = () => loaders.forEach((l) => l.reload());
   const patchAll = (id, update) => loaders.forEach((l) => l.setData((list) => list?.map((t) => (t.id === id ? update(t) : t))));
 
   const toggle = async (task, done) => {
     patchAll(task.id, (t) => withDone(t, done));
-    if (await setScheduledDone(task, done)) overdue.reload();
+    if (await setScheduledDone(task, done)) { overdue.reload(); finished.reload(); }
     else reloadAll();
   };
   const changeStatus = async (task, status) => {
@@ -51,7 +53,7 @@ export default function ScheduledPage({ param, focus }) {
     if (!(await setTaskStatus(task, status))) reloadAll();
   };
 
-  const all = [...(tasks.data ?? []), ...(overdue.data ?? []), ...(upcoming.data ?? [])];
+  const all = [...(tasks.data ?? []), ...(overdue.data ?? []), ...(upcoming.data ?? []), ...(finished.data ?? [])];
   const opened = openId && all.find((t) => t.id === openId);
 
   const row = (t) => (
@@ -59,9 +61,16 @@ export default function ScheduledPage({ param, focus }) {
       onToggle={(d) => toggle(t, d)} onStatus={(s) => changeStatus(t, s)} onOpen={() => setOpenId(t.id)} />
   );
 
-  const list = tasks.data ?? [];
+  const dayTasks = tasks.data ?? [];
+  // Open tasks first; completed ones (this day's, and any task ticked off
+  // on this day, e.g. an overdue one) in their own group below.
+  const list = dayTasks.filter((t) => !t.completed);
+  const done = [
+    ...dayTasks.filter((t) => t.completed),
+    ...(finished.data ?? []).filter((t) => t.completed && !dayTasks.some((x) => x.id === t.id)),
+  ];
   // Overdue tasks show at the top of today (not those already listed today).
-  const late = day === today ? (overdue.data ?? []).filter((t) => !list.some((x) => x.id === t.id)) : [];
+  const late = day === today ? (overdue.data ?? []).filter((t) => !dayTasks.some((x) => x.id === t.id)) : [];
   // Group upcoming tasks by the day they start (or are due).
   const groups = [];
   for (const t of upcoming.data ?? []) {
@@ -118,7 +127,9 @@ export default function ScheduledPage({ param, focus }) {
         )}
 
         {tasks.loading ? <Skeleton rows={3} /> : list.length === 0 ? (
-          late.length > 0 ? null : (
+          late.length > 0 ? null : done.length > 0 ? (
+            <p className="muted small">All done for {day === today ? "today" : formatDate(day)}.</p>
+          ) : (
             <Empty icon="calendar">
               Nothing scheduled for {day === today ? "today" : formatDate(day)}.
               <Examples items={EXAMPLES} onPick={quickAdd} />
@@ -128,6 +139,16 @@ export default function ScheduledPage({ param, focus }) {
           <div className="group">
             {late.length > 0 && <h3 className="group-title">{relativeDay(day, today)}</h3>}
             <ul className="list">{list.map(row)}</ul>
+          </div>
+        )}
+
+        {done.length > 0 && (
+          <div className="group done-group">
+            <button type="button" className="group-title group-toggle" aria-expanded={showDone} onClick={() => setShowDone((s) => !s)}>
+              <Icon name="check" size={13} /> Completed <span className="count">{done.length}</span>
+              <Icon name="down" size={13} className="group-chevron" />
+            </button>
+            {showDone && <ul className="list">{done.map(row)}</ul>}
           </div>
         )}
       </section>

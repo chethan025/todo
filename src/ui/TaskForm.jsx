@@ -30,7 +30,7 @@ export default function TaskForm({ kind = "task", initial, projects, inProject =
 
   const missing = [
     !f.title.trim() && "a title",
-    isTask && requireDate && !f.date && !f.due_date && "a start or due date",
+    isTask && requireDate && !f.date && !f.due_date && "a date",
   ].filter(Boolean);
   const valid = missing.length === 0;
 
@@ -73,7 +73,7 @@ export default function TaskForm({ kind = "task", initial, projects, inProject =
 
       {isTask && (
         <div className="field">
-          <span>Dates <span className="optional">{requireDate ? "a start or due date" : "optional"}</span></span>
+          <span>Dates <span className="optional">{requireDate ? "a day, or Start → Due" : "a day, or Start → Due (optional)"}</span></span>
           <StartDuePicker date={f.date} due={f.due_date} required={requireDate}
             onChange={({ date, due_date }) => setF((s) => ({ ...s, date, due_date }))} />
         </div>
