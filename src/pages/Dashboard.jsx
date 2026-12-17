@@ -7,6 +7,7 @@ import {
 } from "../lib/api";
 import { addDays, completedText, formatDate, formatTime, localDate, relativeDay } from "../lib/date";
 import TaskItem from "../ui/TaskItem";
+import StatusPicker from "../ui/StatusPicker";
 import Progress from "../ui/Progress";
 import Empty from "../ui/Empty";
 import Skeleton from "../ui/Skeleton";
@@ -164,6 +165,7 @@ export default function Dashboard({ user }) {
                         <ul className="list">
                           {open.slice(0, 3).map((t) => (
                             <TaskItem key={t.id} title={t.title} done={false} badge={<DueBadge task={t} />}
+                              status={t.status && <StatusPicker value={t.status} />}
                               onToggle={(d) => toggleProjectTask(t, d)} />
                           ))}
                         </ul>
@@ -207,6 +209,7 @@ export default function Dashboard({ user }) {
                   {todayTasks.map((t) => (
                     <TaskItem key={t.id} title={t.title} done={t.completed}
                       completed={completedText(t.completed_at)}
+                      status={t.status && <StatusPicker value={t.status} />}
                       tag={<ProjectTag project={t.project} />}
                       checklist={taskChecklist(t)}
                       meta={t.end_date && t.end_date !== t.date ? `Until ${formatDate(t.end_date)}` : t.note_preview}
@@ -224,6 +227,7 @@ export default function Dashboard({ user }) {
               <ul className="list">
                 {thisWeek.map((t) => (
                   <TaskItem key={t.id} title={t.title}
+                    status={t.status && <StatusPicker value={t.status} />}
                     tag={<ProjectTag project={t.project} />}
                     checklist={taskChecklist(t)}
                     meta={t.note_preview}

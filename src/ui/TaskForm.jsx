@@ -3,8 +3,9 @@ import Icon from "./Icon";
 import DateRangePicker from "./DateRangePicker";
 import MarkdownField from "./MarkdownField";
 import TagInput from "./TagInput";
+import StatusPicker from "./StatusPicker";
 
-const EMPTY = { title: "", note: "", date: "", end_date: "", due_date: "", project_id: "", tags: [] };
+const EMPTY = { title: "", status: "", note: "", date: "", end_date: "", due_date: "", project_id: "", tags: [] };
 const CREATE_PROJECT = "__create__";
 
 // Form for a new or existing task.
@@ -19,6 +20,7 @@ export default function TaskForm({ initial, projects, requireDate = false, defau
     date: defaultDate,
     ...(initial && {
       title: initial.title,
+      status: initial.status ?? "",
       note: initial.note ?? "",
       date: initial.date ?? "",
       end_date: initial.end_date && initial.end_date !== initial.date ? initial.end_date : "",
@@ -63,6 +65,10 @@ export default function TaskForm({ initial, projects, requireDate = false, defau
       <label className="field">Title
         <input value={f.title} onChange={set("title")} placeholder="What needs doing?" />
       </label>
+      <div className="field">
+        <span>Status <span className="optional">optional</span></span>
+        <div><StatusPicker value={f.status} onChange={(status) => setF((s) => ({ ...s, status: status ?? "" }))} /></div>
+      </div>
       <div className="field">Description
         <MarkdownField rows={2} tall value={f.note} onChange={(note) => setF((s) => ({ ...s, note }))} placeholder="Details (optional)" ariaLabel="Description" />
       </div>

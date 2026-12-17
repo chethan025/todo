@@ -227,7 +227,7 @@ export const deleteDaily = (id) =>
 // 280 characters (note_preview) and its checklist counts, which the
 // database keeps up to date. The description itself is loaded when a task
 // is opened (loadTaskNote).
-const LIST_FIELDS = "id, title, date, end_date, due_date, completed, completed_at, created_at, project_id, sort_order, tags, note_preview, checklist_done, checklist_total, notes:task_notes(count)";
+const LIST_FIELDS = "id, title, status, date, end_date, due_date, completed, completed_at, created_at, project_id, sort_order, tags, note_preview, checklist_done, checklist_total, notes:task_notes(count)";
 const TASK_FIELDS = `${LIST_FIELDS}, project:projects(id, name, hidden)`;
 
 // { done, total } of a list row's checklist, or null.
@@ -265,10 +265,11 @@ export async function loadUpcoming(after, limit = 100) {
 }
 
 // Fields for a new or edited task; empty dates become null.
-function taskRow({ title, date, end_date, note, due_date, project_id, tags }) {
+function taskRow({ title, status, date, end_date, note, due_date, project_id, tags }) {
   const start = date || null;
   return {
     title,
+    status: status || null,
     date: start,
     end_date: start ? end_date || start : null,
     note: note || null,
@@ -285,6 +286,10 @@ export const addScheduled = async (task) =>
 
 export const updateTask = (id, task) =>
   updateTracked("scheduled_tasks", id, taskRow(task), "save the task", taskLabel(task, "edited"));
+
+// Sets a todo's status (null = none).
+export const setTaskStatus = (id, status) =>
+  updateTracked("scheduled_tasks", id, { status: status || null }, "save the status", "Status changed");
 
 // Saves a dragged order: row i gets sort_order i (only rows that changed).
 export async function setSortOrders(table, orderedIds, rows) {
@@ -343,7 +348,7 @@ export async function loadProjects() {
 // Starred projects with their tasks, for the dashboard.
 export async function loadStarredProjects() {
   const data = await load("starred projects", supabase.from("projects")
-    .select("*, tasks:scheduled_tasks(id, title, completed, date, end_date, due_date, created_at)")
+    .select("*, tasks:scheduled_tasks(id, title, status, completed, date, end_date, due_date, created_at)")
     .eq("starred", true)
     .order("created_at", { ascending: true }));
   return data?.filter((p) => !p.hidden) ?? null;
@@ -575,7 +580,7 @@ async function searchTable(table, select, columns, q, extra = (query) => query) 
 
 const visible = (project) => !project?.hidden;
 
-const TODO_SEARCH_FIELDS = "id, title, note, tags, date, end_date, due_date, completed, project_id, project:projects(id, name, hidden)";
+const TODO_SEARCH_FIELDS = "id, title, status, note, tags, date, end_date, due_date, completed, project_id, project:projects(id, name, hidden)";
 
 // Every tag on todos outside hidden projects, with how many use it.
 export async function loadAllTags() {
