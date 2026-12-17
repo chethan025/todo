@@ -5,11 +5,12 @@ import { tagCounts, hasTags } from "../lib/tags";
 import {
   loadProjects, addProject, updateProject, deleteProject,
   loadProjectTasks, addScheduled, updateTask, setScheduledDone, deleteScheduled,
-  withDone, noteCount, taskChecklist, setSortOrders, bySortOrder,
+  withDone, noteCount, taskChecklist, setSortOrders, setTaskStatus, bySortOrder,
 } from "../lib/api";
 import TaskPanel from "../ui/TaskPanel";
 import ProjectNotes from "../ui/ProjectNotes";
 import TaskItem from "../ui/TaskItem";
+import StatusPicker from "../ui/StatusPicker";
 import TaskForm from "../ui/TaskForm";
 import { DueBadge } from "../ui/TaskBits";
 import { taskDateText as dateText, completedText } from "../lib/date";
@@ -107,10 +108,16 @@ function ProjectView({ project, onChanged, focus }) {
     else tasks.reload();
   };
 
+  const changeStatus = async (task, status) => {
+    tasks.setData((list) => list.map((t) => (t.id === task.id ? { ...t, status } : t)));
+    if (!(await setTaskStatus(task.id, status))) tasks.reload();
+  };
+
   const row = (t, draggable = false) => (
     <TaskItem key={t.id} title={t.title} done={t.completed}
       handle={draggable && <DragHandle start={dragStart} keyDown={dragKey} id={t.id} label={t.title} />}
       completed={completedText(t.completed_at)}
+      status={t.status && <StatusPicker compact value={t.status} onChange={(s) => changeStatus(t, s)} />}
       checklist={taskChecklist(t)}
       tags={t.tags} onTagClick={(tag) => { if (!activeTags.includes(tag)) toggleTag(tag); setShowFilter(true); }}
       meta={[dateText(t), noteCount(t) && `${noteCount(t)} note${noteCount(t) === 1 ? "" : "s"}`, t.note_preview].filter(Boolean).join(" · ") || null}
@@ -123,7 +130,7 @@ function ProjectView({ project, onChanged, focus }) {
           return ok;
         }}
         onDelete={async () => { if (await deleteScheduled(t.id)) refresh(); }}
-        onNotesChanged={tasks.reload} />
+        onNotesChanged={tasks.reload} onStatusChange={(s) => changeStatus(t, s)} />
     </TaskItem>
   );
 

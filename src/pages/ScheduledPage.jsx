@@ -2,8 +2,9 @@ import { useState } from "react";
 import useLoader from "../hooks/useLoader";
 import {
   loadScheduledOn, loadUpcoming, loadProjects, taskDay,
-  addScheduled, updateTask, setScheduledDone, deleteScheduled, withDone, noteCount, taskChecklist,
+  addScheduled, updateTask, setScheduledDone, deleteScheduled, withDone, noteCount, taskChecklist, setTaskStatus,
 } from "../lib/api";
+import StatusPicker from "../ui/StatusPicker";
 import TaskPanel from "../ui/TaskPanel";
 import { addDays, formatDate, localDate, relativeDay, taskDateText as dateText, completedText } from "../lib/date";
 import TaskItem from "../ui/TaskItem";
@@ -39,9 +40,15 @@ export default function ScheduledPage({ param, focus }) {
     if (!(await setScheduledDone(task.id, done))) loader.reload();
   };
 
+  const changeStatus = async (loader, task, status) => {
+    loader.setData((list) => list.map((t) => (t.id === task.id ? { ...t, status } : t)));
+    if (!(await setTaskStatus(task.id, status))) loader.reload();
+  };
+
   const row = (loader) => (t) => (
     <TaskItem key={t.id} title={t.title} done={t.completed}
       completed={completedText(t.completed_at)}
+      status={t.status && <StatusPicker compact value={t.status} onChange={(s) => changeStatus(loader, t, s)} />}
       tag={<ProjectTag project={t.project} />}
       checklist={taskChecklist(t)}
       meta={[rangeOnly(t), noteCount(t) && `${noteCount(t)} note${noteCount(t) === 1 ? "" : "s"}`, t.note_preview].filter(Boolean).join(" · ") || null}
@@ -54,7 +61,7 @@ export default function ScheduledPage({ param, focus }) {
           return ok;
         }}
         onDelete={async () => { if (await deleteScheduled(t.id)) reloadAll(); }}
-        onNotesChanged={reloadAll} />
+        onNotesChanged={reloadAll} onStatusChange={(s) => changeStatus(loader, t, s)} />
     </TaskItem>
   );
 

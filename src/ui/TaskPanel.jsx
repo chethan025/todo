@@ -4,15 +4,16 @@ import TaskNotes from "./TaskNotes";
 import Markdown from "./Markdown";
 import Icon from "./Icon";
 import Skeleton from "./Skeleton";
+import StatusPicker from "./StatusPicker";
 import useLoader from "../hooks/useLoader";
-import { noteCount, setTaskNote, loadTaskNote, taskChecklist } from "../lib/api";
+import { noteCount, setTaskNote, setTaskStatus, loadTaskNote, taskChecklist } from "../lib/api";
 import { checklistProgress } from "../lib/markdown";
 
 // What opens under a task row. For a project todo: its description, a pencil
 // to edit the task, and its notes. For any other task: the edit form.
 // Lists don't carry the full description, so it's loaded here, and loaded
 // again (in the background) when the list shows it has changed.
-export default function TaskPanel({ task: listTask, projects, onSave, onDelete, onNotesChanged, tagSuggestions }) {
+export default function TaskPanel({ task: listTask, projects, onSave, onDelete, onNotesChanged, onStatusChange, tagSuggestions }) {
   const note = useLoader(() => loadTaskNote(listTask.id), `note:${listTask.id}`);
   const version = `${listTask.note_preview ?? ""}|${listTask.checklist_done ?? ""}|${listTask.checklist_total ?? ""}`;
   const [seen, setSeen] = useState(version);
@@ -59,6 +60,12 @@ export default function TaskPanel({ task: listTask, projects, onSave, onDelete, 
 
   return (
     <div className="task-panel-body">
+      <div className="task-status-row">
+        <span className="muted small">Status</span>
+        <StatusPicker value={task.status} onChange={onStatusChange ?? (async (status) => {
+          if (await setTaskStatus(task.id, status)) onNotesChanged?.();
+        })} />
+      </div>
       <section className="panel-section">
         <div className="panel-section-head">
           <h3>Description</h3>

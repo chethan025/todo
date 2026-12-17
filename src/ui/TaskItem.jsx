@@ -12,7 +12,8 @@ import { progressOf } from "../lib/markdown";
 // tags: the todo's tags; onTagClick(tag) makes them buttons (e.g. to filter).
 // checklist: Markdown (the description) whose "- [ ]" items are counted,
 // or the counts themselves ({ done, total }).
-export default function TaskItem({ title, meta, tag, tags, onTagClick, checklist, done, completed, onToggle, children, badge, focused = false, handle }) {
+// status: a status pill (<StatusPicker>), shown first in the meta line.
+export default function TaskItem({ title, meta, status, tag, tags, onTagClick, checklist, done, completed, onToggle, children, badge, focused = false, handle }) {
   const [open, setOpen] = useState(focused && Boolean(children));
   const ref = useRef(null);
   useEffect(() => {
@@ -41,8 +42,9 @@ export default function TaskItem({ title, meta, tag, tags, onTagClick, checklist
         )}
         <div className="task-main">
           <span className="task-title"><Markdown text={title} inline /></span>
-          {(meta || tag || tags?.length > 0 || (done && completed) || progressOf(checklist)) && (
+          {(meta || status || tag || tags?.length > 0 || (done && completed) || progressOf(checklist)) && (
             <span className="task-meta">
+              {status}
               {done && completed && <span className="completed-on"><Icon name="check" size={12} />{completed}</span>}
               <ChecklistCount text={checklist} />
               {tag}
