@@ -428,18 +428,19 @@ export const deleteTodo = (id) =>
 
 /* ---------- Events ---------- */
 // An event has a date (and optional time) and a countdown that starts at
-// countdown_from. See lib/events.js for ongoing / upcoming / past.
+// countdown_from. See lib/events.js for upcoming / countdown / ongoing / past.
 
 export const loadEvents = () => shared("events", () =>
   load("events", supabase.from("events").select("*, notes:event_notes(count)")
     .order("event_date", { ascending: true })
     .order("event_time", { ascending: true, nullsFirst: true })));
 
-function eventRow({ name, description, event_date, event_time, countdown_from }) {
+function eventRow({ name, description, event_date, end_date, event_time, countdown_from }) {
   return {
     name,
     description: description || null,
     event_date,
+    end_date: end_date && end_date !== event_date ? end_date : null,
     event_time: event_time || null,
     countdown_from,
   };
@@ -599,7 +600,7 @@ export async function search(q) {
     tag ? load("search", supabase.from("scheduled_tasks").select(TODO_SEARCH_FIELDS).contains("tags", [tag]).limit(25)) : [],
     searchTable("todos", "id, title, note, completed", ["title", "note"], q),
     searchTable("daily_routines", "id, title, note", ["title", "note"], q),
-    searchTable("events", "id, name, description, event_date, event_time, countdown_from", ["name", "description"], q),
+    searchTable("events", "id, name, description, event_date, end_date, event_time, countdown_from", ["name", "description"], q),
     searchTable("project_notes", "id, title, details, updated_at, project:projects(id, name, hidden)", ["title", "details"], q),
     searchTable("task_notes", "id, body, note_date, task:scheduled_tasks(id, title, date, project_id, project:projects(id, name, hidden))", ["body"], q),
     searchTable("event_notes", "id, body, note_date, event:events(id, name)", ["body"], q),

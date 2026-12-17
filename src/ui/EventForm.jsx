@@ -25,6 +25,7 @@ export default function EventForm({ initial, submitLabel, onSubmit, onCancel }) 
     name: initial?.name ?? "",
     description: initial?.description ?? "",
     event_date: initial?.event_date ?? "",
+    end_date: initial?.end_date ?? "",
     event_time: initial?.event_time?.slice(0, 5) ?? "",
     from: editing ? "keep" : "now",
     from_date: "",
@@ -42,6 +43,7 @@ export default function EventForm({ initial, submitLabel, onSubmit, onCancel }) 
       name: f.name.trim(),
       description: f.description.trim(),
       event_date: f.event_date,
+      end_date: f.end_date,
       event_time: f.event_time,
       countdown_from,
     };
@@ -53,7 +55,7 @@ export default function EventForm({ initial, submitLabel, onSubmit, onCancel }) 
     const ok = await onSubmit(values);
     setSaving(false);
     if (ok && !editing) {
-      setF({ name: "", description: "", event_date: "", event_time: "", from: "now", from_date: "" });
+      setF({ name: "", description: "", event_date: "", end_date: "", event_time: "", from: "now", from_date: "" });
     }
   };
 
@@ -65,15 +67,13 @@ export default function EventForm({ initial, submitLabel, onSubmit, onCancel }) 
       <div className="field"><span>Description <span className="optional">optional</span></span>
         <MarkdownField rows={2} value={f.description} onChange={(v) => set("description", v)} placeholder="What's happening?" ariaLabel="Event description" />
       </div>
-      <div className="row-2">
-        <div className="field">Event date
-          <DateRangePicker mode="single" required label="Event date" start={f.event_date}
-            onChange={({ start }) => set("event_date", start)} placeholder="Pick a date" />
-        </div>
-        <label className="field"><span>Time <span className="optional">optional</span></span>
-          <PickerInput type="time" value={f.event_time} onChange={(e) => set("event_time", e.target.value)} placeholder="All day" />
-        </label>
+      <div className="field"><span>Event dates <span className="optional">one day or a range</span></span>
+        <DateRangePicker required label="Event dates" start={f.event_date} end={f.end_date}
+          onChange={({ start, end }) => setF((s) => ({ ...s, event_date: start, end_date: end }))} placeholder="Pick a date or range" />
       </div>
+      <label className="field"><span>{f.end_date && f.end_date !== f.event_date ? "Start time" : "Time"} <span className="optional">optional</span></span>
+        <PickerInput type="time" value={f.event_time} onChange={(e) => set("event_time", e.target.value)} placeholder="All day" />
+      </label>
       <div className="field">Countdown starts
         <div className="choice-row" role="radiogroup" aria-label="Countdown starts">
           {CHOICES.map((c) => (

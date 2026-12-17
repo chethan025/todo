@@ -2,7 +2,7 @@ import { memo, useEffect, useRef, useState } from "react";
 import useLoader from "../hooks/useLoader";
 import useNow from "../hooks/useNow";
 import { loadEvents, addEvent, updateEvent, deleteEvent, setEventDescription, eventNotes, noteCount } from "../lib/api";
-import { countdownProgress, daysFromToday, eventStatus, eventWhen, timeLeft, shortLeft } from "../lib/events";
+import { countdownProgress, daysFromToday, eventStatus, eventWhen, isMultiDay, timeLeft, shortLeft } from "../lib/events";
 import { formatDate, localDate } from "../lib/date";
 import Countdown from "../ui/Countdown";
 import EventForm from "../ui/EventForm";
@@ -93,7 +93,8 @@ function EventCard({ event, status, now, focused, onChanged }) {
     const from = new Date(event.countdown_from);
     sub = `Countdown starts ${daysFromToday(localDate(from), today)} · event ${daysFromToday(event.event_date, today)}`;
   } else if (status === "past") {
-    sub = event.event_date === today ? "Today" : daysFromToday(event.event_date, today);
+    const last = event.end_date ?? event.event_date;
+    sub = last === today ? "Today" : `${isMultiDay(event) ? "Ended " : ""}${daysFromToday(last, today)}`;
   }
 
   return (
@@ -111,7 +112,7 @@ function EventCard({ event, status, now, focused, onChanged }) {
         {status === "upcoming" && <span className="pill">{shortLeft(timeLeft(new Date(event.countdown_from), now))}</span>}
         <Icon name="right" size={16} className="chevron" />
       </button>
-      {status === "ongoing" && (
+      {(status === "countdown" || status === "ongoing") && (
         <div className="event-timer">
           <Countdown event={event} now={now} />
           <div className="progress" aria-hidden="true"><span style={{ width: `${countdownProgress(event, now)}%` }} /></div>
@@ -129,6 +130,7 @@ export default function EventsPage({ param }) {
 
   const all = data ?? [];
   const ongoing = all.filter((e) => eventStatus(e, now) === "ongoing");
+  const counting = all.filter((e) => eventStatus(e, now) === "countdown");
   const upcoming = all.filter((e) => eventStatus(e, now) === "upcoming")
     .sort((a, b) => a.countdown_from.localeCompare(b.countdown_from));
   const past = all.filter((e) => eventStatus(e, now) === "past").reverse();
@@ -148,7 +150,8 @@ export default function EventsPage({ param }) {
         </div>
         {!loading && data && (
           <div className="head-stats">
-            <div><strong>{ongoing.length}</strong><span>counting down</span></div>
+            <div><strong>{ongoing.length}</strong><span>ongoing</span></div>
+            <div><strong>{counting.length}</strong><span>counting down</span></div>
             <div><strong>{upcoming.length}</strong><span>upcoming</span></div>
             <div><strong>{past.length}</strong><span>past</span></div>
           </div>
@@ -157,12 +160,20 @@ export default function EventsPage({ param }) {
 
       <div className="grid-main events">
         <div className="stack">
+          {ongoing.length > 0 && (
+            <section className="card">
+              <h2>Ongoing events <span className="count">{ongoing.length}</span></h2>
+              <p className="muted small">Started, and on until the end of their last day.</p>
+              <ul className="event-list">{ongoing.map(card("ongoing"))}</ul>
+            </section>
+          )}
+
           <section className="card">
-            <h2>Ongoing countdowns {ongoing.length > 0 && <span className="count">{ongoing.length}</span>}</h2>
-            {loading ? <Skeleton rows={2} /> : ongoing.length === 0 ? (
+            <h2>Counting down {counting.length > 0 && <span className="count">{counting.length}</span>}</h2>
+            {loading ? <Skeleton rows={2} /> : counting.length === 0 ? (
               <Empty icon="clock">No countdowns running. Add an event to start one.</Empty>
             ) : (
-              <ul className="event-list">{ongoing.map(card("ongoing"))}</ul>
+              <ul className="event-list">{counting.map(card("countdown"))}</ul>
             )}
           </section>
 
@@ -190,7 +201,7 @@ export default function EventsPage({ param }) {
             ) : showPastNow ? (
               <ul className="event-list">{past.map(card("past"))}</ul>
             ) : (
-              <p className="muted small">{past.length} past event{past.length === 1 ? "" : "s"}, latest {daysFromToday(past[0].event_date, localDate(now))}.</p>
+              <p className="muted small">{past.length} past event{past.length === 1 ? "" : "s"}, latest {daysFromToday(past[0].end_date ?? past[0].event_date, localDate(now))}.</p>
             )}
           </section>
         </div>

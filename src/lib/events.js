@@ -1,5 +1,6 @@
-// Event timing. An event happens at event_date + event_time (local time);
-// without a time it covers the whole day. Its countdown runs from
+// Event timing. An event starts at event_date + event_time (local time);
+// without a time it covers the whole day. With an end_date it runs from
+// its first day to the end of its last day. Its countdown runs from
 // countdown_from to the start of the event.
 import { addDays, formatDate, formatTime, localDate } from "./date";
 
@@ -10,23 +11,40 @@ export function localMoment(ymd, time = null) {
   return new Date(y, m - 1, d, h, min);
 }
 
-// "Sat, 20 Dec · 18:30" (or just the date for an all-day event).
-export const eventWhen = (e) =>
-  e.event_time ? `${formatDate(e.event_date)} · ${formatTime(e.event_time)}` : formatDate(e.event_date);
+// True if the event covers more than one day.
+export const isMultiDay = (e) => Boolean(e.end_date && e.end_date !== e.event_date);
+
+// "Sat, 20 Dec · 18:30", "20 Dec – 23 Dec" (or just the date for an
+// all-day, one-day event).
+export function eventWhen(e) {
+  const days = isMultiDay(e) ? `${formatDate(e.event_date, { weekday: false })} – ${formatDate(e.end_date, { weekday: false })}` : formatDate(e.event_date);
+  return e.event_time ? `${days} · ${formatTime(e.event_time)}` : days;
+}
 
 // When the countdown reaches zero.
 export const eventStart = (e) => localMoment(e.event_date, e.event_time);
 
-// When the event counts as over: its time, or the end of its day.
-export const eventEnd = (e) =>
-  e.event_time ? eventStart(e) : localMoment(addDays(e.event_date, 1));
+// When the event is over: the end of its last day ("to" date, or its only day).
+export const eventEnd = (e) => localMoment(addDays(e.end_date || e.event_date, 1));
 
-// "ongoing": the countdown is running (or it's the day of an all-day event);
-// "upcoming": the countdown hasn't started yet; "past": the event is over.
+// While a multi-day event is on: { day, of } (e.g. day 2 of 4), else null.
+export function eventDay(e, now = new Date()) {
+  if (!isMultiDay(e) || now < eventStart(e) || now >= eventEnd(e)) return null;
+  const dayMs = 86400000;
+  const day = Math.round((localMoment(localDate(now)) - localMoment(e.event_date)) / dayMs) + 1;
+  const of = Math.round((localMoment(e.end_date) - localMoment(e.event_date)) / dayMs) + 1;
+  return { day, of };
+}
+
+// "upcoming": the countdown hasn't started yet;
+// "countdown": counting down to the start;
+// "ongoing": started and not over yet (until the end of its "to" date);
+// "past": over.
 export function eventStatus(e, now = new Date()) {
   if (now >= eventEnd(e)) return "past";
+  if (now >= eventStart(e)) return "ongoing";
   if (now < new Date(e.countdown_from)) return "upcoming";
-  return "ongoing";
+  return "countdown";
 }
 
 // Time left until `target`, split into parts (all zero once it has passed).
@@ -42,10 +60,12 @@ export function timeLeft(target, now = new Date()) {
   };
 }
 
-// How far through its countdown an event is, 0–100.
+// How far through its countdown an event is, 0–100. Once it has started:
+// how far through the event itself (start to the end of its last day).
 export function countdownProgress(e, now = new Date()) {
-  const from = new Date(e.countdown_from).getTime();
-  const to = eventStart(e).getTime();
+  const started = now >= eventStart(e);
+  const from = started ? eventStart(e).getTime() : new Date(e.countdown_from).getTime();
+  const to = started ? eventEnd(e).getTime() : eventStart(e).getTime();
   if (to <= from) return 100;
   return Math.min(100, Math.max(0, ((now - from) / (to - from)) * 100));
 }
