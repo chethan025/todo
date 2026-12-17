@@ -19,7 +19,7 @@ function Details({ task, onChanged }) {
       }} /></div>}
       <div className="actions">
         <button type="button" className="btn btn-danger" onClick={async () => {
-          if (window.confirm(`Delete "${task.title}"?`) && (await deleteTodo(task.id))) onChanged();
+          if (await deleteTodo(task.id)) onChanged();
         }}>
           <Icon name="trash" size={16} /> Delete
         </button>

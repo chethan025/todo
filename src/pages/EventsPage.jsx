@@ -48,7 +48,7 @@ const EventDetails = memo(function EventDetails({ event, onChanged }) {
           <Icon name="edit" size={15} /> Edit
         </button>
         <button type="button" className="btn btn-danger btn-sm" onClick={async () => {
-          if (window.confirm(`Delete the event "${event.name}" and its notes?`) && (await deleteEvent(event.id))) onChanged();
+          if (await deleteEvent(event.id)) onChanged();
         }}>
           <Icon name="trash" size={15} /> Delete
         </button>
