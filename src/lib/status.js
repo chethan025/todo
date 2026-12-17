@@ -2,6 +2,7 @@
 // (.st-<value> in app.css).
 export const STATUSES = [
   { value: "overview", label: "Overview" },
+  { value: "discussion", label: "Discussion" },
   { value: "build", label: "Build" },
   { value: "test", label: "Test" },
   { value: "debug", label: "Debug" },

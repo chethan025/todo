@@ -1660,6 +1660,7 @@ button.todo-tag:hover, button.todo-tag:focus-visible { background: var(--tag-bg-
 /* ===== Todo status: a coloured pill (and a dropdown where it can change) ===== */
 .st-none { --st: var(--muted); }
 .st-overview { --st: #fb923c; }
+.st-discussion { --st: #a3e635; }
 .st-build { --st: #818cf8; }
 .st-test { --st: #facc15; }
 .st-debug { --st: #f87171; }
@@ -1668,6 +1669,7 @@ button.todo-tag:hover, button.todo-tag:focus-visible { background: var(--tag-bg-
 .st-completed { --st: #4ade80; }
 .st-launched { --st: #f472b6; }
 :root[data-theme="light"] .st-overview { --st: #c2410c; }
+:root[data-theme="light"] .st-discussion { --st: #4d7c0f; }
 :root[data-theme="light"] .st-build { --st: #4f46e5; }
 :root[data-theme="light"] .st-test { --st: #a16207; }
 :root[data-theme="light"] .st-debug { --st: #dc2626; }
