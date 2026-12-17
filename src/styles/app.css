@@ -1,27 +1,29 @@
 /* ===== Design tokens ===== */
 :root {
-  --bg: #0a0a0c;
-  --surface: #131317;
-  --surface-2: #1b1b21;
-  --surface-3: #24242c;
-  --border: #25252d;
-  --border-strong: #34343e;
-  --text: #f2f2f5;
-  --text-2: #b4b4bf;
-  --muted: #7d7d8a;
-  --brand-hash: #8e8e95;
-  --primary: #f2f2f5;
-  --primary-text: #0a0a0c;
+  /* Dark theme: grey text is at least 6.5:1 against any surface (WCAG AA
+     asks for 4.5:1), and cards and borders stand out from the page. */
+  --bg: #0f1014;
+  --surface: #191b22;
+  --surface-2: #21232b;
+  --surface-3: #2b2e37;
+  --border: #30333d;
+  --border-strong: #454956;
+  --text: #f7f8fa;
+  --text-2: #d0d3dc;
+  --muted: #a3a7b4;
+  --brand-hash: #a3a7b4;
+  --primary: #f7f8fa;
+  --primary-text: #0f1014;
   --success: #3ddc97;
   --success-soft: rgba(61, 220, 151, 0.12);
   --danger: #ff6b6b;
   --danger-soft: rgba(255, 107, 107, 0.1);
   --focus: #8ab4ff;
-  --header-bg: rgba(10, 10, 12, 0.8);
-  --tabbar-bg: rgba(27, 27, 33, 0.96);
-  --hover-border: #44444f;
+  --header-bg: rgba(15, 16, 20, 0.85);
+  --tabbar-bg: rgba(33, 35, 43, 0.96);
+  --hover-border: #5a5f6e;
   --primary-hover: #fff;
-  --raw-focus: #050506;
+  --raw-focus: #0a0b0e;
   --star: #ffd166;
   --star-soft: rgba(255, 209, 102, 0.08);
   --star-line: rgba(255, 209, 102, 0.35);
