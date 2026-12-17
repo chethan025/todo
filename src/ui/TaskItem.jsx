@@ -3,14 +3,15 @@ import Checkbox from "./Checkbox";
 import Icon from "./Icon";
 import Markdown from "./Markdown";
 import ChecklistCount from "./ChecklistCount";
-import { checklistProgress } from "../lib/markdown";
+import { progressOf } from "../lib/markdown";
 
 // One task row: optional tick box, title, meta line, and an optional
 // panel that opens when the row is clicked.
 // focused: open it and scroll to it (e.g. when coming from search).
 // handle: an optional drag handle, shown first.
 // tags: the todo's tags; onTagClick(tag) makes them buttons (e.g. to filter).
-// checklist: Markdown (the description) whose "- [ ]" items are counted.
+// checklist: Markdown (the description) whose "- [ ]" items are counted,
+// or the counts themselves ({ done, total }).
 export default function TaskItem({ title, meta, tag, tags, onTagClick, checklist, done, completed, onToggle, children, badge, focused = false, handle }) {
   const [open, setOpen] = useState(focused && Boolean(children));
   const ref = useRef(null);
@@ -40,7 +41,7 @@ export default function TaskItem({ title, meta, tag, tags, onTagClick, checklist
         )}
         <div className="task-main">
           <span className="task-title"><Markdown text={title} inline /></span>
-          {(meta || tag || tags?.length > 0 || (done && completed) || checklistProgress(checklist)) && (
+          {(meta || tag || tags?.length > 0 || (done && completed) || progressOf(checklist)) && (
             <span className="task-meta">
               {done && completed && <span className="completed-on"><Icon name="check" size={12} />{completed}</span>}
               <ChecklistCount text={checklist} />

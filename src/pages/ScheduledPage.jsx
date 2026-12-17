@@ -2,7 +2,7 @@ import { useState } from "react";
 import useLoader from "../hooks/useLoader";
 import {
   loadScheduledOn, loadUpcoming, loadProjects, taskDay,
-  addScheduled, updateTask, setScheduledDone, deleteScheduled, withDone, noteCount,
+  addScheduled, updateTask, setScheduledDone, deleteScheduled, withDone, noteCount, taskChecklist,
 } from "../lib/api";
 import TaskPanel from "../ui/TaskPanel";
 import { addDays, formatDate, localDate, relativeDay, taskDateText as dateText, completedText } from "../lib/date";
@@ -43,8 +43,8 @@ export default function ScheduledPage({ param, focus }) {
     <TaskItem key={t.id} title={t.title} done={t.completed}
       completed={completedText(t.completed_at)}
       tag={<ProjectTag project={t.project} />}
-      checklist={t.note}
-      meta={[rangeOnly(t), noteCount(t) && `${noteCount(t)} note${noteCount(t) === 1 ? "" : "s"}`, t.note].filter(Boolean).join(" · ") || null}
+      checklist={taskChecklist(t)}
+      meta={[rangeOnly(t), noteCount(t) && `${noteCount(t)} note${noteCount(t) === 1 ? "" : "s"}`, t.note_preview].filter(Boolean).join(" · ") || null}
       badge={!t.completed && <DueBadge task={t} />}
       onToggle={(d) => toggle(loader, t, d)} focused={loader === tasks && focus === t.id}>
       <TaskPanel task={t} projects={projects.data ?? []}
