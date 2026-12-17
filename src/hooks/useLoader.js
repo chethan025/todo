@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 // - data: the last successfully loaded value (null until the first load)
 // - loading: true until the first load for the current key finishes
 // - setData: update the data locally, e.g. for an instant tick
+// Every loader also reloads after an undo or redo ("app:data-changed").
 export default function useLoader(load, key) {
   const [state, setState] = useState({ data: null, key: undefined });
   const [version, setVersion] = useState(0);
@@ -22,6 +23,10 @@ export default function useLoader(load, key) {
   }, [key, version]);
 
   const reload = useCallback(() => setVersion((v) => v + 1), []);
+  useEffect(() => {
+    window.addEventListener("app:data-changed", reload);
+    return () => window.removeEventListener("app:data-changed", reload);
+  }, [reload]);
   const setData = useCallback(
     (update) => setState((s) => ({ ...s, data: update(s.data) })),
     []

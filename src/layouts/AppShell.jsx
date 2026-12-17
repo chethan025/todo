@@ -1,9 +1,10 @@
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import Logo from "../ui/Logo";
 import Icon from "../ui/Icon";
 import Toaster from "../ui/Toaster";
 import { formatDate, localDate } from "../lib/date";
 import { installMarkdownShortcuts } from "../lib/mdShortcuts";
+import { undo, redo, undoState, subscribe } from "../lib/undo";
 
 const NAV = [
   { route: "dashboard", label: "Dashboard", icon: "dashboard" },
@@ -18,15 +19,45 @@ const NAV = [
 // Header with logo and navigation; on phones the navigation moves to a
 // tab bar at the bottom of the screen.
 // "/" or Ctrl/⌘+K (when not typing in a field) opens search.
+// Ctrl/⌘+Z undoes the last change, Ctrl/⌘+Shift+Z or Ctrl+Y redoes it
+// (in a text field they undo typing instead).
 function onSearchKey(e) {
   const t = e.target;
   const typing = t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement || t?.isContentEditable;
   if (typing || e.altKey) return;
   const mod = e.metaKey || e.ctrlKey;
-  if ((e.key === "/" && !mod) || (mod && e.key.toLowerCase() === "k")) {
+  const key = e.key.toLowerCase();
+  if ((e.key === "/" && !mod) || (mod && key === "k")) {
     e.preventDefault();
     window.location.hash = "#/search";
+  } else if (mod && key === "z") {
+    e.preventDefault();
+    if (e.shiftKey) redo(); else undo();
+  } else if (mod && key === "y" && !e.metaKey) {
+    e.preventDefault();
+    redo();
   }
+}
+
+const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
+const MOD = isMac ? "⌘" : "Ctrl+";
+
+function UndoButtons() {
+  const s = useSyncExternalStore(subscribe, undoState);
+  const undoTitle = s.undoLabel ? `Undo: ${s.undoLabel} (${MOD}Z)` : "Nothing to undo";
+  const redoTitle = s.redoLabel ? `Redo: ${s.redoLabel} (${MOD}${isMac ? "⇧Z" : "Y"})` : "Nothing to redo";
+  return (
+    <div className="undo-btns" role="group" aria-label="Undo and redo">
+      <button type="button" className="icon-btn" onClick={() => undo()} disabled={!s.canUndo}
+        aria-label={undoTitle} title={undoTitle}>
+        <Icon name="undo" size={17} />
+      </button>
+      <button type="button" className="icon-btn" onClick={() => redo()} disabled={!s.canRedo}
+        aria-label={redoTitle} title={redoTitle}>
+        <Icon name="redo" size={17} />
+      </button>
+    </div>
+  );
 }
 
 export default function AppShell({ route, children }) {
@@ -55,6 +86,7 @@ export default function AppShell({ route, children }) {
             ))}
           </nav>
           <div className="header-end">
+            <UndoButtons />
             <a href="#/search" className={`search-btn ${route === "search" ? "active" : ""}`} aria-label="Search" title="Search ( / )">
               <Icon name="search" size={18} />
               <span className="search-btn-label">Search</span>

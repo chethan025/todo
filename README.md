@@ -12,6 +12,9 @@ A comprehensive task management application built with React, Vite, and Supabase
 - **Events**: count down to the days that matter. Each event has a name, description, date (and optional time) and a "Countdown starts" choice: now, tomorrow or a custom date. The Events page lists ongoing countdowns (live days/hours/minutes/seconds with a progress bar), upcoming events whose countdown hasn't started yet, and event history. Events have dated notes, like project todos. Running countdowns also show on the dashboard
 - **History**: how each day's routines went, with completion stats
 - **Search**: one box for projects, project todos, scheduled tasks, reminders, routines, events and notes (including event notes) (press `/` or Ctrl/⌘+K). Hidden projects and their todos and notes are left out. A result opens the item where it lives
+- **Rich text editor**: descriptions and notes are edited as formatted text with a toolbar (undo/redo, bold, italic, strikethrough, code, link, heading, bulleted/numbered lists, checklists, quotes, code blocks). The </> button switches to raw Markdown
+- **Undo / redo**: every saved change (ticks, edits, adds, deletes, hiding/starring, reordering, pins) can be undone with the header buttons or Ctrl/⌘+Z, and redone with Ctrl/⌘+Shift+Z or Ctrl+Y. Deleting shows a toast with an Undo button; undoing a delete brings back its notes and todos too. In a text field these keys undo typing instead. The history lasts until the page is reloaded
+- **Hidden projects**: a hidden project's todos are left out of the dashboard, its counts, Scheduled, Upcoming, search and tags (they still show inside the project)
 - **Markdown**: titles, descriptions and notes support Markdown (bold, italics, links, lists, task lists, code, tables). Raw HTML is never rendered. `- [ ]` checkboxes can be ticked straight from the view. Shortcuts in any text field: Ctrl/⌘+B bold, +I italic, +E code, +K link, +Shift+X strikethrough, +Enter save; Enter continues a list
 - **Responsive**: header navigation on desktop, bottom tab bar on phones; dark theme
 
@@ -45,6 +48,7 @@ src/
 │   ├── api.js           # Every Supabase query
 │   ├── date.js          # Local-time date helpers
 │   ├── events.js        # Event timing: countdowns, ongoing / upcoming / past
+│   ├── undo.js          # Undo / redo of saved changes
 │   ├── errors.js        # Error logging and toasts
 │   └── supabase.js      # Supabase client
 └── styles/app.css       # Theme and layout

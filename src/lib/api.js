@@ -1,11 +1,13 @@
 // Every Supabase query the app makes.
 // Loaders return their data, or null if loading failed (the error is logged).
 // Mutations return true on success; on failure they show an error and
-// return false.
+// return false. Each saved change can be undone (lib/undo.js).
+// Hidden projects' todos are left out everywhere except the project itself.
 import { supabase } from "./supabase";
 import { normalizeTag, tagCounts } from "./tags";
 import { logLoadError, reportSaveError } from "./errors";
 import { addDays } from "./date";
+import { record } from "./undo";
 
 async function load(what, query) {
   const { data, error } = await query;
@@ -33,6 +35,121 @@ export const withDone = (t, done) => ({
   completed_at: done ? t.completed_at ?? new Date().toISOString() : null,
 });
 
+/* ---------- Undoable changes ---------- */
+
+// Rows deleted along with a row (on delete cascade), child tables last.
+const CASCADE = {
+  projects: [["scheduled_tasks", "project_id"], ["project_notes", "project_id"]],
+  scheduled_tasks: [["task_notes", "task_id"]],
+  events: [["event_notes", "event_id"]],
+};
+
+// The rows with these ids and every row that cascades from them, as
+// [{ table, rows }] in an order they can be inserted back. null on failure.
+async function snapshot(table, ids, column = "id") {
+  if (!ids.length) return [];
+  const { data, error } = await supabase.from(table).select("*").in(column, ids);
+  if (error) {
+    logLoadError(`${table} (for undo)`, error);
+    return null;
+  }
+  const parts = [{ table, rows: data }];
+  for (const [child, key] of CASCADE[table] ?? []) {
+    const sub = await snapshot(child, data.map((r) => r.id), key);
+    if (!sub) return null;
+    parts.push(...sub);
+  }
+  return parts;
+}
+
+async function restore(parts) {
+  if (!parts) return false;
+  for (const { table, rows } of parts) {
+    if (rows.length && !(await save("restore it", supabase.from(table).insert(rows)))) return false;
+  }
+  return true;
+}
+
+const removeRows = (table, ids) => save("undo it", supabase.from(table).delete().in("id", ids));
+
+// Inserts rows; returns the new rows, or null on failure. Undo deletes
+// them (with anything added to them since); redo puts them all back.
+async function insertTracked(table, rows, what, label) {
+  const { data, error } = await supabase.from(table).insert(rows).select();
+  if (error) {
+    reportSaveError(what, error);
+    return null;
+  }
+  const ids = data.map((r) => r.id);
+  let saved = null;
+  record({
+    label,
+    undo: async () => {
+      saved = await snapshot(table, ids);
+      return saved ? removeRows(table, ids) : false;
+    },
+    redo: () => restore(saved),
+  });
+  return data;
+}
+
+// Deletes a row (and what cascades from it), keeping a copy to undo with.
+async function deleteTracked(table, id, what, label) {
+  let saved = await snapshot(table, [id]);
+  if (!(await save(what, supabase.from(table).delete().eq("id", id)))) return false;
+  if (saved) {
+    record({
+      label,
+      undo: () => restore(saved),
+      redo: async () => {
+        saved = await snapshot(table, [id]);
+        return saved ? removeRows(table, [id]) : false;
+      },
+    }, { withToast: true });
+  }
+  return true;
+}
+
+const pick = (row, keys) => Object.fromEntries(keys.map((k) => [k, row[k] ?? null]));
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// Updates a row; undo puts back the old values of the changed fields
+// (and of `extra` fields, e.g. completed_at, which a trigger sets).
+async function updateTracked(table, id, fields, what, label, extra = []) {
+  const { data: before } = await supabase.from(table).select("*").eq("id", id).maybeSingle();
+  if (!(await save(what, supabase.from(table).update(fields).eq("id", id)))) return false;
+  if (before) {
+    const keys = Object.keys(fields);
+    const old = pick(before, [...keys, ...extra]);
+    if (!same(pick(before, keys), pick(fields, keys))) {
+      let redoFields = fields;
+      record({
+        label,
+        undo: async () => {
+          // Keep the trigger-set fields of the new state for redo.
+          const { data: now } = await supabase.from(table).select("*").eq("id", id).maybeSingle();
+          if (now) redoFields = { ...fields, ...pick(now, extra) };
+          return save("undo it", supabase.from(table).update(old).eq("id", id));
+        },
+        redo: () => save("redo it", supabase.from(table).update(redoFields).eq("id", id)),
+      });
+    }
+  }
+  return true;
+}
+
+const DONE_FIELDS = ["completed_at"];
+
+/* ---------- Hidden projects ---------- */
+
+// Ids of hidden projects ([] if none, null on failure).
+async function hiddenProjectIds() {
+  const data = await load("hidden projects", supabase.from("projects").select("id").eq("hidden", true));
+  return data?.map((p) => p.id) ?? null;
+}
+
+const notHidden = (t) => !t.project?.hidden;
+
 /* ---------- Daily routines ---------- */
 
 // "completed" only counts if it was ticked today.
@@ -46,54 +163,57 @@ export async function loadDaily(today) {
   ) ?? null;
 }
 
-export const addDaily = ({ title, start, end }) =>
-  save("add the routine", supabase.from("daily_routines").insert([
+export const addDaily = async ({ title, start, end }) =>
+  !!(await insertTracked("daily_routines", [
     { title, "start-time": start || null, "end-time": end || null },
-  ]));
+  ], "add the routine", "Routine added"));
 
 export const setDailyDone = (id, done, today) =>
-  save("update the routine", supabase.from("daily_routines")
-    .update({ completed: done, last_completed_date: today })
-    .eq("id", id));
+  updateTracked("daily_routines", id, { completed: done, last_completed_date: today },
+    "update the routine", done ? "Routine ticked" : "Routine unticked");
 
 export const updateDaily = (id, { title, start, end, note, next_day_reminder }) =>
-  save("save the routine", supabase.from("daily_routines")
-    .update({
-      title,
-      "start-time": start || null,
-      "end-time": end || null,
-      note: note || null,
-      next_day_reminder: next_day_reminder || null,
-    })
-    .eq("id", id));
+  updateTracked("daily_routines", id, {
+    title,
+    "start-time": start || null,
+    "end-time": end || null,
+    note: note || null,
+    next_day_reminder: next_day_reminder || null,
+  }, "save the routine", "Routine edited");
 
 export const deleteDaily = (id) =>
-  save("delete the routine", supabase.from("daily_routines").delete().eq("id", id));
+  deleteTracked("daily_routines", id, "delete the routine", "Routine deleted");
 
 /* ---------- Scheduled tasks and project todos ---------- */
 // One table for both. "date" is the first day, "end_date" the last (null
 // means a one-day task); both are null for an undated project todo.
 // "due_date" is optional; "project_id" links a task to a project.
 
-const TASK_FIELDS = "*, project:projects(id, name), notes:task_notes(count)";
+const TASK_FIELDS = "*, project:projects(id, name, hidden), notes:task_notes(count)";
 
 // When a task belongs on the calendar: its first day if it has one,
 // otherwise its due date.
 export const taskDay = (t, after) =>
   (t.date && (!after || t.date > after) ? t.date : t.due_date) ?? t.date;
 
-// Tasks whose date range covers the given day, or that are due that day.
-export const loadScheduledOn = (date) =>
-  load("scheduled tasks", supabase.from("scheduled_tasks").select(TASK_FIELDS)
+// Tasks whose date range covers the given day, or that are due that day
+// (not those of hidden projects).
+export async function loadScheduledOn(date) {
+  const data = await load("scheduled tasks", supabase.from("scheduled_tasks").select(TASK_FIELDS)
     .or(`and(date.lte.${date},end_date.gte.${date}),and(date.eq.${date},end_date.is.null),due_date.eq.${date}`)
     .order("date", { nullsFirst: false }));
+  return data?.filter(notHidden) ?? null;
+}
 
-// Tasks starting, or due, after the given date, soonest first.
+// Tasks starting, or due, after the given date, soonest first (not those
+// of hidden projects).
 export async function loadUpcoming(after, limit = 100) {
   const data = await load("upcoming tasks", supabase.from("scheduled_tasks").select(TASK_FIELDS)
     .or(`date.gt.${after},due_date.gt.${after}`)
-    .limit(limit));
-  return data?.sort((a, b) => taskDay(a, after).localeCompare(taskDay(b, after))) ?? null;
+    .limit(limit * 2));
+  return data?.filter(notHidden)
+    .sort((a, b) => taskDay(a, after).localeCompare(taskDay(b, after)))
+    .slice(0, limit) ?? null;
 }
 
 // Fields for a new or edited task; empty dates become null.
@@ -110,19 +230,30 @@ function taskRow({ title, date, end_date, note, due_date, project_id, tags }) {
   };
 }
 
-export const addScheduled = (task) =>
-  save("add the task", supabase.from("scheduled_tasks").insert([taskRow(task)]));
+const taskLabel = (task, verb) => `${task.project_id ? "Todo" : "Task"} ${verb}`;
+
+export const addScheduled = async (task) =>
+  !!(await insertTracked("scheduled_tasks", [taskRow(task)], "add the task", taskLabel(task, "added")));
 
 export const updateTask = (id, task) =>
-  save("save the task", supabase.from("scheduled_tasks").update(taskRow(task)).eq("id", id));
+  updateTracked("scheduled_tasks", id, taskRow(task), "save the task", taskLabel(task, "edited"));
 
 // Saves a dragged order: row i gets sort_order i (only rows that changed).
 export async function setSortOrders(table, orderedIds, rows) {
-  const current = new Map(rows.map((r) => [r.id, r.sort_order]));
+  const current = new Map(rows.map((r) => [r.id, r.sort_order ?? null]));
   const changed = orderedIds.filter((id, i) => current.get(id) !== i);
-  const results = await Promise.all(changed.map((id) =>
-    save("save the order", supabase.from(table).update({ sort_order: orderedIds.indexOf(id) }).eq("id", id))));
-  return results.every(Boolean);
+  const apply = (orderOf) => Promise.all(changed.map((id) =>
+    save("save the order", supabase.from(table).update({ sort_order: orderOf(id) }).eq("id", id))))
+    .then((results) => results.every(Boolean));
+  const ok = await apply((id) => orderedIds.indexOf(id));
+  if (ok && changed.length) {
+    record({
+      label: "Order changed",
+      undo: () => apply((id) => current.get(id)),
+      redo: () => apply((id) => orderedIds.indexOf(id)),
+    });
+  }
+  return ok;
 }
 
 // Manual order: sort_order (dragged), then `fallback` for rows never dragged.
@@ -137,14 +268,14 @@ export const bySortOrder = (fallback, nullsFirst = false) => (a, b) => {
 
 // Just the description (e.g. after ticking a "- [ ]" box in it).
 export const setTaskNote = (id, note) =>
-  save("save the task", supabase.from("scheduled_tasks").update({ note }).eq("id", id));
+  updateTracked("scheduled_tasks", id, { note }, "save the task", "Description edited");
 
 export const setScheduledDone = (id, done) =>
-  save("update the task", supabase.from("scheduled_tasks")
-    .update({ completed: done }).eq("id", id));
+  updateTracked("scheduled_tasks", id, { completed: done }, "update the task",
+    done ? "Task completed" : "Task reopened", DONE_FIELDS);
 
 export const deleteScheduled = (id) =>
-  save("delete the task", supabase.from("scheduled_tasks").delete().eq("id", id));
+  deleteTracked("scheduled_tasks", id, "delete the task", "Task deleted");
 
 /* ---------- Projects ---------- */
 
@@ -177,30 +308,33 @@ export const loadProjectTasks = (projectId) =>
 
 // Returns the new project, or null on failure.
 export async function addProject({ name, description }) {
-  const { data, error } = await supabase.from("projects")
-    .insert([{ name, description: description || null }])
-    .select()
-    .single();
-  if (error) {
-    reportSaveError("create the project", error);
-    return null;
-  }
-  return data;
+  const rows = await insertTracked("projects", [{ name, description: description || null }],
+    "create the project", "Project created");
+  return rows?.[0] ?? null;
+}
+
+function projectLabel(fields) {
+  if ("hidden" in fields) return fields.hidden ? "Project hidden" : "Project shown";
+  if ("starred" in fields) return fields.starred ? "Project starred" : "Project unstarred";
+  return "Project edited";
 }
 
 export const updateProject = (id, fields) =>
-  save("save the project", supabase.from("projects").update(fields).eq("id", id));
+  updateTracked("projects", id, fields, "save the project", projectLabel(fields));
 
-// Also deletes the project's todos (on delete cascade).
+// Also deletes the project's todos and notes (on delete cascade); undo
+// brings them all back.
 export const deleteProject = (id) =>
-  save("delete the project", supabase.from("projects").delete().eq("id", id));
+  deleteTracked("projects", id, "delete the project", "Project deleted");
 
 /* ---------- Reminders (todos) ---------- */
 
 // Counts across the whole app: scheduled + project tasks, and reminders.
-async function countRows(table, doneOnly) {
+// hiddenIds: leave out the tasks of these (hidden) projects.
+async function countRows(table, doneOnly, hiddenIds = []) {
   let q = supabase.from(table).select("id", { count: "exact", head: true });
   if (doneOnly) q = q.eq("completed", true);
+  if (hiddenIds.length) q = q.or(`project_id.is.null,project_id.not.in.(${hiddenIds.join(",")})`);
   const { count, error } = await q;
   if (error) {
     logLoadError(`${table} count`, error);
@@ -211,8 +345,10 @@ async function countRows(table, doneOnly) {
 
 export async function loadTaskTotals() {
   try {
+    const hidden = await hiddenProjectIds();
+    if (!hidden) return null;
     const [tasks, tasksDone, reminders, remindersDone] = await Promise.all([
-      countRows("scheduled_tasks"), countRows("scheduled_tasks", true),
+      countRows("scheduled_tasks", false, hidden), countRows("scheduled_tasks", true, hidden),
       countRows("todos"), countRows("todos", true),
     ]);
     return {
@@ -229,17 +365,18 @@ export const loadTodos = () =>
   load("reminders", supabase.from("todos").select("*")
     .order("created_at", { ascending: false }));
 
-export const addTodo = ({ title, note }) =>
-  save("add the reminder", supabase.from("todos").insert([{ title, note: note || null }]));
+export const addTodo = async ({ title, note }) =>
+  !!(await insertTracked("todos", [{ title, note: note || null }], "add the reminder", "Reminder added"));
 
 export const setTodoDone = (id, done) =>
-  save("update the reminder", supabase.from("todos").update({ completed: done }).eq("id", id));
+  updateTracked("todos", id, { completed: done }, "update the reminder",
+    done ? "Reminder completed" : "Reminder reopened", DONE_FIELDS);
 
 export const setTodoNote = (id, note) =>
-  save("save the reminder", supabase.from("todos").update({ note }).eq("id", id));
+  updateTracked("todos", id, { note }, "save the reminder", "Reminder edited");
 
 export const deleteTodo = (id) =>
-  save("delete the reminder", supabase.from("todos").delete().eq("id", id));
+  deleteTracked("todos", id, "delete the reminder", "Reminder deleted");
 
 /* ---------- Events ---------- */
 // An event has a date (and optional time) and a countdown that starts at
@@ -260,18 +397,18 @@ function eventRow({ name, description, event_date, event_time, countdown_from })
   };
 }
 
-export const addEvent = (event) =>
-  save("add the event", supabase.from("events").insert([eventRow(event)]));
+export const addEvent = async (event) =>
+  !!(await insertTracked("events", [eventRow(event)], "add the event", "Event added"));
 
 export const updateEvent = (id, event) =>
-  save("save the event", supabase.from("events").update(eventRow(event)).eq("id", id));
+  updateTracked("events", id, eventRow(event), "save the event", "Event edited");
 
 export const setEventDescription = (id, description) =>
-  save("save the event", supabase.from("events").update({ description }).eq("id", id));
+  updateTracked("events", id, { description }, "save the event", "Event edited");
 
-// Also deletes the event's notes (on delete cascade).
+// Also deletes the event's notes (on delete cascade); undo brings them back.
 export const deleteEvent = (id) =>
-  save("delete the event", supabase.from("events").delete().eq("id", id));
+  deleteTracked("events", id, "delete the event", "Event deleted");
 
 /* ---------- History ---------- */
 
@@ -339,18 +476,16 @@ function notesApi(table, key) {
         .eq(key, ownerId)
         .order("note_date", { ascending: false })
         .order("created_at", { ascending: false })),
-    add: (ownerId, { body, note_date }) =>
-      save("add the note", supabase.from(table).insert([{ [key]: ownerId, body, note_date }])),
+    add: async (ownerId, { body, note_date }) =>
+      !!(await insertTracked(table, [{ [key]: ownerId, body, note_date }], "add the note", "Note added")),
     update: (id, { body, note_date }) =>
-      save("save the note", supabase.from(table)
-        .update({ body, note_date, updated_at: new Date().toISOString() })
-        .eq("id", id)),
-    remove: (id) =>
-      save("delete the note", supabase.from(table).delete().eq("id", id)),
+      updateTracked(table, id, { body, note_date, updated_at: new Date().toISOString() },
+        "save the note", "Note edited"),
+    remove: (id) => deleteTracked(table, id, "delete the note", "Note deleted"),
     // Pinning doesn't count as an edit (updated_at is left alone).
     pin: (id, pinned, sortOrder) =>
-      save(pinned ? "pin the note" : "unpin the note", supabase.from(table)
-        .update({ pinned, sort_order: sortOrder }).eq("id", id)),
+      updateTracked(table, id, { pinned, sort_order: sortOrder },
+        pinned ? "pin the note" : "unpin the note", pinned ? "Note pinned" : "Note unpinned"),
   };
 }
 
@@ -362,18 +497,16 @@ export const projectNotes = {
     load("project notes", supabase.from("project_notes").select("*")
       .eq("project_id", projectId)
       .order("updated_at", { ascending: false })),
-  add: (projectId, { title, details }) =>
-    save("add the note", supabase.from("project_notes").insert([{ project_id: projectId, title, details }])),
+  add: async (projectId, { title, details }) =>
+    !!(await insertTracked("project_notes", [{ project_id: projectId, title, details }], "add the note", "Note added")),
   update: (id, { title, details }) =>
-    save("save the note", supabase.from("project_notes")
-      .update({ title, details, updated_at: new Date().toISOString() })
-      .eq("id", id)),
-  remove: (id) =>
-    save("delete the note", supabase.from("project_notes").delete().eq("id", id)),
+    updateTracked("project_notes", id, { title, details, updated_at: new Date().toISOString() },
+      "save the note", "Note edited"),
+  remove: (id) => deleteTracked("project_notes", id, "delete the note", "Note deleted"),
   // Pinning doesn't count as an update (updated_at is left alone).
   pin: (id, pinned, sortOrder) =>
-    save(pinned ? "pin the note" : "unpin the note", supabase.from("project_notes")
-      .update({ pinned, sort_order: sortOrder }).eq("id", id)),
+    updateTracked("project_notes", id, { pinned, sort_order: sortOrder },
+      pinned ? "pin the note" : "unpin the note", pinned ? "Note pinned" : "Note unpinned"),
 };
 
 /* ---------- Search ---------- */

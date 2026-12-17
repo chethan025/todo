@@ -518,9 +518,12 @@ input[type="time"]::-webkit-calendar-picker-indicator { opacity: 0.6; cursor: po
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 
 /* ===== Responsive ===== */
+@media (max-width: 1360px) {
+  .header-date { display: none; }
+}
+
 @media (max-width: 1100px) {
   .nav-link { padding: 0 12px; }
-  .header-date { display: none; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stat-total { grid-column: 1 / -1; }
 }
@@ -1422,3 +1425,51 @@ button.todo-tag:hover, button.todo-tag:focus-visible { background: rgba(158, 203
   .add-countdown:not(.wide) { display: none; }
 }
 .event-row .task-meta { white-space: normal; }
+
+/* ===== Rich editor toolbar (ui/RichEditor) ===== */
+.rich-input.has-toolbar { display: flex; flex-direction: column; }
+.rich-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 5px 44px 5px 6px;
+  border-bottom: 1px solid var(--border);
+  background: inherit;
+  border-radius: var(--r-md) var(--r-md) 0 0;
+}
+.rich-btn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.rich-btn:hover:not(:disabled), .rich-btn:focus-visible { color: var(--text); background: var(--surface-3); }
+.rich-btn.on { color: var(--text); background: var(--border-strong); }
+.rich-btn:disabled { opacity: 0.35; cursor: default; }
+.rich-sep { width: 1px; height: 18px; margin: 0 4px; background: var(--border-strong); }
+.rich-input.has-toolbar .ProseMirror { padding-right: 14px; }
+.rich-input .md h3 { font-size: 1.1em; margin: 0.4em 0 0.2em; }
+.rich-input .md blockquote { margin: 0.3em 0; padding-left: 12px; border-left: 3px solid var(--border-strong); color: var(--text-2); }
+@media (max-width: 760px) {
+  .rich-btn { width: 34px; height: 34px; }
+}
+
+/* ===== Undo / redo (lib/undo.js) ===== */
+.undo-btns { display: flex; gap: 4px; }
+.undo-btns .icon-btn { width: 36px; height: 36px; }
+.undo-btns .icon-btn:disabled { opacity: 0.35; cursor: default; background: transparent; }
+.toast.info { border-left-color: var(--text-2); }
+.toast-action { flex: none; font-weight: 600; }
+@media (max-width: 760px) {
+  .rich-toolbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .rich-btn { flex: none; }
+}
