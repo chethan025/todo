@@ -78,5 +78,12 @@ async function step(from, to, method, verb, only) {
   return ok;
 }
 
+// Forget everything (e.g. on sign-out).
+export function clearUndo() {
+  undoStack.length = 0;
+  redoStack.length = 0;
+  notify();
+}
+
 export const undo = (only) => step(undoStack, redoStack, "undo", "Undone", only);
 export const redo = () => step(redoStack, undoStack, "redo", "Redone");

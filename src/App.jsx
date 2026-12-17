@@ -1,4 +1,7 @@
 import useRoute from "./hooks/useRoute";
+import useSession from "./hooks/useSession";
+import { SignIn, SetPassword } from "./ui/AuthScreens";
+import Toaster from "./ui/Toaster";
 import AppShell from "./layouts/AppShell";
 import Dashboard from "./pages/Dashboard";
 import DailyPage from "./pages/DailyPage";
@@ -21,13 +24,27 @@ const PAGES = {
   search: SearchPage,
 };
 
+// Signed out: the sign-in screen. From an invite or reset email: set a
+// password first. Otherwise the app, for the signed-in user's data only
+// (row-level security in the database does the filtering).
 function App() {
   const { route, param, focus } = useRoute();
+  const { session, needsPassword, passwordSet } = useSession();
   const Page = PAGES[route];
 
+  if (session === undefined) return <div className="splash" aria-busy="true" />;
+  if (!session || needsPassword) {
+    return (
+      <>
+        {session ? <SetPassword session={session} onDone={passwordSet} /> : <SignIn />}
+        <Toaster />
+      </>
+    );
+  }
   return (
-    <AppShell route={route}>
-      <Page param={param} focus={focus} />
+    <AppShell route={route} user={session.user}>
+      {/* key: a different account starts from fresh state */}
+      <Page key={session.user.id} param={param} focus={focus} user={session.user} />
     </AppShell>
   );
 }
