@@ -78,6 +78,9 @@ function ProjectView({ project, onChanged, focus }) {
   const [tagFilter, setTagFilter] = useState([]);
   const [showFilter, setShowFilter] = useState(false);
   const activeTags = tagFilter.filter((t) => tagList.some((x) => x.tag === t));
+  // Status filter: "all", "open" (not completed) or "done" (completed only).
+  const [status, setStatus] = useState("all");
+  const filterCount = activeTags.length + (status === "all" ? 0 : 1);
   const filtering = activeTags.length > 0;
   const toggleTag = (tag) => setTagFilter((sel) => (sel.includes(tag) ? sel.filter((t) => t !== tag) : [...sel, tag]));
   const shown = filtering ? all.filter((t) => hasTags(t, activeTags)) : all;
@@ -95,7 +98,7 @@ function ProjectView({ project, onChanged, focus }) {
   });
   const done = shown.filter((t) => t.completed);
   // A completed todo opened from search shows the completed list.
-  const showDoneNow = showDone ?? done.some((t) => t.id === focus);
+  const showDoneNow = status === "done" || (status === "all" && (showDone ?? done.some((t) => t.id === focus)));
   const refresh = () => { tasks.reload(); onChanged(); };
 
   const toggle = async (task, d) => {
@@ -125,59 +128,67 @@ function ProjectView({ project, onChanged, focus }) {
   );
 
   return (
-    <div className="stack">
-      <section className="card project-head">
-        <a className="back-link" href="#/projects"><Icon name="left" size={16} /> Projects</a>
-        {editing ? (
-          <ProjectForm initial={project} submitLabel="Save" onCancel={() => setEditing(false)}
-            onSubmit={async (fields) => {
-              if (await updateProject(project.id, fields)) { setEditing(false); onChanged(); }
-            }} />
-        ) : (
-          <>
-            <div className="project-title">
-              <span className="folder-icon"><Icon name="folder" size={22} /></span>
-              <h1><Markdown text={project.name} inline /></h1>
-              <div className="project-actions">
-                <StarButton starred={project.starred} onClick={async () => {
-                  if (await updateProject(project.id, { starred: !project.starred })) onChanged();
-                }} />
-                <button type="button" className="icon-btn" aria-label="Edit project" title="Edit" onClick={() => setEditing(true)}>
-                  <Icon name="edit" size={18} />
-                </button>
-                <button type="button" className="icon-btn danger" aria-label="Delete project" title="Delete" onClick={async () => {
-                  if (await deleteProject(project.id)) { onChanged(); go("#/projects"); }
-                }}>
-                  <Icon name="trash" size={18} />
-                </button>
-              </div>
-            </div>
-            {project.description
-              ? <Markdown text={project.description} className="project-desc" onChange={async (next) => {
-                const ok = await updateProject(project.id, { description: next });
-                if (ok) onChanged();
-                return ok;
+    <div className="project-view">
+      <div className="project-main stack">
+        <section className="card project-head">
+          <a className="back-link" href="#/projects"><Icon name="left" size={16} /> Projects</a>
+          {editing ? (
+            <ProjectForm initial={project} submitLabel="Save" onCancel={() => setEditing(false)}
+              onSubmit={async (fields) => {
+                if (await updateProject(project.id, fields)) { setEditing(false); onChanged(); }
               }} />
-              : <p className="muted">No description. <button type="button" className="link-btn" onClick={() => setEditing(true)}>Add one</button></p>}
-            <div className="project-progress">
-              <span><strong>{done.length}</strong> of {all.length} done</span>
-              <Progress value={done.length} max={all.length} />
-            </div>
-          </>
-        )}
-      </section>
+          ) : (
+            <>
+              <div className="project-title">
+                <span className="folder-icon"><Icon name="folder" size={22} /></span>
+                <h1><Markdown text={project.name} inline /></h1>
+                <div className="project-actions">
+                  <StarButton starred={project.starred} onClick={async () => {
+                    if (await updateProject(project.id, { starred: !project.starred })) onChanged();
+                  }} />
+                  <button type="button" className="icon-btn" aria-label="Edit project" title="Edit" onClick={() => setEditing(true)}>
+                    <Icon name="edit" size={18} />
+                  </button>
+                  <button type="button" className="icon-btn danger" aria-label="Delete project" title="Delete" onClick={async () => {
+                    if (await deleteProject(project.id)) { onChanged(); go("#/projects"); }
+                  }}>
+                    <Icon name="trash" size={18} />
+                  </button>
+                </div>
+              </div>
+              {project.description
+                ? <Markdown text={project.description} className="project-desc" onChange={async (next) => {
+                  const ok = await updateProject(project.id, { description: next });
+                  if (ok) onChanged();
+                  return ok;
+                }} />
+                : <p className="muted">No description. <button type="button" className="link-btn" onClick={() => setEditing(true)}>Add one</button></p>}
+              <div className="project-progress">
+                <span><strong>{done.length}</strong> of {all.length} done</span>
+                <Progress value={done.length} max={all.length} />
+              </div>
+            </>
+          )}
+        </section>
 
-      <div className="grid-main">
         <section className="card">
           <div className="panel-head">
-            <h2>Todos <span className="count">{open.length}</span></h2>
-            <button type="button" className={`btn btn-ghost btn-sm filter-btn ${filtering ? "on" : ""}`}
+            <h2>{status === "done" ? "Completed" : "Todos"} <span className="count">{status === "done" ? done.length : open.length}</span></h2>
+            <button type="button" className={`btn btn-ghost btn-sm filter-btn ${filterCount > 0 ? "on" : ""}`}
               aria-expanded={showFilter} onClick={() => setShowFilter((s) => !s)}>
-              <Icon name="filter" size={15} /> Filter{filtering && <span className="count">{activeTags.length}</span>}
+              <Icon name="filter" size={15} /> Filter{filterCount > 0 && <span className="count">{filterCount}</span>}
             </button>
           </div>
           {showFilter && (
-            <div className="tag-filter" role="group" aria-label="Filter by tag">
+            <div className="tag-filter" role="group" aria-label="Filter todos">
+              <div className="status-filter" role="radiogroup" aria-label="Show">
+                {[["all", "All"], ["open", "Uncompleted"], ["done", "Completed"]].map(([value, label]) => (
+                  <button key={value} type="button" role="radio" aria-checked={status === value}
+                    className={`tag-chip status-chip ${status === value ? "on" : ""}`} onClick={() => setStatus(value)}>
+                    {label} <span className="tag-count">{value === "all" ? shown.length : value === "open" ? openAll.length : done.length}</span>
+                  </button>
+                ))}
+              </div>
               {tagList.length === 0 ? (
                 <p className="muted small">No tags yet. Add tags to a todo to filter by them.</p>
               ) : (
@@ -198,7 +209,7 @@ function ProjectView({ project, onChanged, focus }) {
               )}
             </div>
           )}
-          {tasks.loading ? <Skeleton rows={3} /> : open.length === 0 ? (
+          {status === "done" ? null : tasks.loading ? <Skeleton rows={3} /> : open.length === 0 ? (
             <Empty icon={filtering ? "filter" : "folder"}>{filtering ? "No open todos with these tags." : all.length ? "All done here." : "No todos yet. Add the first one."}</Empty>
           ) : (
             <>
@@ -210,27 +221,32 @@ function ProjectView({ project, onChanged, focus }) {
               )}
             </>
           )}
-          {done.length > 0 && (
+          {status === "done" && !tasks.loading && done.length === 0 && (
+            <Empty icon="check">{filtering ? "No completed todos with these tags." : "Nothing completed yet."}</Empty>
+          )}
+          {status !== "open" && done.length > 0 && (
             <>
-              <button type="button" className="btn btn-ghost btn-sm toggle-done" onClick={() => setShowDone(!showDoneNow)}>
-                {showDoneNow ? "Hide" : "Show"} completed ({done.length})
-              </button>
+              {status === "all" && (
+                <button type="button" className="btn btn-ghost btn-sm toggle-done" onClick={() => setShowDone(!showDoneNow)}>
+                  {showDoneNow ? "Hide" : "Show"} completed ({done.length})
+                </button>
+              )}
               {showDoneNow && <ul className="list">{done.map((t) => row(t))}</ul>}
             </>
           )}
         </section>
+      </div>
 
-        <div className="side stack project-side">
-          <ProjectNotes projectId={project.id} focusId={focus?.startsWith("note-") ? focus.slice(5) : null} />
-          <section className="card">
-            <h2>New todo</h2>
-            <TaskForm submitLabel="Add todo" tagSuggestions={tagList.map((x) => x.tag)} onSubmit={async (v) => {
-              const ok = await addScheduled({ ...v, project_id: project.id });
-              if (ok) refresh();
-              return ok;
-            }} />
-          </section>
-        </div>
+      <div className="side stack project-side">
+        <ProjectNotes projectId={project.id} focusId={focus?.startsWith("note-") ? focus.slice(5) : null} />
+        <section className="card">
+          <h2>New todo</h2>
+          <TaskForm submitLabel="Add todo" tagSuggestions={tagList.map((x) => x.tag)} onSubmit={async (v) => {
+            const ok = await addScheduled({ ...v, project_id: project.id });
+            if (ok) refresh();
+            return ok;
+          }} />
+        </section>
       </div>
     </div>
   );
