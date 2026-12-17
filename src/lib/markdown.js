@@ -34,3 +34,21 @@ export function progressOf(checklist) {
   if (checklist == null || typeof checklist === "string") return checklistProgress(checklist);
   return checklist.total ? checklist : null;
 }
+
+// Markdown as plain lines of text, for short previews (e.g. a card's first
+// two lines): drops formatting marks, link targets, images and code fences.
+export function plainText(text) {
+  return (text ?? "")
+    .split("\n")
+    .filter((l) => !/^\s*(```|~~~|---+\s*$|\*\*\*+\s*$)/.test(l))
+    .map((l) => l
+      .replace(/<[^>]+>/g, "")
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/^\s*(#{1,6}\s+|>\s*|[-*+]\s+\[[ xX]\]\s+|[-*+]\s+|\d+[.)]\s+)/, "")
+      .replace(/(\*\*|__|~~|`)/g, "")
+      .replace(/(^|[^\w*])[*_]([^*_]+)[*_](?=[^\w*]|$)/g, "$1$2")
+      .trim())
+    .filter(Boolean)
+    .join("\n");
+}

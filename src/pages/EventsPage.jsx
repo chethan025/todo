@@ -11,6 +11,7 @@ import Empty from "../ui/Empty";
 import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
 import Markdown from "../ui/Markdown";
+import { plainText } from "../lib/markdown";
 
 // The description, edit / delete, and the event's notes.
 // Memoized so the countdown's tick every second doesn't re-render editors.
@@ -87,6 +88,7 @@ function EventCard({ event, status, now, focused, onChanged }) {
   }, [focused]);
   const today = localDate(now);
   const count = noteCount(event);
+  const preview = plainText(event.description);
 
   let sub;
   if (status === "upcoming") {
@@ -108,6 +110,7 @@ function EventCard({ event, status, now, focused, onChanged }) {
             {count > 0 && <span className="event-notes-count"><Icon name="note" size={13} />{count}</span>}
           </span>
           {sub && <span className="event-sub">{sub}</span>}
+          {!open && preview && <span className="event-desc">{preview}</span>}
         </span>
         {status === "upcoming" && <span className="pill">{shortLeft(timeLeft(new Date(event.countdown_from), now))}</span>}
         <Icon name="right" size={16} className="chevron" />

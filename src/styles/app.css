@@ -618,8 +618,8 @@ input[type="time"]::-webkit-calendar-picker-indicator { opacity: 0.6; cursor: po
   .head-progress { min-width: 0; width: 100%; }
   .head-stats { width: 100%; }
   .head-stats { gap: 8px; }
-  .head-stats > div { flex: 1 1 0; min-width: 0; padding: 10px 12px; }
-  .head-stats span { overflow-wrap: anywhere; }
+  .head-stats > div { flex: 1 1 0; min-width: 0; padding: 10px; }
+  .head-stats span { font-size: 11px; line-height: 1.3; }
   .toaster { left: 16px; right: 16px; bottom: calc(var(--tabbar-h) + 24px + env(safe-area-inset-bottom)); max-width: none; }
 
   .tabbar {
@@ -1419,7 +1419,11 @@ button.todo-tag:hover, button.todo-tag:focus-visible { background: var(--tag-bg-
 
 .event-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 /* Desktop and tablets: two cards per row */
-@media (min-width: 600px) { .event-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* (an open card takes the full row; later cards fill the gap it leaves) */
+@media (min-width: 600px) {
+  .event-list { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; align-items: start; }
+  .event-list .event-card.open { grid-column: 1 / -1; }
+}
 .event-card {
   background: var(--surface-2);
   border: 1px solid transparent;
@@ -1462,6 +1466,21 @@ button.todo-tag:hover, button.todo-tag:focus-visible { background: var(--tag-bg-
 .event-main { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .event-name { font-weight: 600; overflow-wrap: anywhere; }
 .event-when, .event-sub { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; flex-wrap: wrap; }
+.event-desc {
+  margin-top: 4px;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.45;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.event-when { flex-wrap: nowrap; align-items: flex-start; }
+.event-when svg { flex: none; margin-top: 3px; }
 .event-notes-count { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; }
 .event-timer { display: grid; gap: 10px; padding: 0 14px 14px; }
 .event-details { display: grid; gap: 12px; padding: 4px 14px 16px; border-top: 1px solid var(--border); padding-top: 14px; }
@@ -1628,7 +1647,7 @@ button.todo-tag:hover, button.todo-tag:focus-visible { background: var(--tag-bg-
 
 /* Medium screens: keep the header on one line. Search becomes an icon;
    below 1240px the menu shows icons, with the current page's name. */
-@media (max-width: 1280px) and (min-width: 761px) {
+@media (max-width: 1360px) and (min-width: 761px) {
   .search-btn-label, .search-btn kbd { display: none; }
   .search-btn { width: 36px; padding: 0; justify-content: center; }
   .header-end { gap: 8px; }
