@@ -69,7 +69,7 @@ function StarButton({ starred, onClick }) {
 }
 
 function ProjectView({ project, onChanged, focus }) {
-  const tasks = useLoader(() => loadProjectTasks(project.id), project.id);
+  const tasks = useLoader(() => loadProjectTasks(project.id), `project-tasks:${project.id}`);
   const [editing, setEditing] = useState(false);
   const [showDone, setShowDone] = useState(null); // null: closed, unless opening a completed item
 

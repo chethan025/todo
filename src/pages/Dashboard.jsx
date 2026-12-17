@@ -50,9 +50,9 @@ export default function Dashboard({ user }) {
   const today = localDate();
   const weekEnd = addDays(today, 7);
 
-  const daily = useLoader(() => loadDaily(today), today);
-  const scheduled = useLoader(() => loadScheduledOn(today), today);
-  const upcoming = useLoader(() => loadUpcoming(today, 20), today);
+  const daily = useLoader(() => loadDaily(today), `daily:${today}`);
+  const scheduled = useLoader(() => loadScheduledOn(today), `scheduled:${today}`);
+  const upcoming = useLoader(() => loadUpcoming(today, 20), `upcoming20:${today}`);
   const todos = useLoader(loadTodos, "todos");
   const starredProjects = useLoader(loadStarredProjects, "starred");
   const totals = useLoader(loadTaskTotals, "totals");

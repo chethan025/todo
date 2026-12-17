@@ -28,8 +28,8 @@ export default function ScheduledPage({ param, focus }) {
     setLinked(param);
     if (isDay(param)) setDay(param);
   }
-  const tasks = useLoader(() => loadScheduledOn(day), day);
-  const upcoming = useLoader(() => loadUpcoming(today), today);
+  const tasks = useLoader(() => loadScheduledOn(day), `scheduled:${day}`);
+  const upcoming = useLoader(() => loadUpcoming(today), `upcoming:${today}`);
   const projects = useLoader(loadProjects, "projects");
 
   const goTo = (d) => { if (d) setDay(d); };

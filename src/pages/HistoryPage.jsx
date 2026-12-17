@@ -14,7 +14,7 @@ function pct(done, total) {
 }
 
 function DayDetails({ date }) {
-  const { data, loading } = useLoader(() => loadHistoryDay(date), date);
+  const { data, loading } = useLoader(() => loadHistoryDay(date), `history-day:${date}`);
   const rows = data ?? [];
 
   if (loading) return <div className="day-details"><Skeleton rows={3} /></div>;
@@ -51,7 +51,7 @@ export default function HistoryPage() {
   const [cursors, setCursors] = useState([null]);
   const page = cursors.length - 1;
   const { data, loading } = useLoader(() => loadHistoryPage(cursors[page]), `history-${cursors[page]}`);
-  const stats = useLoader(() => loadHistoryStats(today), today);
+  const stats = useLoader(() => loadHistoryStats(today), `history-stats:${today}`);
   const [open, setOpen] = useState(null);
 
   const days = data?.days ?? [];

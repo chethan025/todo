@@ -49,7 +49,7 @@ function RoutineEditor({ task, onSaved, onDeleted }) {
 
 export default function DailyPage() {
   const today = localDate();
-  const { data, loading, reload, setData } = useLoader(() => loadDaily(today), today);
+  const { data, loading, reload, setData } = useLoader(() => loadDaily(today), `daily:${today}`);
   const [f, setF] = useState({ title: "", start: "", end: "" });
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }));
   const [saving, setSaving] = useState(false);
