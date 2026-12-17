@@ -952,10 +952,9 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .drp-backdrop { position: fixed; inset: 0; z-index: 60; }
 .drp-pop {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
+  position: fixed;
   z-index: 61;
+  overflow-y: auto;
   width: 600px;
   max-width: calc(100vw - 32px);
   background: var(--surface);
@@ -969,8 +968,6 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
   font-weight: 400;
   animation: rise 0.15s ease;
 }
-.drp-pop.up { top: auto; bottom: calc(100% + 8px); }
-@media (min-width: 761px) { .drp-pop { max-height: var(--drp-room, none); overflow-y: auto; } }
 .drp-head { min-height: 22px; }
 .drp-draft { font-size: 14px; font-weight: 500; color: var(--text); }
 
@@ -1021,7 +1018,7 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
 /* Narrower screens and phones: one month, as a sheet from the bottom */
 @media (max-width: 760px) {
   .drp-backdrop { background: var(--overlay); }
-  .drp-pop, .drp-pop.up {
+  .drp-pop {
     position: fixed;
     top: auto;
     left: 0;

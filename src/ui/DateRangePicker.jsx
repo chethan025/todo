@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { addDays, formatDate, localDate } from "../lib/date";
 import Icon from "./Icon";
 
@@ -107,10 +108,8 @@ export default function DateRangePicker({
   // The next tap sets the start ("start") or the end ("end") of the range.
   const [phase, setPhase] = useState("start");
   const [view, setView] = useState(monthStart(start || today));
-  // Open on the side with more room when the calendar (~480px) wouldn't fit
-  // below the trigger, capped to that room (it scrolls inside if needed).
-  const [place, setPlace] = useState({ up: false, room: null });
   const rootRef = useRef(null);
+  const popRef = useRef(null);
 
   const show = () => {
     if (disabled) return;
@@ -118,20 +117,53 @@ export default function DateRangePicker({
     setView(monthStart(start || today));
     setHover("");
     setPhase("start");
-    const r = rootRef.current?.getBoundingClientRect();
-    const header = document.querySelector(".header")?.getBoundingClientRect().bottom ?? 0;
-    const below = r ? innerHeight - r.bottom - 16 : Infinity;
-    const above = r ? r.top - header - 16 : 0;
-    setPlace(below < 480 && above > below ? { up: true, room: above } : { up: false, room: below < 480 ? below : null });
     setOpen(true);
   };
   const close = () => setOpen(false);
+
+  // On wider screens the calendar floats over the page (rendered in <body>,
+  // so a scrolling column can't clip it), lined up with the trigger's right
+  // edge, below it or, when there's more room there, above it, and capped to
+  // the room it has. Phones show it as a sheet from the bottom (CSS).
+  useLayoutEffect(() => {
+    if (!open) return;
+    const place = () => {
+      const pop = popRef.current;
+      const root = rootRef.current;
+      if (!pop || !root) return;
+      if (matchMedia("(max-width: 760px)").matches) { pop.removeAttribute("style"); return; }
+      const r = root.getBoundingClientRect();
+      const header = document.querySelector(".header")?.getBoundingClientRect().bottom ?? 0;
+      const gap = 8, margin = 12;
+      const below = innerHeight - r.bottom - gap - margin;
+      const above = r.top - Math.max(header, 0) - gap - margin;
+      const natural = pop.scrollHeight;
+      const up = natural > below && above > below;
+      const width = pop.offsetWidth;
+      const left = Math.min(Math.max(r.right - width, margin), innerWidth - width - margin);
+      Object.assign(pop.style, {
+        left: `${Math.max(left, margin)}px`,
+        right: "auto",
+        top: up ? "auto" : `${r.bottom + gap}px`,
+        bottom: up ? `${innerHeight - r.top + gap}px` : "auto",
+        maxHeight: `${Math.max(up ? above : below, 260)}px`,
+      });
+    };
+    place();
+    addEventListener("resize", place);
+    addEventListener("scroll", place, true);
+    return () => {
+      removeEventListener("resize", place);
+      removeEventListener("scroll", place, true);
+    };
+  }, [open]);
 
   // Escape or a tap outside cancels.
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => { if (e.key === "Escape") setOpen(false); };
-    const onDown = (e) => { if (rootRef.current && !rootRef.current.contains(e.target)) setOpen(false); };
+    const inside = (el) => rootRef.current?.contains(el) || popRef.current?.contains(el);
+    const onDown = (e) => { if (!inside(e.target)) setOpen(false); };
     document.addEventListener("keydown", onKey);
     document.addEventListener("mousedown", onDown);
     return () => {
@@ -184,10 +216,10 @@ export default function DateRangePicker({
         <span className="drp-text">{text || hint}</span>
       </button>
 
-      {open && (
+      {open && createPortal(
         <>
           <div className="drp-backdrop" onClick={close} />
-          <div className={`drp-pop${place.up ? " up" : ""}`} style={place.room ? { "--drp-room": `${Math.max(place.room, 260)}px` } : undefined} role="dialog" aria-label={label || "Choose dates"}>
+          <div className="drp-pop" ref={popRef} role="dialog" aria-label={label || "Choose dates"}>
             <div className="drp-head">
               <span className="drp-draft">{draftText}</span>
             </div>
@@ -237,7 +269,8 @@ export default function DateRangePicker({
               </button>
             </div>
           </div>
-        </>
+        </>,
+        document.body,
       )}
     </div>
   );
