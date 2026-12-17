@@ -1,0 +1,150 @@
+import { useEffect, useState } from "react";
+import useLoader from "../hooks/useLoader";
+import { loadProfile, updateProfile } from "../lib/api";
+import { supabase } from "../lib/supabase";
+import { clearUndo, dataChanged } from "../lib/undo";
+import { currentTheme, setTheme } from "../lib/theme";
+import Skeleton from "../ui/Skeleton";
+import Icon from "../ui/Icon";
+import Avatar from "../ui/Avatar";
+
+// Your profile (the profiles table): name, bio and the quotes shown on the
+// dashboard. Also the theme, a new password and signing out.
+
+function ProfileForm({ profile, userId }) {
+  const [name, setName] = useState(profile.display_name ?? "");
+  const [bio, setBio] = useState(profile.bio ?? "");
+  const [quotes, setQuotes] = useState((profile.quotes ?? []).join("\n"));
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (saving) return;
+    setSaving(true);
+    const ok = await updateProfile(userId, {
+      display_name: name.trim() || null,
+      bio: bio.trim() || null,
+      quotes: quotes.split("\n").map((q) => q.trim()).filter(Boolean),
+    });
+    setSaving(false);
+    if (ok) {
+      setSaved(true);
+      dataChanged(); // the header and dashboard show the new name
+    }
+  };
+
+  return (
+    <form className="form" onSubmit={submit} onChange={() => setSaved(false)}>
+      <label className="field">Name
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Shown in your greeting" autoComplete="name" />
+      </label>
+      <label className="field">Bio
+        <textarea rows={3} value={bio} onChange={(e) => setBio(e.target.value)} placeholder="A line or two about you" />
+      </label>
+      <label className="field">Quotes <span className="muted small">one per line; the dashboard shows a different one each day</span>
+        <textarea rows={5} value={quotes} onChange={(e) => setQuotes(e.target.value)} placeholder="Fuck your life before life fucks you." />
+      </label>
+      <div className="actions">
+        {saved && <span className="muted small saved-note"><Icon name="check" size={15} /> Saved</span>}
+        <button className="btn btn-primary" disabled={saving}>{saving ? "Saving…" : "Save profile"}</button>
+      </div>
+    </form>
+  );
+}
+
+function PasswordForm() {
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [msg, setMsg] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const submit = async (e) => {
+    e.preventDefault();
+    if (password.length < 8) return setMsg({ error: true, text: "Use at least 8 characters." });
+    if (password !== confirm) return setMsg({ error: true, text: "The passwords don't match." });
+    setBusy(true);
+    const { error } = await supabase.auth.updateUser({ password });
+    setBusy(false);
+    if (error) setMsg({ error: true, text: error.message });
+    else { setMsg({ text: "Password changed." }); setPassword(""); setConfirm(""); }
+  };
+  return (
+    <form className="form" onSubmit={submit}>
+      <label className="field">New password
+        <input type="password" autoComplete="new-password" value={password} onChange={(e) => { setPassword(e.target.value); setMsg(null); }} />
+      </label>
+      <label className="field">Confirm password
+        <input type="password" autoComplete="new-password" value={confirm} onChange={(e) => { setConfirm(e.target.value); setMsg(null); }} />
+      </label>
+      {msg && <p className={msg.error ? "auth-error" : "auth-notice"} role={msg.error ? "alert" : "status"}>{msg.text}</p>}
+      <div className="actions"><button className="btn btn-ghost" disabled={busy || !password}>Change password</button></div>
+    </form>
+  );
+}
+
+function ThemeChoice() {
+  const [theme, setState] = useState(currentTheme);
+  useEffect(() => {
+    const sync = () => setState(currentTheme());
+    window.addEventListener("app:theme", sync);
+    return () => window.removeEventListener("app:theme", sync);
+  }, []);
+  return (
+    <div className="segmented" role="radiogroup" aria-label="Theme">
+      {[["dark", "moon", "Dark"], ["light", "sun", "Light"]].map(([value, icon, label]) => (
+        <button key={value} type="button" role="radio" aria-checked={theme === value} className={theme === value ? "on" : ""}
+          onClick={() => { setTheme(value); setState(value); }}>
+          <Icon name={icon} size={16} /> {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export default function ProfilePage({ user }) {
+  const profile = useLoader(() => loadProfile(user.id), `profile-${user.id}`);
+  const p = profile.data;
+
+  return (
+    <div className="page profile-page">
+      <div className="page-head profile-head">
+        <Avatar profile={p} email={user.email} size={64} />
+        <div>
+          <p className="eyebrow">Your account</p>
+          <h1>{p?.display_name || "Profile"}</h1>
+          <p className="muted">{user.email}</p>
+          {p?.bio && <p className="profile-bio">{p.bio}</p>}
+        </div>
+      </div>
+
+      <div className="grid-main">
+        <section className="card">
+          <h2>Profile</h2>
+          {/* key: refill the form once the profile has loaded */}
+          {profile.loading || !p ? <Skeleton rows={3} /> : <ProfileForm key={p.id} profile={p} userId={user.id} />}
+        </section>
+        <div className="side stack">
+          <section className="card">
+            <h2>Appearance</h2>
+            <ThemeChoice />
+          </section>
+          <section className="card">
+            <h2>Password</h2>
+            <PasswordForm />
+          </section>
+          <section className="card">
+            <h2>Sign out</h2>
+            <p className="muted small">Signed in as {user.email}.</p>
+            <button type="button" className="btn btn-danger" onClick={async () => {
+              clearUndo();
+              await supabase.auth.signOut();
+              window.location.hash = "#/dashboard";
+            }}>
+              <Icon name="logout" size={16} /> Sign out
+            </button>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}

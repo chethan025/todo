@@ -4,8 +4,10 @@ import Icon from "../ui/Icon";
 import Toaster from "../ui/Toaster";
 import { formatDate, localDate } from "../lib/date";
 import { installMarkdownShortcuts } from "../lib/mdShortcuts";
-import { undo, redo, undoState, subscribe, clearUndo } from "../lib/undo";
-import { supabase } from "../lib/supabase";
+import { undo, redo, undoState, subscribe } from "../lib/undo";
+import useLoader from "../hooks/useLoader";
+import { loadProfile } from "../lib/api";
+import Avatar from "../ui/Avatar";
 import { currentTheme, setTheme } from "../lib/theme";
 
 const NAV = [
@@ -44,24 +46,30 @@ function onSearchKey(e) {
 const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 const MOD = isMac ? "⌘" : "Ctrl+";
 
+// Link to your profile page, shown as your initials.
+function ProfileLink({ user, active }) {
+  const profile = useLoader(() => loadProfile(user.id), `profile-${user.id}`);
+  const label = `Your profile (${profile.data?.display_name || user.email})`;
+  return (
+    <a href="#/profile" className={`profile-link ${active ? "active" : ""}`} aria-label={label} title={label}>
+      <Avatar profile={profile.data} email={user.email} size={34} />
+    </a>
+  );
+}
+
 function ThemeButton() {
   const [theme, setState] = useState(currentTheme);
+  useEffect(() => {
+    const sync = () => setState(currentTheme());
+    window.addEventListener("app:theme", sync);
+    return () => window.removeEventListener("app:theme", sync);
+  }, []);
   const next = theme === "light" ? "dark" : "light";
   const label = `Switch to ${next} theme`;
   return (
     <button type="button" className="icon-btn theme-btn" aria-label={label} title={label}
       onClick={() => { setTheme(next); setState(next); }}>
       <Icon name={theme === "light" ? "moon" : "sun"} size={17} />
-    </button>
-  );
-}
-
-function SignOutButton({ user }) {
-  const label = `Sign out (${user.email})`;
-  return (
-    <button type="button" className="icon-btn theme-btn" aria-label={label} title={label}
-      onClick={async () => { clearUndo(); await supabase.auth.signOut(); window.location.hash = "#/dashboard"; }}>
-      <Icon name="logout" size={17} />
     </button>
   );
 }
@@ -103,22 +111,23 @@ export default function AppShell({ route, user, children }) {
                 href={`#/${n.route}`}
                 className={`nav-link ${route === n.route ? "active" : ""}`}
                 aria-current={route === n.route ? "page" : undefined}
+                title={n.label}
               >
                 <Icon name={n.icon} size={18} />
-                {n.label}
+                <span className="nav-label">{n.label}</span>
               </a>
             ))}
           </nav>
           <div className="header-end">
             <UndoButtons />
             <ThemeButton />
-            <SignOutButton user={user} />
             <a href="#/search" className={`search-btn ${route === "search" ? "active" : ""}`} aria-label="Search" title="Search ( / )">
               <Icon name="search" size={18} />
               <span className="search-btn-label">Search</span>
               <kbd>/</kbd>
             </a>
             <span className="header-date">{formatDate(localDate())}</span>
+            <ProfileLink user={user} active={route === "profile"} />
           </div>
         </div>
       </header>

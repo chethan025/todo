@@ -575,7 +575,7 @@ input[type="time"]::-webkit-calendar-picker-indicator { opacity: 0.6; cursor: po
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 
 /* ===== Responsive ===== */
-@media (max-width: 1360px) {
+@media (max-width: 1600px) {
   .header-date { display: none; }
 }
 
@@ -594,11 +594,16 @@ input[type="time"]::-webkit-calendar-picker-indicator { opacity: 0.6; cursor: po
 @media (max-width: 760px) {
   .search-btn-label, .search-btn kbd { display: none; }
   .search-btn { width: 36px; padding: 0; justify-content: center; }
-  .header-end { gap: 10px; }
+  /* Phones: logo, undo/redo, search and your profile. The date is in the
+     dashboard greeting; the theme is on the profile page. */
+  .header-end { gap: 6px; }
+  .header-date, .theme-btn { display: none; }
+  .undo-btns { gap: 2px; }
+  .undo-btns .icon-btn, .search-btn { width: 34px; height: 34px; }
+  .undo-btns .icon-btn { border: 0; background: transparent; }
   :root { --header-h: 60px; }
   .nav { display: none; }
   .header-inner { padding: 0 16px; justify-content: space-between; }
-  .header-date { display: block; }
   .main { padding: 20px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bottom)); }
   .page { gap: 18px; }
   .stack { gap: 18px; }
@@ -795,13 +800,13 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
 .project-view { display: grid; gap: 24px; }
 .status-filter { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px dashed var(--border-strong); }
 @media (min-width: 1101px) {
-  .main.route-projects { max-width: none; height: calc(100dvh - var(--header-h) - 1px); padding: 24px; overflow: hidden; }
+  .main.route-projects { max-width: none; height: calc(100dvh - var(--header-h) - 1px); padding: 24px 40px; overflow: hidden; }
   .route-projects .page { height: 100%; grid-template-rows: minmax(0, 1fr); }
   .route-projects .projects { height: 100%; }
   .route-projects .projects { grid-template-rows: minmax(0, 1fr); align-items: stretch; }
   .route-projects .sidebar { position: static; align-self: start; max-height: 100%; }
   .route-projects .project-pane { min-height: 0; overflow-y: auto; }
-  .project-view { grid-template-columns: minmax(0, 1fr) 360px; height: 100%; }
+  .project-view { grid-template-columns: minmax(0, 1fr) 420px; height: 100%; }
   .project-main { min-height: 0; overflow-y: auto; align-content: start; padding-right: 4px; }
   .project-side { min-height: 0; max-height: 100%; overflow-y: auto; align-self: start; }
 }
@@ -913,7 +918,6 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
   .tab span { display: none; }
   .tabbar { height: 60px; }
   :root { --tabbar-h: 60px; }
-  .header-date { font-size: 12px; }
 }
 
 /* ===== Date range picker ===== */
@@ -1586,3 +1590,41 @@ button.todo-tag:hover, button.todo-tag:focus-visible { background: var(--tag-bg-
 .auth-switch { justify-self: center; font-size: 14px; }
 .splash { min-height: 100dvh; display: grid; place-items: center; }
 .auth-card .logo { justify-self: start; }
+
+/* ===== Profile (pages/ProfilePage, ui/Avatar) ===== */
+.avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--primary-text);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  user-select: none;
+}
+.profile-link { display: flex; border-radius: 50%; outline-offset: 2px; }
+.profile-link .avatar { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--border-strong); transition: box-shadow 0.15s; }
+.profile-link:hover .avatar, .profile-link.active .avatar { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--text-2); }
+.profile-page { max-width: 1100px; margin: 0 auto; width: 100%; }
+.profile-head { justify-content: flex-start; align-items: center; }
+.profile-bio { margin: 8px 0 0; color: var(--text-2); white-space: pre-wrap; overflow-wrap: anywhere; max-width: 60ch; }
+.saved-note { display: inline-flex; align-items: center; gap: 4px; margin-right: auto; color: var(--success); }
+.segmented { justify-self: start; display: inline-flex; padding: 3px; gap: 3px; border: 1px solid var(--border-strong); border-radius: var(--r-pill); background: var(--surface-2); }
+.segmented button { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--text-2); font: inherit; font-size: 14px; cursor: pointer; }
+.segmented button.on { background: var(--primary); color: var(--primary-text); }
+.quote-actions a.icon-btn { color: var(--text-2); }
+
+/* Medium screens: keep the header on one line. Search becomes an icon;
+   below 1240px the menu shows icons, with the current page's name. */
+@media (max-width: 1280px) and (min-width: 761px) {
+  .search-btn-label, .search-btn kbd { display: none; }
+  .search-btn { width: 36px; padding: 0; justify-content: center; }
+  .header-end { gap: 8px; }
+  .undo-btns .icon-btn { border: 0; background: transparent; }
+}
+@media (max-width: 1240px) and (min-width: 761px) {
+  .nav { gap: 2px; }
+  .nav-link { padding: 0 10px; }
+  .nav-link:not(.active) .nav-label { display: none; }
+}

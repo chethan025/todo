@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-export const ROUTES = ["dashboard", "daily", "scheduled", "projects", "reminders", "events", "history", "search"];
+export const ROUTES = ["dashboard", "daily", "scheduled", "projects", "reminders", "events", "history", "search", "profile"];
 
 // "#/projects/abc/xyz" -> { route: "projects", param: "abc", focus: "xyz" }
 // `focus` names an item to open and scroll to (e.g. from search).
