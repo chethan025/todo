@@ -51,10 +51,9 @@ function Panel({ title, href, count, children, className = "" }) {
   );
 }
 
-// The dashboard leads with Today: overdue tasks, today's tasks and
-// routines, right under the greeting. Countdowns are a compact strip;
-// starred projects, what's coming up and reminders follow; the totals are
-// small, at the bottom.
+// The dashboard: the greeting, small totals, the countdown strip, then
+// Today (overdue tasks, today's tasks and routines). Starred projects,
+// what's coming up and reminders follow.
 export default function Dashboard({ user }) {
   const today = localDate();
   const weekEnd = addDays(today, 7);
@@ -149,6 +148,15 @@ export default function Dashboard({ user }) {
           ? "You're all done for today."
           : `${leftToday} thing${leftToday === 1 ? "" : "s"} left to do today${late.length ? `, ${late.length} overdue` : ""}.`} />
 
+      <section className="mini-stats" aria-label="Totals">
+        <MiniStat href="#/scheduled" icon="check" label="All tasks done" value={allDone ?? 0} max={allTotal ?? 0} />
+        <MiniStat href="#/daily" icon="daily" label="Routines today" value={routinesDone} max={routines.length} />
+        <MiniStat href="#/reminders" icon="bell" label="Open reminders" value={openTodos.length} />
+        <MiniStat href="#/scheduled" icon="clock" label="Next 7 days" value={thisWeek.length} />
+      </section>
+
+      <DashboardCountdowns />
+
       <section className="card today-hero" aria-labelledby="today-title">
         <div className="panel-head">
           <h2 id="today-title">Today</h2>
@@ -190,7 +198,6 @@ export default function Dashboard({ user }) {
         )}
       </section>
 
-      <DashboardCountdowns />
 
       <div className="grid-2">
         <section className="starred">
@@ -273,13 +280,6 @@ export default function Dashboard({ user }) {
         </Panel>
         <DashboardUpcomingEvents />
       </div>
-
-      <section className="mini-stats" aria-label="Totals">
-        <MiniStat href="#/scheduled" icon="check" label="All tasks done" value={allDone ?? 0} max={allTotal ?? 0} />
-        <MiniStat href="#/daily" icon="daily" label="Routines today" value={routinesDone} max={routines.length} />
-        <MiniStat href="#/reminders" icon="bell" label="Open reminders" value={openTodos.length} />
-        <MiniStat href="#/scheduled" icon="clock" label="Next 7 days" value={thisWeek.length} />
-      </section>
 
       <Fab label="New task for today" onClick={() => setCreating({ date: today })} />
 

@@ -4,7 +4,7 @@ A comprehensive task management application built with React, Vite, and Supabase
 
 ## Features
 
-- **Dashboard**: a greeting with your name (and a quote of the day once you've added quotes on your profile page), then **Today** first: overdue tasks in red at the top, today's tasks and routines, with a quick-add bar. Running countdowns show as a compact strip; starred projects, what's coming up, reminders and small totals follow
+- **Dashboard**: a greeting with your name (and a quote of the day once you've added quotes on your profile page), then small totals, running countdowns as a compact strip, and **Today**: overdue tasks in red at the top, today's tasks and routines, with a quick-add bar. Starred projects, what's coming up and reminders follow
 - **Daily**: recurring routines with start/end times, notes and a "for tomorrow" note; ticks reset each day
 - **Scheduled**: tasks with a start and/or due date (one **Start → Due** span); a task shows on every day from its start to its due date. Browse day by day (today lists overdue tasks first) and see what's upcoming
 - **Projects**: folders of todos with a colour, an icon and a description. The project list is a sidebar you can fold away (it starts folded when there's only one project), and the page scrolls as one. Each project has three views: **List** (filter by All / Uncompleted / Completed and by tag; drag to reorder), **Board** (a Kanban column per status: drag cards between columns, or use a card's move menu) and **Notes**. Star a project to pin it to the top of the list and to the dashboard. Dated project todos show in Today and Scheduled
