@@ -98,7 +98,7 @@ function EventCard({ event, status, now, focused, onChanged }) {
   }
 
   return (
-    <li ref={ref} className={`event-card ${status} ${open ? "open" : ""} ${focused ? "focused" : ""}`}>
+    <li ref={ref} className={`event-card is-${status} ${open ? "open" : ""} ${focused ? "focused" : ""}`}>
       <button type="button" className="event-head" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <span className="event-icon"><Icon name={status === "past" ? "check" : "clock"} size={18} /></span>
         <span className="event-main">

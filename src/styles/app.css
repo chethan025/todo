@@ -1427,7 +1427,7 @@ button.todo-tag:hover, button.todo-tag:focus-visible { background: var(--tag-bg-
 }
 .event-card:hover, .event-card.open { border-color: var(--border-strong); }
 .event-card.focused { animation: focus-flash 1.6s ease-out; }
-.event-card.past .event-name { color: var(--text-2); }
+.event-card.is-past .event-name { color: var(--text-2); }
 .event-head {
   display: flex;
   align-items: center;
@@ -1453,9 +1453,9 @@ button.todo-tag:hover, button.todo-tag:focus-visible { background: var(--tag-bg-
   background: var(--surface-3);
   color: var(--text-2);
 }
-.event-card.countdown .event-icon { color: var(--success); background: var(--success-soft); }
-.event-card.ongoing { border-color: var(--success-soft); }
-.event-card.ongoing .event-icon { color: var(--primary-text); background: var(--success); }
+.event-card.is-countdown .event-icon { color: var(--success); background: var(--success-soft); }
+.event-card.is-ongoing { border-color: var(--success-soft); }
+.event-card.is-ongoing .event-icon { color: var(--primary-text); background: var(--success); }
 .event-main { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .event-name { font-weight: 600; overflow-wrap: anywhere; }
 .event-when, .event-sub { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; flex-wrap: wrap; }
