@@ -3,7 +3,7 @@ import useLoader from "../hooks/useLoader";
 import { loadProfile, updateProfile } from "../lib/api";
 import { supabase } from "../lib/supabase";
 import { clearUndo, dataChanged } from "../lib/undo";
-import { currentTheme, setTheme } from "../lib/theme";
+import { themePreference, setTheme } from "../lib/theme";
 import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
 import Avatar from "../ui/Avatar";
@@ -83,15 +83,15 @@ function PasswordForm() {
 }
 
 function ThemeChoice() {
-  const [theme, setState] = useState(currentTheme);
+  const [theme, setState] = useState(themePreference);
   useEffect(() => {
-    const sync = () => setState(currentTheme());
+    const sync = () => setState(themePreference());
     window.addEventListener("app:theme", sync);
     return () => window.removeEventListener("app:theme", sync);
   }, []);
   return (
     <div className="segmented" role="radiogroup" aria-label="Theme">
-      {[["dark", "moon", "Dark"], ["light", "sun", "Light"]].map(([value, icon, label]) => (
+      {[["system", "monitor", "Device"], ["dark", "moon", "Dark"], ["light", "sun", "Light"]].map(([value, icon, label]) => (
         <button key={value} type="button" role="radio" aria-checked={theme === value} className={theme === value ? "on" : ""}
           onClick={() => { setTheme(value); setState(value); }}>
           <Icon name={icon} size={16} /> {label}

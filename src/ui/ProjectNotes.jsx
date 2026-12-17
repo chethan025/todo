@@ -57,7 +57,7 @@ function NoteForm({ initial, submitLabel, onSubmit, onCancel }) {
 // tap one to see its details, edit or delete it.
 // Shows nothing if the notes can't be loaded (e.g. the table doesn't exist yet).
 export default function ProjectNotes({ projectId, focusId = null }) {
-  const { data, loading, reload, setData } = useLoader(() => projectNotes.load(projectId), projectId);
+  const { data, loading, reload, setData } = useLoader(() => projectNotes.load(projectId), `project-notes:${projectId}`);
   const [open, setOpen] = useState(focusId);
   const focusRef = useRef(null);
   useEffect(() => {

@@ -7,6 +7,7 @@ import Progress from "../ui/Progress";
 import Empty from "../ui/Empty";
 import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
+import WeeklySummary from "../ui/WeeklySummary";
 import Markdown from "../ui/Markdown";
 
 function pct(done, total) {
@@ -14,7 +15,7 @@ function pct(done, total) {
 }
 
 function DayDetails({ date }) {
-  const { data, loading } = useLoader(() => loadHistoryDay(date), date);
+  const { data, loading } = useLoader(() => loadHistoryDay(date), `history-day:${date}`);
   const rows = data ?? [];
 
   if (loading) return <div className="day-details"><Skeleton rows={3} /></div>;
@@ -51,7 +52,7 @@ export default function HistoryPage() {
   const [cursors, setCursors] = useState([null]);
   const page = cursors.length - 1;
   const { data, loading } = useLoader(() => loadHistoryPage(cursors[page]), `history-${cursors[page]}`);
-  const stats = useLoader(() => loadHistoryStats(today), today);
+  const stats = useLoader(() => loadHistoryStats(today), `history-stats:${today}`);
   const [open, setOpen] = useState(null);
 
   const days = data?.days ?? [];
@@ -64,7 +65,7 @@ export default function HistoryPage() {
         <div>
           <p className="eyebrow">Look back</p>
           <h1>History</h1>
-          <p className="muted">How your daily routines went, day by day.</p>
+          <p className="muted">What you got done this week, and how your daily routines went.</p>
         </div>
         {stats.data && (
           <div className="head-stats">
@@ -74,9 +75,11 @@ export default function HistoryPage() {
         )}
       </div>
 
+      <WeeklySummary />
+
       <section className="card">
         <div className="panel-head">
-          <h2>Days</h2>
+          <h2>Routines, day by day</h2>
           <span className="muted">Page {page + 1}</span>
         </div>
         {loading ? <Skeleton rows={5} /> : days.length === 0 ? (

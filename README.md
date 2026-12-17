@@ -4,20 +4,24 @@ A comprehensive task management application built with React, Vite, and Supabase
 
 ## Features
 
-- **Dashboard**: a greeting with your name and a quote of the day from your own list (edit them on your profile page), and today's progress at a glance (routines, scheduled tasks, open reminders, the next 7 days), with tick-off and a quick-add for reminders
+- **Dashboard**: a greeting with your name (and a quote of the day once you've added quotes on your profile page), then small totals, running countdowns as a compact strip, and **Today**: overdue tasks in red at the top, today's tasks and routines, with a quick-add bar. Starred projects, what's coming up and reminders follow
 - **Daily**: recurring routines with start/end times, notes and a "for tomorrow" note; ticks reset each day
-- **Scheduled**: tasks for one day or a date range; a task shows on every day it covers. Browse day by day and see what's upcoming
-- **Projects**: folders of todos (on wide screens the page fills the window: the project list and the notes / new-todo column stay put while the todos scroll; filter todos by All / Uncompleted / Completed and by tag) with descriptions, optional todo dates (or ranges) and due dates. Star a project to pin it to the top of the list and to the dashboard. Dated project todos show in Today and Scheduled with a project tag
+- **Scheduled**: tasks with a start and/or due date (one **Start → Due** span); a task shows on every day from its start to its due date. Browse day by day (today lists overdue tasks first) and see what's upcoming
+- **Projects**: folders of todos with a colour, an icon and a description. The project list is a sidebar you can fold away (it starts folded when there's only one project), and the page scrolls as one. Each project has three views: **List** (filter by All / Uncompleted / Completed and by tag; drag to reorder), **Board** (a Kanban column per status: drag cards between columns, or use a card's move menu) and **Notes**. Star a project to pin it to the top of the list and to the dashboard. Dated project todos show in Today and Scheduled
 - **Reminders**: undated to-dos, with completed ones tucked away
 - **Events**: count down to the days that matter. Each event has a name, description, date (and optional time) and a "Countdown starts" choice: now, tomorrow or a custom date. The Events page lists ongoing countdowns (live days/hours/minutes/seconds with a progress bar), upcoming events whose countdown hasn't started yet, and event history. Events have dated notes, like project todos. Running countdowns also show on the dashboard
-- **History**: how each day's routines went, with completion stats
+- **History**: a weekly summary of everything you completed (a bar per day and the list), and how each day's routines went, with completion stats
 - **Search**: one box for projects, project todos, scheduled tasks, reminders, routines, events and notes (including event notes) (press `/` or Ctrl/⌘+K). Hidden projects and their todos and notes are left out. A result opens the item where it lives
 - **Rich text editor**: descriptions and notes are edited as formatted text with a toolbar (undo/redo, bold, italic, strikethrough, code, link, heading, bulleted/numbered lists, checklists, quotes, code blocks). The </> button switches to raw Markdown
 - **Undo / redo**: every saved change (ticks, edits, adds, deletes, hiding/starring, reordering, pins) can be undone with the header buttons or Ctrl/⌘+Z, and redone with Ctrl/⌘+Shift+Z or Ctrl+Y. Deleting shows a toast with an Undo button; undoing a delete brings back its notes and todos too. In a text field these keys undo typing instead. The history lasts until the page is reloaded
 - **Hidden projects**: a hidden project's todos are left out of the dashboard, its counts, Scheduled, Upcoming, search and tags (they still show inside the project)
 - **Markdown**: titles, descriptions and notes support Markdown (bold, italics, links, lists, task lists, code, tables). Raw HTML is never rendered. `- [ ]` checkboxes can be ticked straight from the view. Shortcuts in any text field: Ctrl/⌘+B bold, +I italic, +E code, +K link, +Shift+X strikethrough, +Enter save; Enter continues a list
-- **Responsive**: header navigation on desktop, bottom tab bar on phones
-- **Light and dark theme**: the sun/moon button in the header; the choice is remembered
+- **Adding and editing**: every list has a quick-add bar at the top ("Add a task… ↵"; **Details** opens the full form). Phones also get a round **+** button. One shared form is used everywhere, hiding only what doesn't apply. Rows show just the title, status and due date; click the title to open the task in a dialog, where the title, description, status, dates, project and tags are edited in place. Delete is in the bottom-left corner, in red, and can be undone from the toast. Notes are dated today unless you choose **Set date**
+- **Status and the tick box move together**: ticking a task with a status sets it to Completed; picking Completed or Launched ticks it, and moving off them unticks it. Completing a task plays a short check-and-fade and shows a toast with **Undo**
+- **Instant pages**: data you've already loaded shows straight away when you come back to a page, while a fresh copy loads in the background
+- **Keyboard**: `N` new task, `J` / `K` next / previous task, `X` tick it, `Enter` open it, `/` search, `?` all shortcuts; visible focus rings throughout
+- **Responsive**: header navigation on desktop; on phones a bottom tab bar (Today, Scheduled, Projects, Reminders, More) that slides away while you scroll down
+- **Light and dark theme**: follows your device's setting by default; the sun/moon button in the header (on phones too) or the profile page picks one, which is remembered. One accent colour (indigo); status colours are checked for contrast in both themes
 
 ## Accounts (invite-only)
 
@@ -52,11 +56,14 @@ src/
 ├── App.jsx              # Picks the page from the URL hash (#/daily, …)
 ├── layouts/AppShell.jsx # Header with logo + navigation, phone tab bar
 ├── pages/               # Dashboard, Daily, Scheduled, Projects, Reminders, Events, History
-├── ui/                  # Shared pieces: TaskItem, Checkbox, Icon, Toaster, …
-├── hooks/               # useLoader (data loading), useRoute (hash routing)
+├── ui/                  # Shared pieces: TaskItem / TaskRow (list rows), TaskEditor (task dialog),
+│                        #   TaskForm (the one add form), QuickAdd, Modal, Board (Kanban), …
+├── hooks/               # useLoader (data loading, cached per page visit), useRoute (hash routing)
 ├── lib/
 │   ├── api.js           # Every Supabase query
-│   ├── date.js          # Local-time date helpers
+│   ├── date.js          # Local-time date helpers (one date style: Today / In 3 days / Dec 24)
+│   ├── status.js        # Todo statuses, and keeping them in step with the tick box
+│   ├── projectStyle.js  # Project colours and icons
 │   ├── events.js        # Event timing: countdowns, ongoing / upcoming / past
 │   ├── undo.js          # Undo / redo of saved changes
 │   ├── errors.js        # Error logging and toasts

@@ -58,9 +58,10 @@ export default function DashboardHello({ subtitle, userId }) {
         <h1>{greeting()}{name ? `, ${name}` : ""}</h1>
         <p className="muted">{subtitle}</p>
       </div>
-      <figure className="quote">
+      {/* No empty quote box: it shows once you've added a quote (profile). */}
+      {quote && <figure className="quote">
         <span className="quote-mark" aria-hidden="true">“</span>
-        <blockquote>{quote ?? <a className="muted quote-add" href="#/profile">Add a quote</a>}</blockquote>
+        <blockquote>{quote}</blockquote>
         <div className="quote-actions">
           {quotes.length > 1 && (
             <button type="button" className="icon-btn sm" aria-label="Next quote" title="Next quote"
@@ -72,7 +73,7 @@ export default function DashboardHello({ subtitle, userId }) {
             <Icon name="edit" size={15} />
           </a>
         </div>
-      </figure>
+      </figure>}
     </div>
   );
 }

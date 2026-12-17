@@ -1,66 +1,93 @@
 import { useState } from "react";
 import useLoader from "../hooks/useLoader";
-import { loadTodos, addTodo, setTodoDone, setTodoNote, deleteTodo, withDone } from "../lib/api";
+import { loadTodos, addTodo, setTodoDone, updateTodo, deleteTodo, withDone } from "../lib/api";
 import { completedText } from "../lib/date";
 import TaskItem from "../ui/TaskItem";
-import Empty from "../ui/Empty";
+import TaskForm from "../ui/TaskForm";
+import Modal from "../ui/Modal";
+import Checkbox from "../ui/Checkbox";
+import QuickAdd, { Fab } from "../ui/QuickAdd";
+import Empty, { Examples } from "../ui/Empty";
 import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
-import Markdown from "../ui/Markdown";
-import MarkdownField from "../ui/MarkdownField";
+import { InlineTitle, InlineDescription } from "../ui/InlineEdit";
 
-function Details({ task, onChanged }) {
+const EXAMPLES = ["Call the bank", "Book a dentist appointment", "Return the parcel"];
+
+// A reminder opened in a modal: edit the title and note in place.
+function ReminderEditor({ task: listTask, onToggle, onChanged, onClose }) {
+  const [task, setTask] = useState(listTask);
+  const save = async (fields) => {
+    const before = task;
+    const next = { ...task, ...fields };
+    setTask(next);
+    const ok = await updateTodo(task.id, next);
+    if (ok) onChanged();
+    else setTask(before);
+    return ok;
+  };
   return (
-    <div className="details">
-      {task.note && <div className="detail-row"><Icon name="note" size={16} /><Markdown text={task.note} onChange={async (next) => {
-        const ok = await setTodoNote(task.id, next);
-        if (ok) onChanged();
-        return ok;
-      }} /></div>}
-      <div className="actions">
-        <button type="button" className="btn btn-danger" onClick={async () => {
-          if (await deleteTodo(task.id)) onChanged();
-        }}>
-          <Icon name="trash" size={16} /> Delete
-        </button>
-      </div>
-    </div>
+    <Modal size="lg" onClose={onClose} ariaLabel={`Reminder: ${task.title}`} className="task-editor"
+      title={
+        <div className="editor-title">
+          <Checkbox checked={task.completed} label={`Mark "${task.title}" ${task.completed ? "not done" : "done"}`}
+            onChange={(d) => { setTask((t) => withDone(t, d)); onToggle(task, d); }} />
+          <InlineTitle value={task.title} onSave={(title) => save({ title })} />
+        </div>
+      }
+      footer={
+        <>
+          <button type="button" className="btn btn-danger-solid" onClick={async () => {
+            onClose();
+            if (await deleteTodo(task.id)) onChanged();
+          }}>
+            <Icon name="trash" size={16} /> Delete
+          </button>
+          <span className="spacer" />
+          <button type="button" className="btn btn-primary" onClick={onClose}>Done</button>
+        </>
+      }>
+      {task.completed && <p className="muted small">{completedText(task.completed_at)}</p>}
+      <section className="panel-section">
+        <div className="panel-section-head"><h3>Note</h3></div>
+        <InlineDescription value={task.note ?? ""} placeholder="Add a note…" onSave={(note) => save({ note })} />
+      </section>
+    </Modal>
   );
 }
 
 export default function RemindersPage({ param }) {
   const { data, loading, reload, setData } = useLoader(loadTodos, "todos");
-  const [f, setF] = useState({ title: "", note: "" });
   const [showDone, setShowDone] = useState(null); // null: closed, unless opening a completed item
-  const [saving, setSaving] = useState(false);
+  const [openId, setOpenId] = useState(param);
+  const [linked, setLinked] = useState(param);
+  if (param !== linked) {
+    setLinked(param);
+    if (param) setOpenId(param);
+  }
+  const [creating, setCreating] = useState(null);
 
   const all = data ?? [];
   const open = all.filter((t) => !t.completed);
   const done = all.filter((t) => t.completed);
   const showDoneNow = showDone ?? done.some((t) => t.id === param);
+  const opened = openId && all.find((t) => t.id === openId);
 
   const toggle = async (task, d) => {
     setData((list) => list.map((t) => (t.id === task.id ? withDone(t, d) : t)));
-    if (!(await setTodoDone(task.id, d))) reload();
+    if (!(await setTodoDone(task, d))) reload();
   };
 
-  const add = async (e) => {
-    e.preventDefault();
-    if (!f.title.trim() || saving) return;
-    setSaving(true);
-    const ok = await addTodo({ title: f.title.trim(), note: f.note.trim() });
-    setSaving(false);
-    if (ok) {
-      setF({ title: "", note: "" });
-      reload();
-    }
+  const add = async (fields) => {
+    const ok = await addTodo(fields);
+    if (ok) reload();
+    return ok;
   };
 
   const row = (t) => (
-    <TaskItem key={t.id} title={t.title} done={t.completed} completed={completedText(t.completed_at)}
-      meta={t.note} onToggle={(d) => toggle(t, d)} focused={param === t.id}>
-      <Details task={t} onChanged={reload} />
-    </TaskItem>
+    <TaskItem key={t.id} title={t.title} done={t.completed}
+      meta={t.completed ? completedText(t.completed_at) : null}
+      onToggle={(d) => toggle(t, d)} onOpen={() => setOpenId(t.id)} focused={param === t.id} />
   );
 
   return (
@@ -73,36 +100,41 @@ export default function RemindersPage({ param }) {
         </div>
       </div>
 
-      <div className="grid-main reminders">
-        <section className="card">
-          <h2>Open <span className="count">{open.length}</span></h2>
-          {loading ? <Skeleton rows={4} /> : open.length === 0 ? (
-            <Empty icon="bell">Nothing open. Nice.</Empty>
-          ) : (
-            <ul className="list">{open.map(row)}</ul>
-          )}
+      <section className="card">
+        <QuickAdd placeholder="Add a reminder…" label="New reminder"
+          onAdd={(title) => add({ title })} onDetails={(title) => setCreating({ title })} />
+        <h2>Open <span className="count">{open.length}</span></h2>
+        {loading ? <Skeleton rows={4} /> : open.length === 0 ? (
+          <Empty icon="bell">
+            {done.length ? "Nothing open. Nice." : "No reminders yet."}
+            {!done.length && <Examples items={EXAMPLES} onPick={(title) => add({ title })} />}
+          </Empty>
+        ) : (
+          <ul className="list">{open.map(row)}</ul>
+        )}
 
-          {done.length > 0 && (
-            <>
-              <button type="button" className="btn btn-ghost btn-sm toggle-done" onClick={() => setShowDone(!showDoneNow)}>
-                {showDoneNow ? "Hide" : "Show"} completed ({done.length})
-              </button>
-              {showDoneNow && <ul className="list">{done.map(row)}</ul>}
-            </>
-          )}
-        </section>
-
-        <section className="card side">
-          <h2>New reminder</h2>
-          <form className="form" onSubmit={add}>
-            <label className="field">Title<input value={f.title} onChange={(e) => setF((s) => ({ ...s, title: e.target.value }))} placeholder="e.g. Call the bank" /></label>
-            <div className="field">Note<MarkdownField rows={2} value={f.note} onChange={(note) => setF((s) => ({ ...s, note }))} placeholder="Details (optional)" ariaLabel="Note" /></div>
-            <button className="btn btn-primary btn-block" disabled={!f.title.trim() || saving}>
-              <Icon name="plus" size={18} /> Add reminder
+        {done.length > 0 && (
+          <>
+            <button type="button" className="btn btn-ghost btn-sm toggle-done" onClick={() => setShowDone(!showDoneNow)}>
+              {showDoneNow ? "Hide" : "Show"} completed ({done.length})
             </button>
-          </form>
-        </section>
-      </div>
+            {showDoneNow && <ul className="list">{done.map(row)}</ul>}
+          </>
+        )}
+      </section>
+
+      <Fab label="New reminder" onClick={() => setCreating({})} />
+
+      {creating && (
+        <Modal title="New reminder" onClose={() => setCreating(null)}>
+          <TaskForm kind="reminder" initial={creating} submitLabel="Add reminder"
+            onCancel={() => setCreating(null)} onSubmit={({ title, note }) => add({ title, note })} />
+        </Modal>
+      )}
+
+      {opened && (
+        <ReminderEditor key={opened.id} task={opened} onToggle={toggle} onChanged={reload} onClose={() => setOpenId(null)} />
+      )}
     </div>
   );
 }

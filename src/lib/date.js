@@ -49,11 +49,36 @@ export function greeting(d = new Date()) {
   return "Good evening";
 }
 
-// "10 Dec – 15 Dec" for a range, "10 Dec" for one day, null if undated.
-export function taskDateText(t) {
-  if (!t.date) return null;
-  const from = formatDate(t.date, { weekday: false });
-  return t.end_date && t.end_date !== t.date ? `${from} – ${formatDate(t.end_date, { weekday: false })}` : from;
+// Whole days from `from` to `to` (both YYYY-MM-DD).
+export const daysBetween = (from, to) => Math.round((parse(to) - parse(from)) / 86400000);
+
+// The one way dates are written in lists: "Today", "Tomorrow",
+// "Yesterday", "In 3 days", "3 days ago" within a week, otherwise "Dec 24"
+// (in the reader's locale; with the year when it isn't this year).
+export function shortDate(ymd, today = localDate()) {
+  const n = daysBetween(today, ymd);
+  if (n === 0) return "Today";
+  if (n === 1) return "Tomorrow";
+  if (n === -1) return "Yesterday";
+  if (n > 1 && n < 7) return `In ${n} days`;
+  if (n < -1 && n > -7) return `${-n} days ago`;
+  return formatDate(ymd, { weekday: false });
+}
+
+// "Due today", "Due in 3 days", "Due Dec 24".
+export function dueText(due, today = localDate()) {
+  const rel = shortDate(due, today);
+  return `Due ${/^(Today|Tomorrow|Yesterday|In )/.test(rel) ? rel[0].toLowerCase() + rel.slice(1) : rel}`;
+}
+
+// A task's dates as one "start → due" span: "Dec 21 → Dec 24", "Today",
+// "Due Dec 24" (no start), or null when it has neither.
+export function taskDateText(t, today = localDate()) {
+  const due = t.due_date || (t.end_date && t.end_date !== t.date ? t.end_date : "");
+  if (!t.date && !due) return null;
+  if (!t.date) return dueText(due, today);
+  if (!due || due === t.date) return shortDate(t.date, today);
+  return `${shortDate(t.date, today)} → ${shortDate(due, today)}`;
 }
 
 // "Completed today", "Completed 9 Dec", or "Completed" when the time
