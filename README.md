@@ -4,7 +4,7 @@ A comprehensive task management application built with React, Vite, and Supabase
 
 ## Features
 
-- **Dashboard**: a greeting with your name and a quote of the day from your own list (pencil button; saved in your profile), and today's progress at a glance (routines, scheduled tasks, open reminders, the next 7 days), with tick-off and a quick-add for reminders
+- **Dashboard**: a greeting with your name and a quote of the day from your own list (edit them on your profile page), and today's progress at a glance (routines, scheduled tasks, open reminders, the next 7 days), with tick-off and a quick-add for reminders
 - **Daily**: recurring routines with start/end times, notes and a "for tomorrow" note; ticks reset each day
 - **Scheduled**: tasks for one day or a date range; a task shows on every day it covers. Browse day by day and see what's upcoming
 - **Projects**: folders of todos (on wide screens the page fills the window: the project list and the notes / new-todo column stay put while the todos scroll; filter todos by All / Uncompleted / Completed and by tag) with descriptions, optional todo dates (or ranges) and due dates. Star a project to pin it to the top of the list and to the dashboard. Dated project todos show in Today and Scheduled with a project tag
@@ -23,7 +23,8 @@ A comprehensive task management application built with React, Vite, and Supabase
 
 - **Sign-in**: email and password. Public sign-up is switched off; invite people from Supabase → Authentication → Users → **Invite user**. The invite email opens the app to pick a name and password. "Forgot your password?" sends a reset link.
 - **Your data only**: every table has a `user_id` (filled in by the database) and row-level security, so each person sees and changes only their own rows. Logged-out visitors can't read or write anything.
-- **Users table**: `profiles` has one row per user (email, display name, quotes), made automatically when an invite is accepted.
+- **Users table**: `profiles` has one row per user (email, display name, bio, quotes), made automatically when an invite is accepted.
+- **Profile page** (`#/profile`, the initials button in the header): edit your name, bio and quotes, pick light or dark, change your password and sign out.
 - **Existing data**: the first account created claims every row from before sign-in existed, so invite yourself first.
 - **Email links** go to the Site URL set in Supabase Auth (`https://todo-kappa-hazel.vercel.app`). Supabase's built-in email sends only a few messages an hour; connect custom SMTP if you invite many people.
 

@@ -11,6 +11,7 @@ import HistoryPage from "./pages/HistoryPage";
 import EventsPage from "./pages/EventsPage";
 import ProjectsPage from "./pages/ProjectsPage";
 import SearchPage from "./pages/SearchPage";
+import ProfilePage from "./pages/ProfilePage";
 import "./styles/app.css";
 
 const PAGES = {
@@ -22,6 +23,7 @@ const PAGES = {
   events: EventsPage,
   history: HistoryPage,
   search: SearchPage,
+  profile: ProfilePage,
 };
 
 // Signed out: the sign-in screen. From an invite or reset email: set a
