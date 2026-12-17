@@ -1,10 +1,11 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Logo from "../ui/Logo";
 import Icon from "../ui/Icon";
 import Toaster from "../ui/Toaster";
 import { formatDate, localDate } from "../lib/date";
 import { installMarkdownShortcuts } from "../lib/mdShortcuts";
 import { undo, redo, undoState, subscribe } from "../lib/undo";
+import { currentTheme, setTheme } from "../lib/theme";
 
 const NAV = [
   { route: "dashboard", label: "Dashboard", icon: "dashboard" },
@@ -41,6 +42,18 @@ function onSearchKey(e) {
 
 const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 const MOD = isMac ? "⌘" : "Ctrl+";
+
+function ThemeButton() {
+  const [theme, setState] = useState(currentTheme);
+  const next = theme === "light" ? "dark" : "light";
+  const label = `Switch to ${next} theme`;
+  return (
+    <button type="button" className="icon-btn theme-btn" aria-label={label} title={label}
+      onClick={() => { setTheme(next); setState(next); }}>
+      <Icon name={theme === "light" ? "moon" : "sun"} size={17} />
+    </button>
+  );
+}
 
 function UndoButtons() {
   const s = useSyncExternalStore(subscribe, undoState);
@@ -87,6 +100,7 @@ export default function AppShell({ route, children }) {
           </nav>
           <div className="header-end">
             <UndoButtons />
+            <ThemeButton />
             <a href="#/search" className={`search-btn ${route === "search" ? "active" : ""}`} aria-label="Search" title="Search ( / )">
               <Icon name="search" size={18} />
               <span className="search-btn-label">Search</span>
@@ -97,7 +111,7 @@ export default function AppShell({ route, children }) {
         </div>
       </header>
 
-      <main className="main">{children}</main>
+      <main className={`main route-${route}`}>{children}</main>
 
       <nav className="tabbar" aria-label="Main">
         {NAV.map((n) => (

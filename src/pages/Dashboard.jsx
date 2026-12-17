@@ -5,7 +5,7 @@ import {
   loadScheduledOn, loadUpcoming, setScheduledDone, loadStarredProjects, taskDay,
   loadTodos, addTodo, setTodoDone, withDone, loadTaskTotals,
 } from "../lib/api";
-import { addDays, completedText, formatDate, formatTime, greeting, localDate, relativeDay } from "../lib/date";
+import { addDays, completedText, formatDate, formatTime, localDate, relativeDay } from "../lib/date";
 import TaskItem from "../ui/TaskItem";
 import Progress from "../ui/Progress";
 import Empty from "../ui/Empty";
@@ -15,6 +15,7 @@ import { ProjectTag, DueBadge } from "../ui/TaskBits";
 import Markdown from "../ui/Markdown";
 import DashboardCountdowns from "../ui/DashboardCountdowns";
 import DashboardUpcomingEvents from "../ui/DashboardUpcomingEvents";
+import DashboardHello from "../ui/DashboardHello";
 
 function timeRange(start, end) {
   if (!start && !end) return null;
@@ -107,19 +108,11 @@ export default function Dashboard() {
 
   return (
     <div className="page">
-      <div className="page-head">
-        <div>
-          <p className="eyebrow">{formatDate(today)}</p>
-          <h1>{greeting()}</h1>
-          <p className="muted">
-            {daily.loading || scheduled.loading
-              ? "Loading your day…"
-              : leftToday === 0
-                ? "You're all done for today."
-                : `${leftToday} thing${leftToday === 1 ? "" : "s"} left to do today.`}
-          </p>
-        </div>
-      </div>
+      <DashboardHello subtitle={daily.loading || scheduled.loading
+        ? "Loading your day…"
+        : leftToday === 0
+          ? "You're all done for today."
+          : `${leftToday} thing${leftToday === 1 ? "" : "s"} left to do today.`} />
 
       <div className="stats">
         <StatCard href="#/scheduled" icon="check" label="All tasks" className="stat-total"

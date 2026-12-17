@@ -4,10 +4,10 @@ A comprehensive task management application built with React, Vite, and Supabase
 
 ## Features
 
-- **Dashboard**: today's progress at a glance (routines, scheduled tasks, open reminders, the next 7 days), with tick-off and a quick-add for reminders
+- **Dashboard**: a greeting with your name and a quote of the day from your own list (pencil button; kept in this browser), and today's progress at a glance (routines, scheduled tasks, open reminders, the next 7 days), with tick-off and a quick-add for reminders
 - **Daily**: recurring routines with start/end times, notes and a "for tomorrow" note; ticks reset each day
 - **Scheduled**: tasks for one day or a date range; a task shows on every day it covers. Browse day by day and see what's upcoming
-- **Projects**: folders of todos with descriptions, optional todo dates (or ranges) and due dates. Star a project to pin it to the top of the list and to the dashboard. Dated project todos show in Today and Scheduled with a project tag
+- **Projects**: folders of todos (on wide screens the page fills the window: the project list and the notes / new-todo column stay put while the todos scroll; filter todos by All / Uncompleted / Completed and by tag) with descriptions, optional todo dates (or ranges) and due dates. Star a project to pin it to the top of the list and to the dashboard. Dated project todos show in Today and Scheduled with a project tag
 - **Reminders**: undated to-dos, with completed ones tucked away
 - **Events**: count down to the days that matter. Each event has a name, description, date (and optional time) and a "Countdown starts" choice: now, tomorrow or a custom date. The Events page lists ongoing countdowns (live days/hours/minutes/seconds with a progress bar), upcoming events whose countdown hasn't started yet, and event history. Events have dated notes, like project todos. Running countdowns also show on the dashboard
 - **History**: how each day's routines went, with completion stats
@@ -16,7 +16,8 @@ A comprehensive task management application built with React, Vite, and Supabase
 - **Undo / redo**: every saved change (ticks, edits, adds, deletes, hiding/starring, reordering, pins) can be undone with the header buttons or Ctrl/⌘+Z, and redone with Ctrl/⌘+Shift+Z or Ctrl+Y. Deleting shows a toast with an Undo button; undoing a delete brings back its notes and todos too. In a text field these keys undo typing instead. The history lasts until the page is reloaded
 - **Hidden projects**: a hidden project's todos are left out of the dashboard, its counts, Scheduled, Upcoming, search and tags (they still show inside the project)
 - **Markdown**: titles, descriptions and notes support Markdown (bold, italics, links, lists, task lists, code, tables). Raw HTML is never rendered. `- [ ]` checkboxes can be ticked straight from the view. Shortcuts in any text field: Ctrl/⌘+B bold, +I italic, +E code, +K link, +Shift+X strikethrough, +Enter save; Enter continues a list
-- **Responsive**: header navigation on desktop, bottom tab bar on phones; dark theme
+- **Responsive**: header navigation on desktop, bottom tab bar on phones
+- **Light and dark theme**: the sun/moon button in the header; the choice is remembered
 
 ## Tech Stack
 
