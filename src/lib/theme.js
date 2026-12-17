@@ -8,7 +8,7 @@ export function currentTheme() {
 
 export function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "light" ? "#f4f4f7" : "#0a0a0c");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "light" ? "#f4f4f7" : "#0f1014");
   try { localStorage.setItem(KEY, theme); } catch { /* private mode */ }
   window.dispatchEvent(new Event("app:theme"));
 }
