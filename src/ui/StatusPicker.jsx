@@ -1,14 +1,28 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { STATUSES, statusLabel } from "../lib/status";
+import { STATUSES, statusIcon, statusLabel } from "../lib/status";
 import Icon from "./Icon";
 
-const OPTIONS = [{ value: "", label: "No status" }, ...STATUSES];
+const OPTIONS = [{ value: "", label: "No status", icon: "circle" }, ...STATUSES];
+
+// A status's icon and label. In a narrow task row (no room) the label is
+// hidden by CSS and only the icon shows; the label stays as a tooltip and
+// for screen readers.
+function Face({ value, label }) {
+  return (
+    <>
+      <Icon name={value ? statusIcon(value) : "circle"} size={12} className="st-icon" />
+      <span className="st-label">{label}</span>
+    </>
+  );
+}
 
 // A todo's status as a coloured pill.
 // - onChange given: the pill opens a menu of coloured status pills to pick
 //   from (also "No status"). Arrow keys move, Enter picks, Escape closes.
 // - compact: in a task row: shows nothing when there's no status.
+// Each status has an icon; in a task row too narrow for the label, the pill
+// shows only the icon (the menu always shows icon and label).
 export default function StatusPicker({ value, onChange, compact = false, id }) {
   const v = value || "";
   const [open, setOpen] = useState(false);
@@ -48,7 +62,11 @@ export default function StatusPicker({ value, onChange, compact = false, id }) {
     return () => document.removeEventListener("mousedown", onDown);
   }, [open]);
 
-  if (!onChange) return v ? <span className={`todo-status st-${v}`}>{statusLabel(v)}</span> : null;
+  if (!onChange) {
+    return v ? (
+      <span className={`todo-status st-${v}`} title={statusLabel(v)}><Face value={v} label={statusLabel(v)} /></span>
+    ) : null;
+  }
   if (compact && !v) return null;
 
   const close = () => { setOpen(false); btn.current?.focus(); };
@@ -69,6 +87,7 @@ export default function StatusPicker({ value, onChange, compact = false, id }) {
     <>
       <button ref={btn} id={id} type="button" className={`todo-status picker ${v ? `st-${v}` : "st-none"}`}
         aria-haspopup="listbox" aria-expanded={open} aria-label={`Status: ${v ? statusLabel(v) : "none"}`}
+        title={v ? statusLabel(v) : "No status"}
         onClick={(e) => {
           e.stopPropagation();
           setActive(Math.max(0, OPTIONS.findIndex((o) => o.value === v)));
@@ -81,8 +100,8 @@ export default function StatusPicker({ value, onChange, compact = false, id }) {
             setOpen(true);
           }
         }}>
-        <span>{v ? statusLabel(v) : "No status"}</span>
-        <Icon name="down" size={12} />
+        <Face value={v} label={v ? statusLabel(v) : "No status"} />
+        <Icon name="down" size={12} className="st-caret" />
       </button>
       {open && createPortal(
         <ul ref={menu} className="status-menu" role="listbox" aria-label="Status" onKeyDown={onKey}
@@ -93,7 +112,7 @@ export default function StatusPicker({ value, onChange, compact = false, id }) {
               onMouseEnter={() => setActive(i)}
               onClick={() => pick(o.value)}
               onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(o.value); } }}>
-              <span className={`todo-status ${o.value ? `st-${o.value}` : "st-none"}`}>{o.label}</span>
+              <span className={`todo-status ${o.value ? `st-${o.value}` : "st-none"}`}><Face value={o.value} label={o.label} /></span>
               {o.value === v && <Icon name="check" size={14} />}
             </li>
           ))}
