@@ -1725,7 +1725,7 @@ button.todo-tag:hover, button.todo-tag:focus-visible { background: var(--tag-bg-
    is blue, Review magenta). Text is at least 4.5:1 on its pill in both
    themes. */
 .st-none { --st: var(--muted); }
-.st-planned { --st: #a78bfa; }
+.st-planning { --st: #a78bfa; }
 .st-overview { --st: #a5b4c8; }
 .st-discussion { --st: #a3e635; }
 .st-building { --st: #60a5fa; }
@@ -1736,7 +1736,7 @@ button.todo-tag:hover, button.todo-tag:focus-visible { background: var(--tag-bg-
 .st-ongoing { --st: #fb923c; }
 .st-completed { --st: #4ade80; }
 .st-launched { --st: #f472b6; }
-:root[data-theme="light"] .st-planned { --st: #6d28d9; }
+:root[data-theme="light"] .st-planning { --st: #6d28d9; }
 :root[data-theme="light"] .st-overview { --st: #475569; }
 :root[data-theme="light"] .st-discussion { --st: #3f6212; }
 :root[data-theme="light"] .st-building { --st: #1d4ed8; }
