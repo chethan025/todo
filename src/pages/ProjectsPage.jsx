@@ -5,7 +5,7 @@ import { tagCounts, hasTags } from "../lib/tags";
 import {
   loadProjects, addProject, updateProject, deleteProject,
   loadProjectTasks, addScheduled, setScheduledDone, deleteScheduled,
-  withDone, withStatus, setSortOrders, setTaskStatus, bySortOrder,
+  withDone, withStatus, setSortOrders, setTaskStatus, bySortOrder, byStartDate,
 } from "../lib/api";
 import { localDate } from "../lib/date";
 import { PROJECT_COLORS, PROJECT_ICONS, projectColor } from "../lib/projectStyle";
@@ -152,11 +152,10 @@ function ProjectView({ project, onChanged, focus, onHide, sidebarOpen, onToggleS
   const toggleTag = (tag) => setTagFilter((sel) => (sel.includes(tag) ? sel.filter((t) => t !== tag) : [...sel, tag]));
   const shown = filtering ? all.filter((t) => hasTags(t, activeTags)) : all;
   const openAll = shown.filter((t) => !t.completed);
-  // Todos with a due date stay fixed at the top, soonest first (overdue,
-  // today, tomorrow…). The rest are in the order you drag them into.
-  const dueOpen = openAll.filter((t) => t.due_date)
-    .sort((a, b) => a.due_date.localeCompare(b.due_date) || a.created_at.localeCompare(b.created_at));
-  const freeOpen = openAll.filter((t) => !t.due_date)
+  // Dated todos (a start or due date) stay fixed at the top, in order of
+  // their start date. The rest are in the order you drag them into.
+  const dueOpen = openAll.filter((t) => t.date || t.due_date).sort(byStartDate);
+  const freeOpen = openAll.filter((t) => !t.date && !t.due_date)
     .sort(bySortOrder((a, b) => a.created_at.localeCompare(b.created_at)));
   const open = [...dueOpen, ...freeOpen];
   const { listRef: freeListRef, start: dragStart, keyDown: dragKey } = useSortable(freeOpen.map((t) => t.id), async (ids) => {
@@ -387,7 +386,6 @@ function useLongPress(onLongPress, ms = 600) {
 export default function ProjectsPage({ param, focus }) {
   const projects = useLoader(loadProjects, "projects");
   const [showHidden, setShowHidden] = useState(false);
-  const longPress = useLongPress(() => setShowHidden((s) => !s));
   const list = projects.data ?? [];
   const visible = list.filter((p) => !p.hidden);
   const hidden = list.filter((p) => p.hidden);
@@ -406,6 +404,15 @@ export default function ProjectsPage({ param, focus }) {
     setSidebar(next);
     keep("projects-sidebar", next);
   };
+
+  // Closing the Hidden group while a hidden project is open moves to the
+  // first project that isn't hidden (or the list, if every one is).
+  const closeHidden = () => {
+    setShowHidden(false);
+    if (selected?.hidden) go(visible[0] ? `#/projects/${visible[0].id}` : "#/projects");
+  };
+  const toggleHidden = () => (showHidden ? closeHidden() : setShowHidden(true));
+  const longPress = useLongPress(toggleHidden);
 
   const setHidden = async (p, value) => {
     projects.setData((all) => all.map((x) => (x.id === p.id ? { ...x, hidden: value } : x)));
@@ -460,7 +467,7 @@ export default function ProjectsPage({ param, focus }) {
                 <div className="side-group hidden-group">
                   <h3 className="group-title">
                     <Icon name="eyeOff" size={13} /> Hidden
-                    <button type="button" className="link-btn" onClick={() => setShowHidden(false)}>Close</button>
+                    <button type="button" className="link-btn" onClick={closeHidden}>Close</button>
                   </h3>
                   {hidden.length ? <ul className="project-list">{hidden.map(link)}</ul>
                     : <p className="muted side-hint">No hidden projects.</p>}

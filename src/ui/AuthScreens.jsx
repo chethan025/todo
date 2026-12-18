@@ -43,6 +43,7 @@ export function SignIn() {
     } else {
       const { error: err } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
       if (err) setError(err.message === "Invalid login credentials" ? "Wrong email or password." : err.message);
+      else if (window.location.hash.startsWith("#/signin")) window.location.hash = "#/dashboard";
     }
     setBusy(false);
   };
@@ -68,6 +69,11 @@ export function SignIn() {
       <button type="button" className="link-btn auth-switch" onClick={() => { setForgot(!forgot); setError(null); setNotice(null); }}>
         {forgot ? "Back to sign in" : "Forgot your password?"}
       </button>
+      {!forgot && (
+        <p className="muted small auth-invite">
+          No account yet? <a className="link" href="#/">Request an invitation</a>
+        </p>
+      )}
     </AuthCard>
   );
 }
