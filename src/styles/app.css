@@ -2151,6 +2151,11 @@ button.tab { border: 0; background: transparent; font: inherit; font-size: 10.5p
 .countdown-strip { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .strip-label { flex: none; display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; font-weight: 500; }
 .strip-label:hover { color: var(--text); }
+/* Phones: just the icon, so the countdown chips get the room. */
+@media (max-width: 760px) {
+  .strip-label-text { display: none; }
+  .countdown-strip { gap: 8px; }
+}
 .countdown-strip ul { list-style: none; margin: 0; padding: 2px; display: flex; gap: 8px; overflow-x: auto; min-width: 0; scrollbar-width: none; }
 .strip-chip {
   position: relative;

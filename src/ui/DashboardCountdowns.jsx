@@ -37,7 +37,9 @@ export default function DashboardCountdowns() {
 
   return (
     <section className="countdown-strip" aria-label="Countdowns">
-      <a className="strip-label" href="#/events"><Icon name="hourglass" size={15} /> Countdowns</a>
+      <a className="strip-label" href="#/events" aria-label="Events" title="Events">
+        <Icon name="hourglass" size={15} /><span className="strip-label-text">Events</span>
+      </a>
       <ul>
         {running.map((e) => {
           const left = timeLeft(eventStart(e), now);
