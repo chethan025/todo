@@ -7,7 +7,7 @@ import Icon from "../ui/Icon";
 
 const FEATURES = [
   { icon: "dashboard", title: "One calm dashboard", text: "Today's tasks, overdue ones and your routines in one place, with countdowns to the days that matter." },
-  { icon: "folder", title: "Projects your way", text: "A list, a Kanban board and notes for every project, with workflow statuses from Planned to Launched." },
+  { icon: "folder", title: "Projects your way", text: "A list, a Kanban board and notes for every project, with workflow statuses from Planning to Launched." },
   { icon: "calendar", title: "Start → due dates", text: "Give a task one span from its start to its due date and see it on every day in between." },
   { icon: "daily", title: "Daily routines", text: "Recurring routines with times and notes; ticks reset each morning and history keeps the score." },
   { icon: "checklist", title: "Rich descriptions", text: "Checklists, headings, links and code blocks, with a progress bar as you tick things off." },

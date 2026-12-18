@@ -1,7 +1,7 @@
 // A todo's workflow status. null/"" = none. Each has its own colour
 // (.st-<value> in app.css).
 export const STATUSES = [
-  { value: "planned", label: "Planned" },
+  { value: "planning", label: "Planning" },
   { value: "overview", label: "Overview" },
   { value: "discussion", label: "Discussion" },
   { value: "building", label: "Building" },
