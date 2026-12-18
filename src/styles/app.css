@@ -1414,6 +1414,9 @@ button.todo-tag:hover, button.todo-tag:focus-visible { background: var(--tag-bg-
 .checklist-progress-text { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .checklist-bar { width: 72px; height: 4px; border-radius: 4px; background: var(--surface-3); overflow: hidden; }
 .checklist-bar > span { display: block; height: 100%; background: var(--text-2); border-radius: 4px; transition: width 0.2s; }
+.checklist-progress.tone-start .checklist-bar > span { background: #3b82f6; }
+.checklist-progress.tone-mid .checklist-bar > span { background: #eab308; }
+.checklist-progress.tone-end .checklist-bar > span,
 .checklist-progress.complete .checklist-bar > span { background: var(--success); }
 .checklist-progress.complete .checklist-progress-text { color: var(--success); }
 
@@ -1626,6 +1629,57 @@ button.todo-tag:hover, button.todo-tag:focus-visible { background: var(--tag-bg-
 .auth-switch { justify-self: center; font-size: 14px; }
 .splash { min-height: 100dvh; display: grid; place-items: center; }
 .auth-card .logo { justify-self: start; }
+.auth-invite { justify-self: center; margin: -8px 0 0; }
+
+/* ===== Landing page (pages/LandingPage), for signed-out visitors ===== */
+.landing { min-height: 100dvh; display: flex; flex-direction: column; width: min(1080px, 100%); margin: 0 auto; padding: 0 20px; }
+.landing main { flex: 1; display: grid; gap: 72px; padding-bottom: 72px; }
+.landing-head { display: flex; align-items: center; justify-content: space-between; height: var(--header-h); }
+.landing-logo { font-size: 22px; }
+.landing-hero { display: grid; justify-items: center; gap: 18px; text-align: center; padding: 56px 0 0; }
+.landing-kicker {
+  margin: 0;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 13px; font-weight: 500;
+}
+.landing-hero h1 { margin: 0; font-size: clamp(32px, 6vw, 52px); line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
+.landing-lead { margin: 0; max-width: 600px; color: var(--text-2); font-size: 17px; line-height: 1.6; }
+.landing-ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; }
+.landing-features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.landing-feature { gap: 8px; }
+.landing-feature h2 { margin: 4px 0 0; font-size: 16px; }
+.landing-feature p { margin: 0; font-size: 14px; line-height: 1.55; }
+.landing-feature-icon {
+  width: 40px; height: 40px;
+  display: grid; place-items: center;
+  border-radius: var(--r-sm);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+.landing-invite { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); align-items: start; gap: 40px; scroll-margin-top: 24px; }
+.landing-invite-copy h2 { margin: 0 0 10px; font-size: 28px; }
+.landing-invite-copy p { margin: 0; line-height: 1.6; max-width: 440px; }
+.landing-invite-card textarea { min-height: 90px; }
+.invite-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.invite-done { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 12px 0; }
+.invite-done h3 { margin: 4px 0 0; font-size: 18px; }
+.invite-done p { margin: 0; }
+.invite-done-icon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: var(--success-soft); color: var(--success); }
+.landing-foot { display: flex; justify-content: space-between; padding: 20px 0 28px; border-top: 1px solid var(--border); }
+@media (max-width: 860px) {
+  .landing-features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .landing-invite { grid-template-columns: 1fr; gap: 20px; }
+}
+@media (max-width: 560px) {
+  .landing main { gap: 48px; }
+  .landing-hero { padding-top: 24px; }
+  .landing-hero h1 br { display: none; }
+  .landing-features { grid-template-columns: 1fr; }
+}
 
 /* ===== Profile (pages/ProfilePage, ui/Avatar) ===== */
 .avatar {
@@ -1671,20 +1725,22 @@ button.todo-tag:hover, button.todo-tag:focus-visible { background: var(--tag-bg-
    is blue, Review magenta). Text is at least 4.5:1 on its pill in both
    themes. */
 .st-none { --st: var(--muted); }
+.st-planned { --st: #a78bfa; }
 .st-overview { --st: #a5b4c8; }
 .st-discussion { --st: #a3e635; }
-.st-build { --st: #60a5fa; }
-.st-test { --st: #fbbf24; }
+.st-building { --st: #60a5fa; }
+.st-testing { --st: #fbbf24; }
 .st-debug { --st: #f87171; }
 .st-review { --st: #e879f9; }
 .st-approved { --st: #2dd4bf; }
 .st-ongoing { --st: #fb923c; }
 .st-completed { --st: #4ade80; }
 .st-launched { --st: #f472b6; }
+:root[data-theme="light"] .st-planned { --st: #6d28d9; }
 :root[data-theme="light"] .st-overview { --st: #475569; }
 :root[data-theme="light"] .st-discussion { --st: #3f6212; }
-:root[data-theme="light"] .st-build { --st: #1d4ed8; }
-:root[data-theme="light"] .st-test { --st: #854d0e; }
+:root[data-theme="light"] .st-building { --st: #1d4ed8; }
+:root[data-theme="light"] .st-testing { --st: #854d0e; }
 :root[data-theme="light"] .st-debug { --st: #b91c1c; }
 :root[data-theme="light"] .st-review { --st: #a21caf; }
 :root[data-theme="light"] .st-approved { --st: #115e59; }
@@ -2114,6 +2170,7 @@ button.tab { border: 0; background: transparent; font: inherit; font-size: 10.5p
 .strip-chip:hover { border-color: var(--border-strong); }
 .strip-name { max-width: 180px; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
 .strip-left { color: var(--accent-strong); font-weight: 600; font-variant-numeric: tabular-nums; }
+.strip-left .digit { display: inline-block; width: 0.62em; text-align: center; }
 .strip-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: transparent; }
 .strip-bar > span { display: block; height: 100%; background: var(--accent); }
 

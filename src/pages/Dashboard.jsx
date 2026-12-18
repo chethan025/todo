@@ -2,7 +2,7 @@ import { useState } from "react";
 import useLoader from "../hooks/useLoader";
 import {
   loadDaily, setDailyDone,
-  loadScheduledOn, loadUpcoming, loadOverdue, setScheduledDone, loadStarredProjects, loadProjects, taskDay,
+  loadScheduledOn, loadUpcoming, loadOverdue, setScheduledDone, loadStarredProjects, loadProjects, taskDay, byStartDate,
   loadTodos, addTodo, setTodoDone, withDone, withStatus, loadTaskTotals, addScheduled, setTaskStatus, deleteScheduled,
 } from "../lib/api";
 import { addDays, formatTime, localDate, shortDate } from "../lib/date";
@@ -212,7 +212,7 @@ export default function Dashboard({ user }) {
                 const done = p.tasks.filter((t) => t.completed).length;
                 const open = p.tasks
                   .filter((t) => !t.completed)
-                  .sort((a, b) => (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999") || a.created_at.localeCompare(b.created_at));
+                  .sort(byStartDate);
                 return (
                   <div key={p.id} className="card project-card">
                     <a className="project-card-head" href={`#/projects/${p.id}`}>

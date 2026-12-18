@@ -178,6 +178,22 @@ const DONE_FIELDS = ["completed_at"];
 /* ---------- Your profile (the profiles table) ---------- */
 // One row per user, made when the invite is accepted: name and quotes.
 
+/* ---------- Invitation requests (landing page) ---------- */
+// Anyone, signed in or not, can ask for an invitation; nobody can read the
+// requests back through the API. Returns "sent", "duplicate" (this address
+// already has an open request) or "error".
+export async function requestInvitation({ name, email, message }) {
+  const { error } = await supabase.from("invitation_requests").insert({
+    name: name.trim(),
+    email: email.trim().toLowerCase(),
+    message: message?.trim() || null,
+  });
+  if (!error) return "sent";
+  if (error.code === "23505") return "duplicate";
+  logLoadError("the invitation request", error);
+  return "error";
+}
+
 export const loadProfile = (userId) => shared(`profile:${userId}`, () =>
   load("your profile", supabase.from("profiles").select("*").eq("id", userId).maybeSingle()));
 
@@ -250,18 +266,26 @@ export async function loadTaskNote(id) {
   return data ? data.note ?? "" : null;
 }
 
+// Dated tasks in order of their start ("from") date, soonest first; a task
+// with only a due date counts from that. Ties: due date, then oldest first.
+const startOf = (t) => t.date ?? t.due_date ?? "9999-12-31";
+export const byStartDate = (a, b) =>
+  startOf(a).localeCompare(startOf(b))
+  || (a.due_date ?? "9999-12-31").localeCompare(b.due_date ?? "9999-12-31")
+  || a.created_at.localeCompare(b.created_at);
+
 // When a task belongs on the calendar: its first day if it has one,
 // otherwise its due date.
 export const taskDay = (t, after) =>
   (t.date && (!after || t.date > after) ? t.date : t.due_date) ?? t.date;
 
-// Tasks whose date range covers the given day, or that are due that day
-// (not those of hidden projects).
+// Tasks whose date range covers the given day, or that are due that day,
+// in order of their start date (not those of hidden projects).
 export async function loadScheduledOn(date) {
   const data = await load("scheduled tasks", supabase.from("scheduled_tasks").select(TASK_FIELDS)
     .or(`and(date.lte.${date},end_date.gte.${date}),and(date.eq.${date},end_date.is.null),due_date.eq.${date}`)
     .order("date", { nullsFirst: false }));
-  return data?.filter(notHidden) ?? null;
+  return data?.filter(notHidden).sort(byStartDate) ?? null;
 }
 
 // Open tasks whose due date (or, with none, last day) is before the given
@@ -342,8 +366,8 @@ export const addScheduled = async (task) =>
 export const updateTask = (id, task) =>
   updateTracked("scheduled_tasks", id, taskRow(task), "save the task", taskLabel(task, "edited"));
 
-// Sets a todo's status (null = none). Picking Completed or Launched ticks
-// it; moving off them unticks it (see statusFields).
+// Sets a todo's status (null = none). Picking Launched ticks it; moving
+// off Launched unticks it (see statusFields).
 export const setTaskStatus = (task, status) =>
   updateTracked("scheduled_tasks", task.id, statusFields(task, status), "save the status", "Status changed", DONE_FIELDS);
 

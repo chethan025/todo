@@ -12,6 +12,16 @@ import { InlineTitle, InlineDescription } from "./InlineEdit";
 import useLoader from "../hooks/useLoader";
 import { loadTaskNote, patchTask, noteCount, withDone, withStatus } from "../lib/api";
 import { checklistProgress } from "../lib/markdown";
+
+// The description's checklist bar: blue up to 20% done, yellow up to 80%,
+// green from there to 100%.
+const progressTone = ({ done, total }) => {
+  const pct = (done / total) * 100;
+  if (pct >= 100) return "complete";
+  if (pct <= 20) return "tone-start";
+  if (pct <= 80) return "tone-mid";
+  return "tone-end";
+};
 import { completedText } from "../lib/date";
 
 // A task opened from a list, in a modal. Everything is edited in place:
@@ -106,7 +116,7 @@ export default function TaskEditor({ task: listTask, projects, tagSuggestions, o
         <div className="panel-section-head">
           <h3>Description</h3>
           {progress && (
-            <span className={`checklist-progress ${progress.done === progress.total ? "complete" : ""}`}>
+            <span className={`checklist-progress ${progressTone(progress)}`}>
               <span className="checklist-progress-text">{progress.done} of {progress.total} done</span>
               <span className="checklist-bar" aria-hidden="true"><span style={{ width: `${(progress.done / progress.total) * 100}%` }} /></span>
             </span>

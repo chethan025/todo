@@ -12,6 +12,8 @@ import EventsPage from "./pages/EventsPage";
 import ProjectsPage from "./pages/ProjectsPage";
 import SearchPage from "./pages/SearchPage";
 import ProfilePage from "./pages/ProfilePage";
+import LandingPage from "./pages/LandingPage";
+import { authLink } from "./lib/supabase";
 import "./styles/app.css";
 
 const PAGES = {
@@ -26,19 +28,22 @@ const PAGES = {
   profile: ProfilePage,
 };
 
-// Signed out: the sign-in screen. From an invite or reset email: set a
+// Signed out: the landing page (with a form to request an invitation), or
+// the sign-in screen at #/signin. From an invite or reset email: set a
 // password first. Otherwise the app, for the signed-in user's data only
 // (row-level security in the database does the filtering).
 function App() {
   const { route, param, focus } = useRoute();
   const { session, needsPassword, passwordSet } = useSession();
-  const Page = PAGES[route];
+  // #/signin once signed in shows the dashboard.
+  const Page = PAGES[route] ?? Dashboard;
 
   if (session === undefined) return <div className="splash" aria-busy="true" />;
   if (!session || needsPassword) {
     return (
       <>
-        {session ? <SetPassword session={session} onDone={passwordSet} /> : <SignIn />}
+        {session ? <SetPassword session={session} onDone={passwordSet} />
+          : route === "signin" || authLink.error ? <SignIn /> : <LandingPage />}
         <Toaster />
       </>
     );

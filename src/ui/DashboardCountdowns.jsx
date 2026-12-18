@@ -3,12 +3,23 @@ import useNow from "../hooks/useNow";
 import { loadEvents } from "../lib/api";
 import { countdownProgress, eventDay, eventStart, eventStatus, timeLeft } from "../lib/events";
 
-const pad = (n) => String(n).padStart(2, "0");
-// "5d 04h 37m 31s" (days only when there are any).
-const withSeconds = ({ days, hours, minutes, seconds }) =>
-  `${days ? `${days}d ` : ""}${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`;
 import Icon from "./Icon";
 import Markdown from "./Markdown";
+
+const pad = (n) => String(n).padStart(2, "0");
+// Each digit in a fixed-width slot: the app font (Poppins) has no tabular
+// figures, so without this the chip changes width every second and the
+// strip jiggles.
+const Digits = ({ value }) => [...String(value)].map((d, i) => <span key={i} className="digit">{d}</span>);
+// "5d 04h 37m 31s" (days only when there are any).
+function WithSeconds({ days, hours, minutes, seconds }) {
+  return (
+    <>
+      {days ? <><Digits value={days} />d </> : null}
+      <Digits value={pad(hours)} />h <Digits value={pad(minutes)} />m <Digits value={pad(seconds)} />s
+    </>
+  );
+}
 
 // The dashboard's countdowns as one compact strip (tasks get the space):
 // a chip per running countdown, soonest event first, with the time left
@@ -35,7 +46,7 @@ export default function DashboardCountdowns() {
             <li key={e.id}>
               <a className="strip-chip" href={`#/events/${e.id}`}>
                 <span className="strip-name"><Markdown text={e.name} inline noLinks /></span>
-                <span className="strip-left">{left.done ? (on ? `Day ${on.day} of ${on.of}` : "Today") : withSeconds(left)}</span>
+                <span className="strip-left">{left.done ? (on ? `Day ${on.day} of ${on.of}` : "Today") : <WithSeconds {...left} />}</span>
                 <span className="strip-bar" aria-hidden="true"><span style={{ width: `${countdownProgress(e, now)}%` }} /></span>
               </a>
             </li>
