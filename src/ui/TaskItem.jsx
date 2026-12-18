@@ -14,7 +14,7 @@ const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce
 // - Ticking a task plays a short check-and-fade before it moves to the
 //   completed list; the toast that follows has Undo.
 // - meta: one short line under the title (e.g. a routine's time)
-// - status: a status pill (<StatusPicker>), badge: a due badge
+// - badge: a due badge, status: a status pill (<StatusPicker>), shown in that order
 // - handle: an optional drag handle, shown first
 // - focused: scroll to it and flash it (e.g. when coming from search)
 export default function TaskItem({ title, meta, status, badge, done, onToggle, onOpen, handle, focused = false, className = "" }) {
@@ -53,7 +53,7 @@ export default function TaskItem({ title, meta, status, badge, done, onToggle, o
           )}
           {meta && <span className="task-meta">{meta}</span>}
         </div>
-        {(status || badge) && <span className="task-side">{status}{badge}</span>}
+        {(status || badge) && <span className="task-side">{badge}{status}</span>}
         {onOpen && <Icon name="right" size={16} className="chevron" />}
       </div>
     </li>

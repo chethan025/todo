@@ -2213,7 +2213,7 @@ button.tab { border: 0; background: transparent; font: inherit; font-size: 10.5p
 .done-mark { color: var(--success); }
 .done-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Status and due date sit at the right of a row and never drop to a line
+/* Due date, then status, sit at the right of a row and never drop to a line
    of their own: when the row is too narrow for the status's label, the
    status shows only its icon (the label is in its tooltip and menu). */
 .task-side { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex: none; }
