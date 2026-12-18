@@ -366,8 +366,8 @@ export const addScheduled = async (task) =>
 export const updateTask = (id, task) =>
   updateTracked("scheduled_tasks", id, taskRow(task), "save the task", taskLabel(task, "edited"));
 
-// Sets a todo's status (null = none). Picking Completed or Launched ticks
-// it; moving off them unticks it (see statusFields).
+// Sets a todo's status (null = none). Picking Launched ticks it; Completed
+// leaves the tick as it is (see statusFields).
 export const setTaskStatus = (task, status) =>
   updateTracked("scheduled_tasks", task.id, statusFields(task, status), "save the status", "Status changed", DONE_FIELDS);
 
