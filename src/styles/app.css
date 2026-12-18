@@ -866,8 +866,6 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
 .project-card-head .folder-icon { width: 34px; height: 34px; border-radius: var(--r-sm); }
 .project-card-head:hover .project-name { text-decoration: underline; }
 .project-card .task-row { min-height: 48px; padding: 8px 12px; }
-.project-card .task-row { flex-wrap: wrap; row-gap: 4px; }
-.project-card .task-main { flex: 1 1 140px; }
 
 
 @media (max-width: 760px) {
@@ -2215,11 +2213,23 @@ button.tab { border: 0; background: transparent; font: inherit; font-size: 10.5p
 .done-mark { color: var(--success); }
 .done-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Status and due date sit at the right of a row; on a narrow row they
-   drop below the title instead of squeezing it. */
-.task-side { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex: 0 1 auto; min-width: 0; }
-.task-row { flex-wrap: wrap; row-gap: 6px; }
-.task-main { flex: 1 1 0; min-width: min(55%, 220px); }
+/* Status and due date sit at the right of a row and never drop to a line
+   of their own: when the row is too narrow for the status's label, the
+   status shows only its icon (the label is in its tooltip and menu). */
+.task-side { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex: none; }
+.task-row { flex-wrap: nowrap; container-type: inline-size; }
+.task-main { flex: 1 1 0; min-width: 0; }
+@container (max-width: 420px) {
+  .task-side { gap: 6px; }
+  .task-side .todo-status .st-label,
+  .task-side .todo-status .st-caret { display: none; }
+  .task-side .todo-status { width: 24px; height: 24px; padding: 0; justify-content: center; }
+}
+.due-short { display: none; }
+@container (max-width: 340px) {
+  .task-side .due-long { display: none; }
+  .task-side .due-short { display: inline; }
+}
 @media (max-width: 760px) {
   .task .chevron { display: none; }
   .task-side { margin-left: auto; }
@@ -2245,7 +2255,8 @@ button.todo-status { font-family: inherit; cursor: pointer; }
 .status-option { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 8px; border-radius: 8px; cursor: pointer; color: var(--text-2); }
 .status-option:hover, .status-option:focus { background: var(--surface-2); outline: none; }
 .status-option:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-.status-option .todo-status { font-size: 12.5px; line-height: 22px; padding: 0 10px; }
+.status-option .todo-status { font-size: 12.5px; line-height: 22px; padding: 0 10px; gap: 6px; }
+.todo-status .st-icon { flex: none; }
 
 /* Start → Due: one calendar filling the row. */
 .start-due .drp { flex: 1; min-width: 0; }

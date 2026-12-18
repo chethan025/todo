@@ -1,4 +1,4 @@
-import { dueText, localDate } from "../lib/date";
+import { dueText, localDate, shortDate } from "../lib/date";
 import { projectColor } from "../lib/projectStyle";
 
 // "#Project" tag linking to the project, in the project's colour.
@@ -13,13 +13,16 @@ export function ProjectTag({ project }) {
 }
 
 // "Due today", "Due tomorrow", "Due Dec 24": red when overdue, highlighted
-// when due today. Nothing for a finished task.
+// when due today. Nothing for a finished task. In a very narrow task row
+// the "Due" is dropped ("Yesterday", "In 2 days", "Dec 24"; see app.css).
 export function DueBadge({ task, today = localDate() }) {
   if (!task.due_date || task.completed) return null;
   const state = task.due_date < today ? "overdue" : task.due_date === today ? "today" : "";
+  const text = dueText(task.due_date, today);
   return (
-    <span className={`due ${state}`} title={state === "overdue" ? "Overdue" : undefined}>
-      {dueText(task.due_date, today)}
+    <span className={`due ${state}`} title={state === "overdue" ? `Overdue: ${text}` : text}>
+      <span className="due-long">{text}</span>
+      <span className="due-short">{shortDate(task.due_date, today)}</span>
     </span>
   );
 }

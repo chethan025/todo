@@ -1,20 +1,21 @@
 // A todo's workflow status. null/"" = none. Each has its own colour
-// (.st-<value> in app.css).
+// (.st-<value> in app.css) and icon (ui/Icon.jsx).
 export const STATUSES = [
-  { value: "planning", label: "Planning" },
-  { value: "overview", label: "Overview" },
-  { value: "discussion", label: "Discussion" },
-  { value: "building", label: "Building" },
-  { value: "testing", label: "Testing" },
-  { value: "debug", label: "Debug" },
-  { value: "review", label: "Review" },
-  { value: "approved", label: "Approved" },
-  { value: "ongoing", label: "Ongoing" },
-  { value: "completed", label: "Completed" },
-  { value: "launched", label: "Launched" },
+  { value: "planning", label: "Planning", icon: "clipboard" },
+  { value: "overview", label: "Overview", icon: "layers" },
+  { value: "discussion", label: "Discussion", icon: "chat" },
+  { value: "building", label: "Building", icon: "wrench" },
+  { value: "testing", label: "Testing", icon: "flask" },
+  { value: "debug", label: "Debug", icon: "bug" },
+  { value: "review", label: "Review", icon: "search" },
+  { value: "approved", label: "Approved", icon: "thumb" },
+  { value: "ongoing", label: "Ongoing", icon: "play" },
+  { value: "completed", label: "Completed", icon: "checkCircle" },
+  { value: "launched", label: "Launched", icon: "rocket" },
 ];
 
 export const statusLabel = (value) => STATUSES.find((s) => s.value === value)?.label ?? "";
+export const statusIcon = (value) => STATUSES.find((s) => s.value === value)?.icon ?? "circle";
 
 // The status that means the work is finished: the tick box and Launched
 // move together. Completed is just a workflow step and doesn't tick.
