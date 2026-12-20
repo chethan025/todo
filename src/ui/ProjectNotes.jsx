@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import useLoader from "../hooks/useLoader";
-import { projectNotes, setSortOrders, bySortOrder } from "../lib/api";
+import { projectNotes, loadProjects, setSortOrders, bySortOrder } from "../lib/api";
+import { tagCounts, hasTags } from "../lib/tags";
 import useSortable from "../hooks/useSortable";
 import DragHandle from "./DragHandle";
-import { updatedText } from "../lib/date";
+import { stampText, updatedText } from "../lib/date";
 import Icon from "./Icon";
 import Markdown from "./Markdown";
 import MarkdownField from "./MarkdownField";
+import TagInput from "./TagInput";
+import { ProjectTag } from "./TaskBits";
 
 
 // A one-line title that wraps and grows instead of being cut off.
@@ -26,38 +29,61 @@ function TitleInput({ value, onChange }) {
   );
 }
 
-function NoteForm({ initial, submitLabel, onSubmit, onCancel }) {
-  const [title, setTitle] = useState(initial?.title ?? "");
-  const [details, setDetails] = useState(initial?.details ?? "");
+// Title, details, tags and project. Hidden projects aren't offered (unless
+// the note is already in one).
+function NoteForm({ initial, projects, submitLabel, onSubmit, onCancel, tagSuggestions }) {
+  const [f, setF] = useState({
+    title: initial?.title ?? "",
+    details: initial?.details ?? "",
+    tags: initial?.tags ?? [],
+    project_id: initial?.project_id ?? "",
+  });
   const [saving, setSaving] = useState(false);
+  const set = (key) => (value) => setF((s) => ({ ...s, [key]: value }));
   return (
     <form
       className="note-form"
       onSubmit={async (e) => {
         e.preventDefault();
-        if (!title.trim() || saving) return;
+        if (!f.title.trim() || saving) return;
         setSaving(true);
-        const ok = await onSubmit({ title: title.trim(), details: details.trim() || null });
+        const ok = await onSubmit({ ...f, title: f.title.trim(), details: f.details.trim() || null });
         setSaving(false);
-        if (ok && !initial) { setTitle(""); setDetails(""); }
+        if (ok && !initial?.id) setF((s) => ({ ...s, title: "", details: "", tags: [] }));
       }}
     >
-      <TitleInput value={title} onChange={setTitle} />
-      <MarkdownField rows={3} value={details} onChange={setDetails} placeholder="Details (optional)" ariaLabel="Note details" />
+      <TitleInput value={f.title} onChange={set("title")} />
+      <MarkdownField rows={3} value={f.details} onChange={set("details")} placeholder="Details (optional)" ariaLabel="Note details" />
+      <TagInput value={f.tags} onChange={set("tags")} suggestions={tagSuggestions} />
       <div className="note-form-row">
+        {projects && (
+          <label className="note-project">
+            <Icon name="folder" size={15} />
+            <select value={f.project_id} aria-label="Project" onChange={(e) => set("project_id")(e.target.value)}>
+              <option value="">No project</option>
+              {projects.filter((p) => !p.hidden || p.id === f.project_id)
+                .map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </select>
+          </label>
+        )}
         <span className="spacer" />
         {onCancel && <button type="button" className="btn btn-ghost btn-sm" onClick={onCancel}>Cancel</button>}
-        <button className="btn btn-primary btn-sm" disabled={!title.trim() || saving}>{submitLabel}</button>
+        <button className="btn btn-primary btn-sm" disabled={!f.title.trim() || saving}>{submitLabel}</button>
       </div>
     </form>
   );
 }
 
-// A project's notes: each shows its title and when it was last updated;
-// tap one to see its details, edit or delete it.
-// Shows nothing if the notes can't be loaded (e.g. the table doesn't exist yet).
-export default function ProjectNotes({ projectId, focusId = null }) {
-  const { data, loading, reload, setData } = useLoader(() => projectNotes.load(projectId), `project-notes:${projectId}`);
+// Notes: a project's own (projectId), or every note on the Notes page (no
+// projectId), where each shows its project too. A note shows its title,
+// when it was last updated, its project and tags; tap one to see its
+// details (with when it was created and last updated), edit or delete it.
+// Tags (and, on the Notes page, the project) filter the list.
+// Shows nothing if the notes can't be loaded.
+export default function ProjectNotes({ projectId = null, focusId = null }) {
+  const onPage = !projectId;
+  const { data, loading, reload, setData } = useLoader(() => projectNotes.load(projectId), `notes:${projectId ?? "all"}`);
+  const projects = useLoader(loadProjects, "projects");
   const [open, setOpen] = useState(focusId);
   const focusRef = useRef(null);
   useEffect(() => {
@@ -65,14 +91,23 @@ export default function ProjectNotes({ projectId, focusId = null }) {
   }, [focusId, loading]);
   const [editing, setEditing] = useState(null);
   const [adding, setAdding] = useState(false);
+  const [tagFilter, setTagFilter] = useState([]);
+  const [projectFilter, setProjectFilter] = useState(""); // "", "none" or a project id
+
+  const all = data ?? [];
+  const tagList = tagCounts(all);
+  const activeTags = tagFilter.filter((t) => tagList.some((x) => x.tag === t));
+  const toggleTag = (tag) => setTagFilter((sel) => (sel.includes(tag) ? sel.filter((t) => t !== tag) : [...sel, tag]));
+  const noteProjects = onPage ? [...new Map(all.filter((n) => n.project).map((n) => [n.project.id, n.project])).values()] : [];
+  const byProject = (n) => !projectFilter || (projectFilter === "none" ? !n.project_id : n.project_id === projectFilter);
+  const filtering = activeTags.length > 0 || Boolean(projectFilter);
+  const shown = all.filter((n) => hasTags(n, activeTags) && byProject(n));
 
   // Pinned notes first. Within each group: the dragged order, then notes
   // never dragged, newest change first.
-  const all = data ?? [];
   const newestFirst = (a, b) => b.updated_at.localeCompare(a.updated_at);
-  const pinned = all.filter((n) => n.pinned).sort(bySortOrder(newestFirst, true));
-  const others = all.filter((n) => !n.pinned).sort(bySortOrder(newestFirst, true));
-  const notes = [...pinned, ...others];
+  const pinned = shown.filter((n) => n.pinned).sort(bySortOrder(newestFirst, true));
+  const others = shown.filter((n) => !n.pinned).sort(bySortOrder(newestFirst, true));
 
   const reorder = (group) => async (ids) => {
     setData((list) => list.map((n) => (ids.includes(n.id) ? { ...n, sort_order: ids.indexOf(n.id) } : n)));
@@ -92,12 +127,15 @@ export default function ProjectNotes({ projectId, focusId = null }) {
 
   if (!loading && data === null) return null;
 
+  const formProps = { projects: projects.data ?? null, tagSuggestions: tagList.map((x) => x.tag) };
+
   const renderNote = (n, dragStart, dragKey, draggable) => {
     const isOpen = open === n.id;
+    const edited = n.updated_at !== n.created_at;
     return (
       <li key={n.id} ref={n.id === focusId ? focusRef : undefined} className={`pnote ${isOpen ? "open" : ""} ${n.pinned ? "pinned" : ""} ${n.id === focusId ? "focused" : ""}`}>
         {editing === n.id ? (
-          <NoteForm initial={n} submitLabel="Save" onCancel={() => setEditing(null)}
+          <NoteForm initial={n} {...formProps} submitLabel="Save" onCancel={() => setEditing(null)}
             onSubmit={async (v) => {
               const ok = await projectNotes.update(n.id, v);
               if (ok) { setEditing(null); reload(); }
@@ -107,11 +145,22 @@ export default function ProjectNotes({ projectId, focusId = null }) {
           <>
             <div className="pnote-row">
               {draggable && <DragHandle start={dragStart} keyDown={dragKey} id={n.id} label={n.title} />}
-              <button type="button" className="pnote-head" aria-expanded={isOpen}
-                onClick={() => setOpen(isOpen ? null : n.id)}>
-                <span className="pnote-title"><Markdown text={n.title} inline noLinks /></span>
-                <span className="pnote-date">{updatedText(n.updated_at)}</span>
-              </button>
+              <div className="pnote-main">
+                <button type="button" className="pnote-head" aria-expanded={isOpen}
+                  onClick={() => setOpen(isOpen ? null : n.id)}>
+                  <span className="pnote-title"><Markdown text={n.title} inline noLinks /></span>
+                </button>
+                <div className="pnote-meta">
+                  <span className="pnote-date">{updatedText(n.updated_at)}</span>
+                  {onPage && n.project && <ProjectTag project={n.project} />}
+                  {(n.tags ?? []).map((t) => (
+                    <button key={t} type="button" className={`todo-tag ${activeTags.includes(t) ? "hit" : ""}`}
+                      aria-pressed={activeTags.includes(t)} title={`Show notes tagged #${t}`} onClick={() => toggleTag(t)}>
+                      #{t}
+                    </button>
+                  ))}
+                </div>
+              </div>
               {isOpen && (
                 <button type="button" className="pin-btn edit-btn" aria-label={`Edit "${n.title}"`} title="Edit note"
                   onClick={() => setEditing(n.id)}>
@@ -132,11 +181,15 @@ export default function ProjectNotes({ projectId, focusId = null }) {
             {isOpen && (
               <div className="pnote-body">
                 {n.details ? <Markdown text={n.details} className="note-body" onChange={async (next) => {
-                  const ok = await projectNotes.update(n.id, { title: n.title, details: next });
+                  const ok = await projectNotes.update(n.id, { ...n, details: next });
                   if (ok) reload();
                   return ok;
                 }} /> : <p className="muted small">No details.</p>}
                 <div className="pnote-actions">
+                  <p className="pnote-stamps">
+                    Created {stampText(n.created_at)}
+                    {edited && <> · Last updated {stampText(n.updated_at)}</>}
+                  </p>
                   <button type="button" className="btn btn-ghost btn-sm danger" onClick={async () => {
                     if (await projectNotes.remove(n.id)) reload();
                   }}>
@@ -151,11 +204,12 @@ export default function ProjectNotes({ projectId, focusId = null }) {
     );
   };
 
+  const showFilters = tagList.length > 0 || noteProjects.length > 0;
 
   return (
     <section className="card project-notes">
       <div className="panel-head">
-        <h2>Notes {notes.length > 0 && <span className="count">{notes.length}</span>}</h2>
+        <h2>{onPage ? "All notes" : "Notes"} {all.length > 0 && <span className="count">{filtering ? `${shown.length}/${all.length}` : all.length}</span>}</h2>
         {!adding && (
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => setAdding(true)}>
             <Icon name="plus" size={16} /> Add note
@@ -164,19 +218,46 @@ export default function ProjectNotes({ projectId, focusId = null }) {
       </div>
 
       {adding && (
-        <NoteForm submitLabel="Add note" onCancel={() => setAdding(false)} onSubmit={async (v) => {
-          const ok = await projectNotes.add(projectId, v);
-          if (ok) { setAdding(false); reload(); }
-          return ok;
-        }} />
+        <NoteForm initial={{ project_id: projectId ?? "" }} {...formProps} submitLabel="Add note" onCancel={() => setAdding(false)}
+          onSubmit={async (v) => {
+            const ok = await projectNotes.add(v);
+            if (ok) { setAdding(false); reload(); }
+            return ok;
+          }} />
       )}
 
-      {loading ? null : notes.length === 0 ? (
+      {showFilters && (
+        <div className="note-filters" role="group" aria-label="Filter notes">
+          {noteProjects.length > 0 && (
+            <label className="note-project">
+              <Icon name="folder" size={15} />
+              <select value={projectFilter} aria-label="Show notes from" onChange={(e) => setProjectFilter(e.target.value)}>
+                <option value="">All projects</option>
+                <option value="none">No project</option>
+                {noteProjects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </select>
+            </label>
+          )}
+          {tagList.map(({ tag, count }) => (
+            <button key={tag} type="button" className={`tag-chip ${activeTags.includes(tag) ? "on" : ""}`}
+              aria-pressed={activeTags.includes(tag)} onClick={() => toggleTag(tag)}>
+              #{tag} <span className="tag-count">{count}</span>
+            </button>
+          ))}
+          {filtering && (
+            <button type="button" className="link-btn" onClick={() => { setTagFilter([]); setProjectFilter(""); }}>Clear</button>
+          )}
+        </div>
+      )}
+
+      {loading ? null : all.length === 0 ? (
         !adding && <p className="muted small">No notes yet.</p>
+      ) : shown.length === 0 ? (
+        <p className="muted small">No notes match this filter.</p>
       ) : (
         <>
-          {pinned.length > 0 && <ul className="note-list pinned-notes" ref={pinnedRef}>{pinned.map((n) => renderNote(n, pinnedStart, pinnedKey, pinned.length > 1))}</ul>}
-          {others.length > 0 && <ul className="note-list" ref={othersRef}>{others.map((n) => renderNote(n, othersStart, othersKey, others.length > 1))}</ul>}
+          {pinned.length > 0 && <ul className="note-list pinned-notes" ref={pinnedRef}>{pinned.map((n) => renderNote(n, pinnedStart, pinnedKey, !filtering && pinned.length > 1))}</ul>}
+          {others.length > 0 && <ul className="note-list" ref={othersRef}>{others.map((n) => renderNote(n, othersStart, othersKey, !filtering && others.length > 1))}</ul>}
         </>
       )}
     </section>

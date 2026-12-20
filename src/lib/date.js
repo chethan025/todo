@@ -96,3 +96,7 @@ export function completedText(completedAt, today = localDate()) {
 }
 
 export const updatedText = (ts, today = localDate()) => dayLabel("Updated", ts, today);
+
+// A moment with its time, for small print: "12 Dec 2026, 10:30".
+export const stampText = (ts) =>
+  new Date(ts).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });

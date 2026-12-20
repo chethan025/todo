@@ -649,16 +649,25 @@ function notesApi(table, key) {
 
 export const taskNotes = notesApi("task_notes", "task_id");
 export const eventNotes = notesApi("event_notes", "event_id");
-// Project notes: a title and optional details, newest change first.
+// Notes (the project_notes table): a title, optional details and tags, and
+// optionally a project. A project shows its own notes; the Notes page
+// shows every note except those of hidden projects. Newest change first.
+const NOTE_FIELDS = "*, project:projects(id, name, hidden, color, icon)";
+const noteRow = ({ title, details, tags, project_id }) => ({
+  title, details: details || null, tags: tags ?? [], project_id: project_id || null,
+});
 export const projectNotes = {
-  load: (projectId) =>
-    load("project notes", supabase.from("project_notes").select("*")
-      .eq("project_id", projectId)
-      .order("updated_at", { ascending: false })),
-  add: async (projectId, { title, details }) =>
-    !!(await insertTracked("project_notes", [{ project_id: projectId, title, details }], "add the note", "Note added")),
-  update: (id, { title, details }) =>
-    updateTracked("project_notes", id, { title, details, updated_at: new Date().toISOString() },
+  // projectId: that project's notes; null: every note (the Notes page).
+  load: async (projectId = null) => {
+    let q = supabase.from("project_notes").select(NOTE_FIELDS);
+    if (projectId) q = q.eq("project_id", projectId);
+    const data = await load("notes", q.order("updated_at", { ascending: false }));
+    return projectId ? data : data?.filter(notHidden) ?? null;
+  },
+  add: async (note) =>
+    !!(await insertTracked("project_notes", [noteRow(note)], "add the note", "Note added")),
+  update: (id, note) =>
+    updateTracked("project_notes", id, { ...noteRow(note), updated_at: new Date().toISOString() },
       "save the note", "Note edited"),
   remove: (id) => deleteTracked("project_notes", id, "delete the note", "Note deleted"),
   // Pinning doesn't count as an update (updated_at is left alone).
@@ -684,6 +693,7 @@ async function searchTable(table, select, columns, q, extra = (query) => query) 
 
 const visible = (project) => !project?.hidden;
 
+const NOTE_SEARCH_FIELDS = "id, title, details, tags, updated_at, project:projects(id, name, hidden)";
 const TODO_SEARCH_FIELDS = "id, title, status, note, tags, date, end_date, due_date, completed, project_id, project:projects(id, name, hidden)";
 
 // Every tag on todos outside hidden projects, with how many use it.
@@ -693,24 +703,29 @@ export async function loadAllTags() {
   return rows ? tagCounts(rows.filter((r) => visible(r.project))) : null;
 }
 
-// "#tag" finds the todos with that tag; other searches also match tag names.
+// "#tag" finds the todos and notes with that tag; other searches also match tag names.
 export async function search(q) {
   if (q.startsWith("#")) {
     const tag = normalizeTag(q);
     const rows = tag ? await load("search", supabase.from("scheduled_tasks").select(TODO_SEARCH_FIELDS)
       .contains("tags", [tag]).limit(100)) : [];
+    const noteRows = tag ? await load("search", supabase.from("project_notes").select(NOTE_SEARCH_FIELDS)
+      .contains("tags", [tag]).limit(100)) : [];
     const tasks = (rows ?? []).filter((t) => visible(t.project));
-    return { projects: [], projectTodos: tasks.filter((t) => t.project_id), tasks: tasks.filter((t) => !t.project_id), reminders: [], routines: [], events: [], notes: [] };
+    const notes = (noteRows ?? []).filter((n) => visible(n.project))
+      .map((n) => ({ id: n.id, kind: "project", title: n.title, text: n.details, tags: n.tags, project: n.project }));
+    return { projects: [], projectTodos: tasks.filter((t) => t.project_id), tasks: tasks.filter((t) => !t.project_id), reminders: [], routines: [], events: [], notes };
   }
   const tag = normalizeTag(q);
-  const [projects, textTasks, tagTasks, reminders, routines, events, projectNoteRows, taskNoteRows, eventNoteRows] = await Promise.all([
+  const [projects, textTasks, tagTasks, reminders, routines, events, projectNoteRows, tagNoteRows, taskNoteRows, eventNoteRows] = await Promise.all([
     searchTable("projects", "id, name, description, starred", ["name", "description"], q, (x) => x.eq("hidden", false)),
     searchTable("scheduled_tasks", TODO_SEARCH_FIELDS, ["title", "note"], q),
     tag ? load("search", supabase.from("scheduled_tasks").select(TODO_SEARCH_FIELDS).contains("tags", [tag]).limit(25)) : [],
     searchTable("todos", "id, title, note, completed", ["title", "note"], q),
     searchTable("daily_routines", "id, title, note", ["title", "note"], q),
     searchTable("events", "id, name, description, event_date, end_date, event_time, countdown_from", ["name", "description"], q),
-    searchTable("project_notes", "id, title, details, updated_at, project:projects(id, name, hidden)", ["title", "details"], q),
+    searchTable("project_notes", NOTE_SEARCH_FIELDS, ["title", "details"], q),
+    tag ? load("search", supabase.from("project_notes").select(NOTE_SEARCH_FIELDS).contains("tags", [tag]).limit(25)) : [],
     searchTable("task_notes", "id, body, note_date, task:scheduled_tasks(id, title, date, project_id, project:projects(id, name, hidden))", ["body"], q),
     searchTable("event_notes", "id, body, note_date, event:events(id, name)", ["body"], q),
   ]);
@@ -724,8 +739,9 @@ export async function search(q) {
     routines,
     events: events.sort((a, b) => b.event_date.localeCompare(a.event_date)),
     notes: [
-      ...projectNoteRows.filter((n) => n.project && visible(n.project))
-        .map((n) => ({ id: n.id, kind: "project", title: n.title, text: n.details, project: n.project })),
+      ...[...new Map([...projectNoteRows, ...(tagNoteRows ?? [])].map((n) => [n.id, n])).values()]
+        .filter((n) => visible(n.project))
+        .map((n) => ({ id: n.id, kind: "project", title: n.title, text: n.details, tags: n.tags, project: n.project })),
       ...taskNoteRows.filter((n) => n.task && visible(n.task.project))
         .map((n) => ({ id: n.id, kind: "task", text: n.body, date: n.note_date, task: n.task, project: n.task.project })),
       ...eventNoteRows.filter((n) => n.event)

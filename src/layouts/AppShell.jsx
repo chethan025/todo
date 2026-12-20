@@ -18,6 +18,7 @@ const NAV = [
   { route: "projects", label: "Projects", icon: "folder", tab: true },
   { route: "reminders", label: "Reminders", icon: "bell", tab: true },
   { route: "events", label: "Events", icon: "hourglass" },
+  { route: "notes", label: "Notes", icon: "note" },
   { route: "history", label: "History", icon: "history" },
 ];
 // Phones: four tabs and More (the rest, plus search and your profile).

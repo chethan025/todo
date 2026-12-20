@@ -191,8 +191,8 @@ export default function SearchPage({ param }) {
                 title={snippet(n.text, query, 30, 60)}
                 context={`Note on event "${plainText(n.event.name)}" · ${formatDate(n.date, { weekday: false })}`} />
             ) : n.kind === "project" ? (
-              <Result key={`p${n.id}`} q={query} href={`#/projects/${n.project.id}/note-${n.id}`} icon="note"
-                title={n.title} context={`Project note · ${plainText(n.project.name)}`} body={bodyIf(n.text, query)} />
+              <Result key={`p${n.id}`} q={query} href={`#/notes/${n.id}`} icon="note" tags={n.tags}
+                title={n.title} context={n.project ? `Note · ${plainText(n.project.name)}` : "Note"} body={bodyIf(n.text, query)} />
             ) : (
               <Result key={`t${n.id}`} q={query} href={n.project ? `#/projects/${n.project.id}/${n.task.id}` : `#/scheduled/${n.task.date}/${n.task.id}`} icon="note"
                 title={snippet(n.text, query, 30, 60)}
