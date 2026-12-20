@@ -24,6 +24,7 @@ import Icon from "../ui/Icon";
 import useSortable from "../hooks/useSortable";
 import DragHandle from "../ui/DragHandle";
 import Markdown from "../ui/Markdown";
+import ReadMore from "../ui/ReadMore";
 
 const go = (hash) => { window.location.hash = hash; };
 
@@ -227,11 +228,15 @@ function ProjectView({ project, onChanged, focus, onHide, sidebarOpen, onToggleS
             </div>
             {project.hidden && <p className="muted small"><Icon name="eyeOff" size={13} /> Hidden project</p>}
             {project.description
-              ? <Markdown text={project.description} className="project-desc" onChange={async (next) => {
-                const ok = await updateProject(project.id, { description: next });
-                if (ok) onChanged();
-                return ok;
-              }} />
+              ? (
+                <ReadMore>
+                  <Markdown text={project.description} className="project-desc" onChange={async (next) => {
+                    const ok = await updateProject(project.id, { description: next });
+                    if (ok) onChanged();
+                    return ok;
+                  }} />
+                </ReadMore>
+              )
               : <p className="muted">No description. <button type="button" className="link-btn" onClick={() => setEditing(true)}>Add one</button></p>}
             <div className="project-progress">
               <span><strong>{done.length}</strong> of {all.length} done</span>

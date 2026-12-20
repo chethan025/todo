@@ -10,6 +10,7 @@ import Markdown from "./Markdown";
 import MarkdownField from "./MarkdownField";
 import TagInput from "./TagInput";
 import { ProjectTag } from "./TaskBits";
+import ReadMore from "./ReadMore";
 
 
 // A one-line title that wraps and grows instead of being cut off.
@@ -180,11 +181,15 @@ export default function ProjectNotes({ projectId = null, focusId = null }) {
             </div>
             {isOpen && (
               <div className="pnote-body">
-                {n.details ? <Markdown text={n.details} className="note-body" onChange={async (next) => {
-                  const ok = await projectNotes.update(n.id, { ...n, details: next });
-                  if (ok) reload();
-                  return ok;
-                }} /> : <p className="muted small">No details.</p>}
+                {n.details ? (
+                  <ReadMore>
+                    <Markdown text={n.details} className="note-body" onChange={async (next) => {
+                      const ok = await projectNotes.update(n.id, { ...n, details: next });
+                      if (ok) reload();
+                      return ok;
+                    }} />
+                  </ReadMore>
+                ) : <p className="muted small">No details.</p>}
                 <div className="pnote-actions">
                   <p className="pnote-stamps">
                     Created {stampText(n.created_at)}

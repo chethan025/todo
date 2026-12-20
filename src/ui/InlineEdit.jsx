@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Markdown from "./Markdown";
 import MarkdownField from "./MarkdownField";
+import ReadMore from "./ReadMore";
 
 // Click-to-edit text, used in the task editor.
 
@@ -66,7 +67,7 @@ export function InlineDescription({ value, onSave, placeholder = "Add a descript
         if (window.getSelection()?.toString()) return; // selecting text
         setDraft(value);
       }}>
-      <Markdown text={value} className="task-desc" onChange={onSave} />
+      <ReadMore><Markdown text={value} className="task-desc" onChange={onSave} /></ReadMore>
       <button type="button" className="link-btn inline-desc-btn" onClick={() => setDraft(value)}>Edit description</button>
     </div>
   );

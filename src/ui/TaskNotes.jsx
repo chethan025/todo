@@ -8,6 +8,7 @@ import DateRangePicker from "./DateRangePicker";
 import Icon from "./Icon";
 import Markdown from "./Markdown";
 import MarkdownField from "./MarkdownField";
+import ReadMore from "./ReadMore";
 
 
 // A note's text, and its date: today unless you pick another ("Set date"),
@@ -110,11 +111,13 @@ export default function TaskNotes({ taskId, onChanged, api = taskNotes, table = 
               <Icon name="trash" size={15} />
             </button>
           </div>
-          <Markdown text={n.body} className="note-body" onChange={async (next) => {
-            const ok = await api.update(n.id, { body: next, note_date: n.note_date });
-            if (ok) reload();
-            return ok;
-          }} />
+          <ReadMore>
+            <Markdown text={n.body} className="note-body" onChange={async (next) => {
+              const ok = await api.update(n.id, { body: next, note_date: n.note_date });
+              if (ok) reload();
+              return ok;
+            }} />
+          </ReadMore>
         </>
       )}
     </li>
