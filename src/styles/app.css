@@ -409,7 +409,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
 
 .details { display: grid; gap: 10px; color: var(--text-2); font-size: 14px; }
 .details p, .detail-row { display: flex; gap: 8px; align-items: flex-start; overflow-wrap: anywhere; }
-.detail-row .md { flex: 1; min-width: 0; }
+.detail-row .md, .detail-row .read-more { flex: 1; min-width: 0; }
 .details .icon { margin-top: 2px; color: var(--muted); }
 
 .group { display: grid; gap: 8px; }

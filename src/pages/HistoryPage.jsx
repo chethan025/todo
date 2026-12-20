@@ -9,6 +9,7 @@ import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
 import WeeklySummary from "../ui/WeeklySummary";
 import Markdown from "../ui/Markdown";
+import ReadMore from "../ui/ReadMore";
 
 function pct(done, total) {
   return total ? Math.round((done / total) * 100) : 0;
@@ -33,8 +34,8 @@ function DayDetails({ date }) {
                 badge={<span className={`status ${r.completed ? "ok" : ""}`}>{r.completed ? "Done" : "Missed"}</span>}>
                 {details && (
                   <div className="details">
-                    {r.note && <div className="detail-row"><Icon name="note" size={16} /><Markdown text={r.note} /></div>}
-                    {r.next_day_reminder && <div className="detail-row"><Icon name="arrow" size={16} /><Markdown text={r.next_day_reminder} /></div>}
+                    {r.note && <div className="detail-row"><Icon name="note" size={16} /><ReadMore><Markdown text={r.note} /></ReadMore></div>}
+                    {r.next_day_reminder && <div className="detail-row"><Icon name="arrow" size={16} /><ReadMore><Markdown text={r.next_day_reminder} /></ReadMore></div>}
                   </div>
                 )}
               </TaskItem>
