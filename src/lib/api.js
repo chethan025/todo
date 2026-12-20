@@ -652,9 +652,14 @@ export const eventNotes = notesApi("event_notes", "event_id");
 // Notes (the project_notes table): a title, optional details and tags, and
 // optionally a project. A project shows its own notes; the Notes page
 // shows every note except those of hidden projects. Newest change first.
-const NOTE_FIELDS = "*, project:projects(id, name, hidden, color, icon)";
-const noteRow = ({ title, details, tags, project_id }) => ({
-  title, details: details || null, tags: tags ?? [], project_id: project_id || null,
+// Lists leave out the details (they can be long); a note's details load
+// when it's opened (loadDetails).
+const NOTE_FIELDS = "id, title, tags, project_id, pinned, sort_order, created_at, updated_at, project:projects(id, name, hidden, color, icon)";
+// Details are written only when given, so saving a note from a list
+// (which has no details loaded) never clears them.
+const noteRow = ({ title, tags, project_id, ...rest }) => ({
+  title, tags: tags ?? [], project_id: project_id || null,
+  ...("details" in rest ? { details: rest.details || null } : {}),
 });
 export const projectNotes = {
   // projectId: that project's notes; null: every note (the Notes page).
@@ -663,6 +668,11 @@ export const projectNotes = {
     if (projectId) q = q.eq("project_id", projectId);
     const data = await load("notes", q.order("updated_at", { ascending: false }));
     return projectId ? data : data?.filter(notHidden) ?? null;
+  },
+  // One note's details ("" if it has none), or null on failure.
+  loadDetails: async (id) => {
+    const data = await load("the note", supabase.from("project_notes").select("details").eq("id", id).maybeSingle());
+    return data ? data.details ?? "" : null;
   },
   add: async (note) =>
     !!(await insertTracked("project_notes", [noteRow(note)], "add the note", "Note added")),
