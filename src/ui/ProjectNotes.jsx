@@ -53,11 +53,12 @@ function NoteForm({ initial, submitLabel, onSubmit, onCancel }) {
   );
 }
 
-// A project's notes: each shows its title and when it was last updated;
-// tap one to see its details, edit or delete it.
-// Shows nothing if the notes can't be loaded (e.g. the table doesn't exist yet).
-export default function ProjectNotes({ projectId, focusId = null }) {
-  const { data, loading, reload, setData } = useLoader(() => projectNotes.load(projectId), `project-notes:${projectId}`);
+// A project's notes, or (with api={notes}) the Notes page: each shows its
+// title and when it was last updated; tap one to see its details, edit or
+// delete it. Shows nothing if the notes can't be loaded (e.g. the table
+// doesn't exist yet).
+export default function ProjectNotes({ projectId = null, focusId = null, api = projectNotes }) {
+  const { data, loading, reload, setData } = useLoader(() => api.load(projectId), `${api.table}:${projectId}`);
   const [open, setOpen] = useState(focusId);
   const focusRef = useRef(null);
   useEffect(() => {
@@ -76,7 +77,7 @@ export default function ProjectNotes({ projectId, focusId = null }) {
 
   const reorder = (group) => async (ids) => {
     setData((list) => list.map((n) => (ids.includes(n.id) ? { ...n, sort_order: ids.indexOf(n.id) } : n)));
-    if (!(await setSortOrders("project_notes", ids, group))) reload();
+    if (!(await setSortOrders(api.table, ids, group))) reload();
   };
   const { listRef: pinnedRef, start: pinnedStart, keyDown: pinnedKey } = useSortable(pinned.map((n) => n.id), reorder(pinned));
   const { listRef: othersRef, start: othersStart, keyDown: othersKey } = useSortable(others.map((n) => n.id), reorder(others));
@@ -87,7 +88,7 @@ export default function ProjectNotes({ projectId, focusId = null }) {
     const target = n.pinned ? others : pinned;
     const top = Math.min(0, ...target.map((x) => x.sort_order ?? 0)) - 1;
     setData((list) => list.map((x) => (x.id === n.id ? { ...x, pinned: !n.pinned, sort_order: top } : x)));
-    if (!(await projectNotes.pin(n.id, !n.pinned, top))) reload();
+    if (!(await api.pin(n.id, !n.pinned, top))) reload();
   };
 
   if (!loading && data === null) return null;
@@ -99,7 +100,7 @@ export default function ProjectNotes({ projectId, focusId = null }) {
         {editing === n.id ? (
           <NoteForm initial={n} submitLabel="Save" onCancel={() => setEditing(null)}
             onSubmit={async (v) => {
-              const ok = await projectNotes.update(n.id, v);
+              const ok = await api.update(n.id, v);
               if (ok) { setEditing(null); reload(); }
               return ok;
             }} />
@@ -132,13 +133,13 @@ export default function ProjectNotes({ projectId, focusId = null }) {
             {isOpen && (
               <div className="pnote-body">
                 {n.details ? <Markdown text={n.details} className="note-body" onChange={async (next) => {
-                  const ok = await projectNotes.update(n.id, { title: n.title, details: next });
+                  const ok = await api.update(n.id, { title: n.title, details: next });
                   if (ok) reload();
                   return ok;
                 }} /> : <p className="muted small">No details.</p>}
                 <div className="pnote-actions">
                   <button type="button" className="btn btn-ghost btn-sm danger" onClick={async () => {
-                    if (await projectNotes.remove(n.id)) reload();
+                    if (await api.remove(n.id)) reload();
                   }}>
                     <Icon name="trash" size={15} /> Delete
                   </button>
@@ -165,7 +166,7 @@ export default function ProjectNotes({ projectId, focusId = null }) {
 
       {adding && (
         <NoteForm submitLabel="Add note" onCancel={() => setAdding(false)} onSubmit={async (v) => {
-          const ok = await projectNotes.add(projectId, v);
+          const ok = await api.add(projectId, v);
           if (ok) { setAdding(false); reload(); }
           return ok;
         }} />

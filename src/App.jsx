@@ -13,6 +13,7 @@ import ProjectsPage from "./pages/ProjectsPage";
 import SearchPage from "./pages/SearchPage";
 import ProfilePage from "./pages/ProfilePage";
 import LandingPage from "./pages/LandingPage";
+import NotesPage from "./pages/NotesPage";
 import { authLink } from "./lib/supabase";
 import "./styles/app.css";
 
@@ -23,6 +24,7 @@ const PAGES = {
   projects: ProjectsPage,
   reminders: RemindersPage,
   events: EventsPage,
+  notes: NotesPage,
   history: HistoryPage,
   search: SearchPage,
   profile: ProfilePage,

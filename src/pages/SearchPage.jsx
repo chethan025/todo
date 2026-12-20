@@ -186,7 +186,10 @@ export default function SearchPage({ param }) {
           </Group>
 
           <Group title="Notes" items={results.notes}>
-            {results.notes.map((n) => n.kind === "event" ? (
+            {results.notes.map((n) => n.kind === "note" ? (
+              <Result key={`n${n.id}`} q={query} href={`#/notes/${n.id}`} icon="note"
+                title={n.title} context="Note" body={bodyIf(n.text, query)} />
+            ) : n.kind === "event" ? (
               <Result key={`e${n.id}`} q={query} href={`#/events/${n.event.id}`} icon="note"
                 title={snippet(n.text, query, 30, 60)}
                 context={`Note on event "${plainText(n.event.name)}" · ${formatDate(n.date, { weekday: false })}`} />
