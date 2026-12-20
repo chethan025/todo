@@ -104,10 +104,16 @@ function ThemeChoice() {
 }
 
 // The app's look (lib/look.js): a card per theme with a small drawing of
-// it. Arrow keys move between them, like other radio groups.
-function LookChoice() {
+// it. Arrow keys move between them, like other radio groups. The pick shows
+// at once and is saved on your profile so other devices use it too.
+function LookChoice({ profile, userId }) {
   const look = useLook();
-  const pick = (value) => setLook(value);
+  const pick = (value) => {
+    if (value === look) return;
+    setLook(value);
+    profile.setData((p) => (p ? { ...p, look: value } : p));
+    updateProfile(userId, { look: value });
+  };
   const onKey = (e) => {
     const i = LOOKS.findIndex((l) => l.value === look);
     const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
@@ -163,7 +169,7 @@ export default function ProfilePage({ user }) {
             <h2>Appearance</h2>
             <div className="field-group">
               <h3 className="field-label">Theme</h3>
-              <LookChoice />
+              <LookChoice profile={profile} userId={user.id} />
             </div>
             <div className="field-group">
               <h3 className="field-label">Light or dark</h3>

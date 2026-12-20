@@ -8,7 +8,7 @@ import { installMarkdownShortcuts } from "../lib/mdShortcuts";
 import { undo, redo, undoState, subscribe } from "../lib/undo";
 import useLoader from "../hooks/useLoader";
 import { loadProfile, loadStarredProjects } from "../lib/api";
-import useLook from "../lib/look";
+import useLook, { useProfileLook } from "../lib/look";
 import ProjectIcon from "../ui/ProjectIcon";
 import Markdown from "../ui/Markdown";
 import Avatar from "../ui/Avatar";
@@ -244,6 +244,9 @@ function Spine({ route, param, user, onHelp }) {
 
 export default function AppShell({ route, param, user, children }) {
   const planner = useLook() === "planner";
+  // The theme saved on your profile wins over this browser's copy.
+  const profile = useLoader(() => loadProfile(user.id), `profile-${user.id}`);
+  useProfileLook(profile.data?.look);
   const [help, setHelp] = useState(false);
   const [more, setMore] = useState(false);
   const hideBar = useScrollingDown();

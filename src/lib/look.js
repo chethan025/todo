@@ -3,10 +3,12 @@
 // themselves out differently per look (useLook). Light or dark is chosen
 // separately (lib/theme.js) and works in either look.
 //
-// The pick is remembered in this browser (localStorage). Only the chosen
-// look's stylesheet is loaded; main.jsx waits for it before drawing the
-// app, so nothing shows unstyled.
-import { useSyncExternalStore } from "react";
+// The pick is saved on your profile (profiles.look), so it follows you to
+// every device, and is also remembered in this browser (localStorage) so
+// the right look draws at once, before the profile has loaded. Only the
+// chosen look's stylesheet is loaded; main.jsx waits for it before
+// drawing the app, so nothing shows unstyled.
+import { useEffect, useSyncExternalStore } from "react";
 
 export const LOOKS = [
   { value: "planner", label: "Planner", text: "Paper pages in a green cover, with a sidebar and a day page for Today." },
@@ -21,7 +23,7 @@ export const BAR_COLORS = {
   classic: { light: "#ffffff", dark: "#0f1014" },
 };
 
-const valid = (v) => LOOKS.some((l) => l.value === v);
+export const valid = (v) => LOOKS.some((l) => l.value === v);
 
 function savedLook() {
   try {
@@ -72,6 +74,14 @@ const subscribe = (fn) => {
   listeners.add(fn);
   return () => listeners.delete(fn);
 };
+
+// After sign-in: use the look saved on the profile, if there is one
+// (AppShell calls this whenever the profile loads).
+export function useProfileLook(saved) {
+  useEffect(() => {
+    if (valid(saved)) setLook(saved);
+  }, [saved]);
+}
 
 // The current look, re-rendering when it changes.
 export default function useLook() {
