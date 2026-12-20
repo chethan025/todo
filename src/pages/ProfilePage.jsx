@@ -4,6 +4,8 @@ import { loadProfile, updateProfile } from "../lib/api";
 import { supabase } from "../lib/supabase";
 import { clearUndo, dataChanged } from "../lib/undo";
 import { themePreference, setTheme } from "../lib/theme";
+import useLook, { LOOKS, setLook } from "../lib/look";
+import "../styles/look-picker.css";
 import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
 import Avatar from "../ui/Avatar";
@@ -90,11 +92,50 @@ function ThemeChoice() {
     return () => window.removeEventListener("app:theme", sync);
   }, []);
   return (
-    <div className="segmented" role="radiogroup" aria-label="Theme">
+    <div className="segmented" role="radiogroup" aria-label="Light or dark">
       {[["system", "monitor", "Device"], ["dark", "moon", "Dark"], ["light", "sun", "Light"]].map(([value, icon, label]) => (
         <button key={value} type="button" role="radio" aria-checked={theme === value} className={theme === value ? "on" : ""}
           onClick={() => { setTheme(value); setState(value); }}>
           <Icon name={icon} size={16} /> {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// The app's look (lib/look.js): a card per theme with a small drawing of
+// it. Arrow keys move between them, like other radio groups. The pick shows
+// at once and is saved on your profile so other devices use it too.
+function LookChoice({ profile, userId }) {
+  const look = useLook();
+  const pick = (value) => {
+    if (value === look) return;
+    setLook(value);
+    profile.setData((p) => (p ? { ...p, look: value } : p));
+    updateProfile(userId, { look: value });
+  };
+  const onKey = (e) => {
+    const i = LOOKS.findIndex((l) => l.value === look);
+    const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const next = LOOKS[(i + step + LOOKS.length) % LOOKS.length].value;
+    pick(next);
+    e.currentTarget.querySelector(`[data-look-option="${next}"]`)?.focus();
+  };
+  return (
+    <div className="look-options" role="radiogroup" aria-label="Theme" onKeyDown={onKey}>
+      {LOOKS.map((l) => (
+        <button key={l.value} type="button" role="radio" data-look-option={l.value}
+          aria-checked={look === l.value} tabIndex={look === l.value ? 0 : -1}
+          className={`look-option ${look === l.value ? "on" : ""}`} onClick={() => pick(l.value)}>
+          <span className={`look-preview look-preview-${l.value}`} aria-hidden="true">
+            <span className="lp-bar" /><span className="lp-page"><span /><span /><span /></span>
+          </span>
+          <span className="look-text">
+            <strong>{l.label}{look === l.value && <Icon name="check" size={14} />}</strong>
+            <span className="muted small">{l.text}</span>
+          </span>
         </button>
       ))}
     </div>
@@ -126,7 +167,14 @@ export default function ProfilePage({ user }) {
         <div className="side stack">
           <section className="card">
             <h2>Appearance</h2>
-            <ThemeChoice />
+            <div className="field-group">
+              <h3 className="field-label">Theme</h3>
+              <LookChoice profile={profile} userId={user.id} />
+            </div>
+            <div className="field-group">
+              <h3 className="field-label">Light or dark</h3>
+              <ThemeChoice />
+            </div>
           </section>
           <section className="card">
             <h2>Password</h2>

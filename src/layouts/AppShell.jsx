@@ -7,7 +7,10 @@ import { formatDate, localDate } from "../lib/date";
 import { installMarkdownShortcuts } from "../lib/mdShortcuts";
 import { undo, redo, undoState, subscribe } from "../lib/undo";
 import useLoader from "../hooks/useLoader";
-import { loadProfile } from "../lib/api";
+import { loadProfile, loadStarredProjects } from "../lib/api";
+import useLook, { useProfileLook } from "../lib/look";
+import ProjectIcon from "../ui/ProjectIcon";
+import Markdown from "../ui/Markdown";
 import Avatar from "../ui/Avatar";
 import { currentTheme, setTheme } from "../lib/theme";
 
@@ -29,9 +32,14 @@ const MORE = [
   { route: "profile", label: "Profile & theme", icon: "sun" },
 ];
 
-// Header with logo and navigation; on phones the navigation moves to a
-// tab bar at the bottom of the screen, which slides away while you scroll
-// down and comes back when you scroll up.
+// The navigation, per look:
+// - Planner: a sidebar down the left (the planner's spine) with every
+//   page, search, your starred projects, undo/redo, the theme and your
+//   profile. Narrower screens fold it to icons.
+// - Classic: a header with the logo and navigation across the top.
+// On phones both use a slim top bar and a tab bar at the bottom of the
+// screen, which slides away while you scroll down and comes back when you
+// scroll up.
 //
 // Keyboard (when not typing in a field):
 //   / or Ctrl/⌘+K  search            N  new task (the page's quick-add bar)
@@ -181,7 +189,64 @@ function UndoButtons() {
   );
 }
 
-export default function AppShell({ route, user, children }) {
+// Planner: the sidebar.
+function Spine({ route, param, user, onHelp }) {
+  const starred = useLoader(loadStarredProjects, "starred");
+  const profile = useLoader(() => loadProfile(user.id), `profile-${user.id}`);
+  const name = profile.data?.display_name || user.email;
+  const link = (n) => (
+    <a key={n.route} href={`#/${n.route}`} title={n.label}
+      className={`spine-link ${route === n.route ? "active" : ""}`}
+      aria-current={route === n.route ? "page" : undefined}>
+      <Icon name={n.icon} size={18} />
+      <span className="spine-label">{n.label}</span>
+    </a>
+  );
+  return (
+    <aside className="spine" aria-label="Main">
+      <div className="spine-top">
+        <Logo />
+        <a href="#/search" className={`spine-search ${route === "search" ? "active" : ""}`} title="Search ( / )">
+          <Icon name="search" size={17} />
+          <span className="spine-label">Search</span>
+          <kbd className="spine-label">/</kbd>
+        </a>
+      </div>
+      <nav className="spine-nav" aria-label="Pages">{NAV.map(link)}</nav>
+      {starred.data?.length > 0 && (
+        <div className="spine-starred">
+          <h2 className="spine-heading spine-label">Starred</h2>
+          {starred.data.map((p) => (
+            <a key={p.id} href={`#/projects/${p.id}`} title={p.name}
+              className={`spine-link spine-project ${route === "projects" && param === p.id ? "active" : ""}`}>
+              <ProjectIcon project={p} />
+              <span className="spine-label"><Markdown text={p.name} inline noLinks /></span>
+            </a>
+          ))}
+        </div>
+      )}
+      <div className="spine-foot">
+        <div className="spine-tools">
+          <UndoButtons />
+          <ThemeButton />
+          <button type="button" className="icon-btn keys-btn" aria-label="Keyboard shortcuts" title="Keyboard shortcuts ( ? )" onClick={onHelp}>
+            <Icon name="keyboard" size={17} />
+          </button>
+        </div>
+        <a href="#/profile" className={`spine-profile ${route === "profile" ? "active" : ""}`} title="Your profile">
+          <Avatar profile={profile.data} email={user.email} size={32} />
+          <span className="spine-label spine-name">{name}</span>
+        </a>
+      </div>
+    </aside>
+  );
+}
+
+export default function AppShell({ route, param, user, children }) {
+  const planner = useLook() === "planner";
+  // The theme saved on your profile wins over this browser's copy.
+  const profile = useLoader(() => loadProfile(user.id), `profile-${user.id}`);
+  useProfileLook(profile.data?.look);
   const [help, setHelp] = useState(false);
   const [more, setMore] = useState(false);
   const hideBar = useScrollingDown();
@@ -202,8 +267,9 @@ export default function AppShell({ route, user, children }) {
   const inMore = MORE.some((n) => n.route === route);
 
   return (
-    <div className="app">
+    <div className={`app ${planner ? "has-spine" : ""}`}>
       <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>Skip to content</a>
+      {planner && <Spine route={route} param={param} user={user} onHelp={() => setHelp(true)} />}
       <header className="header">
         <div className="header-inner">
           <Logo />

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { requestInvitation } from "../lib/api";
 import Icon from "../ui/Icon";
+import useLook from "../lib/look";
 
 // What signed-out visitors see: what the app does, a way to sign in, and a
 // form to ask for an invitation (the app is invite-only).
@@ -13,6 +14,72 @@ const FEATURES = [
   { icon: "checklist", title: "Rich descriptions", text: "Checklists, headings, links and code blocks, with a progress bar as you tick things off." },
   { icon: "undo", title: "Undo anything", text: "Every change can be undone and redone, so it's safe to move fast." },
 ];
+
+// A sample day page for the hero, drawn with the app's own styles. The
+// tasks are made up (it says so above the page).
+const SAMPLE_TASKS = [
+  { title: "Checkout flow: webhooks", status: "building", label: "Building", icon: "wrench", due: "Due tomorrow" },
+  { title: "Product page zoom", status: "testing", label: "Testing", icon: "flask" },
+  { title: "Pay the electricity bill", done: true },
+];
+const SAMPLE_ROUTINES = [
+  { time: "06:30", title: "Morning run", done: true },
+  { time: "09:00", title: "Deep work block", done: true },
+  { time: "14:00", title: "Two LeetCode problems" },
+];
+
+function SamplePage() {
+  const check = (done) => (
+    <span className={`check ${done ? "checked" : ""}`}>{done && <Icon name="check" size={14} />}</span>
+  );
+  return (
+    <figure className="landing-sample">
+      <figcaption className="muted small">An example day</figcaption>
+      <div className="card day-page" aria-hidden="true">
+        <div className="day-head">
+          <p className="day-date">
+            <span className="day-num">14</span>
+            <span className="day-when"><span className="day-weekday">Tuesday</span><span className="day-month">March</span></span>
+          </p>
+          <div className="day-hello">
+            <p className="sample-greeting">Good morning, Sam</p>
+            <p className="muted small">4 things left to do today.</p>
+          </div>
+        </div>
+        <div className="day-body">
+          <ul className="list">
+            {SAMPLE_TASKS.map((t) => (
+              <li key={t.title} className={`task ${t.done ? "done" : ""}`}>
+                <div className="task-row">
+                  {check(t.done)}
+                  <span className="task-main"><span className="task-title">{t.title}</span></span>
+                  <span className="task-side">
+                    {t.due && <span className="due">{t.due}</span>}
+                    {t.status && <span className={`todo-status st-${t.status}`}><Icon name={t.icon} size={12} className="st-icon" /><span className="st-label">{t.label}</span></span>}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="group routines-group">
+            <p className="group-title">Routines <span className="count">2/3</span></p>
+            <ul className="list">
+              {SAMPLE_ROUTINES.map((t) => (
+                <li key={t.title} className={`task ${t.done ? "done" : ""}`}>
+                  <div className="task-row">
+                    <span className="task-gutter">{t.time}</span>
+                    {check(t.done)}
+                    <span className="task-main"><span className="task-title">{t.title}</span></span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </figure>
+  );
+}
 
 const EMPTY = { name: "", email: "", message: "", website: "" };
 
@@ -68,6 +135,9 @@ function InviteForm() {
 }
 
 export default function LandingPage() {
+  // Planner: copy beside an example day page, features as a ruled list.
+  // Classic: centred copy, features as cards.
+  const planner = useLook() === "planner";
   return (
     <div className="landing">
       <header className="landing-head">
@@ -76,7 +146,21 @@ export default function LandingPage() {
       </header>
 
       <main>
-        <section className="landing-hero">
+        {planner ? <section className="landing-hero">
+          <div className="landing-hero-copy">
+            <h1>Plan the day. Ship the project.{" "}<br />Keep the routine.</h1>
+            <p className="landing-lead">
+              #todo brings your tasks, projects, routines and countdowns together in one quiet,
+              fast app that works on your phone and your desk.
+            </p>
+            <div className="landing-ctas">
+              <a className="btn btn-primary" href="#invite">Request an invitation <Icon name="arrow" size={16} /></a>
+              <a className="btn btn-ghost" href="#/signin">I have an account</a>
+            </div>
+            <p className="landing-note muted small">Invite-only, for now.</p>
+          </div>
+          <SamplePage />
+        </section> : <section className="landing-hero">
           <p className="landing-kicker"><Icon name="sparkle" size={15} /> Invite-only, for now</p>
           <h1>Plan the day. Ship the project.{" "}<br />Keep the routine.</h1>
           <p className="landing-lead">
@@ -87,11 +171,11 @@ export default function LandingPage() {
             <a className="btn btn-primary" href="#invite">Request an invitation <Icon name="arrow" size={16} /></a>
             <a className="btn btn-ghost" href="#/signin">I have an account</a>
           </div>
-        </section>
+        </section>}
 
         <section className="landing-features" aria-label="Features">
           {FEATURES.map((x) => (
-            <div key={x.title} className="card landing-feature">
+            <div key={x.title} className={planner ? "landing-feature" : "card landing-feature"}>
               <span className="landing-feature-icon"><Icon name={x.icon} size={20} /></span>
               <h2>{x.title}</h2>
               <p className="muted">{x.text}</p>

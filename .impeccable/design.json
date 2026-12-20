@@ -1,0 +1,916 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20T19:35:49+00:00",
+  "title": "Design System: #todo",
+  "extensions": {
+    "colorMeta": {
+      "cover-spruce": {
+        "role": "primary",
+        "displayName": "Cover Spruce",
+        "canonical": "#1b4d3e",
+        "tonalRamp": [
+          "#1c302a",
+          "#275d4d",
+          "#318c70",
+          "#40b592",
+          "#68caad",
+          "#95dac5",
+          "#c6e7dd",
+          "#eff6f4"
+        ],
+        "cssVar": "--cover"
+      },
+      "cover-spruce-raised": {
+        "role": "primary",
+        "displayName": "Cover Spruce Raised",
+        "canonical": "#236050",
+        "tonalRamp": [
+          "#1c302b",
+          "#285d4f",
+          "#328a73",
+          "#41b395",
+          "#6ac8b0",
+          "#96d9c7",
+          "#c6e6de",
+          "#eff6f4"
+        ],
+        "cssVar": "--cover-2"
+      },
+      "cover-text": {
+        "role": "primary",
+        "displayName": "Cover Text",
+        "canonical": "#f1f8f4",
+        "tonalRamp": [
+          "#1f2d25",
+          "#305540",
+          "#3f7e5a",
+          "#52a375",
+          "#77bb94",
+          "#a0cfb4",
+          "#cbe2d5",
+          "#f0f5f2"
+        ],
+        "cssVar": "--cover-text"
+      },
+      "cover-muted": {
+        "role": "primary",
+        "displayName": "Cover Muted",
+        "canonical": "#b5d2c5",
+        "tonalRamp": [
+          "#212b27",
+          "#355044",
+          "#477561",
+          "#5d987d",
+          "#80b29c",
+          "#a6c9b9",
+          "#cedfd7",
+          "#f1f4f2"
+        ],
+        "cssVar": "--cover-muted"
+      },
+      "night-cover": {
+        "role": "primary",
+        "displayName": "Night Cover",
+        "canonical": "#133b30",
+        "tonalRamp": [
+          "#1b312b",
+          "#255f4f",
+          "#2e8f74",
+          "#3cb997",
+          "#65cdb1",
+          "#93dcc8",
+          "#c4e8de",
+          "#eff6f4"
+        ]
+      },
+      "ink-green": {
+        "role": "primary",
+        "displayName": "Ink Green",
+        "canonical": "#1d6b53",
+        "tonalRamp": [
+          "#1a322b",
+          "#22634f",
+          "#289473",
+          "#34c195",
+          "#5ed3b0",
+          "#8fe1c7",
+          "#c2eade",
+          "#eef6f4"
+        ],
+        "cssVar": "--accent"
+      },
+      "ink-green-deep": {
+        "role": "primary",
+        "displayName": "Ink Green Deep",
+        "canonical": "#175a46",
+        "tonalRamp": [
+          "#1a332b",
+          "#216450",
+          "#269675",
+          "#32c398",
+          "#5dd5b1",
+          "#8de2c9",
+          "#c2ebde",
+          "#eef6f4"
+        ],
+        "cssVar": "--accent-hover"
+      },
+      "ink-green-text": {
+        "role": "primary",
+        "displayName": "Ink Green Text",
+        "canonical": "#145140",
+        "tonalRamp": [
+          "#1a332c",
+          "#206451",
+          "#259778",
+          "#30c49b",
+          "#5bd7b4",
+          "#8ce3cb",
+          "#c1ebdf",
+          "#eef6f4"
+        ],
+        "cssVar": "--accent-strong"
+      },
+      "night-ink-green": {
+        "role": "primary",
+        "displayName": "Night Ink Green",
+        "canonical": "#4db08a",
+        "tonalRamp": [
+          "#1e2e28",
+          "#2c5847",
+          "#398367",
+          "#4baa86",
+          "#71c1a2",
+          "#9cd4be",
+          "#c9e4d9",
+          "#f0f5f3"
+        ]
+      },
+      "night-ink-green-text": {
+        "role": "primary",
+        "displayName": "Night Ink Green Text",
+        "canonical": "#84d9b7",
+        "tonalRamp": [
+          "#1b3128",
+          "#256048",
+          "#2d9068",
+          "#3abb87",
+          "#63cfa4",
+          "#92ddbf",
+          "#c4e9da",
+          "#eff6f3"
+        ]
+      },
+      "marigold-ribbon": {
+        "role": "secondary",
+        "displayName": "Marigold Ribbon",
+        "canonical": "#f2b632",
+        "tonalRamp": [
+          "#392d14",
+          "#745511",
+          "#b17e0b",
+          "#e6a30f",
+          "#f3bb3f",
+          "#f6cf79",
+          "#f5e2b8",
+          "#f8f5ec"
+        ],
+        "cssVar": "--star (dark)"
+      },
+      "marigold-ink": {
+        "role": "secondary",
+        "displayName": "Marigold Ink",
+        "canonical": "#b07600",
+        "tonalRamp": [
+          "#3b2d11",
+          "#7b560a",
+          "#bd7f00",
+          "#f5a400",
+          "#ffbc33",
+          "#ffd070",
+          "#f9e2b4",
+          "#f9f5eb"
+        ],
+        "cssVar": "--star (light)"
+      },
+      "desk": {
+        "role": "neutral",
+        "displayName": "Desk",
+        "canonical": "#e7ebe8",
+        "tonalRamp": [
+          "#242825",
+          "#3d4740",
+          "#56675a",
+          "#6f8675",
+          "#90a294",
+          "#b1beb4",
+          "#d3d9d5",
+          "#f2f3f2"
+        ],
+        "cssVar": "--bg"
+      },
+      "sheet": {
+        "role": "neutral",
+        "displayName": "Sheet",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5e5e5e",
+          "#7a7a7a",
+          "#999999",
+          "#b8b8b8",
+          "#d6d6d6",
+          "#f2f2f2"
+        ],
+        "cssVar": "--surface"
+      },
+      "sheet-tint": {
+        "role": "neutral",
+        "displayName": "Sheet Tint",
+        "canonical": "#f3f6f4",
+        "tonalRamp": [
+          "#232925",
+          "#3a4a40",
+          "#516c5a",
+          "#698c75",
+          "#8aa894",
+          "#adc2b4",
+          "#d1dbd5",
+          "#f1f3f2"
+        ],
+        "cssVar": "--surface-2"
+      },
+      "sheet-shade": {
+        "role": "neutral",
+        "displayName": "Sheet Shade",
+        "canonical": "#e6ebe8",
+        "tonalRamp": [
+          "#242926",
+          "#3c4941",
+          "#54695c",
+          "#6d8878",
+          "#8ea497",
+          "#b0c0b6",
+          "#d2dad5",
+          "#f1f3f2"
+        ],
+        "cssVar": "--surface-3"
+      },
+      "rule-line": {
+        "role": "neutral",
+        "displayName": "Rule Line",
+        "canonical": "#e3e9e5",
+        "tonalRamp": [
+          "#242925",
+          "#3c4940",
+          "#536a5b",
+          "#6c8976",
+          "#8da595",
+          "#afc0b5",
+          "#d2dad5",
+          "#f1f3f2"
+        ],
+        "cssVar": "--rule"
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Border",
+        "canonical": "#d8dfdb",
+        "tonalRamp": [
+          "#242826",
+          "#3d4842",
+          "#55685d",
+          "#6e8679",
+          "#8fa398",
+          "#b1bfb7",
+          "#d3dad6",
+          "#f2f3f2"
+        ],
+        "cssVar": "--border"
+      },
+      "border-strong": {
+        "role": "neutral",
+        "displayName": "Border Strong",
+        "canonical": "#bfc9c3",
+        "tonalRamp": [
+          "#242826",
+          "#3e4741",
+          "#56665d",
+          "#708578",
+          "#90a297",
+          "#b2beb6",
+          "#d3d9d6",
+          "#f2f3f2"
+        ],
+        "cssVar": "--border-strong"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#15201b",
+        "tonalRamp": [
+          "#222b27",
+          "#374e43",
+          "#4b7260",
+          "#61947d",
+          "#84ae9b",
+          "#a9c6b9",
+          "#cfddd7",
+          "#f1f4f2"
+        ],
+        "cssVar": "--text"
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink 2",
+        "canonical": "#36423c",
+        "tonalRamp": [
+          "#242826",
+          "#3d4842",
+          "#55685e",
+          "#6e877a",
+          "#8fa399",
+          "#b0bfb8",
+          "#d3dad6",
+          "#f2f3f2"
+        ],
+        "cssVar": "--text-2"
+      },
+      "pencil": {
+        "role": "neutral",
+        "displayName": "Pencil",
+        "canonical": "#56615b",
+        "tonalRamp": [
+          "#252826",
+          "#3f4642",
+          "#59645e",
+          "#73827a",
+          "#939f98",
+          "#b3bcb7",
+          "#d4d8d6",
+          "#f2f3f2"
+        ],
+        "cssVar": "--muted"
+      },
+      "night-desk": {
+        "role": "neutral",
+        "displayName": "Night Desk",
+        "canonical": "#0d1110",
+        "tonalRamp": [
+          "#232928",
+          "#3b4a46",
+          "#526b65",
+          "#6a8b83",
+          "#8ba7a0",
+          "#aec1bc",
+          "#d2dbd9",
+          "#f1f3f3"
+        ]
+      },
+      "night-sheet": {
+        "role": "neutral",
+        "displayName": "Night Sheet",
+        "canonical": "#151a18",
+        "tonalRamp": [
+          "#242827",
+          "#3c4843",
+          "#546860",
+          "#6d877d",
+          "#8ea49b",
+          "#b0bfb9",
+          "#d3dad7",
+          "#f2f3f2"
+        ]
+      },
+      "night-ink": {
+        "role": "neutral",
+        "displayName": "Night Ink",
+        "canonical": "#eef3f0",
+        "tonalRamp": [
+          "#232a26",
+          "#394c40",
+          "#4e6f5b",
+          "#659076",
+          "#87ab95",
+          "#abc4b5",
+          "#d0dcd5",
+          "#f1f3f2"
+        ]
+      },
+      "night-pencil": {
+        "role": "neutral",
+        "displayName": "Night Pencil",
+        "canonical": "#a3b0a9",
+        "tonalRamp": [
+          "#252826",
+          "#3e4742",
+          "#57665e",
+          "#71847a",
+          "#91a198",
+          "#b2bdb7",
+          "#d4d9d6",
+          "#f2f3f2"
+        ]
+      },
+      "done-green": {
+        "role": "neutral",
+        "displayName": "Done Green",
+        "canonical": "#1c7a54",
+        "tonalRamp": [
+          "#193329",
+          "#1f6649",
+          "#23996a",
+          "#2ec789",
+          "#59d9a5",
+          "#8be4c0",
+          "#c0ecda",
+          "#eef7f3"
+        ],
+        "cssVar": "--success"
+      },
+      "overdue-red": {
+        "role": "neutral",
+        "displayName": "Overdue Red",
+        "canonical": "#c8372b",
+        "tonalRamp": [
+          "#341b19",
+          "#67231e",
+          "#9b2b21",
+          "#c9372b",
+          "#db6157",
+          "#e69189",
+          "#edc3c0",
+          "#f7eeee"
+        ],
+        "cssVar": "--danger"
+      },
+      "night-overdue-red": {
+        "role": "neutral",
+        "displayName": "Night Overdue Red",
+        "canonical": "#ff7b6e",
+        "tonalRamp": [
+          "#3b1511",
+          "#7b140a",
+          "#bd1100",
+          "#f51600",
+          "#ff4533",
+          "#ff7d70",
+          "#f9bab4",
+          "#f9eceb"
+        ]
+      },
+      "tag-blue": {
+        "role": "neutral",
+        "displayName": "Tag Blue",
+        "canonical": "#2160b8",
+        "tonalRamp": [
+          "#182435",
+          "#1b3c6a",
+          "#1d53a0",
+          "#256cd0",
+          "#528de0",
+          "#86afe9",
+          "#bed2ee",
+          "#edf1f7"
+        ],
+        "cssVar": "--tag"
+      },
+      "status-planning": {
+        "role": "tertiary",
+        "displayName": "Status Planning",
+        "canonical": "#6d28d9",
+        "tonalRamp": [
+          "#231835",
+          "#3a1b6a",
+          "#501ca0",
+          "#6825d0",
+          "#8952e0",
+          "#ad86ea",
+          "#d1beee",
+          "#f1edf7"
+        ],
+        "darkTheme": "#a78bfa"
+      },
+      "status-overview": {
+        "role": "tertiary",
+        "displayName": "Status Overview",
+        "canonical": "#475569",
+        "tonalRamp": [
+          "#22262a",
+          "#37404d",
+          "#4c5b71",
+          "#637692",
+          "#8596ad",
+          "#aab5c5",
+          "#d0d5dd",
+          "#f1f2f4"
+        ],
+        "darkTheme": "#a5b4c8"
+      },
+      "status-discussion": {
+        "role": "tertiary",
+        "displayName": "Status Discussion",
+        "canonical": "#3f6212",
+        "tonalRamp": [
+          "#283518",
+          "#47691b",
+          "#669f1d",
+          "#85cf26",
+          "#a2df53",
+          "#bee986",
+          "#d9eebe",
+          "#f3f7ed"
+        ],
+        "darkTheme": "#a3e635"
+      },
+      "status-building": {
+        "role": "tertiary",
+        "displayName": "Status Building",
+        "canonical": "#1d4ed8",
+        "tonalRamp": [
+          "#161f36",
+          "#172e6d",
+          "#163ca6",
+          "#1d4ed8",
+          "#4b74e7",
+          "#819eee",
+          "#bccaf1",
+          "#edf0f8"
+        ],
+        "darkTheme": "#60a5fa"
+      },
+      "status-testing": {
+        "role": "tertiary",
+        "displayName": "Status Testing",
+        "canonical": "#854d0e",
+        "tonalRamp": [
+          "#372715",
+          "#704515",
+          "#ab6312",
+          "#dd8017",
+          "#ec9e46",
+          "#f1bb7e",
+          "#f2d8ba",
+          "#f8f3ed"
+        ],
+        "darkTheme": "#fbbf24"
+      },
+      "status-debug": {
+        "role": "tertiary",
+        "displayName": "Status Debug",
+        "canonical": "#b91c1c",
+        "tonalRamp": [
+          "#361717",
+          "#6c1919",
+          "#a41919",
+          "#d52020",
+          "#e44e4e",
+          "#ec8383",
+          "#f0bdbd",
+          "#f7eded"
+        ],
+        "darkTheme": "#f87171"
+      },
+      "status-review": {
+        "role": "tertiary",
+        "displayName": "Status Review",
+        "canonical": "#a21caf",
+        "tonalRamp": [
+          "#331735",
+          "#64196b",
+          "#971aa3",
+          "#c322d3",
+          "#d64fe3",
+          "#e284eb",
+          "#ebbdef",
+          "#f6edf7"
+        ],
+        "darkTheme": "#e879f9"
+      },
+      "status-approved": {
+        "role": "tertiary",
+        "displayName": "Status Approved",
+        "canonical": "#115e59",
+        "tonalRamp": [
+          "#183533",
+          "#1b6964",
+          "#1da097",
+          "#25cfc4",
+          "#52e0d7",
+          "#86e9e3",
+          "#beeeeb",
+          "#edf7f6"
+        ],
+        "darkTheme": "#2dd4bf"
+      },
+      "status-ongoing": {
+        "role": "tertiary",
+        "displayName": "Status Ongoing",
+        "canonical": "#9a3412",
+        "tonalRamp": [
+          "#371e16",
+          "#6f2c16",
+          "#a93914",
+          "#db4a1a",
+          "#ea7148",
+          "#f09b7f",
+          "#f2c8bb",
+          "#f8efed"
+        ],
+        "darkTheme": "#fb923c"
+      },
+      "status-completed": {
+        "role": "tertiary",
+        "displayName": "Status Completed",
+        "canonical": "#166534",
+        "tonalRamp": [
+          "#193423",
+          "#1e663a",
+          "#229b50",
+          "#2cc967",
+          "#57db89",
+          "#8ae5ad",
+          "#c0ecd1",
+          "#eef7f1"
+        ],
+        "darkTheme": "#4ade80"
+      },
+      "status-launched": {
+        "role": "tertiary",
+        "displayName": "Status Launched",
+        "canonical": "#be185d",
+        "tonalRamp": [
+          "#371623",
+          "#6e173b",
+          "#a81552",
+          "#d91b6a",
+          "#e84a8c",
+          "#ef80ae",
+          "#f1bbd2",
+          "#f8edf1"
+        ],
+        "darkTheme": "#f472b6"
+      }
+    },
+    "typographyMeta": {
+      "day-numeral": {
+        "displayName": "Day Numeral",
+        "purpose": "Today's date on the day page head only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles (h1)."
+      },
+      "greeting": {
+        "displayName": "Greeting",
+        "purpose": "The day page greeting."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section and panel heads over the 2px ink rule."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Task titles, forms, prose."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Stickers, due badges, counts, tallies."
+      },
+      "group-label": {
+        "displayName": "Group Label",
+        "purpose": "Uppercase list group titles inside a sheet; never an eyebrow."
+      },
+      "gutter-time": {
+        "displayName": "Gutter Time",
+        "purpose": "Routine start times in the hour gutter."
+      }
+    },
+    "themes": {
+      "note": "Frontmatter carries light-theme values plus named night variants; src/styles/planner.css :root is the dark theme and :root[data-theme=light] the light theme.",
+      "darkStatus": {
+        "status-planning": "#a78bfa",
+        "status-overview": "#a5b4c8",
+        "status-discussion": "#a3e635",
+        "status-building": "#60a5fa",
+        "status-testing": "#fbbf24",
+        "status-debug": "#f87171",
+        "status-review": "#e879f9",
+        "status-approved": "#2dd4bf",
+        "status-ongoing": "#fb923c",
+        "status-completed": "#4ade80",
+        "status-launched": "#f472b6"
+      }
+    },
+    "shadows": [
+      {
+        "name": "sheet-light",
+        "value": "0 1px 1px rgba(20, 45, 35, 0.06), 0 10px 24px -14px rgba(20, 45, 35, 0.28)",
+        "purpose": "A sheet on the desk (light)."
+      },
+      {
+        "name": "sheet-night",
+        "value": "0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 10px 28px -14px rgba(0, 0, 0, 0.7)",
+        "purpose": "A sheet on the desk (dark)."
+      },
+      {
+        "name": "popover-light",
+        "value": "0 24px 56px -14px rgba(15, 40, 30, 0.3), 0 2px 6px rgba(15, 40, 30, 0.08)",
+        "purpose": "Modals and the status menu (light)."
+      },
+      {
+        "name": "popover-night",
+        "value": "0 24px 56px -12px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.4)",
+        "purpose": "Modals and the status menu (dark)."
+      },
+      {
+        "name": "cover",
+        "value": "0 1px 0 rgba(0, 0, 0, 0.18), 0 6px 18px -12px rgba(0, 0, 0, 0.6)",
+        "purpose": "The sticky header band."
+      }
+    ],
+    "motion": [
+      {
+        "name": "hover-fade",
+        "value": "0.15s",
+        "purpose": "Colour, border and background changes on hover and focus."
+      },
+      {
+        "name": "press",
+        "value": "transform 0.1s; scale(0.98) buttons, scale(0.9) tick box",
+        "purpose": "Press feedback."
+      },
+      {
+        "name": "rise",
+        "value": "0.22s cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Modal entrance (translateY 8px to 0)."
+      },
+      {
+        "name": "sheet",
+        "value": "0.25s cubic-bezier(.2, .8, .2, 1)",
+        "purpose": "Phone bottom-sheet entrance."
+      },
+      {
+        "name": "tabbar-tuck",
+        "value": "0.25s ease",
+        "purpose": "Phone tab bar tucks away while scrolling down."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone-narrow",
+        "value": "500px"
+      },
+      {
+        "name": "phone",
+        "value": "760px"
+      },
+      {
+        "name": "landing-stack",
+        "value": "860px"
+      },
+      {
+        "name": "day-head",
+        "value": "900px"
+      }
+    ],
+    "planner": {
+      "gridSize": "14px",
+      "ribbonClipPath": "polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%)",
+      "sectionRule": "2px solid var(--text)",
+      "rowRule": "1px solid var(--rule)"
+    }
+  },
+  "components": [
+    {
+      "name": "Cover Band and Tabs",
+      "kind": "nav",
+      "refersTo": "cover-band",
+      "description": "The spruce cover: logo label, section tabs, the open tab cut from the desk with a marigold ribbon.",
+      "html": "<nav class=\"ds-cover\"><span class=\"ds-logo\"><span class=\"ds-hash\">#</span>todo</span><a class=\"ds-tab ds-tab-on\" href=\"#\">Dashboard</a><a class=\"ds-tab\" href=\"#\">Daily</a><a class=\"ds-tab\" href=\"#\">Projects</a></nav>",
+      "css": ":host{--cover:#1b4d3e;--cover-2:#236050;--cover-text:#f1f8f4;--cover-muted:#b5d2c5;--accent:#1d6b53;--accent-hover:#175a46;--accent-strong:#145140;--accent-soft:rgba(29,107,83,0.1);--star:#b07600;--star-fill:#f2b632;--star-soft:rgba(224,160,20,0.12);--star-line:rgba(176,118,0,0.4);--bg:#e7ebe8;--surface:#fff;--surface-2:#f3f6f4;--surface-3:#e6ebe8;--rule:#e3e9e5;--border:#d8dfdb;--border-strong:#bfc9c3;--text:#15201b;--text-2:#36423c;--muted:#56615b;--success:#1c7a54;--danger:#c8372b;--danger-soft:rgba(200,55,43,0.08);--grid-line:rgba(27,92,70,0.065);font-family:Poppins,system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;color:var(--text)} .ds-cover{display:flex;align-items:flex-end;gap:2px;height:64px;padding:0 16px;background:var(--cover);color:var(--cover-text)} .ds-logo{align-self:center;margin-right:16px;display:inline-flex;align-items:center;height:38px;padding:0 13px;border-radius:5px;background:var(--surface);border:1px solid var(--border-strong);color:var(--text);font-weight:600;font-size:18px} .ds-hash{color:#1d6b53} .ds-tab{position:relative;display:inline-flex;align-items:center;height:46px;padding:0 12px;border-radius:7px 7px 0 0;color:var(--cover-muted);font-size:14px;font-weight:500;text-decoration:none;transition:color .15s,background .15s} .ds-tab:hover{color:var(--cover-text);background:var(--cover-2)} .ds-tab:focus-visible{outline:3px solid #f2b632;outline-offset:-3px} .ds-tab-on,.ds-tab-on:hover{background:var(--bg);color:var(--text);font-weight:600;padding-right:24px} .ds-tab-on::before{content:'';position:absolute;top:0;right:7px;width:9px;height:17px;background:#f2b632;clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}"
+    },
+    {
+      "name": "Day Page",
+      "kind": "custom",
+      "refersTo": "day-sheet",
+      "description": "Signature: Today as a grid-paper sheet with the oversize day numeral, greeting, ribbon and ruled task lines.",
+      "html": "<section class=\"ds-day\"><header class=\"ds-day-head\"><p class=\"ds-date\"><span class=\"ds-num\">20</span><span class=\"ds-when\"><b>Sunday</b><small>December 2026</small></span></p><div class=\"ds-hello\"><h1>Good morning, Sam</h1><p>4 things left to do today.</p></div></header><div class=\"ds-day-body\"><p class=\"ds-group\">Tasks</p><div class=\"ds-row\"><span class=\"ds-box\"></span>Checkout flow: Stripe webhooks</div><div class=\"ds-row\"><span class=\"ds-gut\">09:00</span><span class=\"ds-box\"></span>Deep work block</div></div></section>",
+      "css": ":host{--cover:#1b4d3e;--cover-2:#236050;--cover-text:#f1f8f4;--cover-muted:#b5d2c5;--accent:#1d6b53;--accent-hover:#175a46;--accent-strong:#145140;--accent-soft:rgba(29,107,83,0.1);--star:#b07600;--star-fill:#f2b632;--star-soft:rgba(224,160,20,0.12);--star-line:rgba(176,118,0,0.4);--bg:#e7ebe8;--surface:#fff;--surface-2:#f3f6f4;--surface-3:#e6ebe8;--rule:#e3e9e5;--border:#d8dfdb;--border-strong:#bfc9c3;--text:#15201b;--text-2:#36423c;--muted:#56615b;--success:#1c7a54;--danger:#c8372b;--danger-soft:rgba(200,55,43,0.08);--grid-line:rgba(27,92,70,0.065);font-family:Poppins,system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;color:var(--text)} .ds-day{position:relative;max-width:640px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background-color:var(--surface);background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);background-size:14px 14px;box-shadow:0 1px 1px rgba(20,45,35,.06),0 10px 24px -14px rgba(20,45,35,.28)} .ds-day::before{content:'';position:absolute;top:0;left:52px;width:16px;height:30px;background:#f2b632;clip-path:polygon(0 0,100% 0,100% 100%,50% 74%,0 100%)} .ds-day-head{display:flex;align-items:flex-end;gap:28px;padding:38px 28px 22px;border-bottom:2px solid var(--text);background:var(--surface)} .ds-date{display:flex;align-items:flex-end;gap:14px;margin:0} .ds-num{font-size:88px;font-weight:700;line-height:.78;letter-spacing:-.04em;color:var(--accent-strong);font-variant-numeric:tabular-nums} .ds-when{display:grid;gap:2px} .ds-when b{font-size:17px} .ds-when small{font-size:13px;color:var(--muted)} .ds-hello{padding-left:28px;border-left:1px solid var(--border-strong)} .ds-hello h1{margin:0;font-size:26px;font-weight:600;letter-spacing:-.025em} .ds-hello p{margin:4px 0 0;color:var(--muted)} .ds-day-body{padding:18px 28px 26px} .ds-group{margin:0;padding-bottom:6px;border-bottom:1px solid var(--border-strong);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-2)} .ds-row{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 12px;border-bottom:1px solid var(--rule);font-weight:500} .ds-row:hover{background:var(--surface-2)} .ds-gut{width:46px;font-size:13px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums} .ds-box{width:24px;height:24px;border:2px solid var(--border-strong);border-radius:6px;box-sizing:border-box}"
+    },
+    {
+      "name": "Task Row",
+      "kind": "custom",
+      "refersTo": "task-row",
+      "description": "A task written on a ruled hairline: tick box, title, due badge and status sticker.",
+      "html": "<div class=\"ds-task\"><button class=\"ds-check\" aria-label=\"Complete\"></button><span class=\"ds-title\">Product page image zoom</span><span class=\"ds-due ds-due-today\">Today</span><span class=\"ds-st\" style=\"--st:#854d0e\">Testing</span></div>",
+      "css": ":host{--cover:#1b4d3e;--cover-2:#236050;--cover-text:#f1f8f4;--cover-muted:#b5d2c5;--accent:#1d6b53;--accent-hover:#175a46;--accent-strong:#145140;--accent-soft:rgba(29,107,83,0.1);--star:#b07600;--star-fill:#f2b632;--star-soft:rgba(224,160,20,0.12);--star-line:rgba(176,118,0,0.4);--bg:#e7ebe8;--surface:#fff;--surface-2:#f3f6f4;--surface-3:#e6ebe8;--rule:#e3e9e5;--border:#d8dfdb;--border-strong:#bfc9c3;--text:#15201b;--text-2:#36423c;--muted:#56615b;--success:#1c7a54;--danger:#c8372b;--danger-soft:rgba(200,55,43,0.08);--grid-line:rgba(27,92,70,0.065);font-family:Poppins,system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;color:var(--text)} .ds-task{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 12px;border-bottom:1px solid var(--rule);background:transparent;transition:background .15s} .ds-task:hover{background:var(--surface-2)} .ds-title{flex:1;font-weight:500} .ds-check{width:24px;height:24px;padding:0;border:2px solid var(--border-strong);border-radius:6px;background:transparent;cursor:pointer;transition:background .15s,border-color .15s,transform .1s} .ds-check:hover{border-color:var(--accent);background:var(--accent-soft)} .ds-check:active{transform:scale(.9)} .ds-check:focus-visible{outline:3px solid var(--accent);outline-offset:2px} .ds-due{font-size:12px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--text-2);border:1px solid var(--border-strong);border-radius:4px;padding:1px 8px} .ds-due-today{color:var(--star);border-color:var(--star-line);background:var(--star-soft)} .ds-st{font-size:12px;font-weight:600;line-height:18px;padding:0 7px;border-radius:4px;color:var(--st);border:1px solid color-mix(in srgb,var(--st) 30%,#fff);background:color-mix(in srgb,var(--st) 9%,#fff)}"
+    },
+    {
+      "name": "Status Sticker",
+      "kind": "chip",
+      "refersTo": "status-sticker",
+      "description": "A square-cornered sticker in the status's own hue; eleven hues, dashed when unset.",
+      "html": "<span class=\"ds-st\" style=\"--st:#1d4ed8\">Building</span> <span class=\"ds-st\" style=\"--st:#b91c1c\">Debug</span> <span class=\"ds-st\" style=\"--st:#be185d\">Launched</span> <button class=\"ds-st ds-pick\" style=\"--st:#6d28d9\">Planning</button> <span class=\"ds-st ds-none\" style=\"--st:#56615b\">No status</span>",
+      "css": ":host{--cover:#1b4d3e;--cover-2:#236050;--cover-text:#f1f8f4;--cover-muted:#b5d2c5;--accent:#1d6b53;--accent-hover:#175a46;--accent-strong:#145140;--accent-soft:rgba(29,107,83,0.1);--star:#b07600;--star-fill:#f2b632;--star-soft:rgba(224,160,20,0.12);--star-line:rgba(176,118,0,0.4);--bg:#e7ebe8;--surface:#fff;--surface-2:#f3f6f4;--surface-3:#e6ebe8;--rule:#e3e9e5;--border:#d8dfdb;--border-strong:#bfc9c3;--text:#15201b;--text-2:#36423c;--muted:#56615b;--success:#1c7a54;--danger:#c8372b;--danger-soft:rgba(200,55,43,0.08);--grid-line:rgba(27,92,70,0.065);font-family:Poppins,system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;color:var(--text)} .ds-st{display:inline-flex;align-items:center;font:inherit;font-size:12px;font-weight:600;line-height:18px;padding:0 7px;border-radius:4px;color:var(--st);border:1px solid color-mix(in srgb,var(--st) 30%,#fff);background:color-mix(in srgb,var(--st) 9%,#fff)} .ds-pick{cursor:pointer} .ds-pick:hover{background:color-mix(in srgb,var(--st) 25%,#fff)} .ds-pick:focus-visible{outline:2px solid color-mix(in srgb,var(--st) 60%,transparent);outline-offset:1px} .ds-pick:active{transform:scale(.98)} .ds-none{border-style:dashed;background:transparent;font-weight:500}"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ink green action button, cut at 6px corners.",
+      "html": "<button class=\"ds-btn-primary\">Add task</button>",
+      "css": ":host{--cover:#1b4d3e;--cover-2:#236050;--cover-text:#f1f8f4;--cover-muted:#b5d2c5;--accent:#1d6b53;--accent-hover:#175a46;--accent-strong:#145140;--accent-soft:rgba(29,107,83,0.1);--star:#b07600;--star-fill:#f2b632;--star-soft:rgba(224,160,20,0.12);--star-line:rgba(176,118,0,0.4);--bg:#e7ebe8;--surface:#fff;--surface-2:#f3f6f4;--surface-3:#e6ebe8;--rule:#e3e9e5;--border:#d8dfdb;--border-strong:#bfc9c3;--text:#15201b;--text-2:#36423c;--muted:#56615b;--success:#1c7a54;--danger:#c8372b;--danger-soft:rgba(200,55,43,0.08);--grid-line:rgba(27,92,70,0.065);font-family:Poppins,system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;color:var(--text)} .ds-btn-primary{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border:1px solid transparent;border-radius:6px;background:var(--accent);color:#fff;font:inherit;font-size:14px;font-weight:500;cursor:pointer;box-shadow:0 1px 0 rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.12);transition:background .15s,transform .1s} .ds-btn-primary:hover{background:var(--accent-hover)} .ds-btn-primary:active{transform:scale(.98)} .ds-btn-primary:focus-visible{outline:3px solid var(--accent);outline-offset:2px} .ds-btn-primary:disabled{opacity:.45;cursor:not-allowed}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Outlined secondary action.",
+      "html": "<button class=\"ds-btn-ghost\">Details</button>",
+      "css": ":host{--cover:#1b4d3e;--cover-2:#236050;--cover-text:#f1f8f4;--cover-muted:#b5d2c5;--accent:#1d6b53;--accent-hover:#175a46;--accent-strong:#145140;--accent-soft:rgba(29,107,83,0.1);--star:#b07600;--star-fill:#f2b632;--star-soft:rgba(224,160,20,0.12);--star-line:rgba(176,118,0,0.4);--bg:#e7ebe8;--surface:#fff;--surface-2:#f3f6f4;--surface-3:#e6ebe8;--rule:#e3e9e5;--border:#d8dfdb;--border-strong:#bfc9c3;--text:#15201b;--text-2:#36423c;--muted:#56615b;--success:#1c7a54;--danger:#c8372b;--danger-soft:rgba(200,55,43,0.08);--grid-line:rgba(27,92,70,0.065);font-family:Poppins,system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;color:var(--text)} .ds-btn-ghost{display:inline-flex;align-items:center;height:44px;padding:0 18px;border:1px solid var(--border-strong);border-radius:6px;background:transparent;color:var(--text-2);font:inherit;font-size:14px;font-weight:500;cursor:pointer;transition:background .15s,transform .1s} .ds-btn-ghost:hover{color:var(--text);background:var(--surface-2)} .ds-btn-ghost:active{transform:scale(.98)} .ds-btn-ghost:focus-visible{outline:3px solid var(--accent);outline-offset:2px}"
+    },
+    {
+      "name": "Add Line",
+      "kind": "input",
+      "refersTo": "add-line",
+      "description": "The dotted line to write a task on; inks in when focused.",
+      "html": "<label class=\"ds-add\"><span class=\"ds-add-icon\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg></span><input placeholder=\"Add a task for today...\" aria-label=\"Add a task\"><kbd class=\"ds-kbd\">N</kbd></label>",
+      "css": ":host{--cover:#1b4d3e;--cover-2:#236050;--cover-text:#f1f8f4;--cover-muted:#b5d2c5;--accent:#1d6b53;--accent-hover:#175a46;--accent-strong:#145140;--accent-soft:rgba(29,107,83,0.1);--star:#b07600;--star-fill:#f2b632;--star-soft:rgba(224,160,20,0.12);--star-line:rgba(176,118,0,0.4);--bg:#e7ebe8;--surface:#fff;--surface-2:#f3f6f4;--surface-3:#e6ebe8;--rule:#e3e9e5;--border:#d8dfdb;--border-strong:#bfc9c3;--text:#15201b;--text-2:#36423c;--muted:#56615b;--success:#1c7a54;--danger:#c8372b;--danger-soft:rgba(200,55,43,0.08);--grid-line:rgba(27,92,70,0.065);font-family:Poppins,system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;color:var(--text)} .ds-add{display:flex;align-items:center;gap:8px;min-height:50px;padding:0 4px 0 10px;border-bottom:2px dotted var(--border-strong);border-radius:5px 5px 0 0;transition:border-color .15s,background .15s} .ds-add:hover{border-bottom-color:var(--accent)} .ds-add:focus-within{border-bottom-style:solid;border-bottom-color:var(--accent);background:var(--accent-soft)} .ds-add-icon{display:grid;color:var(--accent-strong)} .ds-add input{flex:1;height:46px;border:0;background:transparent;font:inherit;font-size:15px;color:var(--text);outline:none;caret-color:var(--accent)} .ds-add input::placeholder{color:var(--muted)} .ds-kbd{font:11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;padding:3px 6px;border:1px solid var(--border-strong);border-bottom-width:2px;border-radius:6px;color:var(--text-2);opacity:.7}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Form field: tinted fill, ink-green focus halo.",
+      "html": "<label class=\"ds-field\">Title<input class=\"ds-input\" placeholder=\"What needs doing?\"></label>",
+      "css": ":host{--cover:#1b4d3e;--cover-2:#236050;--cover-text:#f1f8f4;--cover-muted:#b5d2c5;--accent:#1d6b53;--accent-hover:#175a46;--accent-strong:#145140;--accent-soft:rgba(29,107,83,0.1);--star:#b07600;--star-fill:#f2b632;--star-soft:rgba(224,160,20,0.12);--star-line:rgba(176,118,0,0.4);--bg:#e7ebe8;--surface:#fff;--surface-2:#f3f6f4;--surface-3:#e6ebe8;--rule:#e3e9e5;--border:#d8dfdb;--border-strong:#bfc9c3;--text:#15201b;--text-2:#36423c;--muted:#56615b;--success:#1c7a54;--danger:#c8372b;--danger-soft:rgba(200,55,43,0.08);--grid-line:rgba(27,92,70,0.065);font-family:Poppins,system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;color:var(--text)} .ds-field{display:grid;gap:6px;font-size:13px;font-weight:500;color:var(--text-2)} .ds-input{height:46px;padding:11px 14px;box-sizing:border-box;border:1px solid var(--border-strong);border-radius:7px;background:var(--surface-2);font:inherit;font-size:15px;color:var(--text);transition:border-color .15s,background .15s} .ds-input:hover{border-color:#a9b5ae} .ds-input:focus,.ds-input:focus-visible{outline:none;border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px var(--accent-soft)}"
+    },
+    {
+      "name": "Countdown Chip",
+      "kind": "card",
+      "refersTo": "due-badge",
+      "description": "Live event countdown in tabular figures with a marigold progress edge.",
+      "html": "<a class=\"ds-cd\" href=\"#\"><span class=\"ds-cd-name\">New Year's Eve</span><span class=\"ds-cd-left\">11d 04h 26m 13s</span><span class=\"ds-cd-bar\"><span style=\"width:60%\"></span></span></a>",
+      "css": ":host{--cover:#1b4d3e;--cover-2:#236050;--cover-text:#f1f8f4;--cover-muted:#b5d2c5;--accent:#1d6b53;--accent-hover:#175a46;--accent-strong:#145140;--accent-soft:rgba(29,107,83,0.1);--star:#b07600;--star-fill:#f2b632;--star-soft:rgba(224,160,20,0.12);--star-line:rgba(176,118,0,0.4);--bg:#e7ebe8;--surface:#fff;--surface-2:#f3f6f4;--surface-3:#e6ebe8;--rule:#e3e9e5;--border:#d8dfdb;--border-strong:#bfc9c3;--text:#15201b;--text-2:#36423c;--muted:#56615b;--success:#1c7a54;--danger:#c8372b;--danger-soft:rgba(200,55,43,0.08);--grid-line:rgba(27,92,70,0.065);font-family:Poppins,system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;color:var(--text)} .ds-cd{position:relative;display:inline-flex;align-items:center;gap:10px;height:38px;padding:0 14px;border:1px solid var(--border);border-radius:7px;background:var(--surface);box-shadow:0 1px 1px rgba(20,45,35,.06),0 10px 24px -14px rgba(20,45,35,.28);overflow:hidden;font-size:13.5px;color:var(--text);text-decoration:none} .ds-cd:hover{border-color:var(--border-strong)} .ds-cd:focus-visible{outline:3px solid var(--accent);outline-offset:2px} .ds-cd:active{transform:scale(.99)} .ds-cd-name{font-weight:500} .ds-cd-left{color:var(--accent-strong);font-weight:600;font-variant-numeric:tabular-nums} .ds-cd-bar{position:absolute;left:0;right:0;bottom:0;height:2px} .ds-cd-bar span{display:block;height:100%;background:var(--star-fill)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Day-Per-Page Planner",
+    "overview": "#todo is a bound planner, and Today is the page it falls open to. A spruce cloth cover carries the header and, on phones, the tab bar; every section of the app is a tab cut into that cover, and the open tab is cut from the desk itself so it joins the page below. Pages are white sheets (charcoal \"night pages\" in the dark theme) lying on a grey-green desk, with faint 14px grid paper on the day page. Tasks are written on ruled hairlines, never boxed into pills or cards-inside-cards. A marigold ribbon marks what matters now: the open tab, today's page, starred projects, due-today dates and text selection.\n\nThe world replaced a generic dark SaaS look (rounded cards inside cards, an indigo accent). It must never read as plain or generic, and it must never drift back toward that look. Character comes from planner materials (cover, tabs, ribbon, ruled lines, grid paper, an oversize day numeral, an hour gutter), not from decoration: colour stays quiet except where it carries meaning (status, overdue, starred, today).\n\nPoppins is the only face, as a brand commitment. Figures that are read as data (the day numeral, times, countdowns, tallies, counts, due dates) set in tabular numerals so they don't jitter.",
+    "keyCharacteristics": [
+      "Spruce cover band with tabs; the active tab is desk-coloured and wears a marigold ribbon.",
+      "White (or night) sheets on a grey-green desk; grid paper on the day page.",
+      "Section heads over a heavy 2px ink rule; rows on 1px hairlines.",
+      "Statuses as small square-cornered stickers in their own hues.",
+      "One ribbon colour (marigold) for today, starred and selection.",
+      "Light and dark themes are equals, following the device by default."
+    ],
+    "rules": [
+      {
+        "name": "The One Ribbon Rule",
+        "body": "Marigold means \"now or chosen\": the open tab, today, starred, selection, countdown progress. It is never a button fill, never a heading colour, never decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Sticker Rule",
+        "body": "Status colour lives only on its sticker (and its board column's rule). Rows, titles and sheets stay neutral; eleven hues on stickers stay legible because nothing else competes.",
+        "section": "colors"
+      },
+      {
+        "name": "The Cover Rule",
+        "body": "Spruce belongs to the cover (header and phone tab bar). Pages never take a spruce fill; actions on pages use Ink Green.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Figures Rule",
+        "body": "Every number a person reads as data (dates, times, countdowns, tallies, counts) sets in tabular numerals; countdown digits sit in fixed 0.62em cells so a ticking second never moves its neighbours.",
+        "section": "typography"
+      },
+      {
+        "name": "The Paper Rule",
+        "body": "One sheet, one shadow. Nothing inside a sheet gets its own card or shadow; separate it with a hairline or a 2px ink rule instead.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep the spruce cover (#1b4d3e light, #133b30 night) for the header and phone tab bar only.",
+      "**Do** write lists on ruled hairlines (1px Rule Line) and open every page and section with a 2px ink rule.",
+      "**Do** reserve marigold for today, starred, the open tab, selection and countdown progress; use Marigold Ink (#b07600) for marigold text on white.",
+      "**Do** set dates, times, countdowns and counts in tabular figures.",
+      "**Do** keep each status's colour on its sticker, at 4px corners, and keep all eleven distinct in both themes.",
+      "**Do** keep `#todo`, its logo and Poppins.",
+      "**Do** give every focusable thing a visible ring (Ink Green on pages, marigold on the cover)."
+    ],
+    "donts": [
+      "**Don't** nest cards inside cards or box task rows into filled pills; one sheet, one shadow.",
+      "**Don't** bring back the indigo accent or the dark-SaaS card look this world replaced.",
+      "**Don't** use marigold or spruce as a button fill or a decorative accent.",
+      "**Don't** round chips or buttons into full pills; corners stop at 6px (circles only for the avatar, swatches and the phone + button).",
+      "**Don't** put a small uppercase eyebrow above a headline; uppercase tracked labels are for list group titles inside a sheet only.",
+      "**Don't** add hard offset shadows, glyph icons standing in for SVG icons, or a second typeface.",
+      "**Don't** colour rows or titles by status; colour carries meaning only on stickers, overdue and starred."
+    ]
+  }
+}

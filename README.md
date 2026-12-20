@@ -21,8 +21,9 @@ A comprehensive task management application built with React, Vite, and Supabase
 - **Statuses**: Planning, Overview, Discussion, Building, Testing, Debug, Review, Approved, Ongoing, Completed and Launched. **Completed and Launched**: use Completed for tasks that aren't dev features and Launched for dev features. Only Launched ticks the task automatically; Completed leaves the tick box as it is (tick it yourself). Moving a ticked Completed or Launched task to another status unticks it. Ticking the box on a task with another status sets it to Launched; a Completed task stays Completed. Completing a task plays a short check-and-fade and shows a toast with **Undo**. The status pill opens a menu of coloured statuses (arrow keys work too)
 - **Instant pages**: data you've already loaded shows straight away when you come back to a page, while a fresh copy loads in the background
 - **Keyboard**: `N` new task, `J` / `K` next / previous task, `X` tick it, `Enter` open it, `/` search, `?` all shortcuts; visible focus rings throughout
-- **Responsive**: header navigation on desktop; on phones a bottom tab bar (Today, Scheduled, Projects, Reminders, More) that slides away while you scroll down
-- **Light and dark theme**: follows your device's setting by default; the sun/moon button in the header (on phones too) or the profile page picks one, which is remembered. One accent colour (indigo); status colours are checked for contrast in both themes
+- **Themes**: two looks, picked on the profile page and saved to your profile, so every device you sign in on uses the same one (each browser also keeps a copy, so the right look shows before the profile loads). **Planner** (the default) is paper pages in a green cover: a sidebar with every page, your starred projects and the header tools; Today as a dated day page with the coming days, countdowns and reminders in a column beside it; ruled lists and board columns. **Classic** is the original look: indigo, rounded cards and the navigation across the top
+- **Responsive**: sidebar (Planner) or header navigation (Classic) on desktop; the Planner sidebar folds to icons on tablets; on phones a bottom tab bar (Today, Scheduled, Projects, Reminders, More) that slides away while you scroll down
+- **Light and dark theme**: follows your device's setting by default; the sun/moon button (in the sidebar or header, and on phones) or the profile page picks one, which is remembered. Light or dark works with either theme; status colours are checked for contrast in both themes
 
 ## Accounts (invite-only)
 
@@ -30,8 +31,8 @@ A comprehensive task management application built with React, Vite, and Supabase
 
 - **Sign-in**: email and password. Public sign-up is switched off; invite people from Supabase → Authentication → Users → **Invite user**. The invite email opens the app to pick a name and password. "Forgot your password?" sends a reset link.
 - **Your data only**: every table has a `user_id` (filled in by the database) and row-level security, so each person sees and changes only their own rows. Logged-out visitors can't read or write anything.
-- **Users table**: `profiles` has one row per user (email, display name, bio, quotes), made automatically when an invite is accepted.
-- **Profile page** (`#/profile`, the initials button in the header): edit your name, bio and quotes, pick light or dark, change your password and sign out.
+- **Users table**: `profiles` has one row per user (email, display name, bio, quotes, theme), made automatically when an invite is accepted.
+- **Profile page** (`#/profile`, the initials button in the header): edit your name, bio and quotes, pick a theme (Planner or Classic) and light or dark, change your password and sign out.
 - **Existing data**: the first account created claims every row from before sign-in existed, so invite yourself first.
 - **Email links** go to the Site URL set in Supabase Auth (`https://todo-kappa-hazel.vercel.app`). Supabase's built-in email sends only a few messages an hour; connect custom SMTP if you invite many people.
 
@@ -39,7 +40,7 @@ A comprehensive task management application built with React, Vite, and Supabase
 
 - **Frontend**: React 19 with Vite, no UI or routing libraries (hash-based routing)
 - **Backend**: Supabase (PostgreSQL)
-- **Styling**: one CSS file with design tokens (`src/styles/app.css`)
+- **Styling**: one CSS file of design tokens per theme (`src/styles/planner.css`, `src/styles/classic.css`), swapped at runtime by `src/lib/look.js`
 
 ## Setup
 
@@ -57,7 +58,7 @@ Then `npm install` and `npm run dev`. Database changes are in `supabase/migratio
 ```
 src/
 ├── App.jsx              # Picks the page from the URL hash (#/daily, …)
-├── layouts/AppShell.jsx # Header with logo + navigation, phone tab bar
+├── layouts/AppShell.jsx # Planner sidebar, Classic header, phone tab bar
 ├── pages/               # Dashboard, Daily, Scheduled, Projects, Reminders, Events, History
 ├── ui/                  # Shared pieces: TaskItem / TaskRow (list rows), TaskEditor (task dialog),
 │                        #   TaskForm (the one add form), QuickAdd, Modal, Board (Kanban), …
@@ -68,10 +69,12 @@ src/
 │   ├── status.js        # Todo statuses, and keeping them in step with the tick box
 │   ├── projectStyle.js  # Project colours and icons
 │   ├── events.js        # Event timing: countdowns, ongoing / upcoming / past
+│   ├── look.js          # Theme (Planner / Classic): loads its stylesheet, useLook()
+│   ├── theme.js         # Light / dark
 │   ├── undo.js          # Undo / redo of saved changes
 │   ├── errors.js        # Error logging and toasts
 │   └── supabase.js      # Supabase client
-└── styles/app.css       # Theme and layout
+└── styles/             # planner.css and classic.css (one per theme), look-picker.css
 ```
 
 ## Roadmap

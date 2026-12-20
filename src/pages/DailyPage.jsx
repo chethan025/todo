@@ -2,6 +2,7 @@ import { useState } from "react";
 import useLoader from "../hooks/useLoader";
 import { loadDaily, addDaily, setDailyDone, updateDaily, deleteDaily } from "../lib/api";
 import { formatTime, localDate } from "../lib/date";
+import useLook from "../lib/look";
 import TaskItem from "../ui/TaskItem";
 import Progress from "../ui/Progress";
 import Modal from "../ui/Modal";
@@ -83,6 +84,8 @@ function RoutineForm({ task, onSaved, onDeleted, onCancel, initial }) {
 }
 
 export default function DailyPage() {
+  // Planner shows each routine's start time in the margin; Classic as "start – end".
+  const planner = useLook() === "planner";
   const today = localDate();
   const { data, loading, reload, setData } = useLoader(() => loadDaily(today), `daily:${today}`);
   const [openId, setOpenId] = useState(null);
@@ -117,7 +120,7 @@ export default function DailyPage() {
         </div>
       </div>
 
-      <section className="card">
+      <section className="card day-sheet">
         <QuickAdd placeholder="Add a routine… (e.g. Morning walk 7:00)" label="New routine"
           onAdd={quickAdd} onDetails={(text) => setCreating(parseRoutine(text))} />
         <h2>Today</h2>
@@ -130,7 +133,9 @@ export default function DailyPage() {
           <ul className="list">
             {tasks.map((t) => (
               <TaskItem key={t.id} title={t.title} done={t.completed}
-                meta={timeText(t) || null}
+                {...(planner
+                  ? { gutter: formatTime(t["start-time"]) || "–", meta: t["end-time"] ? `until ${formatTime(t["end-time"])}` : null }
+                  : { meta: timeText(t) || null })}
                 onToggle={(d) => toggle(t, d)} onOpen={() => setOpenId(t.id)} />
             ))}
           </ul>

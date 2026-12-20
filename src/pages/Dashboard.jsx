@@ -22,13 +22,10 @@ import { DueBadge } from "../ui/TaskBits";
 import ProjectIcon from "../ui/ProjectIcon";
 import DashboardCountdowns from "../ui/DashboardCountdowns";
 import DashboardUpcomingEvents from "../ui/DashboardUpcomingEvents";
-import DashboardHello from "../ui/DashboardHello";
+import { DayPage, ClassicHello } from "../ui/DashboardHello";
+import useLook from "../lib/look";
 
-function timeRange(start, end) {
-  if (!start && !end) return null;
-  return `${formatTime(start) || "…"} – ${formatTime(end) || "…"}`;
-}
-
+// Classic look: a small totals card.
 function MiniStat({ href, icon, label, value, max }) {
   return (
     <a className="mini-stat" href={href}>
@@ -37,6 +34,20 @@ function MiniStat({ href, icon, label, value, max }) {
       {max != null && <Progress value={value} max={max} />}
     </a>
   );
+}
+
+// Planner look: one figure in the day page's tally ("2/4 routines"), linking to its page.
+function Tally({ href, value, max, label }) {
+  return (
+    <a className="tally-item" href={href}>
+      <strong>{value}{max != null && <small>/{max}</small>}</strong> {label}
+    </a>
+  );
+}
+
+function timeRange(start, end) {
+  if (!start && !end) return null;
+  return `${formatTime(start) || "…"} – ${formatTime(end) || "…"}`;
 }
 
 function Panel({ title, href, count, children, className = "" }) {
@@ -51,10 +62,15 @@ function Panel({ title, href, count, children, className = "" }) {
   );
 }
 
-// The dashboard: the greeting, small totals, the countdown strip, then
-// Today (overdue tasks, today's tasks and routines). Starred projects,
-// what's coming up and reminders follow.
+// The dashboard: Today (overdue tasks, today's tasks and routines) with a
+// greeting and totals, the countdowns, starred projects, what's coming up,
+// reminders and events. The same parts, laid out per look:
+// - Planner: two columns. Today as a planner day page with starred projects
+//   below it; countdowns, coming up, reminders and events in a rail beside.
+// - Classic: greeting, totals cards, countdown strip, Today, then the rest
+//   in pairs.
 export default function Dashboard({ user }) {
+  const planner = useLook() === "planner";
   const today = localDate();
   const weekEnd = addDays(today, 7);
 
@@ -140,13 +156,165 @@ export default function Dashboard({ user }) {
       onToggle={(d) => toggleTask(t, d)} onStatus={(s) => changeStatus(t, s)} onOpen={() => setOpenId(t.id)} />
   );
 
-  return (
-    <div className="page dashboard">
-      <DashboardHello userId={user.id} subtitle={loadingDay
-        ? "Loading your day…"
-        : leftToday === 0
-          ? "You're all done for today."
-          : `${leftToday} thing${leftToday === 1 ? "" : "s"} left to do today${late.length ? `, ${late.length} overdue` : ""}.`} />
+  const subtitle = loadingDay
+    ? "Loading your day…"
+    : leftToday === 0
+      ? "You're all done for today."
+      : `${leftToday} thing${leftToday === 1 ? "" : "s"} left to do today${late.length ? `, ${late.length} overdue` : ""}.`;
+
+  // Group headings sit under the page's h1 (Planner) or the "Today" h2.
+  const G = planner ? "h2" : "h3";
+  const todayParts = (
+    <>
+      <QuickAdd placeholder="Add a task for today…" onAdd={addToday} onDetails={(title) => setCreating({ title, date: today })} />
+
+      {late.length > 0 && (
+        <div className="group overdue-group">
+          <G className="group-title"><Icon name="flag" size={13} /> Overdue <span className="count">{late.length}</span></G>
+          <ul className="list">{late.map(row)}</ul>
+        </div>
+      )}
+
+      <div className="group">
+        {(late.length > 0 || routines.length > 0) && <G className="group-title">Tasks <span className="count">{todayDone}/{todayTasks.length}</span></G>}
+        {scheduled.loading ? <Skeleton rows={2} /> : todayTasks.length === 0 ? (
+          <p className="muted small today-empty">Nothing scheduled for today. Add one above, or plan ahead in <a className="link" href="#/scheduled">Scheduled</a>.</p>
+        ) : (
+          <ul className="list">{todayTasks.map(row)}</ul>
+        )}
+      </div>
+
+      {(daily.loading || routines.length > 0) && (
+        <div className="group routines-group">
+          <G className="group-title">
+            <a href="#/daily">Routines</a> <span className="count">{routinesDone}/{routines.length}</span>
+          </G>
+          {daily.loading ? <Skeleton rows={1} /> : (
+            <ul className="list">
+              {routines.map((t) => (
+                <TaskItem key={t.id} title={t.title} done={t.completed}
+                  {...(planner
+                    ? { gutter: formatTime(t["start-time"]) || "–", meta: t["end-time"] ? `until ${formatTime(t["end-time"])}` : null }
+                    : { meta: timeRange(t["start-time"], t["end-time"]) })}
+                  onToggle={(d) => toggleRoutine(t, d)} />
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </>
+  );
+
+  const starredSection = (
+    <section className={planner ? "card panel starred" : "starred"}>
+      <div className="panel-head">
+        <h2><Icon name="star" size={18} filled className="star-icon" /> Starred projects
+          {starred.length > 2 && <span className="count">{starred.length}</span>}</h2>
+        <a className="link" href="#/projects">{starred.length > 2 ? `+${starred.length - 2} more` : "All projects"} <Icon name="arrow" size={14} /></a>
+      </div>
+      {starredProjects.loading ? <Skeleton rows={1} /> : (
+        <div className="project-cards">
+          {shownProjects.map((p) => {
+            const done = p.tasks.filter((t) => t.completed).length;
+            const open = p.tasks
+              .filter((t) => !t.completed)
+              .sort(byStartDate);
+            return (
+              <div key={p.id} className={planner ? "project-card" : "card project-card"}>
+                <a className="project-card-head" href={`#/projects/${p.id}`}>
+                  <ProjectIcon project={p} />
+                  <span className="project-name"><Markdown text={p.name} inline noLinks /></span>
+                  <span className="muted small">{done}/{p.tasks.length}</span>
+                </a>
+                <Progress value={done} max={p.tasks.length} />
+                {open.length === 0 ? (
+                  <p className="muted small">{p.tasks.length ? "All done." : "No todos yet."}</p>
+                ) : (
+                  <ul className="list">
+                    {open.slice(0, 3).map((t) => (
+                      <TaskItem key={t.id} title={t.title} done={false} badge={<DueBadge task={t} today={today} />}
+                        status={t.status && <StatusPicker value={t.status} />}
+                        onToggle={(d) => toggleProjectTask(t, d)} />
+                    ))}
+                  </ul>
+                )}
+                {open.length > 3 && <a className="link more" href={`#/projects/${p.id}`}>+{open.length - 3} more</a>}
+              </div>
+            );
+          })}
+          {shownProjects.length < 2 && (
+            <a className={`${planner ? "" : "card "}project-card add-starred ${shownProjects.length === 0 ? "wide" : ""}`} href="#/projects">
+              <Icon name="star" size={22} />
+              <strong>{shownProjects.length ? "Star more projects" : "Add starred projects"}</strong>
+              <span className="muted small">Star a project to pin it here.</span>
+            </a>
+          )}
+        </div>
+      )}
+    </section>
+  );
+
+  const comingUp = (
+    <Panel title="Coming up" href="#/scheduled" count={thisWeek.length || null}>
+      {upcoming.loading ? <Skeleton rows={2} /> : thisWeek.length === 0 ? (
+        <Empty icon="clock">Nothing in the next 7 days.</Empty>
+      ) : (
+        <ul className="list">
+          {thisWeek.map((t) => (
+            <TaskItem key={t.id} title={t.title} onOpen={() => setOpenId(t.id)}
+              status={t.status && <StatusPicker value={t.status} />}
+              badge={t.date && t.date > today
+                ? <span className="due">{shortDate(t.date, today)}</span>
+                : <DueBadge task={t} today={today} />} />
+          ))}
+        </ul>
+      )}
+    </Panel>
+  );
+
+  const reminders = (
+    <Panel title="Reminders" href="#/reminders" count={openTodos.length || null}>
+      <QuickAdd placeholder="Add a reminder…" label="New reminder" onAdd={addReminder} />
+      {todos.loading ? <Skeleton rows={2} /> : openTodos.length === 0 ? (
+        <Empty icon="bell">No open reminders.</Empty>
+      ) : (
+        <ul className="list">
+          {openTodos.slice(0, 5).map((t) => (
+            <TaskItem key={t.id} title={t.title} done={false} onToggle={(d) => toggleTodo(t, d)} />
+          ))}
+        </ul>
+      )}
+      {openTodos.length > 5 && <a className="link more" href="#/reminders">+{openTodos.length - 5} more</a>}
+    </Panel>
+  );
+
+  const layout = planner ? (
+    <div className="today-layout">
+      <div className="today-main">
+        <DayPage userId={user.id} subtitle={subtitle}
+          tally={
+            <nav className="tally" aria-label="Totals">
+              <Tally href="#/scheduled" value={allDone ?? 0} max={allTotal ?? 0} label="done in all" />
+              <Tally href="#/daily" value={routinesDone} max={routines.length} label="routines" />
+              <Tally href="#/reminders" value={openTodos.length} label={openTodos.length === 1 ? "reminder" : "reminders"} />
+              <Tally href="#/scheduled" value={thisWeek.length} label="in the next 7 days" />
+            </nav>
+          }
+          aside={<a className="link day-link" href="#/scheduled">Scheduled <Icon name="arrow" size={14} /></a>}>
+          {todayParts}
+        </DayPage>
+        {starredSection}
+      </div>
+      <aside className="today-rail" aria-label="Ahead">
+        <DashboardCountdowns />
+        {comingUp}
+        {reminders}
+        <DashboardUpcomingEvents />
+      </aside>
+    </div>
+  ) : (
+    <>
+      <ClassicHello userId={user.id} subtitle={subtitle} />
 
       <section className="mini-stats" aria-label="Totals">
         <MiniStat href="#/scheduled" icon="check" label="All tasks done" value={allDone ?? 0} max={allTotal ?? 0} />
@@ -162,124 +330,24 @@ export default function Dashboard({ user }) {
           <h2 id="today-title">Today</h2>
           <a className="link" href="#/scheduled">Scheduled <Icon name="arrow" size={14} /></a>
         </div>
-        <QuickAdd placeholder="Add a task for today…" onAdd={addToday} onDetails={(title) => setCreating({ title, date: today })} />
-
-        {late.length > 0 && (
-          <div className="group overdue-group">
-            <h3 className="group-title"><Icon name="flag" size={13} /> Overdue <span className="count">{late.length}</span></h3>
-            <ul className="list">{late.map(row)}</ul>
-          </div>
-        )}
-
-        <div className="group">
-          {(late.length > 0 || routines.length > 0) && <h3 className="group-title">Tasks <span className="count">{todayDone}/{todayTasks.length}</span></h3>}
-          {scheduled.loading ? <Skeleton rows={2} /> : todayTasks.length === 0 ? (
-            <p className="muted small today-empty">Nothing scheduled for today. Add one above, or plan ahead in <a className="link" href="#/scheduled">Scheduled</a>.</p>
-          ) : (
-            <ul className="list">{todayTasks.map(row)}</ul>
-          )}
-        </div>
-
-        {(daily.loading || routines.length > 0) && (
-          <div className="group">
-            <h3 className="group-title">
-              <a href="#/daily">Routines</a> <span className="count">{routinesDone}/{routines.length}</span>
-            </h3>
-            {daily.loading ? <Skeleton rows={1} /> : (
-              <ul className="list">
-                {routines.map((t) => (
-                  <TaskItem key={t.id} title={t.title} done={t.completed}
-                    meta={timeRange(t["start-time"], t["end-time"])}
-                    onToggle={(d) => toggleRoutine(t, d)} />
-                ))}
-              </ul>
-            )}
-          </div>
-        )}
+        {todayParts}
       </section>
 
-
       <div className="grid-2 dash-row">
-        <section className="starred">
-          <div className="panel-head">
-            <h2><Icon name="star" size={18} filled className="star-icon" /> Starred projects
-              {starred.length > 2 && <span className="count">{starred.length}</span>}</h2>
-            <a className="link" href="#/projects">{starred.length > 2 ? `+${starred.length - 2} more` : "All projects"} <Icon name="arrow" size={14} /></a>
-          </div>
-          {starredProjects.loading ? <Skeleton rows={1} /> : (
-            <div className="project-cards">
-              {shownProjects.map((p) => {
-                const done = p.tasks.filter((t) => t.completed).length;
-                const open = p.tasks
-                  .filter((t) => !t.completed)
-                  .sort(byStartDate);
-                return (
-                  <div key={p.id} className="card project-card">
-                    <a className="project-card-head" href={`#/projects/${p.id}`}>
-                      <ProjectIcon project={p} />
-                      <span className="project-name"><Markdown text={p.name} inline noLinks /></span>
-                      <span className="muted small">{done}/{p.tasks.length}</span>
-                    </a>
-                    <Progress value={done} max={p.tasks.length} />
-                    {open.length === 0 ? (
-                      <p className="muted small">{p.tasks.length ? "All done." : "No todos yet."}</p>
-                    ) : (
-                      <ul className="list">
-                        {open.slice(0, 3).map((t) => (
-                          <TaskItem key={t.id} title={t.title} done={false} badge={<DueBadge task={t} today={today} />}
-                            status={t.status && <StatusPicker value={t.status} />}
-                            onToggle={(d) => toggleProjectTask(t, d)} />
-                        ))}
-                      </ul>
-                    )}
-                    {open.length > 3 && <a className="link more" href={`#/projects/${p.id}`}>+{open.length - 3} more</a>}
-                  </div>
-                );
-              })}
-              {shownProjects.length < 2 && (
-                <a className={`card project-card add-starred ${shownProjects.length === 0 ? "wide" : ""}`} href="#/projects">
-                  <Icon name="star" size={22} />
-                  <strong>{shownProjects.length ? "Star more projects" : "Add starred projects"}</strong>
-                  <span className="muted small">Star a project to pin it here.</span>
-                </a>
-              )}
-            </div>
-          )}
-        </section>
-
-        <Panel title="Coming up" href="#/scheduled" count={thisWeek.length || null}>
-          {upcoming.loading ? <Skeleton rows={2} /> : thisWeek.length === 0 ? (
-            <Empty icon="clock">Nothing in the next 7 days.</Empty>
-          ) : (
-            <ul className="list">
-              {thisWeek.map((t) => (
-                <TaskItem key={t.id} title={t.title} onOpen={() => setOpenId(t.id)}
-                  status={t.status && <StatusPicker value={t.status} />}
-                  badge={t.date && t.date > today
-                    ? <span className="due">{shortDate(t.date, today)}</span>
-                    : <DueBadge task={t} today={today} />} />
-              ))}
-            </ul>
-          )}
-        </Panel>
+        {starredSection}
+        {comingUp}
       </div>
 
       <div className="grid-2 dash-row">
-        <Panel title="Reminders" href="#/reminders" count={openTodos.length || null}>
-          <QuickAdd placeholder="Add a reminder…" label="New reminder" onAdd={addReminder} />
-          {todos.loading ? <Skeleton rows={2} /> : openTodos.length === 0 ? (
-            <Empty icon="bell">No open reminders.</Empty>
-          ) : (
-            <ul className="list">
-              {openTodos.slice(0, 5).map((t) => (
-                <TaskItem key={t.id} title={t.title} done={false} onToggle={(d) => toggleTodo(t, d)} />
-              ))}
-            </ul>
-          )}
-          {openTodos.length > 5 && <a className="link more" href="#/reminders">+{openTodos.length - 5} more</a>}
-        </Panel>
+        {reminders}
         <DashboardUpcomingEvents />
       </div>
+    </>
+  );
+
+  return (
+    <div className="page dashboard">
+      {layout}
 
       <Fab label="New task for today" onClick={() => setCreating({ date: today })} />
 
