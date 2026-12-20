@@ -14,6 +14,7 @@ import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
 import Markdown from "../ui/Markdown";
 import { plainText } from "../lib/markdown";
+import ReadMore from "../ui/ReadMore";
 
 // The description, edit / delete, and the event's notes.
 // Memoized so the countdown's tick every second doesn't re-render editors.
@@ -37,11 +38,15 @@ const EventDetails = memo(function EventDetails({ event, onChanged, onDeleted })
   return (
     <div className="event-details">
       {event.description
-        ? <Markdown text={event.description} className="task-desc" onChange={async (next) => {
-          const ok = await setEventDescription(event.id, next);
-          if (ok) onChanged();
-          return ok;
-        }} />
+        ? (
+          <ReadMore>
+            <Markdown text={event.description} className="task-desc" onChange={async (next) => {
+              const ok = await setEventDescription(event.id, next);
+              if (ok) onChanged();
+              return ok;
+            }} />
+          </ReadMore>
+        )
         : <p className="muted small">No description.</p>}
       <p className="muted small">
         Countdown {new Date(event.countdown_from) > new Date() ? "starts" : "started"} {formatDate(localDate(new Date(event.countdown_from)))}

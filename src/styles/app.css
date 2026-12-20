@@ -1224,6 +1224,17 @@ input:disabled { opacity: 0.45; cursor: not-allowed; }
 .pnote-actions { display: flex; gap: 6px; justify-content: flex-end; }
 .pnote-actions .danger:hover { color: var(--danger); }
 .note-body { overflow-wrap: anywhere; font-size: 14px; color: var(--text); }
+
+/* Long descriptions and notes (ui/ReadMore): about seven lines, fading
+   out, then "Show all". */
+.read-more { display: grid; justify-items: start; gap: 4px; min-width: 0; }
+.read-more-body { min-width: 0; width: 100%; }
+.read-more-body.clamped {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5em), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5em), transparent);
+}
+.read-more-btn { font-size: 13px; font-weight: 500; }
 .icon-btn.sm { width: 30px; height: 30px; border: 0; background: transparent; }
 .icon-btn.sm:hover { background: var(--surface-3); }
 
