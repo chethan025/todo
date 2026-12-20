@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
 import useLoader from "../hooks/useLoader";
 import { loadProfile, updateProfile } from "../lib/api";
-import { formatDate, greeting, localDate } from "../lib/date";
+import { greeting, localDate } from "../lib/date";
 import Icon from "./Icon";
 
-// The dashboard's greeting with your name, and a quote from your own list
-// (a different one each day; the arrow shows the next). Both are set with
-// the profile page (the pencil button) and saved in the profiles table, so
-// they follow you to every device.
+// Today as a planner page: the page head (the day's number, weekday and
+// month, the greeting with your name and a tally of the day), the page body
+// (children: the add line, overdue, tasks and routines) and, at the foot
+// of the page, a quote from your own list (a different one each day; the
+// arrow shows the next). Name and quotes are set on the profile page (the
+// pencil button) and saved in the profiles table, so they follow you to
+// every device.
 
 
 // Name and quotes saved in this browser by the version before sign-in.
@@ -26,7 +29,7 @@ function takeLocal() {
 // Days since 1970, so the quote changes once a day.
 const dayNumber = () => Math.floor(Date.parse(localDate()) / 86400000);
 
-export default function DashboardHello({ subtitle, userId }) {
+export default function DashboardHello({ subtitle, userId, tally, aside, children }) {
   const profile = useLoader(() => loadProfile(userId), `profile-${userId}`);
   const name = profile.data?.display_name ?? "";
   const quotes = profile.data?.quotes ?? [];
@@ -51,16 +54,31 @@ export default function DashboardHello({ subtitle, userId }) {
 
   const quote = quotes.length ? quotes[(dayNumber() + offset) % quotes.length] : null;
 
+  const today = new Date(`${localDate()}T12:00:00`);
+  const part = (opts) => today.toLocaleDateString(undefined, opts);
+
   return (
-    <div className="page-head hello">
-      <div className="hello-text">
-        <p className="eyebrow">{formatDate(localDate())}</p>
-        <h1>{greeting()}{name ? `, ${name}` : ""}</h1>
-        <p className="muted">{subtitle}</p>
-      </div>
-      {/* No empty quote box: it shows once you've added a quote (profile). */}
+    <section className="card day-page" aria-labelledby="today-title">
+      <header className="day-head">
+        <p className="day-date" aria-label={part({ weekday: "long", day: "numeric", month: "long", year: "numeric" })}>
+          <span className="day-num" aria-hidden="true">{part({ day: "numeric" })}</span>
+          <span className="day-when" aria-hidden="true">
+            <span className="day-weekday">{part({ weekday: "long" })}</span>
+            <span className="day-month">{part({ month: "long", year: "numeric" })}</span>
+          </span>
+        </p>
+        <div className="day-hello">
+          <h1 id="today-title">{greeting()}{name ? `, ${name}` : ""}</h1>
+          <p className="muted">{subtitle}</p>
+          {tally}
+        </div>
+        {aside}
+      </header>
+
+      <div className="day-body">{children}</div>
+
+      {/* No empty quote line: it shows once you've added a quote (profile). */}
       {quote && <figure className="quote">
-        <span className="quote-mark" aria-hidden="true">“</span>
         <blockquote>{quote}</blockquote>
         <div className="quote-actions">
           {quotes.length > 1 && (
@@ -74,6 +92,6 @@ export default function DashboardHello({ subtitle, userId }) {
           </a>
         </div>
       </figure>}
-    </div>
+    </section>
   );
 }

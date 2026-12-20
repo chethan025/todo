@@ -4,7 +4,7 @@
 // index.html applies the theme before the app loads, so the page doesn't
 // flash.
 const KEY = "theme";
-const COLORS = { light: "#ffffff", dark: "#0f1014" };
+const COLORS = { light: "#1b4d3e", dark: "#133b30" };
 const media = typeof window !== "undefined" && window.matchMedia
   ? window.matchMedia("(prefers-color-scheme: light)")
   : null;

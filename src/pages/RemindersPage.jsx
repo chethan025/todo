@@ -94,7 +94,6 @@ export default function RemindersPage({ param }) {
     <div className="page">
       <div className="page-head">
         <div>
-          <p className="eyebrow">Anytime</p>
           <h1>Reminders</h1>
           <p className="muted">Things to do without a fixed date.</p>
         </div>

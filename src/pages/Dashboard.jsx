@@ -24,17 +24,11 @@ import DashboardCountdowns from "../ui/DashboardCountdowns";
 import DashboardUpcomingEvents from "../ui/DashboardUpcomingEvents";
 import DashboardHello from "../ui/DashboardHello";
 
-function timeRange(start, end) {
-  if (!start && !end) return null;
-  return `${formatTime(start) || "…"} – ${formatTime(end) || "…"}`;
-}
-
-function MiniStat({ href, icon, label, value, max }) {
+// One figure in the day page's tally ("2/4 routines"), linking to its page.
+function Tally({ href, value, max, label }) {
   return (
-    <a className="mini-stat" href={href}>
-      <span className="mini-stat-label"><Icon name={icon} size={14} />{label}</span>
-      <span className="mini-stat-value">{value}{max != null && <small>/{max}</small>}</span>
-      {max != null && <Progress value={value} max={max} />}
+    <a className="tally-item" href={href}>
+      <strong>{value}{max != null && <small>/{max}</small>}</strong> {label}
     </a>
   );
 }
@@ -142,37 +136,34 @@ export default function Dashboard({ user }) {
 
   return (
     <div className="page dashboard">
-      <DashboardHello userId={user.id} subtitle={loadingDay
-        ? "Loading your day…"
-        : leftToday === 0
-          ? "You're all done for today."
-          : `${leftToday} thing${leftToday === 1 ? "" : "s"} left to do today${late.length ? `, ${late.length} overdue` : ""}.`} />
-
-      <section className="mini-stats" aria-label="Totals">
-        <MiniStat href="#/scheduled" icon="check" label="All tasks done" value={allDone ?? 0} max={allTotal ?? 0} />
-        <MiniStat href="#/daily" icon="daily" label="Routines today" value={routinesDone} max={routines.length} />
-        <MiniStat href="#/reminders" icon="bell" label="Open reminders" value={openTodos.length} />
-        <MiniStat href="#/scheduled" icon="clock" label="Next 7 days" value={thisWeek.length} />
-      </section>
-
       <DashboardCountdowns />
 
-      <section className="card today-hero" aria-labelledby="today-title">
-        <div className="panel-head">
-          <h2 id="today-title">Today</h2>
-          <a className="link" href="#/scheduled">Scheduled <Icon name="arrow" size={14} /></a>
-        </div>
+      <DashboardHello userId={user.id}
+        subtitle={loadingDay
+          ? "Loading your day…"
+          : leftToday === 0
+            ? "You're all done for today."
+            : `${leftToday} thing${leftToday === 1 ? "" : "s"} left to do today${late.length ? `, ${late.length} overdue` : ""}.`}
+        tally={
+          <nav className="tally" aria-label="Totals">
+            <Tally href="#/scheduled" value={allDone ?? 0} max={allTotal ?? 0} label="done in all" />
+            <Tally href="#/daily" value={routinesDone} max={routines.length} label="routines" />
+            <Tally href="#/reminders" value={openTodos.length} label={openTodos.length === 1 ? "reminder" : "reminders"} />
+            <Tally href="#/scheduled" value={thisWeek.length} label="in the next 7 days" />
+          </nav>
+        }
+        aside={<a className="link day-link" href="#/scheduled">Scheduled <Icon name="arrow" size={14} /></a>}>
         <QuickAdd placeholder="Add a task for today…" onAdd={addToday} onDetails={(title) => setCreating({ title, date: today })} />
 
         {late.length > 0 && (
           <div className="group overdue-group">
-            <h3 className="group-title"><Icon name="flag" size={13} /> Overdue <span className="count">{late.length}</span></h3>
+            <h2 className="group-title"><Icon name="flag" size={13} /> Overdue <span className="count">{late.length}</span></h2>
             <ul className="list">{late.map(row)}</ul>
           </div>
         )}
 
         <div className="group">
-          {(late.length > 0 || routines.length > 0) && <h3 className="group-title">Tasks <span className="count">{todayDone}/{todayTasks.length}</span></h3>}
+          {(late.length > 0 || routines.length > 0) && <h2 className="group-title">Tasks <span className="count">{todayDone}/{todayTasks.length}</span></h2>}
           {scheduled.loading ? <Skeleton rows={2} /> : todayTasks.length === 0 ? (
             <p className="muted small today-empty">Nothing scheduled for today. Add one above, or plan ahead in <a className="link" href="#/scheduled">Scheduled</a>.</p>
           ) : (
@@ -181,26 +172,26 @@ export default function Dashboard({ user }) {
         </div>
 
         {(daily.loading || routines.length > 0) && (
-          <div className="group">
-            <h3 className="group-title">
+          <div className="group routines-group">
+            <h2 className="group-title">
               <a href="#/daily">Routines</a> <span className="count">{routinesDone}/{routines.length}</span>
-            </h3>
+            </h2>
             {daily.loading ? <Skeleton rows={1} /> : (
               <ul className="list">
                 {routines.map((t) => (
                   <TaskItem key={t.id} title={t.title} done={t.completed}
-                    meta={timeRange(t["start-time"], t["end-time"])}
+                    gutter={formatTime(t["start-time"]) || "–"}
+                    meta={t["end-time"] ? `until ${formatTime(t["end-time"])}` : null}
                     onToggle={(d) => toggleRoutine(t, d)} />
                 ))}
               </ul>
             )}
           </div>
         )}
-      </section>
-
+      </DashboardHello>
 
       <div className="grid-2 dash-row">
-        <section className="starred">
+        <section className="card panel starred">
           <div className="panel-head">
             <h2><Icon name="star" size={18} filled className="star-icon" /> Starred projects
               {starred.length > 2 && <span className="count">{starred.length}</span>}</h2>
@@ -214,7 +205,7 @@ export default function Dashboard({ user }) {
                   .filter((t) => !t.completed)
                   .sort(byStartDate);
                 return (
-                  <div key={p.id} className="card project-card">
+                  <div key={p.id} className="project-card">
                     <a className="project-card-head" href={`#/projects/${p.id}`}>
                       <ProjectIcon project={p} />
                       <span className="project-name"><Markdown text={p.name} inline noLinks /></span>
@@ -237,7 +228,7 @@ export default function Dashboard({ user }) {
                 );
               })}
               {shownProjects.length < 2 && (
-                <a className={`card project-card add-starred ${shownProjects.length === 0 ? "wide" : ""}`} href="#/projects">
+                <a className={`project-card add-starred ${shownProjects.length === 0 ? "wide" : ""}`} href="#/projects">
                   <Icon name="star" size={22} />
                   <strong>{shownProjects.length ? "Star more projects" : "Add starred projects"}</strong>
                   <span className="muted small">Star a project to pin it here.</span>

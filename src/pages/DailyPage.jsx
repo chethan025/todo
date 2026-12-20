@@ -27,7 +27,6 @@ function parseRoutine(text) {
   return { title: m[1].trim(), start: `${String(h).padStart(2, "0")}:${min}`, end: "" };
 }
 
-const timeText = (t) => [formatTime(t["start-time"]), formatTime(t["end-time"])].filter(Boolean).join(" – ");
 
 // A routine's form: new (no task) or editing one. In a modal.
 function RoutineForm({ task, onSaved, onDeleted, onCancel, initial }) {
@@ -107,7 +106,6 @@ export default function DailyPage() {
     <div className="page">
       <div className="page-head">
         <div>
-          <p className="eyebrow">Every day</p>
           <h1>Daily routines</h1>
           <p className="muted">Ticks reset each day. Yesterday's results are saved to History.</p>
         </div>
@@ -117,7 +115,7 @@ export default function DailyPage() {
         </div>
       </div>
 
-      <section className="card">
+      <section className="card day-sheet">
         <QuickAdd placeholder="Add a routine… (e.g. Morning walk 7:00)" label="New routine"
           onAdd={quickAdd} onDetails={(text) => setCreating(parseRoutine(text))} />
         <h2>Today</h2>
@@ -130,7 +128,8 @@ export default function DailyPage() {
           <ul className="list">
             {tasks.map((t) => (
               <TaskItem key={t.id} title={t.title} done={t.completed}
-                meta={timeText(t) || null}
+                gutter={formatTime(t["start-time"]) || "–"}
+                meta={t["end-time"] ? `until ${formatTime(t["end-time"])}` : null}
                 onToggle={(d) => toggle(t, d)} onOpen={() => setOpenId(t.id)} />
             ))}
           </ul>

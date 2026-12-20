@@ -110,7 +110,6 @@ export default function ProfilePage({ user }) {
       <div className="page-head profile-head">
         <Avatar profile={p} email={user.email} size={64} />
         <div>
-          <p className="eyebrow">Your account</p>
           <h1>{p?.display_name || "Profile"}</h1>
           <p className="muted">{user.email}</p>
           {p?.bio && <p className="profile-bio">{p.bio}</p>}

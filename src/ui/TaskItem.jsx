@@ -16,8 +16,9 @@ const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce
 // - meta: one short line under the title (e.g. a routine's time)
 // - badge: a due badge, status: a status pill (<StatusPicker>), shown in that order
 // - handle: an optional drag handle, shown first
+// - gutter: a short label in the left margin (a routine's start time)
 // - focused: scroll to it and flash it (e.g. when coming from search)
-export default function TaskItem({ title, meta, status, badge, done, onToggle, onOpen, handle, focused = false, className = "" }) {
+export default function TaskItem({ title, gutter, meta, status, badge, done, onToggle, onOpen, handle, focused = false, className = "" }) {
   const ref = useRef(null);
   const [completing, setCompleting] = useState(false);
   useEffect(() => {
@@ -40,6 +41,7 @@ export default function TaskItem({ title, meta, status, badge, done, onToggle, o
     <li ref={ref} data-task-row className={`task ${shownDone ? "done" : ""} ${completing ? "completing" : ""} ${focused ? "focused" : ""} ${className}`}>
       <div className="task-row">
         {handle}
+        {gutter && <span className="task-gutter">{gutter}</span>}
         {onToggle && (
           <Checkbox checked={shownDone} onChange={toggle} label={`Mark "${title}" ${done ? "not done" : "done"}`} />
         )}
