@@ -33,9 +33,10 @@ const MORE = [
 ];
 
 // The navigation, per look:
-// - Planner: a sidebar down the left (the planner's spine) with every
-//   page, search, your starred projects, undo/redo, the theme and your
-//   profile. Narrower screens fold it to icons.
+// - Planner and Stone: a sidebar down the left (the planner's spine; a
+//   quiet stone column in Stone) with every page, search, your starred
+//   projects, undo/redo, the theme and your profile. Narrower screens fold
+//   it to icons.
 // - Classic: a header with the logo and navigation across the top.
 // On phones both use a slim top bar and a tab bar at the bottom of the
 // screen, which slides away while you scroll down and comes back when you
@@ -189,17 +190,19 @@ function UndoButtons() {
   );
 }
 
-// Planner: the sidebar.
+// Planner and Stone: the sidebar.
 function Spine({ route, param, user, onHelp }) {
+  // Stone calls the dashboard "Today", as the phone tab does.
+  const stone = useLook() === "stone";
   const starred = useLoader(loadStarredProjects, "starred");
   const profile = useLoader(() => loadProfile(user.id), `profile-${user.id}`);
   const name = profile.data?.display_name || user.email;
   const link = (n) => (
-    <a key={n.route} href={`#/${n.route}`} title={n.label}
+    <a key={n.route} href={`#/${n.route}`} title={stone ? n.short ?? n.label : n.label}
       className={`spine-link ${route === n.route ? "active" : ""}`}
       aria-current={route === n.route ? "page" : undefined}>
       <Icon name={n.icon} size={18} />
-      <span className="spine-label">{n.label}</span>
+      <span className="spine-label">{stone ? n.short ?? n.label : n.label}</span>
     </a>
   );
   return (
@@ -243,7 +246,8 @@ function Spine({ route, param, user, onHelp }) {
 }
 
 export default function AppShell({ route, param, user, children }) {
-  const planner = useLook() === "planner";
+  // Planner and Stone put the navigation in a sidebar; Classic in a header.
+  const sidebar = useLook() !== "classic";
   // The theme saved on your profile wins over this browser's copy.
   const profile = useLoader(() => loadProfile(user.id), `profile-${user.id}`);
   useProfileLook(profile.data?.look);
@@ -267,9 +271,9 @@ export default function AppShell({ route, param, user, children }) {
   const inMore = MORE.some((n) => n.route === route);
 
   return (
-    <div className={`app ${planner ? "has-spine" : ""}`}>
+    <div className={`app ${sidebar ? "has-spine" : ""}`}>
       <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>Skip to content</a>
-      {planner && <Spine route={route} param={param} user={user} onHelp={() => setHelp(true)} />}
+      {sidebar && <Spine route={route} param={param} user={user} onHelp={() => setHelp(true)} />}
       <header className="header">
         <div className="header-inner">
           <Logo />

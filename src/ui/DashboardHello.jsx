@@ -3,6 +3,7 @@ import useLoader from "../hooks/useLoader";
 import { loadProfile, updateProfile } from "../lib/api";
 import { formatDate, greeting, localDate } from "../lib/date";
 import Icon from "./Icon";
+import Progress from "./Progress";
 
 // The dashboard's greeting with your name, and a quote from your own list,
 // in either look:
@@ -15,6 +16,9 @@ import Icon from "./Icon";
 // every device.
 // - ClassicHello (Classic): the greeting with the date above it and the
 //   quote in a box beside it.
+// - CalmHello (Stone): the greeting, the date and what's left, and the
+//   day's progress as an amber line ("4 of 11 done today"), with the quote
+//   in small print below.
 
 
 // Name and quotes saved in this browser by the version before sign-in.
@@ -126,5 +130,29 @@ export function ClassicHello({ subtitle, userId }) {
         <QuoteActions hasMore={hasMore} next={next} />
       </figure>}
     </div>
+  );
+}
+
+export function CalmHello({ subtitle, userId, done, total, tally }) {
+  const { name, quote, hasMore, next } = useHello(userId);
+  const long = new Date(`${localDate()}T12:00:00`).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+  return (
+    <header className="calm-head">
+      <div className="calm-hello">
+        <h1 id="today-title">{greeting()}{name ? `, ${name}` : ""}</h1>
+        <p className="muted">{long} · {subtitle}</p>
+      </div>
+      {total > 0 && (
+        <div className="calm-progress">
+          <Progress value={done} max={total} />
+          <span className="small muted"><strong>{done}</strong> of {total} done today</span>
+        </div>
+      )}
+      {tally}
+      {quote && <figure className="quote calm-quote">
+        <blockquote>{quote}</blockquote>
+        <QuoteActions hasMore={hasMore} next={next} />
+      </figure>}
+    </header>
   );
 }

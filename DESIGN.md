@@ -43,6 +43,48 @@ colors:
   status-ongoing: "#9a3412"
   status-completed: "#166534"
   status-launched: "#be185d"
+  # Stone theme (src/styles/stone.css): light values, then stone-night-* for dark.
+  stone-ground: "#eeede9"
+  stone-sheet: "#ffffff"
+  stone-sheet-tint: "#f5f4f1"
+  stone-sheet-shade: "#e9e7e2"
+  stone-border: "#e4e2dc"
+  stone-border-strong: "#d2cfc7"
+  stone-ink: "#22251f"
+  stone-ink-2: "#43473f"
+  stone-muted: "#666960"
+  olive-ink: "#2a2e25"
+  olive-ink-hover: "#3b4034"
+  olive-ink-text: "#f6f5f1"
+  amber: "#c27712"
+  amber-hover: "#a96510"
+  amber-text: "#8a4f0c"
+  amber-glass-top: "#eaa64c"
+  amber-glass-bottom: "#c9791a"
+  amber-star: "#b86e0c"
+  sage: "#4c7a46"
+  stone-danger: "#b8402c"
+  teal-tag: "#3c6b73"
+  teal-tag-strong: "#2a4f55"
+  stone-night-ground: "#1b1a17"
+  stone-night-sheet: "#24221e"
+  stone-night-sheet-tint: "#2c2a25"
+  stone-night-sheet-shade: "#36332d"
+  stone-night-border: "#34312b"
+  stone-night-border-strong: "#4b473f"
+  stone-night-ink: "#efeee9"
+  stone-night-ink-2: "#d2d1ca"
+  stone-night-muted: "#a3a39a"
+  night-olive-ink: "#ecebe5"
+  night-olive-ink-text: "#1b1c19"
+  night-amber: "#e3a04a"
+  night-amber-hover: "#edb064"
+  night-amber-text: "#f0bd73"
+  night-amber-glass-top: "#f0b45e"
+  night-amber-glass-bottom: "#cf8326"
+  night-sage: "#93bd89"
+  stone-night-danger: "#ef8a76"
+  night-teal-tag: "#9cc3c8"
 typography:
   day-numeral:
     fontFamily: "Poppins, system-ui, -apple-system, Segoe UI, sans-serif"
@@ -89,6 +131,41 @@ typography:
     fontWeight: 600
     letterSpacing: "0.01em"
     fontFeature: "tnum"
+  stone-headline:
+    fontFamily: "Hanken Grotesk, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "22px"
+    fontWeight: 600
+    lineHeight: 1.25
+    letterSpacing: "-0.015em"
+    fontFeature: "tnum"
+  stone-title:
+    fontFamily: "Hanken Grotesk, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "15px"
+    fontWeight: 600
+    letterSpacing: "-0.005em"
+    fontFeature: "tnum"
+  stone-body:
+    fontFamily: "Hanken Grotesk, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: 1.55
+    fontFeature: "tnum"
+  stone-small:
+    fontFamily: "Hanken Grotesk, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "12.5px"
+    fontWeight: 600
+    fontFeature: "tnum"
+  stone-label:
+    fontFamily: "Hanken Grotesk, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "11.5px"
+    fontWeight: 600
+    lineHeight: "20px"
+    fontFeature: "tnum"
+  stone-figure:
+    fontFamily: "Hanken Grotesk, system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "17px"
+    fontWeight: 700
+    fontFeature: "tnum"
 rounded:
   sticker: "4px"
   sm: "5px"
@@ -96,6 +173,13 @@ rounded:
   md: "7px"
   lg: "9px"
   xl: "12px"
+  stone-tag: "6px"
+  stone-sm: "8px"
+  stone-md: "10px"
+  stone-lg: "12px"
+  stone-xl: "16px"
+  stone-float: "18px"
+  stone-round: "999px"
 spacing:
   grid: "14px"
   row-y: "8px"
@@ -106,6 +190,15 @@ spacing:
   page-x: "28px"
   header-h: "64px"
   tabbar-h: "66px"
+  stone-main-y: "36px"
+  stone-main-x: "32px"
+  stone-gap: "18px"
+  stone-sheet-pad: "20px"
+  stone-row-y: "6px"
+  stone-row-x: "10px"
+  stone-column: "720px"
+  stone-sidebar: "232px"
+  stone-tabbar-h: "60px"
 components:
   cover-band:
     backgroundColor: "{colors.cover-spruce}"
@@ -172,6 +265,80 @@ components:
     backgroundColor: "{colors.sheet}"
     rounded: "{rounded.xl}"
     width: "560px"
+  stone-sheet:
+    backgroundColor: "{colors.stone-sheet}"
+    rounded: "{rounded.stone-xl}"
+    padding: "20px"
+  stone-nav-link:
+    textColor: "{colors.stone-ink-2}"
+    rounded: "{rounded.stone-md}"
+    padding: "0 10px"
+    height: "34px"
+  stone-nav-link-active:
+    textColor: "{colors.amber-text}"
+  stone-task-row:
+    textColor: "{colors.stone-ink}"
+    typography: "{typography.stone-body}"
+    padding: "6px 10px"
+    height: "44px"
+  stone-tick:
+    rounded: "{rounded.stone-round}"
+    size: "20px"
+  stone-tick-checked:
+    backgroundColor: "{colors.sage}"
+    textColor: "{colors.stone-sheet}"
+  stone-tag:
+    typography: "{typography.stone-label}"
+    rounded: "{rounded.stone-tag}"
+    padding: "0 7px"
+    height: "20px"
+  stone-due:
+    backgroundColor: "{colors.stone-sheet-shade}"
+    textColor: "{colors.stone-ink-2}"
+    typography: "{typography.stone-label}"
+    rounded: "{rounded.stone-tag}"
+    padding: "0 7px"
+  stone-due-today:
+    textColor: "{colors.amber-text}"
+  stone-progress:
+    backgroundColor: "{colors.stone-sheet-shade}"
+    rounded: "{rounded.stone-round}"
+    height: "10px"
+  stone-button-primary:
+    backgroundColor: "{colors.olive-ink}"
+    textColor: "{colors.olive-ink-text}"
+    rounded: "{rounded.stone-md}"
+    padding: "0 14px"
+    height: "36px"
+  stone-button-primary-hover:
+    backgroundColor: "{colors.olive-ink-hover}"
+  stone-button-ghost:
+    backgroundColor: "{colors.stone-sheet}"
+    textColor: "{colors.stone-ink-2}"
+    rounded: "{rounded.stone-md}"
+    padding: "0 14px"
+    height: "36px"
+  stone-input:
+    backgroundColor: "{colors.stone-sheet}"
+    textColor: "{colors.stone-ink}"
+    typography: "{typography.stone-body}"
+    rounded: "{rounded.stone-md}"
+    padding: "8px 12px"
+    height: "40px"
+  stone-quick-add:
+    backgroundColor: "{colors.stone-sheet-tint}"
+    rounded: "{rounded.stone-lg}"
+    padding: "0 4px 0 12px"
+    height: "42px"
+  stone-tabbar:
+    backgroundColor: "{colors.stone-sheet}"
+    rounded: "{rounded.stone-float}"
+    padding: "5px"
+    height: "60px"
+  stone-modal:
+    backgroundColor: "{colors.stone-sheet}"
+    rounded: "{rounded.stone-float}"
+    width: "560px"
 ---
 
 # Design System: #todo
@@ -184,7 +351,7 @@ components:
 
 The world replaced a generic dark SaaS look (rounded cards inside cards, an indigo accent). It must never read as plain or generic, and it must never drift back toward that look. Character comes from planner materials (cover, tabs, ribbon, ruled lines, grid paper, an oversize day numeral, an hour gutter), not from decoration: colour stays quiet except where it carries meaning (status, overdue, starred, today).
 
-**Two themes.** This document describes **Planner**, the default theme (`src/styles/planner.css`, `data-look="planner"`). **Classic** (`src/styles/classic.css`) keeps the original indigo look and header layout unchanged, for people who prefer it; it is not designed further. The theme is picked on the profile page and saved on the profile (`profiles.look`), with a copy in localStorage for the first paint (`src/lib/look.js`); light or dark is a separate choice that works with either theme. Pages read `useLook()` where the two themes differ in markup. On desktop, Planner moves navigation into a cover-green sidebar (the spine): every page, starred projects and the header tools, with a notched marigold ribbon on the open page. The sidebar folds to icons between 761 and 1100px; phones keep the cover header and tab bar. Today on desktop is two columns: the day page and starred projects on the left, and an "Ahead" rail (countdowns, coming up, reminders, events) on the right.
+**Three themes.** The sections from Overview to Do's and Don'ts describe **Planner**, the default theme (`src/styles/planner.css`, `data-look="planner"`). **Classic** (`src/styles/classic.css`) keeps the original indigo look and header layout unchanged, for people who prefer it; it is not designed further. **Stone** (`src/styles/stone.css`, `data-look="stone"`) is a third, complete look with its own type, colour and Today layout; it is recorded separately in **Stone theme** at the end of this file, and its tokens carry a `stone-` (or `night-`) prefix in the frontmatter. Nothing in the Planner sections applies to Stone, or the other way round. The theme is picked on the profile page and saved on the profile (`profiles.look`), with a copy in localStorage for the first paint (`src/lib/look.js`); light or dark is a separate choice that works with any theme. Pages read `useLook()` where the themes differ in markup. On desktop, Planner moves navigation into a cover-green sidebar (the spine): every page, starred projects and the header tools, with a notched marigold ribbon on the open page. The sidebar folds to icons between 761 and 1100px; phones keep the cover header and tab bar. Today on desktop is two columns: the day page and starred projects on the left, and an "Ahead" rail (countdowns, coming up, reminders, events) on the right.
 
 Poppins is the only face, as a brand commitment. Figures that are read as data (the day numeral, times, countdowns, tallies, counts, due dates) set in tabular numerals so they don't jitter.
 
@@ -324,3 +491,162 @@ Ruled columns, no column fills: each column is separated by a hairline and heade
 - **Don't** put a small uppercase eyebrow above a headline; uppercase tracked labels are for list group titles inside a sheet only.
 - **Don't** add hard offset shadows, glyph icons standing in for SVG icons, or a second typeface.
 - **Don't** colour rows or titles by status; colour carries meaning only on stickers, overdue and starred.
+
+---
+
+## Stone theme
+
+Everything below applies to **Stone** only (`src/styles/stone.css`, `data-look="stone"`), recorded from the shipped stylesheet. `stone.css` holds Stone's tokens at the top (dark on `:root`, light on `:root[data-theme="light"]`), then the structure shared with `classic.css`, then the section "Stone: the look's own rules", which redraws every component. That last section is the system; where it and the shared structure disagree, the last section wins.
+
+### Overview
+
+**Creative North Star: "The Apothecary Counter"**
+
+Few things, well labelled, each in its place. A pale stone ground holds crisp white sheets with one soft shadow; text is olive-black ink; amber glass marks today, selection and progress; sage marks what's done. Type is small (14px body, 22px page titles) and there is a lot of air around it. Lists are lines on a sheet, labels are small rounded tags like the label on a jar, and the one rich object is the amber glass progress bar that fills as the day's tasks are ticked.
+
+Stone refuses the crowded productivity dashboard (stat tiles, big numbers, cards inside cards) and the cold grey-plus-one-accent SaaS default. It must feel friendly, premium and minimal, and never crowded or big. In the dark theme the stone turns warm charcoal and the amber brightens.
+
+**Key Characteristics:**
+- Pale stone ground (#eeede9; night #1b1a17), white sheets (#ffffff; night #24221e) with one soft shadow.
+- Hanken Grotesk at small sizes, tabular figures throughout.
+- Amber glass for today, the open page, selection and progress; sage for done; teal for tags.
+- Olive-ink primary buttons; amber is never a button fill.
+- Rows ruled by inset hairlines, round ticks, small rounded label tags.
+- Today is one calm 720px column; desktop navigation is a quiet stone sidebar, phones get a floating tab bar.
+
+### Colors
+
+Warm neutrals with one amber, one sage and one teal; status hues appear only on their tags.
+
+#### Primary
+- **Olive Ink** (#2a2e25, hover #3b4034, text on it #f6f5f1; night inverts to #ecebe5, hover #ffffff, text #1b1c19): primary buttons, selected chips, the skip link. The only filled action colour.
+
+#### Secondary
+- **Amber** (#c27712, hover #a96510; night #e3a04a, hover #edb064): focus rings, the caret, the quick-add plus, the active sidebar icon, the `#` of the logo. As text it deepens to **Amber Text** (#8a4f0c; night #f0bd73): the active sidebar link, due-today tags, links, countdown figures, the active phone tab.
+- **Amber Wash** (`rgba(214,140,40,0.14)`; night `rgba(227,160,74,0.15)`): the pill behind the open page in the sidebar and phone tab bar, due-today tags, focus halos on fields, countdown and feature icons.
+- **Amber Glass** (gradient #eaa64c to #c9791a; night #f0b45e to #cf8326): progress fills, today's history bar, the avatar disc, the ongoing-event icon. Text on glass is #22251f.
+- **Amber Star** (#b86e0c; night #e3a04a): the star on starred projects, over a 10% amber wash. Selection highlight is amber at 38% (`--star-mark`) with ink text.
+
+#### Tertiary
+- **Sage** (#4c7a46; night #93bd89): ticked circles and their hover wash (12%; night 14%). Done means sage, never amber.
+- **Teal Tag** (#3c6b73, strong #2a4f55; night #9cc3c8, strong #c4e0e3): todo tags only, over a 9% teal wash.
+- **Danger** (#b8402c; night #ef8a76): overdue tags, the Overdue group label and count, errors, destructive buttons; washes at 8% (night 12%).
+- **Status hues**: the same eleven as Planner (light values in the frontmatter `status-*`, dark values in the sidecar), text at full strength over a 9% mix into white (light) or a 15% wash (dark), with no border.
+
+#### Neutral
+- **Stone Ground** (#eeede9; night #1b1a17): the page behind everything, including the sidebar.
+- **Sheet** (#ffffff; night #24221e): cards, Today's column, dialogs, fields, the phone tab bar. **Sheet Tint** (#f5f4f1; night #2c2a25) for row hover, the quick-add field at rest, empty states and items sitting on a sheet. **Sheet Shade** (#e9e7e2; night #36332d) for counts, due tags, progress tracks and segmented tracks.
+- **Hairline** (`rgba(34,37,31,0.07)`; night `rgba(255,255,255,0.06)`): sheet edges, row rules, section-label rules, the sidebar foot rule.
+- **Border** (#e4e2dc; night #34312b) and **Border Strong** (#d2cfc7; night #4b473f): field and ghost-button edges, the dashed "no status" tag.
+- **Ink** (#22251f; night #efeee9), **Ink 2** (#43473f; night #d2d1ca) for secondary text and group labels, **Muted** (#666960; night #a3a39a) for metadata, at least 4.7:1 on the ground.
+
+#### Named Rules
+**The Amber Glass Rule.** Amber means today, the open page, selection and progress. It fills a bar, a pill or a disc; it never fills a button and never colours a heading.
+
+**The Sage Rule.** Done is sage, and sage means only done.
+
+**The Jar Label Rule.** Colour on a row lives in its small tags (status, due, tag); titles and rows stay ink.
+
+### Typography
+
+**Font:** Hanken Grotesk (400, 500, 600, 700; fallback system-ui, -apple-system, Segoe UI, sans-serif) carries everything; Poppins is not used in Stone. Hierarchy comes from weight more than size; everything is small. The body sets tabular figures (`font-feature-settings: "tnum" 1`), so every date, time, count and countdown keeps its width.
+
+#### Hierarchy
+- **Headline** (600, 22px, 1.25, -0.015em, balanced wrapping; 20px on phones): page titles and the Today greeting. Project titles 21px; the landing hero is the one larger title, `clamp(28px, 4.4vw, 40px)`.
+- **Title** (600, 15px, -0.005em): section and panel heads (h2); dialog heads 16px; the editor's inline title 19px.
+- **Body** (400, 14px, 1.55): prose, fields, sidebar links (13.5px, 500). Task titles 14px at 500.
+- **Small** (12.5px): field labels, group labels and links (600), the progress caption, metadata (12px).
+- **Label** (600, 11.5px, 20px line): status, due and tag labels, counts. Phone tab labels 10.5px.
+- **Figure** (700, 17px, tabular, Amber Text): event countdown values; countdown chip figures are 12.5px at 700.
+
+#### Named Rules
+**The Small Type Rule.** Nothing on a page is bigger than the 22px title, except the landing hero. Emphasis is weight 600 to 700, never size.
+
+**The Plain Label Rule.** Group and section labels are sentence case at 12.5px weight 600, never uppercase or tracked, and never an eyebrow above a title. Stone hides the shared `.eyebrow` and `.landing-kicker` elements.
+
+### Layout
+
+The page sits beside a 232px sidebar on desktop (icons only, 68px wide, from 761 to 1100px). The main area caps at 1180px with 36px top and 32px side padding (18px by 14px on phones, with room for the tab bar). Pages stack with a 22px gap; sheets and grids sit 18px apart (14px on phones). Where a page has a side column it is 320px wide (from 901px).
+
+Today is one centred column, 720px wide: the greeting head, the countdown chips, the Today sheet (add field, Overdue, Tasks, Routines), then "later" sheets (Coming up, Reminders, starred projects as compact cards, Upcoming events), one per row. Single-list pages (Reminders, Notes, History, Search, Daily, Events) cap at 860px and centre. Scheduled from 1101px puts the day beside a 320 to 400px "coming up" column; Projects puts a 236px list beside the open project.
+
+Breakpoints observed: 560px (landing features stack), 760/761px (phones: header and floating tab bar replace the sidebar, dialogs become bottom sheets), 900/901px (side column), 1100/1101px (sidebar labels, Scheduled's second column).
+
+### Elevation & Depth
+
+Paper on stone: one soft shadow per sheet, everything on a sheet flat. Items that sit on a sheet (notes, event cards, empty states) are tinted with Sheet Tint, never given their own shadow.
+
+**Shadow Vocabulary**
+- **Sheet** (light `0 1px 2px rgba(40,38,30,0.05), 0 8px 24px -14px rgba(40,38,30,0.22)`; night `0 1px 0 rgba(255,255,255,0.03) inset, 0 10px 28px -16px rgba(0,0,0,0.8)`): cards, the Today column's sheets, the search box.
+- **Float** (light `0 24px 60px -14px rgba(40,38,30,0.3), 0 2px 8px rgba(40,38,30,0.08)`; night `0 24px 60px -12px rgba(0,0,0,0.7), 0 2px 8px rgba(0,0,0,0.3)`): dialogs, toasts, menus, the phone tab bar.
+- **Lift** (`0 1px 2px rgba(0,0,0,0.12)`): the selected segment of a segmented control; board cards use `0 1px 2px rgba(0,0,0,0.06)`.
+- **Glass** (`inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 0 rgba(0,0,0,0.08)` plus a 28% white highlight over the top third): the progress fill only.
+
+#### Named Rules
+**The One Shadow Rule.** A sheet has one soft shadow; nothing on it casts another. Tint it with Sheet Tint instead.
+
+### Shapes
+
+Soft, even corners. Sheets 16px (14px on phones), dialogs and the phone tab bar 18px (bottom sheets 18px on top only), the add field, empty states and menus 12px, buttons, fields, sidebar links and icon buttons 10px, small buttons and chips 8px, label tags and counts 6px. Ticks, the avatar and progress bars are fully round. No one-sided accent bars: toasts, quotes and project heads drop them.
+
+### Components
+
+#### Sidebar (desktop)
+A quiet stone column, no fill of its own: the `#todo` logo (17px, 700, amber `#`), a search field (34px, Sheet, Border edge, 10px corners, the `/` key hint), page links, a "Starred" list of projects with their 20px colour icons, then a foot over a hairline with undo, redo, theme and shortcuts, and the profile with its amber-glass avatar. Links are 34px, 13.5px, Ink 2 with Muted icons; hover fills Sheet Shade; the open page sits in an Amber Wash pill with Amber Text at 600 and an amber icon. The dashboard is labelled "Today". From 761 to 1100px it folds to icons with names as tooltips.
+
+#### Today column (signature layout)
+The greeting (22px), then one muted line with the long date and what's left ("7 things left to do today, 2 overdue"), then the amber glass bar (10px, up to 420px wide) with "**3** of 10 done today" in small print, then the day's quote in italic Ink 2 with its edit controls shown on hover. The totals tally is hidden because each section shows its own count. Below: countdown chips, then the Today sheet (14px by 12px padding) with the add field first.
+
+#### Amber glass progress (signature)
+A round track of amber mixed 12% into Sheet Shade with a faint inset shadow, filled with the Amber Glass gradient (top to bottom), its glass bevel and a highlight along the top third. Width eases over 0.6s `cubic-bezier(.16,1,.3,1)`. 10px on Today, 6px elsewhere (starred project cards, history). History's week bars use the same glass for today and amber at 22% for other days.
+
+#### Task row
+A 44px line on the sheet (6px by 10px padding), no border or fill. Rows are separated by a hairline inset 44px from the left (40px on phones), so the rule starts under the title, not under the tick. Hover fills Sheet Tint at 10px corners and hides the neighbouring rules. Title 14px at 500; hovering an openable title underlines it in Border Strong. Done titles turn Muted and strike through. The drag handle hangs in the left margin so every title lines up.
+
+#### Tick
+A 20px circle with a 1.5px Border Strong edge on Sheet. Hover turns the edge sage over a sage wash; ticked fills sage with a 12px tick that pops in (0.3s). Board cards use 18px.
+
+#### Group and section labels
+Sentence case, 12.5px, 600, Ink 2, followed by the count (11.5px on Sheet Shade, 6px corners) and a hairline that runs to the edge, like a label on a jar. Overdue turns label and count Danger.
+
+#### Label tags (status, due, tag)
+All 20px tall, 11.5px, 600, 0 7px padding, 6px corners, no border. Status: its hue over a light wash (9% into white; 15% in dark). Due: Ink 2 on Sheet Shade; today Amber Text on Amber Wash; overdue Danger on its wash. Tags: teal on teal wash. "No status" keeps a Border Strong edge. In the editor and forms status tags round to 8px.
+
+#### Add field
+A 42px field at 12px corners, Sheet Tint with a Border edge and an amber plus; the N key hint at right and a 30px Details button. Hover darkens the edge; focus turns it Sheet with an amber edge and a 3px Amber Wash halo. It is the first thing in Today's sheet and in each list.
+
+#### Buttons and fields
+Primary: Olive Ink, 36px, 0 14px, 10px corners, 13.5px at 600. Ghost: Sheet with Border Strong edge and Ink 2 text, hover Sheet Tint. Small 30px at 8px corners. Icon buttons 34px, transparent, Muted, hover Sheet Shade. Solid danger: Danger fill. Fields are 40px, 14px, Sheet with Border Strong edge at 10px corners; focus is an amber edge with a 3px Amber Wash halo. Focus rings elsewhere are a 2px amber outline at 2px offset. Segmented controls and view tabs sit on Sheet Shade with a white lifted segment.
+
+#### Floating tab bar (phones)
+Inset 14px from each side and floating above the bottom edge: 60px tall, Sheet at 94% with a backdrop blur, a hairline edge, 18px corners and the Float shadow. Tabs have 13px corners and 10.5px labels at 600; the open tab is Amber Text on Amber Wash. It tucks away while scrolling down. There is no floating + button; every page starts with its add field.
+
+#### Event countdown
+The time left as one line of amber figures, not tiles: each part is the value (17px, 700, tabular, Amber Text) followed by its unit in 12px Muted, parts 12px apart, wrapping if needed. Countdown chips above Today are 32px, 12.5px, with a hairline edge, the name, the time left in Amber Text at 700 and a 2px glass line along the bottom. Event cards sit on the sheet as Sheet Tint items at 12px; an ongoing event takes the star wash and a glass icon.
+
+#### Dialogs
+A 560px sheet (720px large) at 18px corners with a hairline edge and the Float shadow over a 32% ink veil (night 55%); 16px heads. On phones it rises as a bottom sheet.
+
+#### Board
+Columns are Sheet Shade wells (12px corners, 10px padding) headed by an 8px status dot; cards inside are white, 10px corners, hairline edge, a 1px lift.
+
+### Do's and Don'ts
+
+#### Do:
+- **Do** keep text small: 14px body, 22px titles (20px on phones), labels at 11.5 to 12.5px.
+- **Do** set Stone in Hanken Grotesk with tabular figures.
+- **Do** use amber (#c27712; night #e3a04a) only for today, the open page, selection, focus and progress, and Amber Text (#8a4f0c; night #f0bd73) when amber is text.
+- **Do** make primary buttons Olive Ink (#2a2e25; night #ecebe5).
+- **Do** mark done with sage (#4c7a46; night #93bd89) and round ticks.
+- **Do** rule rows with inset hairlines and keep one soft shadow per sheet; tint items on a sheet with Sheet Tint.
+- **Do** label sections in sentence case with a count and a hairline.
+- **Do** keep Today one 720px column, with the amber glass progress at its head.
+
+#### Don't:
+- **Don't** add stat tiles, big numbers or a totals row; counts belong to their sections.
+- **Don't** fill buttons with amber or colour headings with it.
+- **Don't** nest cards inside cards or give items on a sheet their own shadow.
+- **Don't** use uppercase tracked labels or eyebrows above titles.
+- **Don't** add one-sided accent bars to toasts, quotes or heads.
+- **Don't** show countdowns as a row of tiles; they are one line of figures.
+- **Don't** let Planner's spruce, marigold or Poppins into Stone, or Stone's amber and Hanken Grotesk into Planner.
