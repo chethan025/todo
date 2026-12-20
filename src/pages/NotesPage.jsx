@@ -1,8 +1,8 @@
-import { notes } from "../lib/api";
 import ProjectNotes from "../ui/ProjectNotes";
 
-// Notes that don't belong to a project: a title and optional details
-// (rich text), pinned notes first, drag to reorder. #/notes/<id> opens one
+// Every note, with or without a project (not those of hidden projects):
+// a title, rich-text details, tags and an optional project; pinned notes
+// first, drag to reorder, filter by tag or project. #/notes/<id> opens one
 // (e.g. from search).
 export default function NotesPage({ param }) {
   return (
@@ -14,7 +14,7 @@ export default function NotesPage({ param }) {
           <p className="muted">Ideas, meeting notes and anything else worth keeping.</p>
         </div>
       </div>
-      <ProjectNotes api={notes} focusId={param} />
+      <ProjectNotes focusId={param} />
     </div>
   );
 }
