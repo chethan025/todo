@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-20T19:35:49+00:00",
+  "generatedAt": "2026-12-20T20:13:00+00:00",
   "title": "Design System: #todo",
   "extensions": {
     "colorMeta": {
@@ -701,6 +701,11 @@
         "status-ongoing": "#fb923c",
         "status-completed": "#4ade80",
         "status-launched": "#f472b6"
+      },
+      "looks": {
+        "planner": "Default; documented by the frontmatter's unprefixed tokens, top-level components and narrative.",
+        "classic": "Original look (src/styles/classic.css); not documented further.",
+        "stone": "Documented under extensions.stone and the frontmatter's stone-/night- tokens."
       }
     },
     "shadows": [
@@ -780,6 +785,422 @@
       "ribbonClipPath": "polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%)",
       "sectionRule": "2px solid var(--text)",
       "rowRule": "1px solid var(--rule)"
+    },
+    "stone": {
+      "file": "src/styles/stone.css",
+      "look": "stone",
+      "note": "Stone is a separate selectable theme. Its frontmatter tokens carry a stone-/night- prefix; canonical is the light value, night the dark value. Everything here applies to Stone only.",
+      "colorMeta": {
+        "olive-ink": {
+          "role": "primary",
+          "displayName": "Olive Ink",
+          "canonical": "#2a2e25",
+          "night": "#ecebe5",
+          "tonalRamp": [
+            "#1d201a",
+            "#2a2e25",
+            "#3b4034",
+            "#55594e",
+            "#7c8075",
+            "#a6a99f",
+            "#d0d1ca",
+            "#f0f0ec"
+          ]
+        },
+        "amber": {
+          "role": "secondary",
+          "displayName": "Amber",
+          "canonical": "#c27712",
+          "night": "#e3a04a",
+          "tonalRamp": [
+            "#3d2504",
+            "#6b4208",
+            "#8a4f0c",
+            "#a96510",
+            "#c27712",
+            "#e3a04a",
+            "#f0c98c",
+            "#fbeedb"
+          ]
+        },
+        "amber-text": {
+          "role": "secondary",
+          "displayName": "Amber Text",
+          "canonical": "#8a4f0c",
+          "night": "#f0bd73"
+        },
+        "amber-glass-top": {
+          "role": "secondary",
+          "displayName": "Amber Glass (top)",
+          "canonical": "#eaa64c",
+          "night": "#f0b45e"
+        },
+        "amber-glass-bottom": {
+          "role": "secondary",
+          "displayName": "Amber Glass (bottom)",
+          "canonical": "#c9791a",
+          "night": "#cf8326"
+        },
+        "amber-star": {
+          "role": "secondary",
+          "displayName": "Amber Star",
+          "canonical": "#b86e0c",
+          "night": "#e3a04a"
+        },
+        "sage": {
+          "role": "tertiary",
+          "displayName": "Sage",
+          "canonical": "#4c7a46",
+          "night": "#93bd89",
+          "tonalRamp": [
+            "#1e2f1b",
+            "#2f4a2b",
+            "#3f6339",
+            "#4c7a46",
+            "#6f9a69",
+            "#93bd89",
+            "#c3dbbd",
+            "#eef5ec"
+          ]
+        },
+        "teal-tag": {
+          "role": "tertiary",
+          "displayName": "Teal Tag",
+          "canonical": "#3c6b73",
+          "night": "#9cc3c8",
+          "tonalRamp": [
+            "#16292c",
+            "#2a4f55",
+            "#3c6b73",
+            "#548a93",
+            "#78a8b0",
+            "#9cc3c8",
+            "#c4e0e3",
+            "#eef6f7"
+          ]
+        },
+        "stone-danger": {
+          "role": "tertiary",
+          "displayName": "Danger",
+          "canonical": "#b8402c",
+          "night": "#ef8a76"
+        },
+        "stone-ground": {
+          "role": "neutral",
+          "displayName": "Stone Ground",
+          "canonical": "#eeede9",
+          "night": "#1b1a17",
+          "tonalRamp": [
+            "#1b1a17",
+            "#24221e",
+            "#36332d",
+            "#4b473f",
+            "#666960",
+            "#d2cfc7",
+            "#e9e7e2",
+            "#f5f4f1"
+          ]
+        },
+        "stone-sheet": {
+          "role": "neutral",
+          "displayName": "Sheet",
+          "canonical": "#ffffff",
+          "night": "#24221e"
+        },
+        "stone-sheet-tint": {
+          "role": "neutral",
+          "displayName": "Sheet Tint",
+          "canonical": "#f5f4f1",
+          "night": "#2c2a25"
+        },
+        "stone-sheet-shade": {
+          "role": "neutral",
+          "displayName": "Sheet Shade",
+          "canonical": "#e9e7e2",
+          "night": "#36332d"
+        },
+        "stone-border": {
+          "role": "neutral",
+          "displayName": "Border",
+          "canonical": "#e4e2dc",
+          "night": "#34312b"
+        },
+        "stone-border-strong": {
+          "role": "neutral",
+          "displayName": "Border Strong",
+          "canonical": "#d2cfc7",
+          "night": "#4b473f"
+        },
+        "stone-ink": {
+          "role": "neutral",
+          "displayName": "Ink",
+          "canonical": "#22251f",
+          "night": "#efeee9"
+        },
+        "stone-ink-2": {
+          "role": "neutral",
+          "displayName": "Ink 2",
+          "canonical": "#43473f",
+          "night": "#d2d1ca"
+        },
+        "stone-muted": {
+          "role": "neutral",
+          "displayName": "Muted",
+          "canonical": "#666960",
+          "night": "#a3a39a"
+        }
+      },
+      "typographyMeta": {
+        "stone-headline": {
+          "displayName": "Headline",
+          "purpose": "Page titles and the Today greeting (20px on phones)."
+        },
+        "stone-title": {
+          "displayName": "Title",
+          "purpose": "Section and panel heads."
+        },
+        "stone-body": {
+          "displayName": "Body",
+          "purpose": "Prose, fields and task titles (500)."
+        },
+        "stone-small": {
+          "displayName": "Small",
+          "purpose": "Field and group labels, links, captions."
+        },
+        "stone-label": {
+          "displayName": "Label",
+          "purpose": "Status, due and tag labels, counts."
+        },
+        "stone-figure": {
+          "displayName": "Figure",
+          "purpose": "Event countdown values in Amber Text."
+        }
+      },
+      "darkStatus": "same as extensions.themes.darkStatus",
+      "shadows": [
+        {
+          "name": "stone-sheet",
+          "value": "0 1px 2px rgba(40,38,30,0.05), 0 8px 24px -14px rgba(40,38,30,0.22)",
+          "night": "0 1px 0 rgba(255,255,255,0.03) inset, 0 10px 28px -16px rgba(0,0,0,0.8)",
+          "purpose": "Cards, Today's sheets, the search box."
+        },
+        {
+          "name": "stone-float",
+          "value": "0 24px 60px -14px rgba(40,38,30,0.3), 0 2px 8px rgba(40,38,30,0.08)",
+          "night": "0 24px 60px -12px rgba(0,0,0,0.7), 0 2px 8px rgba(0,0,0,0.3)",
+          "purpose": "Dialogs, toasts, menus, the phone tab bar."
+        },
+        {
+          "name": "stone-lift",
+          "value": "0 1px 2px rgba(0,0,0,0.12)",
+          "purpose": "Selected segment; board cards at 0.06."
+        },
+        {
+          "name": "stone-glass",
+          "value": "inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 0 rgba(0,0,0,0.08)",
+          "purpose": "Progress fill only, with a 28% white highlight over its top third."
+        }
+      ],
+      "motion": [
+        {
+          "name": "hover-fade",
+          "value": "0.15s",
+          "purpose": "Colour and background changes on hover and focus."
+        },
+        {
+          "name": "glass-fill",
+          "value": "width 0.6s cubic-bezier(.16, 1, .3, 1)",
+          "purpose": "Progress fill."
+        },
+        {
+          "name": "tick-pop",
+          "value": "0.3s cubic-bezier(.16, 1, .3, 1), scale 0.2 to 1",
+          "purpose": "Tick appearing in a ticked circle."
+        },
+        {
+          "name": "press",
+          "value": "transform 0.1s; scale(0.98) buttons, scale(0.9) tick",
+          "purpose": "Press feedback."
+        },
+        {
+          "name": "tabbar-tuck",
+          "value": "0.25s ease",
+          "purpose": "Phone tab bar tucks away while scrolling down."
+        }
+      ],
+      "breakpoints": [
+        {
+          "name": "landing-features",
+          "value": "560px"
+        },
+        {
+          "name": "phone",
+          "value": "760px"
+        },
+        {
+          "name": "side-column",
+          "value": "900px"
+        },
+        {
+          "name": "sidebar-labels",
+          "value": "1100px"
+        }
+      ],
+      "layout": {
+        "mainMax": "1180px",
+        "sidebar": "232px",
+        "sidebarIcons": "68px (761-1100px)",
+        "todayColumn": "720px",
+        "sideColumn": "320px",
+        "singleListPages": "860px",
+        "hairline": "rgba(34,37,31,0.07) / night rgba(255,255,255,0.06)",
+        "rowRuleInset": "44px (40px on phones)"
+      },
+      "components": [
+        {
+          "name": "Stone Sidebar Link",
+          "kind": "nav",
+          "refersTo": "stone-nav-link",
+          "description": "Sidebar page link; the open page sits in an amber-wash pill.",
+          "html": "<nav class=\"ds-st-nav\"><a class=\"ds-st-link ds-st-on\" href=\"#\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\"/></svg>Today</a><a class=\"ds-st-link\" href=\"#\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 10h18\"/></svg>Scheduled</a></nav>",
+          "css": ":host{--bg:#eeede9;--surface:#fff;--surface-2:#f5f4f1;--surface-3:#e9e7e2;--border:#e4e2dc;--border-strong:#d2cfc7;--text:#22251f;--text-2:#43473f;--muted:#666960;--accent:#c27712;--accent-strong:#8a4f0c;--accent-soft:rgba(214,140,40,.14);--glass-a:#eaa64c;--glass-b:#c9791a;--primary:#2a2e25;--primary-hover:#3b4034;--primary-text:#f6f5f1;--success:#4c7a46;--success-soft:rgba(76,122,70,.12);--danger:#b8402c;--danger-soft:rgba(184,64,44,.08);--tag:#3c6b73;--tag-bg:rgba(60,107,115,.09);--line:rgba(34,37,31,.07);--shadow:0 1px 2px rgba(40,38,30,.05),0 8px 24px -14px rgba(40,38,30,.22);--pop-shadow:0 24px 60px -14px rgba(40,38,30,.3),0 2px 8px rgba(40,38,30,.08);font-family:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14px;line-height:1.55;font-feature-settings:'tnum' 1;color:var(--text)} .ds-st-nav{display:grid;gap:1px;width:204px;padding:14px;background:var(--bg)} .ds-st-link{display:flex;align-items:center;gap:10px;min-height:34px;padding:0 10px;border-radius:10px;color:var(--text-2);font-size:13.5px;font-weight:500;text-decoration:none;transition:background .15s,color .15s} .ds-st-link svg{color:var(--muted)} .ds-st-link:hover{background:var(--surface-3);color:var(--text)} .ds-st-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px} .ds-st-on{background:var(--accent-soft);color:var(--accent-strong);font-weight:600} .ds-st-on svg{color:var(--accent)}"
+        },
+        {
+          "name": "Stone Amber Glass Progress",
+          "kind": "custom",
+          "refersTo": "stone-progress",
+          "description": "Signature: the day's progress as a bar of amber glass with its caption.",
+          "html": "<div class=\"ds-st-prog\"><div class=\"ds-st-track\"><span style=\"width:30%\"></span></div><span class=\"ds-st-cap\"><strong>3</strong> of 10 done today</span></div>",
+          "css": ":host{--bg:#eeede9;--surface:#fff;--surface-2:#f5f4f1;--surface-3:#e9e7e2;--border:#e4e2dc;--border-strong:#d2cfc7;--text:#22251f;--text-2:#43473f;--muted:#666960;--accent:#c27712;--accent-strong:#8a4f0c;--accent-soft:rgba(214,140,40,.14);--glass-a:#eaa64c;--glass-b:#c9791a;--primary:#2a2e25;--primary-hover:#3b4034;--primary-text:#f6f5f1;--success:#4c7a46;--success-soft:rgba(76,122,70,.12);--danger:#b8402c;--danger-soft:rgba(184,64,44,.08);--tag:#3c6b73;--tag-bg:rgba(60,107,115,.09);--line:rgba(34,37,31,.07);--shadow:0 1px 2px rgba(40,38,30,.05),0 8px 24px -14px rgba(40,38,30,.22);--pop-shadow:0 24px 60px -14px rgba(40,38,30,.3),0 2px 8px rgba(40,38,30,.08);font-family:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14px;line-height:1.55;font-feature-settings:'tnum' 1;color:var(--text)} .ds-st-prog{display:grid;gap:6px;max-width:420px} .ds-st-track{height:10px;border-radius:999px;overflow:hidden;background:color-mix(in srgb,var(--accent) 12%,var(--surface-3));box-shadow:inset 0 1px 1px rgba(0,0,0,.06)} .ds-st-track span{position:relative;display:block;height:100%;border-radius:inherit;background:linear-gradient(180deg,var(--glass-a),var(--glass-b));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.08);transition:width .6s cubic-bezier(.16,1,.3,1)} .ds-st-track span::after{content:'';position:absolute;left:3px;right:3px;top:1px;height:35%;border-radius:inherit;background:rgba(255,255,255,.28)} .ds-st-cap{font-size:12.5px;color:var(--muted)} .ds-st-cap strong{color:var(--text);font-weight:700}"
+        },
+        {
+          "name": "Stone Task Rows",
+          "kind": "custom",
+          "refersTo": "stone-task-row",
+          "description": "Rows ruled by inset hairlines, round ticks, label tags on the right.",
+          "html": "<div class=\"ds-st-sheet\"><div class=\"ds-st-group\">Tasks <span class=\"ds-st-count\">1/3</span></div><div class=\"ds-st-task\"><button class=\"ds-st-check\" aria-label=\"Done\"></button><span class=\"ds-st-title\">Checkout flow: Stripe webhooks</span><span class=\"ds-st-due\">Due tomorrow</span></div><div class=\"ds-st-task\"><button class=\"ds-st-check\" aria-label=\"Done\"></button><span class=\"ds-st-title\">Order confirmation copy</span><span class=\"ds-st-due ds-st-today\">Today</span></div><div class=\"ds-st-task ds-st-done\"><button class=\"ds-st-check ds-st-checked\" aria-label=\"Undo\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><path d=\"M5 12l5 5 9-10\"/></svg></button><span class=\"ds-st-title\">Pay electricity bill</span></div></div>",
+          "css": ":host{--bg:#eeede9;--surface:#fff;--surface-2:#f5f4f1;--surface-3:#e9e7e2;--border:#e4e2dc;--border-strong:#d2cfc7;--text:#22251f;--text-2:#43473f;--muted:#666960;--accent:#c27712;--accent-strong:#8a4f0c;--accent-soft:rgba(214,140,40,.14);--glass-a:#eaa64c;--glass-b:#c9791a;--primary:#2a2e25;--primary-hover:#3b4034;--primary-text:#f6f5f1;--success:#4c7a46;--success-soft:rgba(76,122,70,.12);--danger:#b8402c;--danger-soft:rgba(184,64,44,.08);--tag:#3c6b73;--tag-bg:rgba(60,107,115,.09);--line:rgba(34,37,31,.07);--shadow:0 1px 2px rgba(40,38,30,.05),0 8px 24px -14px rgba(40,38,30,.22);--pop-shadow:0 24px 60px -14px rgba(40,38,30,.3),0 2px 8px rgba(40,38,30,.08);font-family:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14px;line-height:1.55;font-feature-settings:'tnum' 1;color:var(--text)} .ds-st-sheet{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px 12px 16px} .ds-st-group{display:flex;align-items:center;gap:6px;padding:0 10px 4px;font-size:12.5px;font-weight:600;color:var(--text-2)} .ds-st-group::after{content:'';flex:1;height:1px;margin-left:6px;background:var(--line)} .ds-st-count{font-size:11.5px;font-weight:600;color:var(--muted);background:var(--surface-3);border-radius:6px;padding:0 6px;line-height:18px} .ds-st-task{position:relative;display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 10px;border-radius:10px} .ds-st-task+.ds-st-task::before{content:'';position:absolute;left:44px;right:10px;top:0;height:1px;background:var(--line)} .ds-st-task:hover{background:var(--surface-2)} .ds-st-title{flex:1;font-size:14px;font-weight:500} .ds-st-done .ds-st-title{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--border-strong)} .ds-st-check{flex:none;display:grid;place-items:center;width:20px;height:20px;padding:0;border-radius:999px;border:1.5px solid var(--border-strong);background:var(--surface);color:var(--surface);cursor:pointer;transition:background .15s,border-color .15s,transform .1s} .ds-st-check:hover{border-color:var(--success);background:var(--success-soft)} .ds-st-check:active{transform:scale(.9)} .ds-st-check:focus-visible{outline:2px solid var(--accent);outline-offset:2px} .ds-st-checked,.ds-st-checked:hover{background:var(--success);border-color:var(--success)} .ds-st-due{border-radius:6px;background:var(--surface-3);color:var(--text-2);font-size:11.5px;font-weight:600;padding:0 7px;line-height:20px} .ds-st-today{background:var(--accent-soft);color:var(--accent-strong)}"
+        },
+        {
+          "name": "Stone Label Tags",
+          "kind": "chip",
+          "refersTo": "stone-tag",
+          "description": "Status, due and tag labels: 20px, 6px corners, colour on a light wash, no border.",
+          "html": "<div class=\"ds-st-tags\"><span class=\"ds-st-tag ds-st-status\" style=\"--st:#1d4ed8\">Building</span><span class=\"ds-st-tag ds-st-status\" style=\"--st:#b91c1c\">Debug</span><span class=\"ds-st-tag ds-st-dueod\">Due yesterday</span><span class=\"ds-st-tag ds-st-teal\">#errand</span></div>",
+          "css": ":host{--bg:#eeede9;--surface:#fff;--surface-2:#f5f4f1;--surface-3:#e9e7e2;--border:#e4e2dc;--border-strong:#d2cfc7;--text:#22251f;--text-2:#43473f;--muted:#666960;--accent:#c27712;--accent-strong:#8a4f0c;--accent-soft:rgba(214,140,40,.14);--glass-a:#eaa64c;--glass-b:#c9791a;--primary:#2a2e25;--primary-hover:#3b4034;--primary-text:#f6f5f1;--success:#4c7a46;--success-soft:rgba(76,122,70,.12);--danger:#b8402c;--danger-soft:rgba(184,64,44,.08);--tag:#3c6b73;--tag-bg:rgba(60,107,115,.09);--line:rgba(34,37,31,.07);--shadow:0 1px 2px rgba(40,38,30,.05),0 8px 24px -14px rgba(40,38,30,.22);--pop-shadow:0 24px 60px -14px rgba(40,38,30,.3),0 2px 8px rgba(40,38,30,.08);font-family:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14px;line-height:1.55;font-feature-settings:'tnum' 1;color:var(--text)} .ds-st-tags{display:flex;gap:6px;flex-wrap:wrap} .ds-st-tag{display:inline-flex;align-items:center;border-radius:6px;font-size:11.5px;font-weight:600;line-height:20px;padding:0 7px} .ds-st-status{color:var(--st);background:color-mix(in srgb,var(--st) 9%,#fff)} .ds-st-dueod{color:var(--danger);background:var(--danger-soft)} .ds-st-teal{color:var(--tag);background:var(--tag-bg)}"
+        },
+        {
+          "name": "Stone Primary Button",
+          "kind": "button",
+          "refersTo": "stone-button-primary",
+          "description": "Olive ink action button; amber never fills a button.",
+          "html": "<button class=\"ds-st-btn\">Add task</button>",
+          "css": ":host{--bg:#eeede9;--surface:#fff;--surface-2:#f5f4f1;--surface-3:#e9e7e2;--border:#e4e2dc;--border-strong:#d2cfc7;--text:#22251f;--text-2:#43473f;--muted:#666960;--accent:#c27712;--accent-strong:#8a4f0c;--accent-soft:rgba(214,140,40,.14);--glass-a:#eaa64c;--glass-b:#c9791a;--primary:#2a2e25;--primary-hover:#3b4034;--primary-text:#f6f5f1;--success:#4c7a46;--success-soft:rgba(76,122,70,.12);--danger:#b8402c;--danger-soft:rgba(184,64,44,.08);--tag:#3c6b73;--tag-bg:rgba(60,107,115,.09);--line:rgba(34,37,31,.07);--shadow:0 1px 2px rgba(40,38,30,.05),0 8px 24px -14px rgba(40,38,30,.22);--pop-shadow:0 24px 60px -14px rgba(40,38,30,.3),0 2px 8px rgba(40,38,30,.08);font-family:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14px;line-height:1.55;font-feature-settings:'tnum' 1;color:var(--text)} .ds-st-btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:1px solid transparent;border-radius:10px;background:var(--primary);color:var(--primary-text);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .15s,transform .1s} .ds-st-btn:hover{background:var(--primary-hover)} .ds-st-btn:active{transform:scale(.98)} .ds-st-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px} .ds-st-btn:disabled{opacity:.45;cursor:not-allowed}"
+        },
+        {
+          "name": "Stone Ghost Button",
+          "kind": "button",
+          "refersTo": "stone-button-ghost",
+          "description": "Secondary action on Sheet with a Border Strong edge.",
+          "html": "<button class=\"ds-st-ghost\">Cancel</button>",
+          "css": ":host{--bg:#eeede9;--surface:#fff;--surface-2:#f5f4f1;--surface-3:#e9e7e2;--border:#e4e2dc;--border-strong:#d2cfc7;--text:#22251f;--text-2:#43473f;--muted:#666960;--accent:#c27712;--accent-strong:#8a4f0c;--accent-soft:rgba(214,140,40,.14);--glass-a:#eaa64c;--glass-b:#c9791a;--primary:#2a2e25;--primary-hover:#3b4034;--primary-text:#f6f5f1;--success:#4c7a46;--success-soft:rgba(76,122,70,.12);--danger:#b8402c;--danger-soft:rgba(184,64,44,.08);--tag:#3c6b73;--tag-bg:rgba(60,107,115,.09);--line:rgba(34,37,31,.07);--shadow:0 1px 2px rgba(40,38,30,.05),0 8px 24px -14px rgba(40,38,30,.22);--pop-shadow:0 24px 60px -14px rgba(40,38,30,.3),0 2px 8px rgba(40,38,30,.08);font-family:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14px;line-height:1.55;font-feature-settings:'tnum' 1;color:var(--text)} .ds-st-ghost{height:36px;padding:0 14px;border:1px solid var(--border-strong);border-radius:10px;background:var(--surface);color:var(--text-2);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .15s,color .15s} .ds-st-ghost:hover{background:var(--surface-2);color:var(--text)} .ds-st-ghost:active{transform:scale(.98)} .ds-st-ghost:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
+        },
+        {
+          "name": "Stone Add Field",
+          "kind": "input",
+          "refersTo": "stone-quick-add",
+          "description": "Quick add: a quiet tinted field with an amber plus; amber edge and halo on focus.",
+          "html": "<label class=\"ds-st-add\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M12 5v14M5 12h14\"/></svg><input placeholder=\"Add a task for today...\"></label>",
+          "css": ":host{--bg:#eeede9;--surface:#fff;--surface-2:#f5f4f1;--surface-3:#e9e7e2;--border:#e4e2dc;--border-strong:#d2cfc7;--text:#22251f;--text-2:#43473f;--muted:#666960;--accent:#c27712;--accent-strong:#8a4f0c;--accent-soft:rgba(214,140,40,.14);--glass-a:#eaa64c;--glass-b:#c9791a;--primary:#2a2e25;--primary-hover:#3b4034;--primary-text:#f6f5f1;--success:#4c7a46;--success-soft:rgba(76,122,70,.12);--danger:#b8402c;--danger-soft:rgba(184,64,44,.08);--tag:#3c6b73;--tag-bg:rgba(60,107,115,.09);--line:rgba(34,37,31,.07);--shadow:0 1px 2px rgba(40,38,30,.05),0 8px 24px -14px rgba(40,38,30,.22);--pop-shadow:0 24px 60px -14px rgba(40,38,30,.3),0 2px 8px rgba(40,38,30,.08);font-family:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14px;line-height:1.55;font-feature-settings:'tnum' 1;color:var(--text)} .ds-st-add{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 4px 0 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);color:var(--accent);transition:border-color .15s,background .15s} .ds-st-add:hover{border-color:var(--border-strong)} .ds-st-add:focus-within{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px var(--accent-soft)} .ds-st-add input{flex:1;height:40px;border:0;background:transparent;font:inherit;font-size:14px;color:var(--text);outline:none;caret-color:var(--accent)}"
+        },
+        {
+          "name": "Stone Text Input",
+          "kind": "input",
+          "refersTo": "stone-input",
+          "description": "40px field on Sheet; amber edge and 3px amber halo on focus.",
+          "html": "<input class=\"ds-st-input\" placeholder=\"Project name\">",
+          "css": ":host{--bg:#eeede9;--surface:#fff;--surface-2:#f5f4f1;--surface-3:#e9e7e2;--border:#e4e2dc;--border-strong:#d2cfc7;--text:#22251f;--text-2:#43473f;--muted:#666960;--accent:#c27712;--accent-strong:#8a4f0c;--accent-soft:rgba(214,140,40,.14);--glass-a:#eaa64c;--glass-b:#c9791a;--primary:#2a2e25;--primary-hover:#3b4034;--primary-text:#f6f5f1;--success:#4c7a46;--success-soft:rgba(76,122,70,.12);--danger:#b8402c;--danger-soft:rgba(184,64,44,.08);--tag:#3c6b73;--tag-bg:rgba(60,107,115,.09);--line:rgba(34,37,31,.07);--shadow:0 1px 2px rgba(40,38,30,.05),0 8px 24px -14px rgba(40,38,30,.22);--pop-shadow:0 24px 60px -14px rgba(40,38,30,.3),0 2px 8px rgba(40,38,30,.08);font-family:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14px;line-height:1.55;font-feature-settings:'tnum' 1;color:var(--text)} .ds-st-input{height:40px;padding:8px 12px;border:1px solid var(--border-strong);border-radius:10px;background:var(--surface);font:inherit;font-size:14px;color:var(--text);caret-color:var(--accent);transition:border-color .15s,box-shadow .15s} .ds-st-input:hover{border-color:#b9b5ab} .ds-st-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}"
+        },
+        {
+          "name": "Stone Floating Tab Bar",
+          "kind": "nav",
+          "refersTo": "stone-tabbar",
+          "description": "Phones: a floating rounded bar; the open tab is amber text on an amber wash.",
+          "html": "<nav class=\"ds-st-tabbar\"><a class=\"ds-st-tab ds-st-tab-on\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\"/></svg>Today</a><a class=\"ds-st-tab\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M3 7h6l2 2h10v10H3z\"/></svg>Projects</a><a class=\"ds-st-tab\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9\"/></svg>Reminders</a></nav>",
+          "css": ":host{--bg:#eeede9;--surface:#fff;--surface-2:#f5f4f1;--surface-3:#e9e7e2;--border:#e4e2dc;--border-strong:#d2cfc7;--text:#22251f;--text-2:#43473f;--muted:#666960;--accent:#c27712;--accent-strong:#8a4f0c;--accent-soft:rgba(214,140,40,.14);--glass-a:#eaa64c;--glass-b:#c9791a;--primary:#2a2e25;--primary-hover:#3b4034;--primary-text:#f6f5f1;--success:#4c7a46;--success-soft:rgba(76,122,70,.12);--danger:#b8402c;--danger-soft:rgba(184,64,44,.08);--tag:#3c6b73;--tag-bg:rgba(60,107,115,.09);--line:rgba(34,37,31,.07);--shadow:0 1px 2px rgba(40,38,30,.05),0 8px 24px -14px rgba(40,38,30,.22);--pop-shadow:0 24px 60px -14px rgba(40,38,30,.3),0 2px 8px rgba(40,38,30,.08);font-family:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14px;line-height:1.55;font-feature-settings:'tnum' 1;color:var(--text)} .ds-st-tabbar{display:grid;grid-template-columns:repeat(3,1fr);height:60px;padding:5px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.94);backdrop-filter:saturate(160%) blur(16px);box-shadow:var(--pop-shadow);max-width:360px} .ds-st-tab{display:grid;place-items:center;align-content:center;gap:2px;border-radius:13px;color:var(--muted);font-size:10.5px;font-weight:600;text-decoration:none} .ds-st-tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px} .ds-st-tab-on{color:var(--accent-strong);background:var(--accent-soft)}"
+        },
+        {
+          "name": "Stone Event Countdown",
+          "kind": "custom",
+          "refersTo": "stone-countdown",
+          "description": "Time left as one line of amber tabular figures with muted units, not tiles.",
+          "html": "<div class=\"ds-st-cd\"><span><b>11</b><i>days</i></span><span><b>03</b><i>hours</i></span><span><b>53</b><i>min</i></span><span><b>02</b><i>sec</i></span></div>",
+          "css": ":host{--bg:#eeede9;--surface:#fff;--surface-2:#f5f4f1;--surface-3:#e9e7e2;--border:#e4e2dc;--border-strong:#d2cfc7;--text:#22251f;--text-2:#43473f;--muted:#666960;--accent:#c27712;--accent-strong:#8a4f0c;--accent-soft:rgba(214,140,40,.14);--glass-a:#eaa64c;--glass-b:#c9791a;--primary:#2a2e25;--primary-hover:#3b4034;--primary-text:#f6f5f1;--success:#4c7a46;--success-soft:rgba(76,122,70,.12);--danger:#b8402c;--danger-soft:rgba(184,64,44,.08);--tag:#3c6b73;--tag-bg:rgba(60,107,115,.09);--line:rgba(34,37,31,.07);--shadow:0 1px 2px rgba(40,38,30,.05),0 8px 24px -14px rgba(40,38,30,.22);--pop-shadow:0 24px 60px -14px rgba(40,38,30,.3),0 2px 8px rgba(40,38,30,.08);font-family:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14px;line-height:1.55;font-feature-settings:'tnum' 1;color:var(--text)} .ds-st-cd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px} .ds-st-cd span{display:inline-flex;align-items:baseline;gap:3px} .ds-st-cd b{font-size:17px;font-weight:700;color:var(--accent-strong)} .ds-st-cd i{font-style:normal;font-size:12px;color:var(--muted)}"
+        }
+      ],
+      "narrative": {
+        "northStar": "The Apothecary Counter",
+        "overview": "Few things, well labelled, each in its place. A pale stone ground holds crisp white sheets with one soft shadow; text is olive-black ink; amber glass marks today, selection and progress; sage marks what's done. Type is small (14px body, 22px page titles) and there is a lot of air around it. Lists are lines on a sheet, labels are small rounded tags like the label on a jar, and the one rich object is the amber glass progress bar that fills as the day's tasks are ticked.\n\nStone refuses the crowded productivity dashboard (stat tiles, big numbers, cards inside cards) and the cold grey-plus-one-accent SaaS default. It must feel friendly, premium and minimal, and never crowded or big. In the dark theme the stone turns warm charcoal and the amber brightens.",
+        "keyCharacteristics": [
+          "Pale stone ground (#eeede9; night #1b1a17), white sheets (#ffffff; night #24221e) with one soft shadow.",
+          "Hanken Grotesk at small sizes, tabular figures throughout.",
+          "Amber glass for today, the open page, selection and progress; sage for done; teal for tags.",
+          "Olive-ink primary buttons; amber is never a button fill.",
+          "Rows ruled by inset hairlines, round ticks, small rounded label tags.",
+          "Today is one calm 720px column; desktop navigation is a quiet stone sidebar, phones get a floating tab bar."
+        ],
+        "rules": [
+          {
+            "name": "The Amber Glass Rule",
+            "body": "Amber means today, the open page, selection and progress. It fills a bar, a pill or a disc; it never fills a button and never colours a heading.",
+            "section": "colors"
+          },
+          {
+            "name": "The Sage Rule",
+            "body": "Done is sage, and sage means only done.",
+            "section": "colors"
+          },
+          {
+            "name": "The Jar Label Rule",
+            "body": "Colour on a row lives in its small tags (status, due, tag); titles and rows stay ink.",
+            "section": "colors"
+          },
+          {
+            "name": "The Small Type Rule",
+            "body": "Nothing on a page is bigger than the 22px title, except the landing hero. Emphasis is weight 600 to 700, never size.",
+            "section": "typography"
+          },
+          {
+            "name": "The Plain Label Rule",
+            "body": "Group and section labels are sentence case at 12.5px weight 600, never uppercase or tracked, and never an eyebrow above a title. Stone hides the shared `.eyebrow` and `.landing-kicker` elements.",
+            "section": "typography"
+          },
+          {
+            "name": "The One Shadow Rule",
+            "body": "A sheet has one soft shadow; nothing on it casts another. Tint it with Sheet Tint instead.",
+            "section": "elevation"
+          }
+        ],
+        "dos": [
+          "**Do** keep text small: 14px body, 22px titles (20px on phones), labels at 11.5 to 12.5px.",
+          "**Do** set Stone in Hanken Grotesk with tabular figures.",
+          "**Do** use amber (#c27712; night #e3a04a) only for today, the open page, selection, focus and progress, and Amber Text (#8a4f0c; night #f0bd73) when amber is text.",
+          "**Do** make primary buttons Olive Ink (#2a2e25; night #ecebe5).",
+          "**Do** mark done with sage (#4c7a46; night #93bd89) and round ticks.",
+          "**Do** rule rows with inset hairlines and keep one soft shadow per sheet; tint items on a sheet with Sheet Tint.",
+          "**Do** label sections in sentence case with a count and a hairline.",
+          "**Do** keep Today one 720px column, with the amber glass progress at its head."
+        ],
+        "donts": [
+          "**Don't** add stat tiles, big numbers or a totals row; counts belong to their sections.",
+          "**Don't** fill buttons with amber or colour headings with it.",
+          "**Don't** nest cards inside cards or give items on a sheet their own shadow.",
+          "**Don't** use uppercase tracked labels or eyebrows above titles.",
+          "**Don't** add one-sided accent bars to toasts, quotes or heads.",
+          "**Don't** show countdowns as a row of tiles; they are one line of figures.",
+          "**Don't** let Planner's spruce, marigold or Poppins into Stone, or Stone's amber and Hanken Grotesk into Planner."
+        ]
+      }
     }
   },
   "components": [

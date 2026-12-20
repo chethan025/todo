@@ -61,3 +61,11 @@
 .look-preview-classic .lp-page { margin: 6px; padding: 7px 6px; background: #191b22; border: 1px solid #30333d; border-radius: 6px; }
 .look-preview-classic .lp-page span { background: #2b2e37; }
 .look-preview-classic .lp-page span:first-child { width: 60%; background: #a5a6ff; }
+
+/* Stone: a pale stone sidebar, a white page with an amber progress line. */
+.look-preview-stone { grid-template-columns: 18px 1fr; background: #eeede9; }
+.look-preview-stone .lp-bar { margin: 8px 0 0 5px; height: 5px; border-radius: 3px; background: rgba(214, 140, 40, 0.45); }
+.look-preview-stone .lp-page { margin: 6px 6px 0 4px; padding: 8px 7px; background: #fff; border-radius: 5px 5px 0 0; box-shadow: 0 2px 6px rgba(40, 38, 30, 0.12); }
+.look-preview-stone .lp-page span { background: #e6e4de; border-radius: 3px; }
+.look-preview-stone .lp-page span:first-child { width: 55%; background: #2a2e25; }
+.look-preview-stone .lp-page span:nth-child(2) { width: 80%; background: linear-gradient(90deg, #d68c28 60%, #ece7dc 60%); }

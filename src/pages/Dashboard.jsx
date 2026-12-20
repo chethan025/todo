@@ -22,7 +22,7 @@ import { DueBadge } from "../ui/TaskBits";
 import ProjectIcon from "../ui/ProjectIcon";
 import DashboardCountdowns from "../ui/DashboardCountdowns";
 import DashboardUpcomingEvents from "../ui/DashboardUpcomingEvents";
-import { DayPage, ClassicHello } from "../ui/DashboardHello";
+import { DayPage, ClassicHello, CalmHello } from "../ui/DashboardHello";
 import useLook from "../lib/look";
 
 // Classic look: a small totals card.
@@ -36,7 +36,7 @@ function MiniStat({ href, icon, label, value, max }) {
   );
 }
 
-// Planner look: one figure in the day page's tally ("2/4 routines"), linking to its page.
+// Planner and Stone: one figure in the day's tally ("2/4 routines"), linking to its page.
 function Tally({ href, value, max, label }) {
   return (
     <a className="tally-item" href={href}>
@@ -69,8 +69,13 @@ function Panel({ title, href, count, children, className = "" }) {
 //   below it; countdowns, coming up, reminders and events in a rail beside.
 // - Classic: greeting, totals cards, countdown strip, Today, then the rest
 //   in pairs.
+// - Stone: one calm column. The greeting with the day's progress, the
+//   countdowns, Today on one sheet, then "Later": coming up and reminders
+//   side by side, starred projects and events below.
 export default function Dashboard({ user }) {
-  const planner = useLook() === "planner";
+  const look = useLook();
+  const planner = look === "planner";
+  const stone = look === "stone";
   const today = localDate();
   const weekEnd = addDays(today, 7);
 
@@ -162,8 +167,8 @@ export default function Dashboard({ user }) {
       ? "You're all done for today."
       : `${leftToday} thing${leftToday === 1 ? "" : "s"} left to do today${late.length ? `, ${late.length} overdue` : ""}.`;
 
-  // Group headings sit under the page's h1 (Planner) or the "Today" h2.
-  const G = planner ? "h2" : "h3";
+  // Group headings sit under the page's h1 (Planner, Stone) or the "Today" h2.
+  const G = planner || stone ? "h2" : "h3";
   const todayParts = (
     <>
       <QuickAdd placeholder="Add a task for today…" onAdd={addToday} onDetails={(title) => setCreating({ title, date: today })} />
@@ -288,18 +293,33 @@ export default function Dashboard({ user }) {
     </Panel>
   );
 
-  const layout = planner ? (
+  const tally = (
+    <nav className="tally" aria-label="Totals">
+      <Tally href="#/scheduled" value={allDone ?? 0} max={allTotal ?? 0} label="done in all" />
+      <Tally href="#/daily" value={routinesDone} max={routines.length} label="routines" />
+      <Tally href="#/reminders" value={openTodos.length} label={openTodos.length === 1 ? "reminder" : "reminders"} />
+      <Tally href="#/scheduled" value={thisWeek.length} label="in the next 7 days" />
+    </nav>
+  );
+
+  const layout = stone ? (
+    <div className="calm">
+      <CalmHello userId={user.id} subtitle={subtitle}
+        done={todayDone + routinesDone} total={todayTasks.length + routines.length + late.length} tally={tally} />
+      <DashboardCountdowns />
+      <section className="card calm-today" aria-label="Today">{todayParts}</section>
+      <div className="calm-later">
+        {comingUp}
+        {reminders}
+        {starredSection}
+        <DashboardUpcomingEvents />
+      </div>
+    </div>
+  ) : planner ? (
     <div className="today-layout">
       <div className="today-main">
         <DayPage userId={user.id} subtitle={subtitle}
-          tally={
-            <nav className="tally" aria-label="Totals">
-              <Tally href="#/scheduled" value={allDone ?? 0} max={allTotal ?? 0} label="done in all" />
-              <Tally href="#/daily" value={routinesDone} max={routines.length} label="routines" />
-              <Tally href="#/reminders" value={openTodos.length} label={openTodos.length === 1 ? "reminder" : "reminders"} />
-              <Tally href="#/scheduled" value={thisWeek.length} label="in the next 7 days" />
-            </nav>
-          }
+          tally={tally}
           aside={<a className="link day-link" href="#/scheduled">Scheduled <Icon name="arrow" size={14} /></a>}>
           {todayParts}
         </DayPage>
