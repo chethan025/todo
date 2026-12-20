@@ -10,6 +10,7 @@ import Markdown from "./Markdown";
 import MarkdownField from "./MarkdownField";
 import TagInput from "./TagInput";
 import { ProjectTag } from "./TaskBits";
+import Skeleton from "./Skeleton";
 import ReadMore from "./ReadMore";
 
 
@@ -75,6 +76,46 @@ function NoteForm({ initial, projects, submitLabel, onSubmit, onCancel, tagSugge
   );
 }
 
+// A note's details, loaded when it's opened (lists leave them out). Shared
+// by the open note and its edit form, and refreshed after an undo.
+const useDetails = (id) => useLoader(() => projectNotes.loadDetails(id), `note-details:${id}`);
+
+// The edit form, once the details are in.
+function EditNote({ note, onSaved, ...formProps }) {
+  const details = useDetails(note.id);
+  if (details.loading) return <Skeleton rows={2} />;
+  // Without the details, saving would clear them: don't offer the form.
+  if (details.data == null) {
+    return <p className="muted small">Couldn't load this note. <button type="button" className="link-btn" onClick={formProps.onCancel}>Close</button></p>;
+  }
+  return (
+    <NoteForm initial={{ ...note, details: details.data ?? "" }} {...formProps} submitLabel="Save"
+      onSubmit={async (v) => {
+        const ok = await projectNotes.update(note.id, v);
+        if (ok) { details.reload(); onSaved(); }
+        return ok;
+      }} />
+  );
+}
+
+// An open note's details; ticking a checklist item saves them.
+function NoteDetails({ note, onSaved }) {
+  const details = useDetails(note.id);
+  if (details.loading) return <Skeleton rows={2} />;
+  if (!details.data) return <p className="muted small">No details.</p>;
+  return (
+    <ReadMore>
+      <Markdown text={details.data} className="note-body" onChange={async (next) => {
+        details.setData(() => next);
+        const ok = await projectNotes.update(note.id, { ...note, details: next });
+        if (ok) onSaved();
+        else details.reload();
+        return ok;
+      }} />
+    </ReadMore>
+  );
+}
+
 // Notes: a project's own (projectId), or every note on the Notes page (no
 // projectId), where each shows its project too. A note shows its title,
 // when it was last updated, its project and tags; tap one to see its
@@ -136,12 +177,8 @@ export default function ProjectNotes({ projectId = null, focusId = null }) {
     return (
       <li key={n.id} ref={n.id === focusId ? focusRef : undefined} className={`pnote ${isOpen ? "open" : ""} ${n.pinned ? "pinned" : ""} ${n.id === focusId ? "focused" : ""}`}>
         {editing === n.id ? (
-          <NoteForm initial={n} {...formProps} submitLabel="Save" onCancel={() => setEditing(null)}
-            onSubmit={async (v) => {
-              const ok = await projectNotes.update(n.id, v);
-              if (ok) { setEditing(null); reload(); }
-              return ok;
-            }} />
+          <EditNote note={n} {...formProps} onCancel={() => setEditing(null)}
+            onSaved={() => { setEditing(null); reload(); }} />
         ) : (
           <>
             <div className="pnote-row">
@@ -181,15 +218,7 @@ export default function ProjectNotes({ projectId = null, focusId = null }) {
             </div>
             {isOpen && (
               <div className="pnote-body">
-                {n.details ? (
-                  <ReadMore>
-                    <Markdown text={n.details} className="note-body" onChange={async (next) => {
-                      const ok = await projectNotes.update(n.id, { ...n, details: next });
-                      if (ok) reload();
-                      return ok;
-                    }} />
-                  </ReadMore>
-                ) : <p className="muted small">No details.</p>}
+                <NoteDetails note={n} onSaved={reload} />
                 <div className="pnote-actions">
                   <p className="pnote-stamps">
                     Created {stampText(n.created_at)}
