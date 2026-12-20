@@ -688,7 +688,7 @@
       }
     },
     "themes": {
-      "note": "Frontmatter carries light-theme values plus named night variants; src/styles/app.css :root is the dark theme and :root[data-theme=light] the light theme.",
+      "note": "Frontmatter carries light-theme values plus named night variants; src/styles/planner.css :root is the dark theme and :root[data-theme=light] the light theme.",
       "darkStatus": {
         "status-planning": "#a78bfa",
         "status-overview": "#a5b4c8",

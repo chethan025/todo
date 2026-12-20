@@ -1,16 +1,20 @@
 import { useEffect, useState } from "react";
 import useLoader from "../hooks/useLoader";
 import { loadProfile, updateProfile } from "../lib/api";
-import { greeting, localDate } from "../lib/date";
+import { formatDate, greeting, localDate } from "../lib/date";
 import Icon from "./Icon";
 
-// Today as a planner page: the page head (the day's number, weekday and
+// The dashboard's greeting with your name, and a quote from your own list,
+// in either look:
+// - DayPage (Planner): Today as a planner page: the page head (the day's number, weekday and
 // month, the greeting with your name and a tally of the day), the page body
 // (children: the add line, overdue, tasks and routines) and, at the foot
 // of the page, a quote from your own list (a different one each day; the
 // arrow shows the next). Name and quotes are set on the profile page (the
 // pencil button) and saved in the profiles table, so they follow you to
 // every device.
+// - ClassicHello (Classic): the greeting with the date above it and the
+//   quote in a box beside it.
 
 
 // Name and quotes saved in this browser by the version before sign-in.
@@ -29,7 +33,8 @@ function takeLocal() {
 // Days since 1970, so the quote changes once a day.
 const dayNumber = () => Math.floor(Date.parse(localDate()) / 86400000);
 
-export default function DashboardHello({ subtitle, userId, tally, aside, children }) {
+// Your name and today's quote (the arrow shows the next one).
+function useHello(userId) {
   const profile = useLoader(() => loadProfile(userId), `profile-${userId}`);
   const name = profile.data?.display_name ?? "";
   const quotes = profile.data?.quotes ?? [];
@@ -53,7 +58,26 @@ export default function DashboardHello({ subtitle, userId, tally, aside, childre
   }, [p?.id]);
 
   const quote = quotes.length ? quotes[(dayNumber() + offset) % quotes.length] : null;
+  return { name, quote, hasMore: quotes.length > 1, next: () => setOffset((o) => o + 1) };
+}
 
+function QuoteActions({ hasMore, next }) {
+  return (
+    <div className="quote-actions">
+      {hasMore && (
+        <button type="button" className="icon-btn sm" aria-label="Next quote" title="Next quote" onClick={next}>
+          <Icon name="right" size={16} />
+        </button>
+      )}
+      <a className="icon-btn sm" href="#/profile" aria-label="Edit your name and quotes" title="Edit name and quotes (profile)">
+        <Icon name="edit" size={15} />
+      </a>
+    </div>
+  );
+}
+
+export function DayPage({ subtitle, userId, tally, aside, children }) {
+  const { name, quote, hasMore, next } = useHello(userId);
   const today = new Date(`${localDate()}T12:00:00`);
   const part = (opts) => today.toLocaleDateString(undefined, opts);
 
@@ -80,18 +104,27 @@ export default function DashboardHello({ subtitle, userId, tally, aside, childre
       {/* No empty quote line: it shows once you've added a quote (profile). */}
       {quote && <figure className="quote">
         <blockquote>{quote}</blockquote>
-        <div className="quote-actions">
-          {quotes.length > 1 && (
-            <button type="button" className="icon-btn sm" aria-label="Next quote" title="Next quote"
-              onClick={() => setOffset((o) => o + 1)}>
-              <Icon name="right" size={16} />
-            </button>
-          )}
-          <a className="icon-btn sm" href="#/profile" aria-label="Edit your name and quotes" title="Edit name and quotes (profile)">
-            <Icon name="edit" size={15} />
-          </a>
-        </div>
+        <QuoteActions hasMore={hasMore} next={next} />
       </figure>}
     </section>
+  );
+}
+
+export function ClassicHello({ subtitle, userId }) {
+  const { name, quote, hasMore, next } = useHello(userId);
+  return (
+    <div className="page-head hello">
+      <div className="hello-text">
+        <p className="eyebrow">{formatDate(localDate())}</p>
+        <h1>{greeting()}{name ? `, ${name}` : ""}</h1>
+        <p className="muted">{subtitle}</p>
+      </div>
+      {/* No empty quote box: it shows once you've added a quote (profile). */}
+      {quote && <figure className="quote">
+        <span className="quote-mark" aria-hidden="true">“</span>
+        <blockquote>{quote}</blockquote>
+        <QuoteActions hasMore={hasMore} next={next} />
+      </figure>}
+    </div>
   );
 }

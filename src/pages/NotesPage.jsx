@@ -9,6 +9,7 @@ export default function NotesPage({ param }) {
     <div className="page">
       <div className="page-head">
         <div>
+          <p className="eyebrow">Anything</p>
           <h1>Notes</h1>
           <p className="muted">Ideas, meeting notes and anything else worth keeping.</p>
         </div>

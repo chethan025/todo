@@ -14,7 +14,7 @@ export function ProjectTag({ project }) {
 
 // "Due today", "Due tomorrow", "Due Dec 24": red when overdue, highlighted
 // when due today. Nothing for a finished task. In a very narrow task row
-// the "Due" is dropped ("Yesterday", "In 2 days", "Dec 24"; see app.css).
+// the "Due" is dropped ("Yesterday", "In 2 days", "Dec 24"; see the theme stylesheets).
 export function DueBadge({ task, today = localDate() }) {
   if (!task.due_date || task.completed) return null;
   const state = task.due_date < today ? "overdue" : task.due_date === today ? "today" : "";

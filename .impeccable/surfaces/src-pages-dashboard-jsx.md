@@ -2,7 +2,7 @@
 version: 1
 slug: "src-pages-dashboard-jsx"
 primary_target: "src/pages/Dashboard.jsx"
-related_targets: ["src/styles/app.css","src/layouts/AppShell.jsx"]
+related_targets: ["src/styles/planner.css","src/layouts/AppShell.jsx"]
 ---
 
 # Surface brief: #todo app (whole app redesign)

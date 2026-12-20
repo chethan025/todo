@@ -107,6 +107,7 @@ export default function SearchPage({ param }) {
     <div className="page search-page">
       <div className="page-head">
         <div>
+          <p className="eyebrow">Find anything</p>
           <h1>Search</h1>
         </div>
       </div>

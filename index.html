@@ -10,16 +10,24 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>#todo</title>
+    <!-- The page colour of each look and theme until its stylesheet loads. -->
+    <style>
+      html { background: #0d1110; }
+      html[data-theme="light"] { background: #e7ebe8; }
+      html[data-look="classic"] { background: #0f1014; }
+      html[data-look="classic"][data-theme="light"] { background: #ffffff; }
+    </style>
     <script>
-      // The saved theme (lib/theme.js), or the device's setting, before
-      // anything is drawn.
+      // The saved look and theme (lib/look.js, lib/theme.js), or the
+      // device's setting, before anything is drawn.
       try {
+        var look = localStorage.getItem("look") === "classic" ? "classic" : "planner";
         var saved = localStorage.getItem("theme");
         var light = saved ? saved === "light" : window.matchMedia("(prefers-color-scheme: light)").matches;
-        if (light) {
-          document.documentElement.dataset.theme = "light";
-          document.querySelector('meta[name="theme-color"]').content = "#1b4d3e";
-        }
+        var bars = { planner: ["#133b30", "#1b4d3e"], classic: ["#0f1014", "#ffffff"] };
+        document.documentElement.dataset.look = look;
+        if (light) document.documentElement.dataset.theme = "light";
+        document.querySelector('meta[name="theme-color"]').content = bars[look][light ? 1 : 0];
       } catch (e) { /* private mode */ }
     </script>
   </head>

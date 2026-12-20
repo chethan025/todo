@@ -90,6 +90,7 @@ export default function ScheduledPage({ param, focus }) {
     <div className="page">
       <div className="page-head">
         <div>
+          <p className="eyebrow">Plan ahead</p>
           <h1>Scheduled</h1>
           <p className="muted">Tasks with a start or due date, with or without a project.</p>
         </div>

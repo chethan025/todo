@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { requestInvitation } from "../lib/api";
 import Icon from "../ui/Icon";
+import useLook from "../lib/look";
 
 // What signed-out visitors see: what the app does, a way to sign in, and a
 // form to ask for an invitation (the app is invite-only).
@@ -134,6 +135,9 @@ function InviteForm() {
 }
 
 export default function LandingPage() {
+  // Planner: copy beside an example day page, features as a ruled list.
+  // Classic: centred copy, features as cards.
+  const planner = useLook() === "planner";
   return (
     <div className="landing">
       <header className="landing-head">
@@ -142,7 +146,7 @@ export default function LandingPage() {
       </header>
 
       <main>
-        <section className="landing-hero">
+        {planner ? <section className="landing-hero">
           <div className="landing-hero-copy">
             <h1>Plan the day. Ship the project.{" "}<br />Keep the routine.</h1>
             <p className="landing-lead">
@@ -156,11 +160,22 @@ export default function LandingPage() {
             <p className="landing-note muted small">Invite-only, for now.</p>
           </div>
           <SamplePage />
-        </section>
+        </section> : <section className="landing-hero">
+          <p className="landing-kicker"><Icon name="sparkle" size={15} /> Invite-only, for now</p>
+          <h1>Plan the day. Ship the project.{" "}<br />Keep the routine.</h1>
+          <p className="landing-lead">
+            #todo brings your tasks, projects, routines and countdowns together in one quiet,
+            fast app that works on your phone and your desk.
+          </p>
+          <div className="landing-ctas">
+            <a className="btn btn-primary" href="#invite">Request an invitation <Icon name="arrow" size={16} /></a>
+            <a className="btn btn-ghost" href="#/signin">I have an account</a>
+          </div>
+        </section>}
 
         <section className="landing-features" aria-label="Features">
           {FEATURES.map((x) => (
-            <div key={x.title} className="landing-feature">
+            <div key={x.title} className={planner ? "landing-feature" : "card landing-feature"}>
               <span className="landing-feature-icon"><Icon name={x.icon} size={20} /></span>
               <h2>{x.title}</h2>
               <p className="muted">{x.text}</p>

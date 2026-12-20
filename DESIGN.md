@@ -184,6 +184,8 @@ components:
 
 The world replaced a generic dark SaaS look (rounded cards inside cards, an indigo accent). It must never read as plain or generic, and it must never drift back toward that look. Character comes from planner materials (cover, tabs, ribbon, ruled lines, grid paper, an oversize day numeral, an hour gutter), not from decoration: colour stays quiet except where it carries meaning (status, overdue, starred, today).
 
+**Two themes.** This document describes **Planner**, the default theme (`src/styles/planner.css`, `data-look="planner"`). **Classic** (`src/styles/classic.css`) keeps the original indigo look and header layout unchanged, for people who prefer it; it is not designed further. The theme is picked on the profile page and saved per browser (`src/lib/look.js`); light or dark is a separate choice that works with either theme. Pages read `useLook()` where the two themes differ in markup. On desktop, Planner moves navigation into a cover-green sidebar (the spine): every page, starred projects and the header tools, with a notched marigold ribbon on the open page. The sidebar folds to icons between 761 and 1100px; phones keep the cover header and tab bar. Today on desktop is two columns: the day page and starred projects on the left, and an "Ahead" rail (countdowns, coming up, reminders, events) on the right.
+
 Poppins is the only face, as a brand commitment. Figures that are read as data (the day numeral, times, countdowns, tallies, counts, due dates) set in tabular numerals so they don't jitter.
 
 **Key Characteristics:**

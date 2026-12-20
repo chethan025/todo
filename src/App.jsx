@@ -15,7 +15,6 @@ import ProfilePage from "./pages/ProfilePage";
 import LandingPage from "./pages/LandingPage";
 import NotesPage from "./pages/NotesPage";
 import { authLink } from "./lib/supabase";
-import "./styles/app.css";
 
 const PAGES = {
   dashboard: Dashboard,
@@ -51,7 +50,7 @@ function App() {
     );
   }
   return (
-    <AppShell route={route} user={session.user}>
+    <AppShell route={route} param={param} user={session.user}>
       {/* key: a different account starts from fresh state */}
       <Page key={session.user.id} param={param} focus={focus} user={session.user} />
     </AppShell>

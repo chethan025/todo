@@ -1,0 +1,79 @@
+// The app's look (its theme): "planner" or "classic". Each look is a whole
+// stylesheet (styles/planner.css, styles/classic.css), and a few pages lay
+// themselves out differently per look (useLook). Light or dark is chosen
+// separately (lib/theme.js) and works in either look.
+//
+// The pick is remembered in this browser (localStorage). Only the chosen
+// look's stylesheet is loaded; main.jsx waits for it before drawing the
+// app, so nothing shows unstyled.
+import { useSyncExternalStore } from "react";
+
+export const LOOKS = [
+  { value: "planner", label: "Planner", text: "Paper pages in a green cover, with a sidebar and a day page for Today." },
+  { value: "classic", label: "Classic", text: "The original look: indigo, rounded cards and tabs across the top." },
+];
+const KEY = "look";
+const DEFAULT = "planner";
+
+// The header / browser bar colour of each look, per light and dark.
+export const BAR_COLORS = {
+  planner: { light: "#1b4d3e", dark: "#133b30" },
+  classic: { light: "#ffffff", dark: "#0f1014" },
+};
+
+const valid = (v) => LOOKS.some((l) => l.value === v);
+
+function savedLook() {
+  try {
+    const v = localStorage.getItem(KEY);
+    return valid(v) ? v : DEFAULT;
+  } catch {
+    return DEFAULT;
+  }
+}
+
+let look = typeof window === "undefined" ? DEFAULT : savedLook();
+const listeners = new Set();
+
+export const currentLook = () => look;
+
+const SHEETS = {
+  planner: () => import("../styles/planner.css?inline"),
+  classic: () => import("../styles/classic.css?inline"),
+};
+
+// Puts the look's stylesheet on the page (replacing the other look's).
+async function applySheet(value) {
+  const { default: css } = await SHEETS[value]();
+  let el = document.getElementById("look-css");
+  if (!el) {
+    el = document.createElement("style");
+    el.id = "look-css";
+    document.head.appendChild(el);
+  }
+  el.textContent = css;
+  document.documentElement.dataset.look = value;
+  const theme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", BAR_COLORS[value][theme]);
+}
+
+// Called once by main.jsx before the first draw.
+export const loadLook = () => applySheet(look);
+
+export async function setLook(value) {
+  if (!valid(value) || value === look) return;
+  try { localStorage.setItem(KEY, value); } catch { /* private mode */ }
+  await applySheet(value);
+  look = value;
+  listeners.forEach((fn) => fn());
+}
+
+const subscribe = (fn) => {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+};
+
+// The current look, re-rendering when it changes.
+export default function useLook() {
+  return useSyncExternalStore(subscribe, currentLook, () => DEFAULT);
+}

@@ -64,6 +64,7 @@ export default function HistoryPage() {
     <div className="page">
       <div className="page-head">
         <div>
+          <p className="eyebrow">Look back</p>
           <h1>History</h1>
           <p className="muted">What you got done this week, and how your daily routines went.</p>
         </div>

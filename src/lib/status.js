@@ -1,5 +1,5 @@
 // A todo's workflow status. null/"" = none. Each has its own colour
-// (.st-<value> in app.css) and icon (ui/Icon.jsx).
+// (.st-<value> in the theme stylesheets) and icon (ui/Icon.jsx).
 export const STATUSES = [
   { value: "planning", label: "Planning", icon: "clipboard" },
   { value: "overview", label: "Overview", icon: "layers" },

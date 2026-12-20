@@ -27,7 +27,7 @@ Used daily on desktop (keyboard-first: N, J/K, X, /, Ctrl/⌘+K, undo/redo) and 
 - Pages: Dashboard (Today), Daily, Scheduled, Projects (List / Board / Notes), Reminders, Events, Notes, History, Search, Profile; signed-out Landing page with Request an invitation, sign-in and password flows.
 - Eleven task statuses, each with its own colour, checked for contrast in both themes.
 - Rich text (TipTap) and Markdown in descriptions and notes; long text folds with Show all.
-- React 19 + Vite, no UI or routing library, one CSS file of design tokens (`src/styles/app.css`), Supabase backend with row-level security.
+- React 19 + Vite, no UI or routing library, one CSS file of design tokens per theme (`src/styles/planner.css`, `src/styles/classic.css`), Supabase backend with row-level security.
 - Every feature and behaviour stays as is in a redesign; the look changes, not what the app does.
 
 ## Brand Commitments

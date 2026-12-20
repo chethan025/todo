@@ -3,8 +3,9 @@
 // header button or the profile page) is remembered in localStorage.
 // index.html applies the theme before the app loads, so the page doesn't
 // flash.
+import { BAR_COLORS, currentLook } from "./look";
+
 const KEY = "theme";
-const COLORS = { light: "#1b4d3e", dark: "#133b30" };
 const media = typeof window !== "undefined" && window.matchMedia
   ? window.matchMedia("(prefers-color-scheme: light)")
   : null;
@@ -27,7 +28,7 @@ export function currentTheme() {
 
 function apply(theme) {
   document.documentElement.dataset.theme = theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", COLORS[theme]);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", BAR_COLORS[currentLook()][theme]);
   window.dispatchEvent(new Event("app:theme"));
 }
 

@@ -172,6 +172,7 @@ export default function EventsPage({ param }) {
     <div className="page">
       <div className="page-head">
         <div>
+          <p className="eyebrow">Countdowns</p>
           <h1>Events</h1>
           <p className="muted">Count down to the days that matter.</p>
         </div>
