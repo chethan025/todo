@@ -4,7 +4,7 @@ import { loadProfile, updateProfile } from "../lib/api";
 import { supabase } from "../lib/supabase";
 import { clearUndo, dataChanged } from "../lib/undo";
 import { themePreference, setTheme } from "../lib/theme";
-import useLook, { LOOKS, setGlass, setLook, useGlass } from "../lib/look";
+import useLook, { GLASS_DEFAULTS, LOOKS, setGlass, setLook, useGlass } from "../lib/look";
 import { ACCENTS, isHex, setAccent, useAccents } from "../lib/accent";
 import "../styles/look-picker.css";
 import Skeleton from "../ui/Skeleton";
@@ -106,16 +106,44 @@ function ThemeChoice() {
 }
 
 // Glass only: the glass effect settings, in a dropdown under the Glass
-// card. Each row is a small radio group; changes show at once and are kept
-// in this browser.
-const GLASS_ROWS = [
-  { key: "glass", label: "Transparency", options: [["clear", "Clear"], ["tinted", "Tinted"]],
-    hint: "Tinted glass is more opaque and easier to read over the picture." },
-  { key: "glass-blur", label: "Blur", options: [["soft", "Soft"], ["medium", "Medium"], ["strong", "Strong"]] },
-  { key: "glass-wall", label: "Desktop picture", options: [["dusk", "Dusk"], ["plain", "Plain"]] },
+// card. Sliders for the window glass and for cards and sections, and the
+// desktop picture. Changes show at once and are kept in this browser.
+const GLASS_SLIDERS = [
+  { key: "opacity", label: "Opacity", min: 0, max: 100, show: (v) => `${v}%` },
+  { key: "blur", label: "Blur", min: 0, max: 64, show: (v) => `${v}px` },
+  { key: "bright", label: "Brightness", min: 50, max: 150, show: (v) => `${v}%` },
 ];
+const GLASS_GROUPS = [
+  { group: "win", title: "Window glass", hint: "Sidebar, toolbar, page and widgets" },
+  { group: "card", title: "Cards and sections", hint: "Task lists, project blocks and panels" },
+];
+function GlassSliders({ group, title, hint }) {
+  const values = useGlass()[group];
+  const defaults = GLASS_DEFAULTS[group];
+  const changed = GLASS_SLIDERS.some(({ key }) => values[key] !== defaults[key]);
+  const id = useId();
+  return (
+    <fieldset className="glass-effect-group">
+      <legend className="glass-effect-title">
+        <span>{title}<span className="muted small">{hint}</span></span>
+        <button type="button" className="btn btn-ghost btn-sm" disabled={!changed}
+          onClick={() => setGlass({ [group]: defaults })}>Reset</button>
+      </legend>
+      {GLASS_SLIDERS.map(({ key, label, min, max, show }) => (
+        <div className="glass-slider" key={key}>
+          <label htmlFor={`${id}-${key}`}>{label}</label>
+          <output htmlFor={`${id}-${key}`}>{show(values[key])}</output>
+          <input id={`${id}-${key}`} type="range" min={min} max={max} step={1} value={values[key]}
+            aria-valuetext={show(values[key])}
+            style={{ "--fill": `${((values[key] - min) / (max - min)) * 100}%` }}
+            onChange={(e) => setGlass({ [group]: { [key]: +e.target.value } })} />
+        </div>
+      ))}
+    </fieldset>
+  );
+}
 function GlassEffect() {
-  const glass = useGlass();
+  const { wall } = useGlass();
   return (
     <details className="glass-effect">
       <summary>
@@ -123,20 +151,18 @@ function GlassEffect() {
         <Icon name="down" size={14} />
       </summary>
       <div className="glass-effect-rows">
-        {GLASS_ROWS.map(({ key, label, options, hint }) => (
-          <div className="glass-effect-row" key={key}>
-            <span className="glass-effect-label" id={`${key}-label`}>{label}</span>
-            <div className="segmented" role="radiogroup" aria-labelledby={`${key}-label`}>
-              {options.map(([value, text]) => (
-                <button key={value} type="button" role="radio" aria-checked={glass[key] === value}
-                  className={glass[key] === value ? "on" : ""} onClick={() => setGlass(key, value)}>
-                  {text}
-                </button>
-              ))}
-            </div>
-            {hint && <p className="muted small">{hint}</p>}
+        {GLASS_GROUPS.map((g) => <GlassSliders key={g.group} {...g} />)}
+        <div className="glass-effect-group">
+          <span className="glass-effect-title" id="glass-wall-label">Desktop picture</span>
+          <div className="segmented" role="radiogroup" aria-labelledby="glass-wall-label">
+            {[["dusk", "Dusk"], ["plain", "Plain"]].map(([value, text]) => (
+              <button key={value} type="button" role="radio" aria-checked={wall === value}
+                className={wall === value ? "on" : ""} onClick={() => setGlass({ wall: value })}>
+                {text}
+              </button>
+            ))}
           </div>
-        ))}
+        </div>
       </div>
     </details>
   );

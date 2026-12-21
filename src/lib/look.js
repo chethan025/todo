@@ -99,34 +99,86 @@ export default function useLook() {
   return useSyncExternalStore(subscribe, currentLook, () => DEFAULT);
 }
 
-// Glass only: the glass effect settings. Each is kept in this browser under
-// its own key and shown as an attribute on <html> when it isn't the default;
-// index.html applies them before the first draw.
-//   glass        "clear" (default) or "tinted": more opaque, easier to read
-//   glass-blur   "soft", "medium" (default) or "strong": how frosted it is
-//   glass-wall   "dusk" (default) or "plain": the picture behind the glass
-export const GLASS_SETTINGS = {
-  glass: { attr: "glass", values: ["clear", "tinted"] },
-  "glass-blur": { attr: "glassBlur", values: ["medium", "soft", "strong"] },
-  "glass-wall": { attr: "glassWall", values: ["dusk", "plain"] },
+// Glass only: the glass effect settings, from the sliders under the Glass
+// card in Settings. One group for the window glass (sidebar, toolbar, page,
+// widgets) and one for cards and sections, each with opacity (0 to 100,
+// 50 is the designed amount), blur (px) and brightness (50 to 150%), plus
+// the desktop picture. Kept in this browser as JSON ("glass-fx") and as the
+// CSS rule they make ("glass-css"), which index.html puts in place before
+// the first draw.
+export const GLASS_DEFAULTS = {
+  win: { opacity: 50, blur: 28, bright: 100 },
+  card: { opacity: 50, blur: 0, bright: 100 },
+  wall: "dusk",
 };
-const readGlass = () => Object.fromEntries(Object.entries(GLASS_SETTINGS).map(([key, { values }]) => {
-  let v = null;
-  try { v = typeof window === "undefined" ? null : localStorage.getItem(key); } catch { /* private mode */ }
-  return [key, values.includes(v) ? v : values[0]];
-}));
+const FX_KEY = "glass-fx";
+const CSS_KEY = "glass-css";
+const clamp = (n, lo, hi, d) => (Number.isFinite(+n) ? Math.min(hi, Math.max(lo, Math.round(+n))) : d);
+const cleanGroup = (g = {}, d) => ({
+  opacity: clamp(g.opacity, 0, 100, d.opacity),
+  blur: clamp(g.blur, 0, 64, d.blur),
+  bright: clamp(g.bright, 50, 150, d.bright),
+});
+const clean = (fx = {}) => ({
+  win: cleanGroup(fx.win, GLASS_DEFAULTS.win),
+  card: cleanGroup(fx.card, GLASS_DEFAULTS.card),
+  wall: fx.wall === "plain" ? "plain" : "dusk",
+});
+function readGlass() {
+  if (typeof window === "undefined") return GLASS_DEFAULTS;
+  try {
+    const saved = localStorage.getItem(FX_KEY);
+    if (saved) return clean(JSON.parse(saved));
+    // The earlier Clear/Tinted, Soft/Medium/Strong and Dusk/Plain choices.
+    const blur = { soft: 12, strong: 48 }[localStorage.getItem("glass-blur")];
+    return clean({
+      win: { opacity: localStorage.getItem("glass") === "tinted" ? 85 : 50, blur: blur ?? 28 },
+      wall: localStorage.getItem("glass-wall"),
+    });
+  } catch { return GLASS_DEFAULTS; }
+}
+// Opacity: below 50 scales the designed amount toward clear, above 50 takes
+// it toward solid. Brightness: brightens what shows through, and lifts the
+// fill toward white (or black) by up to 25%, so text keeps its contrast.
+const split = (o) => [Math.min(o, 50) / 50, Math.max(o - 50, 0) / 50];
+const lift = (b) => [b >= 100 ? "white" : "black", `${Math.min(Math.abs(b - 100) / 2, 25)}%`];
+export function glassCss({ win, card }) {
+  const [lo, hi] = split(win.opacity);
+  const [clo, chi] = split(card.opacity);
+  const [l, la] = lift(win.bright);
+  const [cl, cla] = lift(card.bright);
+  const cardFilter = card.blur > 0 || card.bright !== 100 ? `blur(${card.blur}px) brightness(${card.bright}%)` : "none";
+  return `:root:root:root{--o-lo:${lo};--o-hi:${hi};--blur:${win.blur}px;--blur-main:${Math.round((win.blur * 10) / 7)}px;` +
+    `--bright:${win.bright}%;--lift:${l};--lift-a:${la};--c-lo:${clo};--c-hi:${chi};--card-filter:${cardFilter};` +
+    `--card-lift:${cl};--card-lift-a:${cla}}`;
+}
 let glass = readGlass();
-const DEFAULT_GLASS = Object.fromEntries(Object.entries(GLASS_SETTINGS).map(([k, { values }]) => [k, values[0]]));
+function paintGlass() {
+  if (typeof document === "undefined") return;
+  let el = document.getElementById("glass-fx");
+  if (!el) { el = document.createElement("style"); el.id = "glass-fx"; document.head.appendChild(el); }
+  el.textContent = glassCss(glass);
+  if (glass.wall === "plain") document.documentElement.dataset.glassWall = "plain";
+  else delete document.documentElement.dataset.glassWall;
+}
+paintGlass();
 const glassListeners = new Set();
-export function setGlass(key, value) {
-  const setting = GLASS_SETTINGS[key];
-  if (!setting || !setting.values.includes(value)) return;
-  glass = { ...glass, [key]: value };
-  try { localStorage.setItem(key, value); } catch { /* private mode */ }
-  const ds = document.documentElement.dataset;
-  if (value === setting.values[0]) delete ds[setting.attr]; else ds[setting.attr] = value;
+// setGlass({ win: { blur: 40 } }) changes just that; setGlass(GLASS_DEFAULTS)
+// puts everything back.
+export function setGlass(change) {
+  glass = clean({
+    win: { ...glass.win, ...change.win },
+    card: { ...glass.card, ...change.card },
+    wall: change.wall ?? glass.wall,
+  });
+  try {
+    localStorage.setItem(FX_KEY, JSON.stringify(glass));
+    localStorage.setItem(CSS_KEY, glassCss(glass));
+    ["glass", "glass-blur", "glass-wall"].forEach((k) => localStorage.removeItem(k));
+  } catch { /* private mode */ }
+  paintGlass();
   glassListeners.forEach((fn) => fn());
 }
 export const useGlass = () => useSyncExternalStore(
   (fn) => { glassListeners.add(fn); return () => glassListeners.delete(fn); },
-  () => glass, () => DEFAULT_GLASS);
+  () => glass, () => GLASS_DEFAULTS);
