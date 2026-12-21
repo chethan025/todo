@@ -9,7 +9,7 @@
 // chosen look's stylesheet is loaded; main.jsx waits for it before
 // drawing the app, so nothing shows unstyled.
 import { useEffect, useSyncExternalStore } from "react";
-import { applyAccent } from "./accent";
+import { paintLook, tintColor } from "./accent";
 
 export const LOOKS = [
   { value: "planner", label: "Planner", text: "Paper pages in a green cover, with a sidebar and a day page for Today." },
@@ -54,18 +54,18 @@ const SHEETS = {
 // Puts the look's stylesheet on the page (replacing the other look's).
 async function applySheet(value) {
   const { default: css } = await SHEETS[value]();
-  let el = document.getElementById("look-css");
-  if (!el) {
-    el = document.createElement("style");
-    el.id = "look-css";
-    document.head.appendChild(el);
-  }
-  el.textContent = css;
   document.documentElement.dataset.look = value;
-  applyAccent(value); // your accent colour for this look, if you picked one
-  const theme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", BAR_COLORS[value][theme]);
+  // Re-tinted to your colour for this look, if you picked one (lib/accent.js).
+  paintLook(value, css);
+  paintBar(value);
 }
+
+// The browser bar's colour, in your colour too.
+export function paintBar(value = look) {
+  const theme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", tintColor(BAR_COLORS[value][theme], value));
+}
+if (typeof window !== "undefined") window.addEventListener("app:accent", () => paintBar());
 
 // Called once by main.jsx before the first draw.
 export const loadLook = () => applySheet(look);
