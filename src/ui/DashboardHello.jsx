@@ -16,6 +16,8 @@ import Progress from "./Progress";
 // every device.
 // - ClassicHello (Classic): the greeting with the date above it and the
 //   quote in a box beside it.
+// - FocusHead (Focus): the date as the page's title, then the greeting and
+//   what's left in one line, with the quote in small print.
 // - CalmHello (Stone): the greeting, the date and what's left, and the
 //   day's progress as an amber line ("4 of 11 done today"), with the quote
 //   in small print below.
@@ -150,6 +152,21 @@ export function CalmHello({ subtitle, userId, done, total, tally }) {
       )}
       {tally}
       {quote && <figure className="quote calm-quote">
+        <blockquote>{quote}</blockquote>
+        <QuoteActions hasMore={hasMore} next={next} />
+      </figure>}
+    </header>
+  );
+}
+
+export function FocusHead({ subtitle, userId }) {
+  const { name, quote, hasMore, next } = useHello(userId);
+  const long = new Date(`${localDate()}T12:00:00`).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+  return (
+    <header className="focus-head">
+      <h1 id="today-title">{long}</h1>
+      <p className="muted">{greeting()}{name ? `, ${name}` : ""} · {subtitle}</p>
+      {quote && <figure className="quote focus-quote">
         <blockquote>{quote}</blockquote>
         <QuoteActions hasMore={hasMore} next={next} />
       </figure>}

@@ -38,7 +38,9 @@ const MORE = [
 //   projects, undo/redo, the theme and your profile. Narrower screens fold
 //   it to icons.
 // - Classic: a header with the logo and navigation across the top.
-// On phones both use a slim top bar and a tab bar at the bottom of the
+// - Focus: a slim top bar with the page's name, search and tools, and the
+//   pages in a dock floating at the bottom of the screen.
+// On phones all of them use a slim top bar and a tab bar at the bottom of the
 // screen, which slides away while you scroll down and comes back when you
 // scroll up.
 //
@@ -245,9 +247,30 @@ function Spine({ route, param, user, onHelp }) {
   );
 }
 
+// Focus: every page in a dock at the bottom of the screen (desktop; phones
+// use the tab bar).
+function Dock({ route }) {
+  return (
+    <nav className="dock" aria-label="Pages">
+      {NAV.map((n) => (
+        <a key={n.route} href={`#/${n.route}`} title={n.label}
+          className={`dock-link ${route === n.route ? "active" : ""}`}
+          aria-current={route === n.route ? "page" : undefined}>
+          <Icon name={n.icon} size={18} />
+          <span className="dock-label">{n.short ?? n.label}</span>
+        </a>
+      ))}
+    </nav>
+  );
+}
+
 export default function AppShell({ route, param, user, children }) {
-  // Planner and Stone put the navigation in a sidebar; Classic in a header.
-  const sidebar = useLook() !== "classic";
+  // Planner and Stone put the navigation in a sidebar; Classic in a header;
+  // Focus in a dock.
+  const look = useLook();
+  const sidebar = look === "planner" || look === "stone";
+  const focus = look === "focus";
+  const here = [...NAV, ...MORE].find((n) => n.route === route);
   // The theme saved on your profile wins over this browser's copy.
   const profile = useLoader(() => loadProfile(user.id), `profile-${user.id}`);
   useProfileLook(profile.data?.look);
@@ -271,12 +294,13 @@ export default function AppShell({ route, param, user, children }) {
   const inMore = MORE.some((n) => n.route === route);
 
   return (
-    <div className={`app ${sidebar ? "has-spine" : ""}`}>
+    <div className={`app ${sidebar ? "has-spine" : ""} ${focus ? "has-dock" : ""}`}>
       <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>Skip to content</a>
       {sidebar && <Spine route={route} param={param} user={user} onHelp={() => setHelp(true)} />}
       <header className="header">
         <div className="header-inner">
           <Logo />
+          {focus && here && <span className="header-title">{here.short ?? here.label}</span>}
           <nav className="nav" aria-label="Main">
             {NAV.map((n) => (
               <a
@@ -309,6 +333,8 @@ export default function AppShell({ route, param, user, children }) {
       </header>
 
       <main id="main" tabIndex={-1} className={`main route-${route}`}>{children}</main>
+
+      {focus && <Dock route={route} />}
 
       <nav className={`tabbar ${hideBar && !more ? "tucked" : ""}`} aria-label="Main">
         {TABS.map((n) => (
