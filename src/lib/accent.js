@@ -1,14 +1,18 @@
-// Your accent colour: one per look, picked under Settings → Appearance.
+// Your theme colour: one per look, picked under Settings → Appearance.
 // Each look has its own colour (cobalt in Focus, amber in Stone…) and a few
 // suggestions that suit it; you can also pick any colour.
 //
-// From the one colour you pick, a light and a dark version are worked out
-// so text in the accent stays readable (at least 4.5:1) on either theme,
-// plus the colour of text and ticks drawn on top of it. They're applied as
-// CSS variables over the look's own, on <html data-accent>.
+// A pick re-tints the whole look, not just its accent: every colour of the
+// look's own hue (Planner's green cover and desk, Stone's warm greys,
+// Classic's indigo-grey) is turned to the picked hue, keeping its
+// lightness so contrast stays as designed; backgrounds and greys take a
+// light tint of it. Colours with a meaning of their own (status dots, red
+// for overdue, the star, tags, green for done) are left alone. On top of
+// that, the accent itself gets a light and a dark version worked out so
+// text in it stays readable (at least 4.5:1) on either theme.
 //
-// The picks are remembered in this browser (localStorage) and, once the
-// profiles table has an `accents` column, on your profile too.
+// The picks are remembered in this browser (localStorage) and on your
+// profile (profiles.accents).
 import { useEffect, useSyncExternalStore } from "react";
 import { currentLook } from "./look";
 
@@ -110,6 +114,95 @@ function css(hex, look) {
   ].join("\n");
 }
 
+/* ---------- Re-tinting a look's stylesheet ---------- */
+
+// sRGB ⇄ OKLCH (L 0–1, C, H degrees).
+const lin = (v) => { const s = v / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; };
+const unlin = (v) => 255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055);
+function toOklch([r8, g8, b8]) {
+  const [r, g, b] = [lin(r8), lin(g8), lin(b8)];
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  return [L, Math.hypot(A, B), ((Math.atan2(B, A) * 180) / Math.PI + 360) % 360];
+}
+function fromOklchLinear(L, C, H) {
+  const A = C * Math.cos((H * Math.PI) / 180), B = C * Math.sin((H * Math.PI) / 180);
+  const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3;
+  const m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3;
+  const s = (L - 0.0894841775 * A - 1.291485548 * B) ** 3;
+  return [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ];
+}
+// Lowers the chroma until the colour fits in sRGB.
+function fromOklch(L, C, H) {
+  let lo = 0, hi = C;
+  const fits = (c) => fromOklchLinear(L, c, H).every((v) => v >= -0.0005 && v <= 1.0005);
+  if (!fits(hi)) {
+    for (let i = 0; i < 18; i++) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+    hi = lo;
+  }
+  return fromOklchLinear(L, hi, H).map((v) => Math.min(255, Math.max(0, unlin(Math.min(1, Math.max(0, v))))));
+}
+const angle = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+
+// Properties whose colours mean something and keep them.
+const KEEP = /^--(success|danger|star|tag|st|overlay|raw-focus)\b|shadow/;
+const COLOR = /#([0-9a-f]{6}|[0-9a-f]{3})\b|rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)/gi;
+
+// A function that re-tints one colour from the look's hue to the pick's.
+function tinter(look, hex) {
+  const [, baseC, baseH] = toOklch(rgb(ACCENTS[look][0].hex));
+  const [, pickC, pickH] = toOklch(rgb(hex));
+  const ratio = Math.min(2.5, Math.max(0.15, pickC / baseC));
+  const greyPick = pickC < 0.02; // a grey pick: no tint at all
+  return ([r, g, b]) => {
+    const [L, C, H] = toOklch([r, g, b]);
+    if (C < 0.002 && (L > 0.985 || L < 0.02)) return null; // pure white / black stay
+    if (C < 0.04) {
+      // Greys and backgrounds: a light tint of the pick.
+      const c = greyPick ? C * 0.3 : Math.min(0.03, Math.max(C, L > 0.9 ? 0.006 : 0.01));
+      return fromOklch(L, c, pickH);
+    }
+    if (angle(H, baseH) > 45) return null; // another colour with its own job
+    return fromOklch(L, C * ratio, pickH);
+  };
+}
+
+const memo = new Map();
+// The look's stylesheet with every colour of its own hue re-tinted.
+export function tintCss(css, look, hex) {
+  const key = `${look}|${hex}|${css.length}`;
+  if (memo.has(key)) return memo.get(key);
+  const tint = tinter(look, hex);
+  const out = css.replace(/([\w-]+)(\s*:\s*)([^;{}]+)/g, (all, prop, sep, value) => {
+    if (KEEP.test(prop) || value.includes("base64")) return all;
+    return prop + sep + value.replace(COLOR, (m, h, r, g, b, a) => {
+      const c = h ? rgb(`#${h.length === 3 ? [...h].map((x) => x + x).join("") : h}`) : [+r, +g, +b];
+      const t = tint(c);
+      if (!t) return m;
+      return h ? toHex(t) : `rgba(${t.map(Math.round).join(", ")}, ${a ?? 1})`;
+    });
+  });
+  memo.clear();
+  memo.set(key, out);
+  return out;
+}
+
+// One colour (e.g. the browser bar's) re-tinted the same way.
+export function tintColor(color, look) {
+  const hex = picks[look];
+  if (!isHex(hex)) return color;
+  const t = tinter(look, hex)(rgb(color));
+  return t ? toHex(t) : color;
+}
+
 /* ---------- The picks ---------- */
 
 function saved() {
@@ -124,8 +217,28 @@ function saved() {
 let picks = typeof window === "undefined" ? {} : saved();
 const listeners = new Set();
 
+// The look's stylesheet as loaded (look.js hands it over), so a new pick
+// can re-tint it without loading it again.
+const sheets = {};
+
+// Puts the look's stylesheet on the page, re-tinted to your colour if you
+// picked one, and the accent on top of it.
+export function paintLook(look, css) {
+  if (css != null) sheets[look] = css;
+  if (sheets[look] == null) return;
+  let sheet = document.getElementById("look-css");
+  if (!sheet) {
+    sheet = document.createElement("style");
+    sheet.id = "look-css";
+    document.head.appendChild(sheet);
+  }
+  const hex = picks[look];
+  sheet.textContent = isHex(hex) ? tintCss(sheets[look], look, hex) : sheets[look];
+  applyAccent(look);
+}
+
 // Puts the current look's accent on the page (or takes it off).
-export function applyAccent(look = currentLook()) {
+function applyAccent(look = currentLook()) {
   const hex = picks[look];
   const root = document.documentElement;
   let el = document.getElementById("accent-css");
@@ -143,6 +256,16 @@ export function applyAccent(look = currentLook()) {
   root.dataset.accent = "";
 }
 
+let frame = 0;
+function repaint() {
+  cancelAnimationFrame(frame);
+  frame = requestAnimationFrame(() => {
+    const look = currentLook();
+    paintLook(look);
+    window.dispatchEvent(new CustomEvent("app:accent", { detail: look }));
+  });
+}
+
 // hex: a colour, or null for the look's own.
 export function setAccent(look, hex) {
   const next = { ...picks };
@@ -150,7 +273,7 @@ export function setAccent(look, hex) {
   else delete next[look];
   picks = next;
   try { localStorage.setItem(KEY, JSON.stringify(picks)); } catch { /* private mode */ }
-  if (look === currentLook()) applyAccent(look);
+  if (look === currentLook()) repaint();
   listeners.forEach((fn) => fn());
   return picks;
 }
@@ -171,7 +294,7 @@ export function useProfileAccents(saved) {
     if (JSON.stringify(clean) === JSON.stringify(picks)) return;
     picks = clean;
     try { localStorage.setItem(KEY, JSON.stringify(picks)); } catch { /* private mode */ }
-    applyAccent();
+    repaint();
     listeners.forEach((fn) => fn());
   }, [saved]);
 }

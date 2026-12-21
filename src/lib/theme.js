@@ -3,7 +3,7 @@
 // header button or the profile page) is remembered in localStorage.
 // index.html applies the theme before the app loads, so the page doesn't
 // flash.
-import { BAR_COLORS, currentLook } from "./look";
+import { paintBar } from "./look";
 
 const KEY = "theme";
 const media = typeof window !== "undefined" && window.matchMedia
@@ -28,7 +28,7 @@ export function currentTheme() {
 
 function apply(theme) {
   document.documentElement.dataset.theme = theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", BAR_COLORS[currentLook()][theme]);
+  paintBar(); // the look's bar colour, in your theme colour if you picked one
   window.dispatchEvent(new Event("app:theme"));
 }
 
