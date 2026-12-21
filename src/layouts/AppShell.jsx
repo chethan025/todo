@@ -9,6 +9,7 @@ import { undo, redo, undoState, subscribe } from "../lib/undo";
 import useLoader from "../hooks/useLoader";
 import { loadProfile, loadStarredProjects } from "../lib/api";
 import useLook, { useProfileLook } from "../lib/look";
+import { useProfileAccents } from "../lib/accent";
 import ProjectIcon from "../ui/ProjectIcon";
 import Markdown from "../ui/Markdown";
 import Avatar from "../ui/Avatar";
@@ -29,7 +30,7 @@ const TABS = NAV.filter((n) => n.tab);
 const MORE = [
   ...NAV.filter((n) => !n.tab),
   { route: "search", label: "Search", icon: "search" },
-  { route: "profile", label: "Profile & theme", icon: "sun" },
+  { route: "profile", label: "Settings", icon: "settings" },
 ];
 
 // The navigation, per look:
@@ -149,7 +150,7 @@ function useScrollingDown() {
 // Link to your profile page, shown as your initials.
 function ProfileLink({ user, active }) {
   const profile = useLoader(() => loadProfile(user.id), `profile-${user.id}`);
-  const label = `Your profile (${profile.data?.display_name || user.email})`;
+  const label = `Settings (${profile.data?.display_name || user.email})`;
   return (
     <a href="#/profile" className={`profile-link ${active ? "active" : ""}`} aria-label={label} title={label}>
       <Avatar profile={profile.data} email={user.email} size={34} />
@@ -238,7 +239,7 @@ function Spine({ route, param, user, onHelp }) {
             <Icon name="keyboard" size={17} />
           </button>
         </div>
-        <a href="#/profile" className={`spine-profile ${route === "profile" ? "active" : ""}`} title="Your profile">
+        <a href="#/profile" className={`spine-profile ${route === "profile" ? "active" : ""}`} title="Settings">
           <Avatar profile={profile.data} email={user.email} size={32} />
           <span className="spine-label spine-name">{name}</span>
         </a>
@@ -274,6 +275,7 @@ export default function AppShell({ route, param, user, children }) {
   // The theme saved on your profile wins over this browser's copy.
   const profile = useLoader(() => loadProfile(user.id), `profile-${user.id}`);
   useProfileLook(profile.data?.look);
+  useProfileAccents(profile.data?.accents);
   const [help, setHelp] = useState(false);
   const [more, setMore] = useState(false);
   const hideBar = useScrollingDown();

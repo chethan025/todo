@@ -74,10 +74,6 @@ export default function TaskEditor({ task: listTask, projects, tagSuggestions, o
         <dt>Status</dt>
         <dd><StatusPicker value={task.status} onChange={(status) => save({ status }, "Status changed")} /></dd>
 
-        <dt>Dates</dt>
-        <dd><StartDuePicker date={task.date ?? ""} due={task.due_date ?? ""}
-          onChange={({ date, due_date }) => save({ date, due_date }, "Dates changed")} /></dd>
-
         {projects ? (
           <>
             <dt><label htmlFor={`project-${task.id}`}>Project</label></dt>
@@ -95,6 +91,10 @@ export default function TaskEditor({ task: listTask, projects, tagSuggestions, o
             <dd><ProjectTag project={project} /></dd>
           </>
         ) : null}
+
+        <dt>Dates</dt>
+        <dd><StartDuePicker date={task.date ?? ""} due={task.due_date ?? ""}
+          onChange={({ date, due_date }) => save({ date, due_date }, "Dates changed")} /></dd>
 
         {task.project_id && (
           <>

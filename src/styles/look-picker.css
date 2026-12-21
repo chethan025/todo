@@ -77,3 +77,86 @@
 .look-preview-focus .lp-page span:first-child { width: 70%; height: 6px; background: #1c1d20; }
 .look-preview-focus .lp-page span:nth-child(2) { width: 90%; background: linear-gradient(90deg, #3157e0 0 2px, #dcdde0 2px 35%, #3157e0 35% 55%, #dcdde0 55%); }
 .look-preview-focus .lp-bar { justify-self: center; align-self: start; width: 34px; height: 6px; border-radius: 3px; background: #1c1d20; }
+
+/* The accent colour dropdown (ProfilePage → AccentChoice). */
+.accent-choice { position: relative; }
+.accent-swatch {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--sw);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+.accent-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.accent-trigger:hover { border-color: var(--hover-border); background: var(--surface-2); }
+.accent-trigger .accent-name { flex: 1; min-width: 0; }
+.accent-trigger .icon { color: var(--muted); }
+.accent-menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  display: grid;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--pop-shadow);
+  animation: accent-in 0.16s cubic-bezier(0.23, 1, 0.32, 1);
+  transform-origin: top center;
+}
+@keyframes accent-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+.accent-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
+.accent-option, .accent-custom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.accent-option:hover, .accent-custom:hover { background: var(--surface-2); color: var(--text); }
+.accent-option.on { color: var(--text); background: var(--surface-2); }
+.accent-option .icon { margin-left: auto; color: var(--accent-strong); }
+.accent-custom { border-top: 1px solid var(--border); border-radius: 0 0 var(--r-sm) var(--r-sm); padding-top: 4px; }
+.accent-custom input[type="color"] {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.accent-custom input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.accent-custom input[type="color"]::-webkit-color-swatch { border: 1px solid rgba(0, 0, 0, 0.15); border-radius: 50%; }
+.accent-custom input[type="color"]::-moz-color-swatch { border: 1px solid rgba(0, 0, 0, 0.15); border-radius: 50%; }
+.accent-custom .muted { margin-left: auto; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .accent-menu { animation: none; } }

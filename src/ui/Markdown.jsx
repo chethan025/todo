@@ -25,6 +25,26 @@ const urlTransform = (url) => (/^file:/i.test(url) ? url : defaultUrlTransform(u
 // Bare file:///… paths become links, like bare https:// ones do.
 const linkFilePaths = (text) => text.replace(/(^|[\s(])(file:\/\/\/[^\s)<>]+)/gi, "$1<$2>");
 
+// HTML typed into a title or note shows as the text you typed. By default
+// Markdown drops anything that looks like a tag, so "<b>Shop</b>" or
+// "<script>…</script>" lost words or showed nothing at all. This turns
+// every HTML node back into plain text (React escapes it); nothing is ever
+// rendered as HTML.
+function remarkHtmlAsText() {
+  const walk = (node) => {
+    if (!node.children) return;
+    node.children = node.children.map((child) => {
+      if (child.type !== "html") { walk(child); return child; }
+      const text = { type: "text", value: child.value, position: child.position };
+      // A block of HTML sits where paragraphs go, so it becomes one.
+      return node.type === "root" || node.type === "listItem" || node.type === "blockquote"
+        ? { type: "paragraph", children: [text], position: child.position }
+        : text;
+    });
+  };
+  return walk;
+}
+
 const toast = (detail) => window.dispatchEvent(new CustomEvent("app:toast", { detail }));
 
 // Browsers don't let a website open files on your computer, so a file://
@@ -114,7 +134,7 @@ const baseComponents = {
 
 // Renders user text as Markdown (GitHub style: lists, task lists, tables,
 // links, **bold**, `code`…). A single newline is a line break, as typed.
-// Raw HTML is never rendered.
+// Raw HTML is never rendered: it shows as the text that was typed.
 // inline: for titles and previews. noLinks: when already inside a link.
 // onChange(newText) → Promise<boolean>: makes "- [ ]" checkboxes tickable;
 // the new text shows straight away and goes back if saving fails.
@@ -127,7 +147,7 @@ export default function Markdown({ text, inline = false, noLinks = false, classN
     const line = text.replace(/\s*\n\s*/g, " ");
     return (
       <span className={`md md-inline ${className}`}>
-        <ReactMarkdown remarkPlugins={[remarkGfm]} components={baseComponents} urlTransform={urlTransform} unwrapDisallowed
+        <ReactMarkdown remarkPlugins={[remarkGfm, remarkHtmlAsText]} components={baseComponents} urlTransform={urlTransform} unwrapDisallowed
           allowedElements={noLinks ? INLINE_NO_LINKS : INLINE}>
           {linkFilePaths(line)}
         </ReactMarkdown>
@@ -169,7 +189,7 @@ export default function Markdown({ text, inline = false, noLinks = false, classN
 
   return (
     <div className={`md ${className}`}>
-      <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]} components={components} urlTransform={urlTransform}>
+      <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks, remarkHtmlAsText]} components={components} urlTransform={urlTransform}>
         {linkFilePaths(shown)}
       </ReactMarkdown>
     </div>

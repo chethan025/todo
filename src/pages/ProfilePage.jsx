@@ -1,17 +1,19 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import useLoader from "../hooks/useLoader";
 import { loadProfile, updateProfile } from "../lib/api";
 import { supabase } from "../lib/supabase";
 import { clearUndo, dataChanged } from "../lib/undo";
 import { themePreference, setTheme } from "../lib/theme";
 import useLook, { LOOKS, setLook } from "../lib/look";
+import { ACCENTS, isHex, setAccent, useAccents } from "../lib/accent";
 import "../styles/look-picker.css";
 import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
 import Avatar from "../ui/Avatar";
 
 // Your profile (the profiles table): name, bio and the quotes shown on the
-// dashboard. Also the theme, a new password and signing out.
+// dashboard. Also the theme and its accent colour, a new password and
+// signing out (the page is called Settings in the navigation).
 
 function ProfileForm({ profile, userId }) {
   const [name, setName] = useState(profile.display_name ?? "");
@@ -142,6 +144,71 @@ function LookChoice({ profile, userId }) {
   );
 }
 
+// The accent colour of the current look: a dropdown with the look's own
+// colour, a few that suit it, and any colour you like.
+function AccentChoice({ profile, userId }) {
+  const look = useLook();
+  const picks = useAccents();
+  const [open, setOpen] = useState(false);
+  const box = useRef(null);
+  const id = useId();
+  const options = ACCENTS[look];
+  const current = isHex(picks[look]) ? picks[look] : null;
+  const known = options.find((o) => o.value === current);
+  const label = known ? known.label : "Custom";
+  const swatch = (o) => o.value ?? o.hex;
+
+  // Saved on the profile too, once the profiles table has the column.
+  const save = (hex) => {
+    const all = setAccent(look, hex);
+    if (profile.data && "accents" in profile.data) {
+      profile.setData((p) => (p ? { ...p, accents: all } : p));
+      updateProfile(userId, { accents: all });
+    }
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    const away = (e) => { if (!box.current?.contains(e.target)) setOpen(false); };
+    const esc = (e) => { if (e.key === "Escape") { setOpen(false); box.current?.querySelector(".accent-trigger")?.focus(); } };
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", esc); };
+  }, [open]);
+
+  return (
+    <div className="accent-choice" ref={box}>
+      <button type="button" className="accent-trigger" aria-expanded={open} aria-controls={id}
+        onClick={() => setOpen((o) => !o)}>
+        <span className="accent-swatch" style={{ "--sw": current ?? options[0].hex }} aria-hidden="true" />
+        <span className="accent-name">{label}{!current && <span className="muted"> (theme colour)</span>}</span>
+        <Icon name="down" size={14} />
+      </button>
+      {open && (
+        <div className="accent-menu" id={id}>
+          <div className="accent-options" role="radiogroup" aria-label="Accent colour">
+            {options.map((o) => (
+              <button key={o.label} type="button" role="radio" aria-checked={o.value === current}
+                className={`accent-option ${o.value === current ? "on" : ""}`}
+                onClick={() => { save(o.value); setOpen(false); }}>
+                <span className="accent-swatch" style={{ "--sw": swatch(o) }} aria-hidden="true" />
+                <span>{o.label}</span>
+                {o.value === current && <Icon name="check" size={14} />}
+              </button>
+            ))}
+          </div>
+          <label className="accent-custom">
+            <input type="color" value={current ?? options[0].hex}
+              onChange={(e) => save(e.target.value)} />
+            <span>Custom colour…</span>
+            {current && !known && <span className="muted small">{current}</span>}
+          </label>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function ProfilePage({ user }) {
   const profile = useLoader(() => loadProfile(user.id), `profile-${user.id}`);
   const p = profile.data;
@@ -170,6 +237,11 @@ export default function ProfilePage({ user }) {
             <div className="field-group">
               <h3 className="field-label">Theme</h3>
               <LookChoice profile={profile} userId={user.id} />
+            </div>
+            <div className="field-group">
+              <h3 className="field-label">Accent colour</h3>
+              <AccentChoice profile={profile} userId={user.id} />
+              <p className="muted small">Each theme keeps its own colour. Text in it stays readable in light and dark.</p>
             </div>
             <div className="field-group">
               <h3 className="field-label">Light or dark</h3>
