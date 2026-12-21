@@ -160,3 +160,13 @@
 .accent-custom input[type="color"]::-moz-color-swatch { border: 1px solid rgba(0, 0, 0, 0.15); border-radius: 50%; }
 .accent-custom .muted { margin-left: auto; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .accent-menu { animation: none; } }
+
+/* Glass: a dusk picture, a frosted sidebar and a frosted widget. */
+.look-preview-glass {
+  grid-template-columns: 20px 1fr;
+  background: linear-gradient(180deg, #262a5c 0%, #5b3466 45%, #c25f6c 62%, #f0a26c 66%, #1d1830 67%, #0c0b16 100%);
+}
+.look-preview-glass .lp-bar { background: rgba(255, 255, 255, 0.28); border-right: 1px solid rgba(0, 0, 0, 0.35); }
+.look-preview-glass .lp-page { margin: 8px 7px; padding: 6px; gap: 4px; border-radius: 6px; background: rgba(255, 255, 255, 0.3); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.25); }
+.look-preview-glass .lp-page span { background: rgba(255, 255, 255, 0.7); }
+.look-preview-glass .lp-page span:first-child { width: 60%; background: #0a84ff; }

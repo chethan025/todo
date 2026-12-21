@@ -42,6 +42,14 @@ export const ACCENTS = {
     { value: "#b04a62", label: "Clay rose" },
     { value: "#4b58a8", label: "Dusk blue" },
   ],
+  glass: [
+    { value: null, label: "Blue", hex: "#0066d6" },
+    { value: "#8e44d9", label: "Purple" },
+    { value: "#d6336c", label: "Pink" },
+    { value: "#e07000", label: "Orange" },
+    { value: "#2e9c48", label: "Green" },
+    { value: "#6e6e78", label: "Graphite" },
+  ],
   classic: [
     { value: null, label: "Indigo", hex: "#5b5bd6" },
     { value: "#2563eb", label: "Blue" },

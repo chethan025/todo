@@ -41,6 +41,9 @@ const MORE = [
 // - Classic: a header with the logo and navigation across the top.
 // - Focus: a slim top bar with the page's name, search and tools, and the
 //   pages in a dock floating at the bottom of the screen.
+// - Glass: a translucent sidebar running the full height of the window,
+//   and one toolbar across the content with the page's name, search and
+//   tools (the sidebar's own search and tools are hidden by CSS).
 // On phones all of them use a slim top bar and a tab bar at the bottom of the
 // screen, which slides away while you scroll down and comes back when you
 // scroll up.
@@ -193,10 +196,10 @@ function UndoButtons() {
   );
 }
 
-// Planner and Stone: the sidebar.
+// Planner, Stone and Glass: the sidebar.
 function Spine({ route, param, user, onHelp }) {
-  // Stone calls the dashboard "Today", as the phone tab does.
-  const stone = useLook() === "stone";
+  // Stone and Glass call the dashboard "Today", as the phone tab does.
+  const stone = ["stone", "glass"].includes(useLook());
   const starred = useLoader(loadStarredProjects, "starred");
   const profile = useLoader(() => loadProfile(user.id), `profile-${user.id}`);
   const name = profile.data?.display_name || user.email;
@@ -269,7 +272,7 @@ export default function AppShell({ route, param, user, children }) {
   // Planner and Stone put the navigation in a sidebar; Classic in a header;
   // Focus in a dock.
   const look = useLook();
-  const sidebar = look === "planner" || look === "stone";
+  const sidebar = look === "planner" || look === "stone" || look === "glass";
   const focus = look === "focus";
   const here = [...NAV, ...MORE].find((n) => n.route === route);
   // The theme saved on your profile wins over this browser's copy.
@@ -302,7 +305,7 @@ export default function AppShell({ route, param, user, children }) {
       <header className="header">
         <div className="header-inner">
           <Logo />
-          {focus && here && <span className="header-title">{here.short ?? here.label}</span>}
+          {(focus || look === "glass") && here && <span className="header-title">{here.short ?? here.label}</span>}
           <nav className="nav" aria-label="Main">
             {NAV.map((n) => (
               <a

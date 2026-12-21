@@ -680,3 +680,29 @@ One curve, `cubic-bezier(0.23, 1, 0.32, 1)`, on colour, opacity and transform on
 - No cards around lists or side sections, and no stacked surfaces; Next up, board cards, toasts and dialogs are the only raised things.
 - No second accent and no cobalt buttons; colour beyond cobalt only means something (status dots, red for overdue and delete, amber stars).
 - No one-sided bars (toasts, quotes, project heads), no pills for counts or dates, no uppercase tracked labels.
+
+## Glass theme
+
+Everything below applies to **Glass** only (`src/styles/glass.css`, `data-look="glass"`), a look in the spirit of current desktop glass material. It is original: no system branding, window buttons or logos. The file is Glass's tokens, the shared structure (as in `classic.css`), the rules shared with Focus (quiet rows, status dots, sentence case, the task panel from the right, Next up, the day line), then "Glass: the look's own rules", which wins.
+
+### Overview
+
+**Idea: "A clear window onto your day."** A desktop picture (dusk over a bay at night, morning haze by day; drawn in CSS from `--wall-*` tokens) sits behind everything. The sidebar runs the full height of the window as frosted glass, the toolbar across the content is frosted too, and Today opens with a row of glass widgets. The content itself sits on a mostly opaque window surface so it reads easily.
+
+**Key characteristics:**
+- Material: `backdrop-filter: blur(28px) saturate(170%)` over `color-mix` of the surface with transparency. Every glass edge is darkened (`--glass-edge`) with a bright 1px highlight inside it (`--glass-light`).
+- Transparency is a setting: Clear (default) or Tinted (`html[data-glass="tinted"]`, Settings → Appearance, kept in the browser). `prefers-reduced-transparency` always gets near-opaque glass.
+- Type: the device's system font (`-apple-system, BlinkMacSystemFont`), Figtree elsewhere; 14px body, 26–28px titles at 600.
+- One set of corners: controls 8px, groups 12px, widgets and panels 14px.
+- Blue accent (#0066d6 day, #4ea2ff night for text; #0b6bd8 fills buttons at night so white text reads). Sidebar icons take the accent, the selected row a neutral fill.
+- Sections sit in grouped inset boxes (`--group`); the view switch is a segmented control.
+
+### Layout
+
+Desktop: sidebar (236px, icons only at 761–1100px) beside a toolbar and the content, which spans the column with its text capped at 1240px. Today: the date and greeting, the widgets row (Next up wider, Your day, Events; empty widgets drop out), then today's lists in one grouped box beside a 340px sticky column (coming up, starred projects, reminders, events). Phones: a glass top bar, the content on the window surface, and a floating glass tab bar.
+
+### Don'ts
+
+- No system logos, window buttons or product names.
+- Don't put long text straight on the picture; it always sits on the window surface or a widget.
+- No coloured shadows or glows; depth comes from the darkened edge, the highlight and one soft neutral shadow.

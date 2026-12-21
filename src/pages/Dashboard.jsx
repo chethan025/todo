@@ -76,11 +76,14 @@ function Panel({ title, href, count, children, className = "" }) {
 // - Focus: the day's work on the left (the date, the next task in the
 //   spotlight, the day line of routines, then the lists); countdowns, coming
 //   up, reminders, starred projects and events in a quiet column beside it.
+// - Glass: the date, then a row of widgets (the next task, the day line of
+//   routines, countdowns), then today's lists beside what's ahead.
 export default function Dashboard({ user }) {
   const look = useLook();
   const planner = look === "planner";
   const stone = look === "stone";
   const focus = look === "focus";
+  const glass = look === "glass";
   const today = localDate();
   const weekEnd = addDays(today, 7);
 
@@ -173,7 +176,7 @@ export default function Dashboard({ user }) {
       : `${leftToday} thing${leftToday === 1 ? "" : "s"} left to do today${late.length ? `, ${late.length} overdue` : ""}.`;
 
   // Group headings sit under the page's h1 (Planner, Stone) or the "Today" h2.
-  const G = planner || stone || focus ? "h2" : "h3";
+  const G = planner || stone || focus || glass ? "h2" : "h3";
   const todayParts = (
     <>
       <QuickAdd placeholder="Add a task for today…" onAdd={addToday} onDetails={(title) => setCreating({ title, date: today })} />
@@ -327,6 +330,32 @@ export default function Dashboard({ user }) {
         {reminders}
         <DashboardUpcomingEvents />
       </aside>
+    </div>
+  ) : glass ? (
+    <div className="glass-today">
+      <FocusHead userId={user.id} subtitle={subtitle} />
+      <div className="glass-widgets">
+        {!loadingDay && (
+          <NextUp task={nextTask} today={today} onToggle={toggleTask} onStatus={changeStatus}
+            onOpen={(t) => setOpenId(t.id)} />
+        )}
+        {routines.length > 0 && (
+          <section className="widget day-widget" aria-labelledby="day-widget-title">
+            <h2 className="widget-title" id="day-widget-title">Your day</h2>
+            <DayLine routines={routines} />
+          </section>
+        )}
+        <div className="widget countdown-widget"><DashboardCountdowns /></div>
+      </div>
+      <div className="glass-cols">
+        <section className="glass-lists" aria-label="Today">{todayParts}</section>
+        <aside className="glass-side" aria-label="Ahead">
+          {comingUp}
+          {starredSection}
+          {reminders}
+          <DashboardUpcomingEvents />
+        </aside>
+      </div>
     </div>
   ) : stone ? (
     <div className="calm">
