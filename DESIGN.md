@@ -650,3 +650,33 @@ Columns are Sheet Shade wells (12px corners, 10px padding) headed by an 8px stat
 - **Don't** add one-sided accent bars to toasts, quotes or heads.
 - **Don't** show countdowns as a row of tiles; they are one line of figures.
 - **Don't** let Planner's spruce, marigold or Poppins into Stone, or Stone's amber and Hanken Grotesk into Planner.
+
+## Focus theme
+
+Everything below applies to **Focus** only (`src/styles/focus.css`, `data-look="focus"`). Like Stone, the file holds Focus's tokens at the top (dark on `:root`, light on `:root[data-theme="light"]`), then the structure shared with `classic.css`, then the section "Focus: the look's own rules", which wins where the two disagree. Focus also has markup of its own: the dock and page title in `AppShell.jsx`, and `FocusHead`, `NextUp` and `DayLine` on Today.
+
+### Overview
+
+**Idea: "One thing at a time."** The chrome is quiet graphite and gets out of the way; the screen leads with the next task, set large in the only raised surface on the page, and a line of the day with a live cobalt "now" dot. Nothing else is a card: lists, side columns and project views sit straight on the page, grouped by space and hairlines.
+
+**Key characteristics:**
+- Graphite neutral ramp (night #121314 / #18191b / #1f2023; day #f7f7f8 / #ffffff / #efeff1); three text roles (text, text-2, muted).
+- One accent, cobalt (#3157e0 day, #7d9bff night), used for now, next, today, selection, focus and done ticks. Primary buttons are ink (near-black by day, off-white at night), never cobalt.
+- Figtree (self-hosted, OFL) at 15px body, page titles 28px (Today 32px), weights 400 to 560; tabular figures throughout; sentence case, no uppercase labels.
+- Navigation: a dock floating at the bottom centre on desktop (labels drop to icons under 1180px); the top bar shows the logo, the page's name, tools, the date and the profile. Phones keep the floating tab bar, styled as the dock.
+- Statuses are an 8px dot in the status colour plus the word; due dates are coloured text (cobalt today, red overdue), never pills.
+- The task editor and the event dialog open as a panel from the right on desktop (a sheet from the bottom on phones). Projects run across the top as tabs; List / Board / Notes are underlined tabs.
+
+### Today
+
+Two columns at full app width: the work (fluid, up to 820px) and what's ahead (340px, a hairline to its left, sticky). The work column is the dated heading with the greeting and quote in muted text, **Next up** (the first overdue task, else the first open task for today; a 16px-radius surface, 22px title), the **day line** (timed routines as blocks on the hours from 6:00, or earlier, to midnight; done blocks cobalt, missed ones outlined; a cobalt line and dot at the current time), then the quick-add and today's lists. The side column holds countdowns as a name, time left and a thin bar, then coming up, reminders, starred projects and upcoming events. Under 1100px the side column moves below and splits in two; on phones everything stacks.
+
+### Motion
+
+One curve, `cubic-bezier(0.23, 1, 0.32, 1)`, on colour, opacity and transform only. The task panel slides in from the right in 300ms; other dialogs rise 4px and fade in 200ms; Next up fades and rises 4px in 220ms; ticks fill and their check scales in; the tab underline grows in 200ms; buttons press to 0.97. The dock and the day line do not animate: one is opened every visit, the other is data. With reduced motion only fades remain, on dialogs and panels.
+
+### Don'ts
+
+- No cards around lists or side sections, and no stacked surfaces; Next up, board cards, toasts and dialogs are the only raised things.
+- No second accent and no cobalt buttons; colour beyond cobalt only means something (status dots, red for overdue and delete, amber stars).
+- No one-sided bars (toasts, quotes, project heads), no pills for counts or dates, no uppercase tracked labels.

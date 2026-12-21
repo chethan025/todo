@@ -21,8 +21,8 @@ A comprehensive task management application built with React, Vite, and Supabase
 - **Statuses**: Planning, Overview, Discussion, Building, Testing, Debug, Review, Approved, Ongoing, Completed and Launched. **Completed and Launched**: use Completed for tasks that aren't dev features and Launched for dev features. Only Launched ticks the task automatically; Completed leaves the tick box as it is (tick it yourself). Moving a ticked Completed or Launched task to another status unticks it. Ticking the box on a task with another status sets it to Launched; a Completed task stays Completed. Completing a task plays a short check-and-fade and shows a toast with **Undo**. The status pill opens a menu of coloured statuses (arrow keys work too)
 - **Instant pages**: data you've already loaded shows straight away when you come back to a page, while a fresh copy loads in the background
 - **Keyboard**: `N` new task, `J` / `K` next / previous task, `X` tick it, `Enter` open it, `/` search, `?` all shortcuts; visible focus rings throughout
-- **Themes**: three looks, picked on the profile page and saved to your profile, so every device you sign in on uses the same one (each browser also keeps a copy, so the right look shows before the profile loads). **Planner** (the default) is paper pages in a green cover: a sidebar with every page, your starred projects and the header tools; Today as a dated day page with the coming days, countdowns and reminders in a column beside it; ruled lists and board columns. **Stone** is calm and minimal: pale stone and white sheets, olive ink, amber for today, selection and progress, small Hanken Grotesk type; Today is one centred column (greeting, the day's progress, Today's tasks and routines, then what's later). **Classic** is the original look: indigo, rounded cards and the navigation across the top
-- **Responsive**: sidebar (Planner, Stone) or header navigation (Classic) on desktop; the sidebar folds to icons on tablets; on phones a bottom tab bar (Today, Scheduled, Projects, Reminders, More) that slides away while you scroll down
+- **Themes**: four looks, picked on the profile page and saved to your profile, so every device you sign in on uses the same one (each browser also keeps a copy, so the right look shows before the profile loads). **Planner** (the default) is paper pages in a green cover: a sidebar with every page, your starred projects and the header tools; Today as a dated day page with the coming days, countdowns and reminders in a column beside it; ruled lists and board columns. **Stone** is calm and minimal: pale stone and white sheets, olive ink, amber for today, selection and progress, small Hanken Grotesk type; Today is one centred column (greeting, the day's progress, Today's tasks and routines, then what's later). **Focus** is calm graphite with one cobalt accent and no cards: the pages sit in a dock floating at the bottom of the screen, a slim top bar names the page; Today puts the next task in the spotlight, with a line of the day (your timed routines and a live "now" dot) and today's lists, and what's ahead in a column beside it; tasks and events open in a panel from the right, projects run across the top as tabs, statuses are a dot and a word, set in Figtree. **Classic** is the original look: indigo, rounded cards and the navigation across the top
+- **Responsive**: sidebar (Planner, Stone), a dock (Focus) or header navigation (Classic) on desktop; the sidebar folds to icons on tablets; on phones a bottom tab bar (Today, Scheduled, Projects, Reminders, More) that slides away while you scroll down
 - **Light and dark theme**: follows your device's setting by default; the sun/moon button (in the sidebar or header, and on phones) or the profile page picks one, which is remembered. Light or dark works with either theme; status colours are checked for contrast in both themes
 
 ## Accounts (invite-only)
@@ -32,7 +32,7 @@ A comprehensive task management application built with React, Vite, and Supabase
 - **Sign-in**: email and password. Public sign-up is switched off; invite people from Supabase → Authentication → Users → **Invite user**. The invite email opens the app to pick a name and password. "Forgot your password?" sends a reset link.
 - **Your data only**: every table has a `user_id` (filled in by the database) and row-level security, so each person sees and changes only their own rows. Logged-out visitors can't read or write anything.
 - **Users table**: `profiles` has one row per user (email, display name, bio, quotes, theme), made automatically when an invite is accepted.
-- **Profile page** (`#/profile`, the initials button in the header): edit your name, bio and quotes, pick a theme (Planner, Stone or Classic) and light or dark, change your password and sign out.
+- **Profile page** (`#/profile`, the initials button in the header): edit your name, bio and quotes, pick a theme (Planner, Focus, Stone or Classic) and light or dark, change your password and sign out.
 - **Existing data**: the first account created claims every row from before sign-in existed, so invite yourself first.
 - **Email links** go to the Site URL set in Supabase Auth (`https://todo-kappa-hazel.vercel.app`). Supabase's built-in email sends only a few messages an hour; connect custom SMTP if you invite many people.
 
@@ -40,7 +40,7 @@ A comprehensive task management application built with React, Vite, and Supabase
 
 - **Frontend**: React 19 with Vite, no UI or routing libraries (hash-based routing)
 - **Backend**: Supabase (PostgreSQL)
-- **Styling**: one CSS file of design tokens per theme (`src/styles/planner.css`, `stone.css`, `classic.css`), swapped at runtime by `src/lib/look.js`
+- **Styling**: one CSS file of design tokens per theme (`src/styles/planner.css`, `focus.css`, `stone.css`, `classic.css`; Focus's Figtree font is self-hosted in `src/styles/fonts/`), swapped at runtime by `src/lib/look.js`
 
 ## Setup
 
@@ -69,12 +69,12 @@ src/
 │   ├── status.js        # Todo statuses, and keeping them in step with the tick box
 │   ├── projectStyle.js  # Project colours and icons
 │   ├── events.js        # Event timing: countdowns, ongoing / upcoming / past
-│   ├── look.js          # Theme (Planner / Stone / Classic): loads its stylesheet, useLook()
+│   ├── look.js          # Theme (Planner / Focus / Stone / Classic): loads its stylesheet, useLook()
 │   ├── theme.js         # Light / dark
 │   ├── undo.js          # Undo / redo of saved changes
 │   ├── errors.js        # Error logging and toasts
 │   └── supabase.js      # Supabase client
-└── styles/             # planner.css, stone.css and classic.css (one per theme), look-picker.css
+└── styles/             # planner.css, focus.css, stone.css and classic.css (one per theme), fonts/, look-picker.css
 ```
 
 ## Roadmap

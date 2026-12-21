@@ -22,7 +22,8 @@ import { DueBadge } from "../ui/TaskBits";
 import ProjectIcon from "../ui/ProjectIcon";
 import DashboardCountdowns from "../ui/DashboardCountdowns";
 import DashboardUpcomingEvents from "../ui/DashboardUpcomingEvents";
-import { DayPage, ClassicHello, CalmHello } from "../ui/DashboardHello";
+import { DayPage, ClassicHello, CalmHello, FocusHead } from "../ui/DashboardHello";
+import { NextUp, DayLine } from "../ui/FocusToday";
 import useLook from "../lib/look";
 
 // Classic look: a small totals card.
@@ -72,10 +73,14 @@ function Panel({ title, href, count, children, className = "" }) {
 // - Stone: one calm column. The greeting with the day's progress, the
 //   countdowns, Today on one sheet, then "Later": coming up and reminders
 //   side by side, starred projects and events below.
+// - Focus: the day's work on the left (the date, the next task in the
+//   spotlight, the day line of routines, then the lists); countdowns, coming
+//   up, reminders, starred projects and events in a quiet column beside it.
 export default function Dashboard({ user }) {
   const look = useLook();
   const planner = look === "planner";
   const stone = look === "stone";
+  const focus = look === "focus";
   const today = localDate();
   const weekEnd = addDays(today, 7);
 
@@ -168,7 +173,7 @@ export default function Dashboard({ user }) {
       : `${leftToday} thing${leftToday === 1 ? "" : "s"} left to do today${late.length ? `, ${late.length} overdue` : ""}.`;
 
   // Group headings sit under the page's h1 (Planner, Stone) or the "Today" h2.
-  const G = planner || stone ? "h2" : "h3";
+  const G = planner || stone || focus ? "h2" : "h3";
   const todayParts = (
     <>
       <QuickAdd placeholder="Add a task for today…" onAdd={addToday} onDetails={(title) => setCreating({ title, date: today })} />
@@ -302,7 +307,28 @@ export default function Dashboard({ user }) {
     </nav>
   );
 
-  const layout = stone ? (
+  const nextTask = late[0] ?? todayTasks.find((t) => !t.completed) ?? null;
+
+  const layout = focus ? (
+    <div className="focus-today">
+      <div className="focus-work">
+        <FocusHead userId={user.id} subtitle={subtitle} />
+        {!loadingDay && (
+          <NextUp task={nextTask} today={today} onToggle={toggleTask} onStatus={changeStatus}
+            onOpen={(t) => setOpenId(t.id)} />
+        )}
+        {routines.length > 0 && <DayLine routines={routines} />}
+        <section className="focus-lists" aria-label="Today">{todayParts}</section>
+      </div>
+      <aside className="focus-side" aria-label="Ahead">
+        <DashboardCountdowns />
+        {comingUp}
+        {reminders}
+        {starredSection}
+        <DashboardUpcomingEvents />
+      </aside>
+    </div>
+  ) : stone ? (
     <div className="calm">
       <CalmHello userId={user.id} subtitle={subtitle}
         done={todayDone + routinesDone} total={todayTasks.length + routines.length + late.length} tally={tally} />

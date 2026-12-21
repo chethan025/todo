@@ -1,5 +1,5 @@
-// The app's look (its theme): "planner", "classic" or "stone". Each look is a whole
-// stylesheet (styles/planner.css, classic.css, stone.css), and a few pages lay
+// The app's look (its theme): "planner", "focus", "stone" or "classic". Each look is a whole
+// stylesheet (styles/planner.css, focus.css, stone.css, classic.css), and a few pages lay
 // themselves out differently per look (useLook). Light or dark is chosen
 // separately (lib/theme.js) and works in either look.
 //
@@ -12,6 +12,7 @@ import { useEffect, useSyncExternalStore } from "react";
 
 export const LOOKS = [
   { value: "planner", label: "Planner", text: "Paper pages in a green cover, with a sidebar and a day page for Today." },
+  { value: "focus", label: "Focus", text: "Calm graphite with one blue accent. The next task in the spotlight, pages in a dock." },
   { value: "stone", label: "Stone", text: "Pale stone and white pages, amber for today and progress. Small type, lots of air." },
   { value: "classic", label: "Classic", text: "The original look: indigo, rounded cards and tabs across the top." },
 ];
@@ -23,6 +24,7 @@ export const BAR_COLORS = {
   planner: { light: "#1b4d3e", dark: "#133b30" },
   classic: { light: "#ffffff", dark: "#0f1014" },
   stone: { light: "#eeede9", dark: "#1b1a17" },
+  focus: { light: "#f7f7f8", dark: "#121314" },
 };
 
 export const valid = (v) => LOOKS.some((l) => l.value === v);
@@ -45,6 +47,7 @@ const SHEETS = {
   planner: () => import("../styles/planner.css?inline"),
   classic: () => import("../styles/classic.css?inline"),
   stone: () => import("../styles/stone.css?inline"),
+  focus: () => import("../styles/focus.css?inline"),
 };
 
 // Puts the look's stylesheet on the page (replacing the other look's).

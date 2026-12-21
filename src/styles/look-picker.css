@@ -69,3 +69,11 @@
 .look-preview-stone .lp-page span { background: #e6e4de; border-radius: 3px; }
 .look-preview-stone .lp-page span:first-child { width: 55%; background: #2a2e25; }
 .look-preview-stone .lp-page span:nth-child(2) { width: 80%; background: linear-gradient(90deg, #d68c28 60%, #ece7dc 60%); }
+
+/* Focus: a graphite page, a blue spotlight line, a dock at the bottom. */
+.look-preview-focus { grid-template-rows: 1fr 10px; background: #f7f7f8; }
+.look-preview-focus .lp-page { margin: 7px 8px 0; padding: 0; gap: 4px; }
+.look-preview-focus .lp-page span { background: #dcdde0; }
+.look-preview-focus .lp-page span:first-child { width: 70%; height: 6px; background: #1c1d20; }
+.look-preview-focus .lp-page span:nth-child(2) { width: 90%; background: linear-gradient(90deg, #3157e0 0 2px, #dcdde0 2px 35%, #3157e0 35% 55%, #dcdde0 55%); }
+.look-preview-focus .lp-bar { justify-self: center; align-self: start; width: 34px; height: 6px; border-radius: 3px; background: #1c1d20; }
