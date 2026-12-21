@@ -2765,10 +2765,12 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
     overflow: hidden;
     backdrop-filter: none;
   }
+  /* The panel is exactly the screen's height (less the 12px margins), so a
+     long task scrolls inside the panel instead of running off the screen. */
   .modal.task-editor, .modal.event-dialog {
     width: min(560px, 100%);
-    height: 100%;
-    max-height: none;
+    height: calc(100dvh - 24px);
+    max-height: calc(100dvh - 24px);
     border-radius: 16px;
     animation: drawer-in 0.3s var(--ease) both;
   }

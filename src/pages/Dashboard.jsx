@@ -323,8 +323,8 @@ export default function Dashboard({ user }) {
       <aside className="focus-side" aria-label="Ahead">
         <DashboardCountdowns />
         {comingUp}
-        {reminders}
         {starredSection}
+        {reminders}
         <DashboardUpcomingEvents />
       </aside>
     </div>

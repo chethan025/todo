@@ -9,6 +9,7 @@
 // chosen look's stylesheet is loaded; main.jsx waits for it before
 // drawing the app, so nothing shows unstyled.
 import { useEffect, useSyncExternalStore } from "react";
+import { applyAccent } from "./accent";
 
 export const LOOKS = [
   { value: "planner", label: "Planner", text: "Paper pages in a green cover, with a sidebar and a day page for Today." },
@@ -61,6 +62,7 @@ async function applySheet(value) {
   }
   el.textContent = css;
   document.documentElement.dataset.look = value;
+  applyAccent(value); // your accent colour for this look, if you picked one
   const theme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", BAR_COLORS[value][theme]);
 }
