@@ -4,7 +4,7 @@ import { loadProfile, updateProfile } from "../lib/api";
 import { supabase } from "../lib/supabase";
 import { clearUndo, dataChanged } from "../lib/undo";
 import { themePreference, setTheme } from "../lib/theme";
-import useLook, { LOOKS, setLook, setGlassMode, useGlassMode } from "../lib/look";
+import useLook, { LOOKS, setGlass, setLook, useGlass } from "../lib/look";
 import { ACCENTS, isHex, setAccent, useAccents } from "../lib/accent";
 import "../styles/look-picker.css";
 import Skeleton from "../ui/Skeleton";
@@ -105,18 +105,40 @@ function ThemeChoice() {
   );
 }
 
-// Glass only: how see-through the glass is.
-function GlassChoice() {
-  const mode = useGlassMode();
+// Glass only: the glass effect settings, in a dropdown under the Glass
+// card. Each row is a small radio group; changes show at once and are kept
+// in this browser.
+const GLASS_ROWS = [
+  { key: "glass", label: "Transparency", options: [["clear", "Clear"], ["tinted", "Tinted"]],
+    hint: "Tinted glass is more opaque and easier to read over the picture." },
+  { key: "glass-blur", label: "Blur", options: [["soft", "Soft"], ["medium", "Medium"], ["strong", "Strong"]] },
+  { key: "glass-wall", label: "Desktop picture", options: [["dusk", "Dusk"], ["plain", "Plain"]] },
+];
+function GlassEffect() {
+  const glass = useGlass();
   return (
-    <div className="segmented" role="radiogroup" aria-label="Glass">
-      {[["clear", "Clear"], ["tinted", "Tinted"]].map(([value, label]) => (
-        <button key={value} type="button" role="radio" aria-checked={mode === value} className={mode === value ? "on" : ""}
-          onClick={() => setGlassMode(value)}>
-          {label}
-        </button>
-      ))}
-    </div>
+    <details className="glass-effect">
+      <summary>
+        <Icon name="settings" size={16} /> Glass effect
+        <Icon name="down" size={14} />
+      </summary>
+      <div className="glass-effect-rows">
+        {GLASS_ROWS.map(({ key, label, options, hint }) => (
+          <div className="glass-effect-row" key={key}>
+            <span className="glass-effect-label" id={`${key}-label`}>{label}</span>
+            <div className="segmented" role="radiogroup" aria-labelledby={`${key}-label`}>
+              {options.map(([value, text]) => (
+                <button key={value} type="button" role="radio" aria-checked={glass[key] === value}
+                  className={glass[key] === value ? "on" : ""} onClick={() => setGlass(key, value)}>
+                  {text}
+                </button>
+              ))}
+            </div>
+            {hint && <p className="muted small">{hint}</p>}
+          </div>
+        ))}
+      </div>
+    </details>
   );
 }
 
@@ -132,6 +154,7 @@ function LookChoice({ profile, userId }) {
     updateProfile(userId, { look: value });
   };
   const onKey = (e) => {
+    if (!e.target.closest("[data-look-option]")) return;
     const i = LOOKS.findIndex((l) => l.value === look);
     const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
     if (!step) return;
@@ -154,7 +177,7 @@ function LookChoice({ profile, userId }) {
             <span className="muted small">{l.text}</span>
           </span>
         </button>
-      ))}
+      )).flatMap((card, n) => (LOOKS[n].value === "glass" && look === "glass" ? [card, <GlassEffect key="glass-effect" />] : [card]))}
     </div>
   );
 }
@@ -225,7 +248,6 @@ function AccentChoice({ profile, userId }) {
 }
 
 export default function ProfilePage({ user }) {
-  const look = useLook();
   const profile = useLoader(() => loadProfile(user.id), `profile-${user.id}`);
   const p = profile.data;
 
@@ -263,13 +285,6 @@ export default function ProfilePage({ user }) {
               <h3 className="field-label">Light or dark</h3>
               <ThemeChoice />
             </div>
-            {look === "glass" && (
-              <div className="field-group">
-                <h3 className="field-label">Glass</h3>
-                <GlassChoice />
-                <p className="muted small">Tinted glass is more opaque and easier to read over the picture.</p>
-              </div>
-            )}
           </section>
           <section className="card">
             <h2>Password</h2>

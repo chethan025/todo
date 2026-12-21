@@ -6,8 +6,8 @@
    height of the window, one toolbar across the content, glass widgets on
    Today, a desktop picture (dusk over a bay) showing through, darkened
    glass edges with a bright top highlight, and one consistent set of
-   corners. How see-through the glass is is a setting (Clear or Tinted,
-   html[data-glass]); "reduce transparency" always gets Tinted.
+   corners. Transparency, blur and the picture are settings (Glass effect,
+   html[data-glass*]); "reduce transparency" always gets Tinted.
 
    The type is the device's system font, with Figtree where there's none.
    The file is the shared structure (as in classic.css), the rules shared
@@ -151,8 +151,13 @@
   color-scheme: light;
 }
 
-/* Tinted glass (Settings → Appearance), or "reduce transparency". */
+/* Tinted glass (Settings → Glass effect), or "reduce transparency". */
 :root[data-glass="tinted"] { --side-a: 90%; --bar-a: 94%; --win-a: 97%; --widget-a: 92%; }
+/* Blur strength (Settings → Glass effect): bars and widgets, then the
+   bigger content pane, which needs a little more to stay readable. */
+:root { --blur: 28px; --blur-main: 40px; }
+:root[data-glass-blur="soft"] { --blur: 12px; --blur-main: 18px; }
+:root[data-glass-blur="strong"] { --blur: 48px; --blur-main: 64px; }
 @media (prefers-reduced-transparency: reduce) {
   :root { --side-a: 96%; --bar-a: 97%; --win-a: 100%; --widget-a: 100%; }
 }
@@ -2939,6 +2944,10 @@ body::before {
     radial-gradient(60% 22% at 62% 66%, color-mix(in srgb, var(--wall-sun) 85%, transparent), transparent 70%),
     linear-gradient(180deg, var(--wall-sky) 0%, var(--wall-high) 32%, var(--wall-mid) 52%, var(--wall-low) 64%, var(--wall-sun) 67.5%, var(--wall-water) 68%, var(--wall-deep) 100%);
 }
+/* "Plain" picture: the same sky colours as one quiet wash, no sun. */
+:root[data-glass-wall="plain"] body::before {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--wall-high) 45%, var(--window)), color-mix(in srgb, var(--wall-deep) 65%, var(--window)));
+}
 h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; }
 h2 { font-size: 15px; font-weight: 600; }
 .focus-head h1 { font-size: 28px; }
@@ -2951,8 +2960,8 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
 /* The material. Anything .glassy is frosted over what's behind it, with a
    darkened edge and a bright top highlight. */
 .spine, .header, .next-up, .widget, .modal, .status-menu, .accent-menu, .tabbar, .toast {
-  -webkit-backdrop-filter: blur(28px) saturate(170%);
-  backdrop-filter: blur(28px) saturate(170%);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(170%);
+  backdrop-filter: blur(var(--blur)) saturate(170%);
 }
 
 /* ----- The window: sidebar to the edge, one toolbar, content ----- */
@@ -2967,8 +2976,8 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
     width: 100%;
     padding: 28px max(32px, calc((100% - 1240px) / 2)) 64px;
     background: color-mix(in srgb, var(--window) var(--win-a), transparent);
-    -webkit-backdrop-filter: blur(40px) saturate(150%);
-    backdrop-filter: blur(40px) saturate(150%);
+    -webkit-backdrop-filter: blur(var(--blur-main)) saturate(150%);
+    backdrop-filter: blur(var(--blur-main)) saturate(150%);
   }
   .has-spine .grid-main .side { top: calc(var(--header-h) + 24px); }
 
@@ -3173,8 +3182,8 @@ input, textarea, select { background: var(--surface); border-color: var(--border
   .search-btn { width: 34px; padding: 0; border: 0; background: transparent; justify-content: center; }
   .main {
     background: color-mix(in srgb, var(--window) var(--win-a), transparent);
-    -webkit-backdrop-filter: blur(40px) saturate(150%);
-    backdrop-filter: blur(40px) saturate(150%);
+    -webkit-backdrop-filter: blur(var(--blur-main)) saturate(150%);
+    backdrop-filter: blur(var(--blur-main)) saturate(150%);
     min-height: calc(100dvh - var(--header-h));
   }
   .tabbar {

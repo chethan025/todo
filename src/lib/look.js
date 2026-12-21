@@ -99,21 +99,34 @@ export default function useLook() {
   return useSyncExternalStore(subscribe, currentLook, () => DEFAULT);
 }
 
-// Glass only: how see-through the glass is, "clear" (the default) or
-// "tinted" (more opaque, easier to read over the picture). Kept in this
-// browser; index.html applies it before the first draw.
-const GLASS_KEY = "glass";
-let glassMode = typeof window === "undefined" ? "clear" : (() => {
-  try { return localStorage.getItem(GLASS_KEY) === "tinted" ? "tinted" : "clear"; } catch { return "clear"; }
-})();
+// Glass only: the glass effect settings. Each is kept in this browser under
+// its own key and shown as an attribute on <html> when it isn't the default;
+// index.html applies them before the first draw.
+//   glass        "clear" (default) or "tinted": more opaque, easier to read
+//   glass-blur   "soft", "medium" (default) or "strong": how frosted it is
+//   glass-wall   "dusk" (default) or "plain": the picture behind the glass
+export const GLASS_SETTINGS = {
+  glass: { attr: "glass", values: ["clear", "tinted"] },
+  "glass-blur": { attr: "glassBlur", values: ["medium", "soft", "strong"] },
+  "glass-wall": { attr: "glassWall", values: ["dusk", "plain"] },
+};
+const readGlass = () => Object.fromEntries(Object.entries(GLASS_SETTINGS).map(([key, { values }]) => {
+  let v = null;
+  try { v = typeof window === "undefined" ? null : localStorage.getItem(key); } catch { /* private mode */ }
+  return [key, values.includes(v) ? v : values[0]];
+}));
+let glass = readGlass();
+const DEFAULT_GLASS = Object.fromEntries(Object.entries(GLASS_SETTINGS).map(([k, { values }]) => [k, values[0]]));
 const glassListeners = new Set();
-export function setGlassMode(mode) {
-  glassMode = mode === "tinted" ? "tinted" : "clear";
-  try { localStorage.setItem(GLASS_KEY, glassMode); } catch { /* private mode */ }
-  if (glassMode === "tinted") document.documentElement.dataset.glass = "tinted";
-  else delete document.documentElement.dataset.glass;
+export function setGlass(key, value) {
+  const setting = GLASS_SETTINGS[key];
+  if (!setting || !setting.values.includes(value)) return;
+  glass = { ...glass, [key]: value };
+  try { localStorage.setItem(key, value); } catch { /* private mode */ }
+  const ds = document.documentElement.dataset;
+  if (value === setting.values[0]) delete ds[setting.attr]; else ds[setting.attr] = value;
   glassListeners.forEach((fn) => fn());
 }
-export const useGlassMode = () => useSyncExternalStore(
+export const useGlass = () => useSyncExternalStore(
   (fn) => { glassListeners.add(fn); return () => glassListeners.delete(fn); },
-  () => glassMode, () => "clear");
+  () => glass, () => DEFAULT_GLASS);

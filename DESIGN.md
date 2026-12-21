@@ -691,7 +691,10 @@ Everything below applies to **Glass** only (`src/styles/glass.css`, `data-look="
 
 **Key characteristics:**
 - Material: `backdrop-filter: blur(28px) saturate(170%)` over `color-mix` of the surface with transparency. Every glass edge is darkened (`--glass-edge`) with a bright 1px highlight inside it (`--glass-light`).
-- Transparency is a setting: Clear (default) or Tinted (`html[data-glass="tinted"]`, Settings → Appearance, kept in the browser). `prefers-reduced-transparency` always gets near-opaque glass.
+- Glass effect settings sit in a dropdown under the Glass card (Settings → Appearance → Theme), kept in the browser and set on `<html>` only when not the default:
+  - Transparency: Clear (default) or Tinted (`data-glass="tinted"`). `prefers-reduced-transparency` always gets near-opaque glass.
+  - Blur: Soft 12/18px, Medium 28/40px (default), Strong 48/64px (`data-glass-blur`; `--blur` for bars and widgets, `--blur-main` for the content pane).
+  - Desktop picture: Dusk (default) or Plain (`data-glass-wall="plain"`), one quiet wash of the sky colours with no sun.
 - Type: the device's system font (`-apple-system, BlinkMacSystemFont`), Figtree elsewhere; 14px body, 26–28px titles at 600.
 - One set of corners: controls 8px, groups 12px, widgets and panels 14px.
 - Blue accent (#0066d6 day, #4ea2ff night for text; #0b6bd8 fills buttons at night so white text reads). Sidebar icons take the accent, the selected row a neutral fill.
