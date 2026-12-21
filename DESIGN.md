@@ -691,7 +691,13 @@ Everything below applies to **Glass** only (`src/styles/glass.css`, `data-look="
 
 **Key characteristics:**
 - Material: `backdrop-filter: blur(28px) saturate(170%)` over `color-mix` of the surface with transparency. Every glass edge is darkened (`--glass-edge`) with a bright 1px highlight inside it (`--glass-light`).
-- Transparency is a setting: Clear (default) or Tinted (`html[data-glass="tinted"]`, Settings → Appearance, kept in the browser). `prefers-reduced-transparency` always gets near-opaque glass.
+- Glass effect settings sit in a dropdown under the Glass card (Settings → Appearance → Theme), kept in the browser (`glass-fx` JSON, and the `:root` rule it makes as `glass-css`, which `index.html` injects before the first draw). Two groups of sliders, each with a Reset:
+  - Window glass (sidebar, toolbar, page, widgets) and Cards and sections (`.card`, `.panel`, Today's lists, the starred box).
+  - Opacity 0–100, where 50 is the designed amount: below 50 scales it toward clear (`--o-lo`, `--c-lo`), above 50 toward solid (`--o-hi`, `--c-hi`). Old "Tinted" migrates to 85.
+  - Blur 0–64px: `--blur` for bars and widgets, `--blur-main` (×10/7) for the content pane; cards get `--card-filter` (none at 0px and 100%).
+  - Brightness 50–150%: `brightness()` on what shows through, and the fill lifted toward white or black by half the difference, capped at 25%, so text keeps its contrast.
+  - Desktop picture: Dusk (default) or Plain (`data-glass-wall="plain"`), one quiet wash of the sky colours with no sun.
+  - `prefers-reduced-transparency` always gets near-solid window glass.
 - Type: the device's system font (`-apple-system, BlinkMacSystemFont`), Figtree elsewhere; 14px body, 26–28px titles at 600.
 - One set of corners: controls 8px, groups 12px, widgets and panels 14px.
 - Blue accent (#0066d6 day, #4ea2ff night for text; #0b6bd8 fills buttons at night so white text reads). Sidebar icons take the accent, the selected row a neutral fill.

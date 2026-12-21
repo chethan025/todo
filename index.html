@@ -34,7 +34,16 @@
         var bars = { planner: ["#133b30", "#1b4d3e"], classic: ["#0f1014", "#ffffff"], stone: ["#1b1a17", "#eeede9"], focus: ["#121314", "#f7f7f8"], glass: ["#121318", "#e9ebf0"] };
         document.documentElement.dataset.look = look;
         if (light) document.documentElement.dataset.theme = "light";
-        if (localStorage.getItem("glass") === "tinted") document.documentElement.dataset.glass = "tinted";
+        // Glass effect sliders (lib/look.js): the rule they make, and the picture.
+        var glassCss = localStorage.getItem("glass-css");
+        if (glassCss && /^:root[^<]*$/.test(glassCss)) {
+          var el = document.createElement("style");
+          el.id = "glass-fx";
+          el.textContent = glassCss;
+          document.head.appendChild(el);
+        }
+        var fx = JSON.parse(localStorage.getItem("glass-fx") || "{}");
+        if (fx.wall === "plain" || localStorage.getItem("glass-wall") === "plain") document.documentElement.dataset.glassWall = "plain";
         document.querySelector('meta[name="theme-color"]').content = bars[look][light ? 1 : 0];
       } catch (e) { /* private mode */ }
     </script>
