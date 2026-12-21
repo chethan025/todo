@@ -20,18 +20,21 @@
       html[data-look="stone"][data-theme="light"] { background: #eeede9; }
       html[data-look="focus"] { background: #121314; }
       html[data-look="focus"][data-theme="light"] { background: #f7f7f8; }
+      html[data-look="glass"] { background: #121318; }
+      html[data-look="glass"][data-theme="light"] { background: #e9ebf0; }
     </style>
     <script>
       // The saved look and theme (lib/look.js, lib/theme.js), or the
       // device's setting, before anything is drawn.
       try {
         var saved = localStorage.getItem("look");
-        var look = saved === "classic" || saved === "stone" || saved === "focus" ? saved : "planner";
+        var look = saved === "classic" || saved === "stone" || saved === "focus" || saved === "glass" ? saved : "planner";
         var saved = localStorage.getItem("theme");
         var light = saved ? saved === "light" : window.matchMedia("(prefers-color-scheme: light)").matches;
-        var bars = { planner: ["#133b30", "#1b4d3e"], classic: ["#0f1014", "#ffffff"], stone: ["#1b1a17", "#eeede9"], focus: ["#121314", "#f7f7f8"] };
+        var bars = { planner: ["#133b30", "#1b4d3e"], classic: ["#0f1014", "#ffffff"], stone: ["#1b1a17", "#eeede9"], focus: ["#121314", "#f7f7f8"], glass: ["#121318", "#e9ebf0"] };
         document.documentElement.dataset.look = look;
         if (light) document.documentElement.dataset.theme = "light";
+        if (localStorage.getItem("glass") === "tinted") document.documentElement.dataset.glass = "tinted";
         document.querySelector('meta[name="theme-color"]').content = bars[look][light ? 1 : 0];
       } catch (e) { /* private mode */ }
     </script>

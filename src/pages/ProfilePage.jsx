@@ -4,7 +4,7 @@ import { loadProfile, updateProfile } from "../lib/api";
 import { supabase } from "../lib/supabase";
 import { clearUndo, dataChanged } from "../lib/undo";
 import { themePreference, setTheme } from "../lib/theme";
-import useLook, { LOOKS, setLook } from "../lib/look";
+import useLook, { LOOKS, setLook, setGlassMode, useGlassMode } from "../lib/look";
 import { ACCENTS, isHex, setAccent, useAccents } from "../lib/accent";
 import "../styles/look-picker.css";
 import Skeleton from "../ui/Skeleton";
@@ -99,6 +99,21 @@ function ThemeChoice() {
         <button key={value} type="button" role="radio" aria-checked={theme === value} className={theme === value ? "on" : ""}
           onClick={() => { setTheme(value); setState(value); }}>
           <Icon name={icon} size={16} /> {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// Glass only: how see-through the glass is.
+function GlassChoice() {
+  const mode = useGlassMode();
+  return (
+    <div className="segmented" role="radiogroup" aria-label="Glass">
+      {[["clear", "Clear"], ["tinted", "Tinted"]].map(([value, label]) => (
+        <button key={value} type="button" role="radio" aria-checked={mode === value} className={mode === value ? "on" : ""}
+          onClick={() => setGlassMode(value)}>
+          {label}
         </button>
       ))}
     </div>
@@ -210,6 +225,7 @@ function AccentChoice({ profile, userId }) {
 }
 
 export default function ProfilePage({ user }) {
+  const look = useLook();
   const profile = useLoader(() => loadProfile(user.id), `profile-${user.id}`);
   const p = profile.data;
 
@@ -247,6 +263,13 @@ export default function ProfilePage({ user }) {
               <h3 className="field-label">Light or dark</h3>
               <ThemeChoice />
             </div>
+            {look === "glass" && (
+              <div className="field-group">
+                <h3 className="field-label">Glass</h3>
+                <GlassChoice />
+                <p className="muted small">Tinted glass is more opaque and easier to read over the picture.</p>
+              </div>
+            )}
           </section>
           <section className="card">
             <h2>Password</h2>
