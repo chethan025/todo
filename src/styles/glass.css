@@ -20,8 +20,10 @@
   --bg: #11141f;
   --window: #1d202e;
   --surface: #272b3b;
-  --surface-2: #2e3244;
-  --surface-3: #3a3f54;
+  /* Fills and hovers: see-through, so they suit whatever hills colours are
+     behind them. */
+  --surface-2: rgba(242, 242, 245, 0.08);
+  --surface-3: rgba(242, 242, 245, 0.14);
   --group: #1e2130;
   --border: #3b4055;
   --border-strong: #555a70;
@@ -99,8 +101,8 @@
   --bg: #e9ebf0;
   --window: #fbfbfd;
   --surface: #ffffff;
-  --surface-2: #f2f2f5;
-  --surface-3: #e7e7ec;
+  --surface-2: rgba(28, 28, 31, 0.05);
+  --surface-3: rgba(28, 28, 31, 0.09);
   --group: #ffffff;
   --border: #dcdce2;
   --border-strong: #c5c6ce;
@@ -3102,6 +3104,13 @@ input, textarea, select { background: var(--surface); border-color: var(--border
 /* The lens of a choice at rest (ui/Segmented.jsx). */
 .glass-choice { background: var(--surface); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
 :root:not([data-theme="light"]) .glass-choice { background: var(--border-strong); }
+
+/* Touch: a tap leaves :hover on the row, so it only lights up while pressed. */
+@media (hover: none) {
+  .task:hover { background: transparent; }
+  .task:hover::before, .task:hover + .task::before { opacity: 1; }
+  .task:active { background: var(--surface-2); }
+}
 
 /* ----- Today: the date, a row of glass widgets, lists beside what's ahead ----- */
 .glass-today { display: grid; gap: 24px; }
