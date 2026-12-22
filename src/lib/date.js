@@ -71,15 +71,48 @@ export function dueText(due, today = localDate()) {
   return `Due ${/^(Today|Tomorrow|Yesterday|In )/.test(rel) ? rel[0].toLowerCase() + rel.slice(1) : rel}`;
 }
 
-// A task's dates as one "start → due" span: "Dec 21 → Dec 24", "Today",
-// "Due Dec 24" (no start), or null when it has neither.
-export function taskDateText(t, today = localDate()) {
-  const due = t.due_date || (t.end_date && t.end_date !== t.date ? t.end_date : "");
-  if (!t.date && !due) return null;
-  if (!t.date) return dueText(due, today);
-  if (!due || due === t.date) return shortDate(t.date, today);
-  return `${shortDate(t.date, today)} → ${shortDate(due, today)}`;
+// "07:30" or "07:30:00" -> minutes since midnight, and back; none -> null.
+export const minutes = (t) => { if (!t) return null; const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+export const timeOf = (n) => `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
+
+/* A task's dates and times. task_time and task_end_time are its hours, the
+   same on each of its days; on the last day the second is when it's due. */
+export const isOneDay = (t) => !t.date || !t.due_date || t.due_date <= t.date;
+
+// After its dates changed: no times without a day.
+export function keepTimes(t) {
+  if (!t.date && !t.due_date) return { task_time: "", task_end_time: "" };
+  return { task_time: formatTime(t.task_time), task_end_time: formatTime(t.task_end_time) };
 }
+
+// The moment a task is due: its last day at its "to" time (a one-day task
+// with only a "from": that). null without a time.
+export function dueMoment(t) {
+  const day = t.due_date || t.date;
+  const at = minutes(t.task_end_time || (isOneDay(t) ? t.task_time : null));
+  if (!day || at === null) return null;
+  const d = parse(day);
+  d.setHours(Math.floor(at / 60), at % 60);
+  return d;
+}
+
+// A task's hours: "10:00 – 12:00", "10:00", "by 12:00" or "".
+export function hoursText(t) {
+  const from = formatTime(t.task_time);
+  const to = formatTime(t.task_end_time);
+  if (!from) return to && `by ${to}`;
+  return to ? `${from} – ${to}` : from;
+}
+
+// A task's dates as one "start → due" span: "Dec 21 → Dec 24", "Today",
+// "Due Dec 24" (no start), or null when it has neither. With its times:
+// "Dec 21 → Dec 24, 10:00 – 17:00", "Today, 10:00 – 12:00".
+export function taskDateText(t, today = localDate()) {
+  if (!t.date && !t.due_date) return null;
+  if (isOneDay(t)) return withHours(t.date ? shortDate(t.date, today) : dueText(t.due_date, today), t);
+  return withHours(`${shortDate(t.date, today)} → ${shortDate(t.due_date, today)}`, t);
+}
+const withHours = (text, t) => [text, hoursText(t)].filter(Boolean).join(", ");
 
 // "Completed today", "Completed 9 Dec", or "Completed" when the time
 // wasn't recorded (tasks finished before it was tracked).

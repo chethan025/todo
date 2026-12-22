@@ -2714,7 +2714,7 @@ kbd { border-bottom-width: 1px; background: var(--surface-2); }
     mask: var(--knit-snow) left center / 74px 64px repeat-x, var(--knit-snow) right center / 74px 64px repeat-x;
     clip-path: polygon(0 0, 74px 0, 74px 100%, 0 100%, 0 0, 100% 0, 100% 100%, calc(100% - 74px) 100%, calc(100% - 74px) 0, 100% 0);
   }
-  [data-look="cozy-scarf"] .nav-link { height: 44px; padding: 0 13px; gap: 7px; color: var(--scarf-yarn); font-size: 15px; font-weight: 700; }
+  [data-look="cozy-scarf"] .nav-link { height: 44px; padding: 0 9px; gap: 6px; color: var(--scarf-yarn); font-size: 14.5px; font-weight: 700; }
   [data-look="cozy-scarf"] .nav-link:hover { background: var(--scarf-deep); color: #fff; }
   [data-look="cozy-scarf"] .nav-link.active { background: var(--surface); color: var(--accent-strong); }
   [data-look="cozy-scarf"] .nav-link:focus-visible { outline-color: #fff; }
@@ -2737,12 +2737,12 @@ kbd { border-bottom-width: 1px; background: var(--surface-2); }
   }
 }
 /* Narrow windows: the names go, except the open page's. */
-@media (min-width: 761px) and (max-width: 1140px) {
+@media (min-width: 761px) and (max-width: 1240px) {
   .nav { gap: 6px; }
   [data-look="cozy-scarf"] .nav-link { padding: 0 14px; }
   [data-look="cozy-scarf"] .nav-link:not(.active) .nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
-@media (min-width: 761px) and (max-width: 940px) {
+@media (min-width: 761px) and (max-width: 1040px) {
   [data-look="cozy-lantern"] .nav-link .nav-label { font-size: 0; }
 }
 
@@ -3157,7 +3157,7 @@ input:focus, textarea:focus, select:focus { background-color: var(--surface); bo
   [data-look="cozy-lantern"] .nav-link.active:hover { transform: none; }
   [data-look="cozy-lantern"] .nav-link:focus-visible { outline-color: var(--focus); }
 }
-@media (min-width: 761px) and (max-width: 940px) {
+@media (min-width: 761px) and (max-width: 1040px) {
   [data-look="cozy-lantern"] .nav { gap: 8px; }
   [data-look="cozy-lantern"] .nav-link { width: 60px; }
 }
@@ -3217,3 +3217,77 @@ input:focus, textarea:focus, select:focus { background-color: var(--surface); bo
 [data-look="cozy-lantern"] .cw-mug-knit { stroke: var(--scarf); }
 @keyframes cozy-flame { from { transform: scale(1, 0.9); } to { transform: scale(0.94, 1.06); } }
 @keyframes cozy-aurora { from { transform: translate(-14px, 5px); } to { transform: translate(14px, -5px); } }
+
+/* ===== Calendar (pages/CalendarPage.jsx; its geometry is in calendar.css) =====
+   Felt panels beside a felt sheet. Items are patches in their colour:
+   sewn on in Scarf, planks in Cabin, soft drops in Tea, and in Lantern
+   today's date is lit. */
+:root { --cal-event: #e0a0c4; --cal-routine: #8fcaa0; --cal-task: #92bdea; }
+:root[data-theme="light"] { --cal-event: #a03c78; --cal-routine: #2f7a4c; --cal-task: #2c68ad; }
+@media (min-width: 761px) {
+  .cv { --above: 290px; }
+  [data-look="cozy-cabin"] .cv { --above: 150px; }
+  .route-calendar { max-width: 1320px; }
+}
+.cv-head h1, .cv-week-tag { color: var(--text); }
+.cv-week-tag { font-weight: 700; }
+.cv-panel, .cv-scroll, .cv-month { border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--shadow); }
+.cv-panel { padding: 20px; }
+.cv > .cv-filters { padding: 12px 20px; }
+.cv-panel h2 { font-size: 16px; font-weight: 800; }
+.cv-step { border-radius: 50%; color: var(--accent-strong); }
+.cv-step:hover, .cv-mini-day:hover > span:first-child { background: var(--surface-2); }
+.cv-mini-name, .cv-mini-day.is-out, .cv-filter-count, .cv-weekno, .cv-hour > span, .cv-allday-label, .cv-month-head, .cv-date-name { color: var(--muted); }
+.cv-mini-day { font-weight: 600; }
+.cv-mini-day.is-today > span:first-child { background: var(--accent-soft); color: var(--accent-strong); font-weight: 800; }
+.cv-mini-day.is-picked > span:first-child { background: var(--scarf); color: var(--scarf-yarn); }
+.cv-filters ul { margin-top: 8px; }
+.cv-tick { border-radius: 7px; background: var(--k); color: var(--surface); }
+.cv-filter input:not(:checked) + .cv-tick { background: none; box-shadow: inset 0 0 0 2px var(--k); }
+.cv-overdue small { color: var(--danger); }
+.cv-overdue button:hover span, .cv-all { color: var(--accent-strong); }
+
+.cv-scroll { padding: 0 14px 10px; --gap: 6px; }
+.cv-top { background: var(--surface); border-bottom: 2px solid var(--border); }
+.cv-dates { padding: 10px 0 6px; }
+.cv-date { height: 66px; border-radius: 18px; }
+.cv-date:hover { background: var(--surface-2); }
+.cv-date-name { font-size: 13px; font-weight: 700; }
+.cv-date-num { font-size: 24px; line-height: 30px; font-weight: 800; }
+.cv-date.is-today .cv-date-num, .cv-date.is-today .cv-date-name { color: var(--accent-strong); }
+.cv-date.is-picked { background: var(--scarf); }
+.cv-date.is-picked .cv-date-num, .cv-date.is-picked .cv-date-name { color: var(--scarf-yarn); }
+.cv-day.is-today { background: var(--accent-soft); border-radius: 0 0 14px 14px; }
+.cv-slot + .cv-slot { box-shadow: 0 -1px var(--border); }
+.cv-slot.is-free:hover { background: var(--accent-soft); }
+.cv-more { color: var(--accent-strong); font-weight: 700; }
+.cv-item { border-radius: 10px; background: color-mix(in srgb, var(--k) 18%, var(--surface)); color: color-mix(in srgb, var(--k) 25%, var(--text)); }
+.cv-item:hover { background: color-mix(in srgb, var(--k) 28%, var(--surface)); }
+.cv-item-title { font-weight: 700; }
+.cv-block.is-inside { box-shadow: 0 0 0 1.5px var(--surface); }
+.cv-item.is-past { background: var(--surface-2); color: var(--muted); }
+.cv-month { padding: 10px 14px 14px; }
+.cv-month-head { font-weight: 700; }
+.cv-month-week { border-top: 1px solid var(--border); }
+.cv-cell { min-height: 124px; }
+.cv-cell-num { font-weight: 700; }
+.cv-cell.is-out .cv-cell-num { color: var(--muted); }
+.cv-cell-num > span { border-radius: 50%; }
+.cv-cell-num:hover > span { background: var(--surface-3); }
+.cv-cell.is-today .cv-cell-num > span { background: var(--scarf); color: var(--scarf-yarn); }
+[data-look="cozy-scarf"] .cv-item:not(.is-past) { outline: 1.5px dashed color-mix(in srgb, var(--k) 50%, transparent); outline-offset: -4px; }
+[data-look="cozy-scarf"] .cv-item:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; }
+[data-look="cozy-cabin"] .cv-item { border-radius: 6px; }
+/* The walnut is too close to the night surface to mark a date. */
+[data-look="cozy-cabin"] :is(.cv-date.is-picked, .cv-mini-day.is-picked > span:first-child, .cv-cell.is-today .cv-cell-num > span) { background: var(--accent); }
+[data-look="cozy-cabin"] :is(.cv-date.is-picked .cv-date-num, .cv-date.is-picked .cv-date-name, .cv-mini-day.is-picked > span:first-child, .cv-cell.is-today .cv-cell-num > span) { color: var(--primary-text); }
+[data-look="cozy-tea"] .cv-item { border-radius: 4px 14px 14px; }
+[data-look="cozy-lantern"] :is(.cv-date.is-today, .cv-date.is-today .cv-date-num, .cv-date.is-today .cv-date-name, .cv-cell.is-today .cv-cell-num > span) { background: var(--frost-flame); color: var(--frost-flame-ink); }
+@media (max-width: 760px) {
+  .cv-scroll { padding: 0 8px 8px; }
+  .cv-date { height: 60px; }
+  .cv-date-num { font-size: 19px; line-height: 26px; }
+  .cv-day.is-today { background: none; }
+  .cv-cell { min-height: 54px; }
+  .cv-cell.is-picked { background: var(--accent-soft); border-radius: 12px; }
+}

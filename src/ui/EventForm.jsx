@@ -19,14 +19,15 @@ const toast = (text) => window.dispatchEvent(new CustomEvent("app:toast", { deta
 // now, tomorrow, or on a chosen date. Editing keeps the current start
 // unless another choice is picked.
 // onSubmit(values) returns true on success; a new-event form then clears.
-export default function EventForm({ initial, defaultName = "", submitLabel, onSubmit, onCancel }) {
+// defaults: a new event's starting date and time (e.g. from the calendar).
+export default function EventForm({ initial, defaults, defaultName = "", submitLabel, onSubmit, onCancel }) {
   const editing = Boolean(initial);
   const [f, setF] = useState(() => ({
     name: initial?.name ?? defaultName,
     description: initial?.description ?? "",
-    event_date: initial?.event_date ?? "",
+    event_date: initial?.event_date ?? defaults?.event_date ?? "",
     end_date: initial?.end_date ?? "",
-    event_time: initial?.event_time?.slice(0, 5) ?? "",
+    event_time: initial?.event_time?.slice(0, 5) ?? defaults?.event_time ?? "",
     from: editing ? "keep" : "now",
     from_date: "",
   }));

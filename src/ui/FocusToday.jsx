@@ -1,5 +1,6 @@
 import useNow from "../hooks/useNow";
-import { formatTime } from "../lib/date";
+import { localDate } from "../lib/date";
+import { dayBlocks } from "../lib/dayLine";
 import Checkbox from "./Checkbox";
 import Markdown from "./Markdown";
 import StatusPicker from "./StatusPicker";
@@ -9,8 +10,9 @@ import Icon from "./Icon";
 // The Focus look's two moments on Today:
 // - NextUp: the next open task (the oldest overdue one, else the first of
 //   today's), large, with its tick and a link that opens it.
-// - DayLine: today's hours as one track. Routines sit on it as blocks at
-//   their times (filled once ticked), with a live "now" marker.
+// - DayLine: today's hours as one track. Tasks and routines with a
+//   time sit on it as blocks (filled once ticked), in rows when they're at
+//   the same time, with a live "now" marker.
 
 export function NextUp({ task, today, onToggle, onOpen, onStatus }) {
   if (!task) {
@@ -38,27 +40,14 @@ export function NextUp({ task, today, onToggle, onOpen, onStatus }) {
   );
 }
 
-// "06:30:00" → minutes after midnight.
-const minutes = (t) => {
-  if (!t) return null;
-  const [h, m] = t.split(":").map(Number);
-  return h * 60 + (m || 0);
-};
-
-export function DayLine({ routines }) {
+export function DayLine({ routines, tasks }) {
   const now = useNow(60000);
   const nowMin = now.getHours() * 60 + now.getMinutes();
-  const blocks = routines
-    .map((r) => {
-      const start = minutes(r["start-time"]);
-      if (start == null) return null;
-      const end = minutes(r["end-time"]);
-      return { id: r.id, title: r.title, at: formatTime(r["start-time"]), done: r.completed, start, end: end != null && end > start ? end : start + 30 };
-    })
-    .filter(Boolean);
+  const blocks = dayBlocks(routines, tasks, localDate(now));
+  const rows = Math.max(1, ...blocks.map((b) => b.row + 1));
 
   // The track runs from 6:00 to midnight, stretched to fit earlier or later
-  // routines and the current time.
+  // blocks and the current time.
   const from = Math.min(6 * 60, ...blocks.map((b) => Math.floor(b.start / 60) * 60), Math.floor(nowMin / 60) * 60);
   const to = 24 * 60;
   const pos = (m) => `${((Math.min(Math.max(m, from), to) - from) / (to - from)) * 100}%`;
@@ -70,15 +59,15 @@ export function DayLine({ routines }) {
   for (let h = Math.ceil(from / 180) * 3; h * 60 <= to; h += 3) hours.push(h);
 
   const summary = blocks.length
-    ? `Your day: ${blocks.map((b) => `${b.title} at ${b.at}${b.done ? ", done" : ""}`).join("; ")}`
-    : "Your day: no timed routines";
+    ? `Your day: ${blocks.map((b) => `${b.title}, ${b.at}${b.done ? ", done" : ""}`).join("; ")}`
+    : "Your day: nothing with a time";
 
   return (
     <figure className="day-line" role="img" aria-label={summary}>
-      <div className="day-track">
+      <div className="day-track" style={{ "--rows": rows, "--row-height": rows === 1 ? "20px" : rows === 2 ? "14px" : "10px" }}>
         {blocks.map((b) => (
-          <span key={b.id} className={`day-block ${b.done ? "done" : ""} ${b.end <= nowMin && !b.done ? "missed" : ""}`}
-            style={{ left: pos(b.start), width: `calc(${pos(b.end)} - ${pos(b.start)})` }} title={`${b.at} ${b.title}`} />
+          <span key={b.id} className={`day-block ${b.done ? "done" : ""} ${b.ends && b.end <= nowMin && !b.done ? "missed" : ""}`}
+            style={{ "--row": b.row, left: pos(b.start), width: `calc(${pos(b.end)} - ${pos(b.start)} - 2px)` }} title={`${b.at} ${b.title}`} />
         ))}
         <span className={`day-now ${edge}`} style={{ left: pos(nowMin) }}>
           <span className="day-now-time">{String(now.getHours()).padStart(2, "0")}:{String(now.getMinutes()).padStart(2, "0")}</span>

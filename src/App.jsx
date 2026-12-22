@@ -8,6 +8,7 @@ import AppShell from "./layouts/AppShell";
 import Dashboard from "./pages/Dashboard";
 import DailyPage from "./pages/DailyPage";
 import ScheduledPage from "./pages/ScheduledPage";
+import CalendarPage from "./pages/CalendarPage";
 import RemindersPage from "./pages/RemindersPage";
 import HistoryPage from "./pages/HistoryPage";
 import EventsPage from "./pages/EventsPage";
@@ -23,6 +24,7 @@ const PAGES = {
   dashboard: Dashboard,
   daily: DailyPage,
   scheduled: ScheduledPage,
+  calendar: CalendarPage,
   projects: ProjectsPage,
   reminders: RemindersPage,
   events: EventsPage,

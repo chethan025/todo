@@ -2909,3 +2909,78 @@ kbd { border-radius: 5px; border-bottom-width: 1px; font-size: 10.5px; backgroun
 :root[data-theme="light"] { --tick-line: #8f8b80; }
 .check { position: relative; border-color: var(--tick-line); }
 .check::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; }
+
+/* ===== Calendar (pages/CalendarPage.jsx; its geometry is in calendar.css) =====
+   The panels sit on the right, straight on the stone. The sheet has hour
+   lines only; today is a pane of amber glass. Items are pebbles with a
+   dot of their colour. */
+@media (min-width: 761px) { .cv { --above: 150px; } }
+:root { --cal-event: #b7a0d8; --cal-routine: #93bd89; --cal-task: #9cc3c8; }
+:root[data-theme="light"] { --cal-event: #7d62a8; --cal-routine: #5b8a54; --cal-task: #3c7884; }
+
+@media (min-width: 761px) { .route-calendar { max-width: 1360px; } }
+@media (min-width: 1101px) {
+  .cv.lay-side { grid-template-columns: minmax(0, 1fr) 232px; column-gap: 32px; }
+  .lay-side > .cv-side { grid-column: 2; gap: 32px; }
+  .lay-side > .cv-main { grid-column: 1; }
+}
+.cv-week-tag, .cv-mini-name, .cv-filter-count, .cv-weekno, .cv-hour > span, .cv-allday-label, .cv-month-head { color: var(--muted); }
+.cv-week-tag { font-size: 13px; }
+.cv-panel h2 { font-size: 14px; }
+.cv-step { border-radius: var(--r-sm); color: var(--text-2); }
+.cv-step:hover, .cv-mini-day:hover > span:first-child { background: var(--surface-3); }
+.cv-mini-day { height: 32px; }
+.cv-mini-day > span:first-child { width: 26px; height: 26px; border-radius: 8px; }
+.cv-mini-day.is-out { color: var(--muted); }
+.cv-mini-day.is-today > span:first-child { background: var(--accent-soft); color: var(--accent-strong); font-weight: 600; }
+.cv-mini-day.is-picked > span:first-child { background: var(--primary); color: var(--primary-text); }
+.cv-filter { min-height: 32px; font-size: 13.5px; }
+.cv-filters ul { margin-top: 6px; }
+.cv-tick { width: 16px; height: 16px; border-radius: 50%; background: var(--k); color: var(--bg); }
+.cv-tick .icon { width: 10px; height: 10px; }
+.cv-filter input:not(:checked) + .cv-tick { background: none; box-shadow: inset 0 0 0 1.5px var(--k); }
+.cv-overdue button { font-size: 13.5px; border-top: 1px solid var(--border); }
+.cv-overdue li:first-child button { border-top: 0; }
+.cv-overdue small { color: var(--danger); }
+.cv-overdue button:hover span, .cv-all { color: var(--accent-strong); }
+
+.cv-scroll, .cv-month { border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--shadow); }
+.cv-scroll { padding: 0 12px; --gap: 6px; }
+.cv-top { background: var(--surface); border-bottom: 1px solid var(--border); }
+.cv-date { justify-items: start; height: 78px; padding: 0 10px; }
+.cv-date-name { font-size: 12.5px; color: var(--muted); }
+.cv-date-num { padding: 0 2px; font-size: 26px; font-weight: 400; line-height: 34px; letter-spacing: -0.02em; }
+.cv-date:hover .cv-date-num { color: var(--accent-strong); }
+.cv-date.is-picked .cv-date-num { font-weight: 600; }
+.cv-date.is-today .cv-date-num, .cv-date.is-today .cv-date-name { color: var(--accent-strong); }
+.cv-day.is-today { background: var(--accent-soft); }
+.cv-slot + .cv-slot { box-shadow: 0 -1px var(--line); }
+.cv-slot.is-free:hover { background: var(--accent-soft); }
+.cv-more { color: var(--accent-strong); font-weight: 600; }
+.cv-item { border-radius: 8px; background: color-mix(in srgb, var(--k) 14%, var(--surface)); color: var(--text); }
+.cv-item:hover { background: color-mix(in srgb, var(--k) 24%, var(--surface)); }
+.cv-item-title { font-weight: 600; }
+.cv-item-title::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--k); vertical-align: 1px; }
+.cv-item-time { color: var(--text-2); }
+.cv-block.is-inside { box-shadow: 0 0 0 1.5px var(--surface); }
+.cv-item.is-past { background: var(--surface-2); color: var(--muted); }
+.cv-item.is-past .cv-item-time { color: inherit; }
+.cv-month { padding: 8px 12px 12px; }
+.cv-month-week { border-top: 1px solid var(--border); }
+.cv-cell { min-height: 124px; }
+.cv-cell-num { justify-self: start; }
+.cv-cell.is-out .cv-cell-num { color: var(--muted); }
+.cv-cell-num > span { border-radius: 8px; }
+.cv-cell-num:hover > span { background: var(--surface-3); }
+.cv-cell.is-today { background: var(--accent-soft); }
+.cv-cell.is-today .cv-cell-num > span { color: var(--accent-strong); font-weight: 700; }
+@media (max-width: 760px) {
+  .cv-scroll { padding: 0 8px; }
+  .cv-date { justify-items: center; height: 64px; padding: 0; }
+  .cv-date-num { font-size: 20px; line-height: 28px; }
+  .cv-date.is-picked { background: linear-gradient(var(--primary), var(--primary)) 50% 100% / 24px 3px no-repeat; }
+  .cv-day.is-today { background: none; }
+  .cv-cell { min-height: 54px; }
+  .cv-cell-num { justify-self: center; }
+  .cv-cell.is-picked { box-shadow: inset 0 0 0 1.5px var(--primary); border-radius: 8px; }
+}

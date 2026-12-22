@@ -5,7 +5,7 @@ import {
   loadScheduledOn, loadUpcoming, loadOverdue, setScheduledDone, loadStarredProjects, loadProjects, taskDay, byStartDate,
   loadTodos, addTodo, setTodoDone, withDone, withStatus, loadTaskTotals, addScheduled, setTaskStatus, deleteScheduled,
 } from "../lib/api";
-import { addDays, formatTime, localDate, shortDate } from "../lib/date";
+import { addDays, formatTime, localDate, shortDate, taskDateText } from "../lib/date";
 import TaskItem from "../ui/TaskItem";
 import TaskRow from "../ui/TaskRow";
 import TaskEditor from "../ui/TaskEditor";
@@ -24,6 +24,9 @@ import DashboardCountdowns from "../ui/DashboardCountdowns";
 import DashboardUpcomingEvents from "../ui/DashboardUpcomingEvents";
 import { DayPage, ClassicHello, CalmHello, FocusHead } from "../ui/DashboardHello";
 import { NextUp, DayLine } from "../ui/FocusToday";
+import { hasDayLine } from "../lib/dayLine";
+import { DayDial, RoutinePads, WeekAhead } from "../ui/relief/TodayParts";
+import DayBalls from "../ui/clay/DayBalls";
 import useLook, { themeOf } from "../lib/look";
 import CozyWindow from "../ui/CozyWindow";
 import Widget from "../ui/Widget";
@@ -77,17 +80,25 @@ function Panel({ title, href, count, children, className = "" }) {
 //   countdowns, Today on one sheet, then "Later": coming up and reminders
 //   side by side, starred projects and events below.
 // - Focus: the day's work on the left (the date, the next task in the
-//   spotlight, the day line of routines, then the lists); countdowns, coming
+//   spotlight, the day line of what has a time, then the lists); countdowns, coming
 //   up, reminders, starred projects and events in a quiet column beside it.
 // - Glass: the date, then a row of glass cards (task figures, the day line of
-//   routines, countdowns), then a board of cards: today's tasks with routines
+//   what has a time, countdowns), then a board of cards: today's tasks with routines
 //   beside them; coming up, reminders and events in a row; starred projects.
+// - Relief: the day's dial beside the date and countdowns, today's tasks
+//   and events beside push-pads for routines and reminders, a key per day
+//   for the week ahead, then starred projects.
+// - Clay: the date over a tray with a ball per thing to do, then a block of
+//   clay per part of the day in its page's colour: today's tasks and what's
+//   coming up beside routines, reminders and events, then starred projects.
 export default function Dashboard({ user }) {
   const look = useLook();
   const planner = look === "planner";
   const stone = look === "stone";
   const focus = look === "focus";
   const glass = look === "glass";
+  const relief = look === "relief";
+  const clay = look === "clay";
   const cozy = themeOf(look) === "cozy";
   const today = localDate();
   const weekEnd = addDays(today, 7);
@@ -193,6 +204,8 @@ export default function Dashboard({ user }) {
       ))}
     </ul>
   );
+  // These looks give routines a card of their own.
+  const routinesApart = glass || relief || clay;
   const hasRoutines = daily.loading || routines.length > 0;
   const todayParts = (
     <>
@@ -206,7 +219,7 @@ export default function Dashboard({ user }) {
       )}
 
       <div className="group">
-        {(late.length > 0 || (routines.length > 0 && !glass)) && <G className="group-title">Tasks <span className="count">{todayDone}/{todayTasks.length}</span></G>}
+        {(late.length > 0 || (routines.length > 0 && !routinesApart)) && <G className="group-title">Tasks <span className="count">{todayDone}/{todayTasks.length}</span></G>}
         {scheduled.loading ? <Skeleton rows={2} /> : todayTasks.length === 0 ? (
           <p className="muted small today-empty">Nothing scheduled for today. Add one above, or plan ahead in <a className="link" href="#/scheduled">Scheduled</a>.</p>
         ) : (
@@ -214,7 +227,7 @@ export default function Dashboard({ user }) {
         )}
       </div>
 
-      {hasRoutines && !glass && (
+      {hasRoutines && !routinesApart && (
         <div className="group routines-group">
           <G className="group-title">
             <a href="#/daily">Routines</a> <span className="count">{routinesDone}/{routines.length}</span>
@@ -284,7 +297,7 @@ export default function Dashboard({ user }) {
             <TaskItem key={t.id} title={t.title} onOpen={() => setOpenId(t.id)}
               status={t.status && <StatusPicker value={t.status} />}
               badge={t.date && t.date > today
-                ? <span className="due">{shortDate(t.date, today)}</span>
+                ? <span className="due" title={taskDateText(t, today)}>{shortDate(t.date, today)}</span>
                 : <DueBadge task={t} today={today} />} />
           ))}
         </ul>
@@ -327,7 +340,7 @@ export default function Dashboard({ user }) {
           <NextUp task={nextTask} today={today} onToggle={toggleTask} onStatus={changeStatus}
             onOpen={(t) => setOpenId(t.id)} />
         )}
-        {routines.length > 0 && <DayLine routines={routines} />}
+        {hasDayLine(routines, todayTasks) && <DayLine routines={routines} tasks={todayTasks} />}
         <section className="focus-lists" aria-label="Today">{todayParts}</section>
       </div>
       <aside className="focus-side" aria-label="Ahead">
@@ -347,11 +360,11 @@ export default function Dashboard({ user }) {
         </Widget>
         <Widget className="day-widget" role="region" aria-labelledby="day-widget-title">
           <h2 className="widget-title" id="day-widget-title">Your day</h2>
-          <DayLine routines={routines} />
-          {daily.data && !routines.some((r) => r["start-time"]) && (
+          <DayLine routines={routines} tasks={todayTasks} />
+          {daily.data && scheduled.data && !hasDayLine(routines, todayTasks) && (
             <p className="day-empty">
-              {routines.length ? "Give a routine a time to see it here." : "Your routines show up here."}{" "}
-              <a className="link" href="#/daily">{routines.length ? "Set times" : "Add one"}</a>
+              Tasks and routines with a time show up here.{" "}
+              <a className="link" href="#/scheduled">Add one</a>
             </p>
           )}
         </Widget>
@@ -370,6 +383,58 @@ export default function Dashboard({ user }) {
         <DashboardUpcomingEvents />
         {starredSection}
       </div>
+    </div>
+  ) : clay ? (
+    <div className="table-top">
+      <div className="table-head">
+        <FocusHead userId={user.id} subtitle={subtitle} />
+        <DashboardCountdowns />
+      </div>
+      <DayBalls late={late} tasks={todayTasks} routines={routines} loading={loadingDay} />
+      <div className="table-columns">
+        <div className="table-column">
+          <Panel title="Today" href="#/scheduled" className="clay-dashboard"
+            count={late.length === 0 && todayTasks.length > 0 ? `${todayDone}/${todayTasks.length}` : null}>
+            {todayParts}
+          </Panel>
+          <div className="clay-scheduled">{comingUp}</div>
+        </div>
+        <div className="table-column">
+          {hasRoutines && (
+            <Panel title="Routines" href="#/daily" className="clay-daily" count={`${routinesDone}/${routines.length}`}>{routineList}</Panel>
+          )}
+          <div className="clay-reminders">{reminders}</div>
+          <div className="clay-events"><DashboardUpcomingEvents /></div>
+        </div>
+      </div>
+      <div className="clay-projects">{starredSection}</div>
+    </div>
+  ) : relief ? (
+    <div className="desk">
+      <div className="desk-top">
+        <DayDial done={todayDone + routinesDone} total={todayTasks.length + routines.length + late.length} loading={loadingDay} />
+        <FocusHead userId={user.id} subtitle={subtitle} />
+        <DashboardCountdowns />
+      </div>
+      <div className="desk-column">
+        <Panel title="Today" href="#/scheduled"
+          count={late.length === 0 && todayTasks.length > 0 ? `${todayDone}/${todayTasks.length}` : null}>
+          {todayParts}
+        </Panel>
+        <DashboardUpcomingEvents />
+      </div>
+      <div className="desk-column">
+        {hasRoutines && (
+          <Panel title="Routines" href="#/daily" count={`${routinesDone}/${routines.length}`}>
+            {daily.loading ? <Skeleton rows={2} /> : <RoutinePads routines={routines} onToggle={toggleRoutine} />}
+          </Panel>
+        )}
+        {reminders}
+      </div>
+      <Panel title="Next 7 days" href="#/scheduled" className="desk-week">
+        {upcoming.loading ? <Skeleton rows={2} /> : <WeekAhead tasks={thisWeek} today={today} row={row} />}
+      </Panel>
+      {starredSection}
     </div>
   ) : stone ? (
     <div className="calm">

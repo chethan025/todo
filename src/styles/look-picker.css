@@ -15,7 +15,7 @@
 .look-options {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(136px, 1fr);
+  grid-auto-columns: minmax(112px, 1fr);
   gap: 10px;
   overflow-x: auto;
   scrollbar-width: thin;
@@ -45,7 +45,7 @@
 .look-option.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
 .look-option strong { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
 .look-option strong .icon { color: var(--accent-strong); }
-.look-option .look-preview { zoom: 1.4; }
+.look-option .look-preview { zoom: 1.25; }
 .look-kinds { grid-auto-columns: minmax(190px, 1fr); }
 .look-kinds .look-option { padding: 14px 12px; }
 
@@ -140,6 +140,7 @@
   flex: none;
   width: 20px;
   height: 20px;
+  min-height: 0;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -163,6 +164,20 @@
 .look-preview-glass .lp-page { margin: 8px 7px; padding: 6px; gap: 4px; border-radius: 6px; background: rgba(255, 255, 255, 0.3); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.25); }
 .look-preview-glass .lp-page span { background: rgba(255, 255, 255, 0.7); }
 .look-preview-glass .lp-page span:first-child { width: 60%; background: #0a84ff; }
+
+/* Relief: one surface; a raised slab with a sunken line, a console of keys. */
+.look-preview-relief { grid-template-columns: 1fr 20px; background: #e3e8ed; }
+.look-preview-relief .lp-page { order: -1; margin: 9px 5px 9px 8px; padding: 8px 7px; border-radius: 8px; box-shadow: 3px 3px 6px #b3bdc9, -3px -3px 6px #fff; }
+.look-preview-relief .lp-page span { background: #cdd5dd; }
+.look-preview-relief .lp-page span:first-child { width: 60%; background: #0a6577; }
+.look-preview-relief .lp-bar { align-self: center; justify-self: center; width: 10px; height: 10px; border-radius: 4px; background: #e3e8ed; box-shadow: 2px 2px 4px #b3bdc9, -2px -2px 4px #fff, 0 -15px 0 -1px #cdd5dd, 0 15px 0 -1px #cdd5dd; }
+
+/* Clay: a shelf of coloured blocks over a puffy slab. */
+.look-preview-clay { grid-template-rows: 14px 1fr; background: #fbe4da; }
+.look-preview-clay .lp-bar { align-self: end; margin-left: 8px; width: 9px; height: 9px; border-radius: 4px; background: #ffb98a; box-shadow: 12px 0 #ffd86b, 24px 0 #9fd0f7, 36px 0 #9fdcb4; }
+.look-preview-clay .lp-page { margin: 5px 8px 8px; padding: 7px; border-radius: 9px; background: #ffb98a; box-shadow: 0 3px 5px rgba(80, 40, 50, 0.2), inset -2px -2px 4px rgba(80, 40, 50, 0.16), inset 2px 2px 3px rgba(255, 255, 255, 0.6); }
+.look-preview-clay .lp-page span { height: 5px; border-radius: 3px; background: #fff8f1; }
+.look-preview-clay .lp-page span:first-child { width: 60%; background: #3d4fb8; }
 
 /* Cozy and its Scarf: a scarf across a frosty page, a felt card with a row of knitting. */
 :is(.look-preview-cozy, .look-preview-cozy-scarf) { grid-template-rows: 11px 1fr; background: #dce7f1; }

@@ -669,7 +669,7 @@ Everything below applies to **Focus** only (`src/styles/focus.css`, `data-look="
 
 ### Today
 
-Two columns at full app width: the work (fluid, up to 820px) and what's ahead (340px, a hairline to its left, sticky). The work column is the dated heading with the greeting and quote in muted text, **Next up** (the first overdue task, else the first open task for today; a 16px-radius surface, 22px title), the **day line** (timed routines as blocks on the hours from 6:00, or earlier, to midnight; done blocks cobalt, missed ones outlined; a cobalt line and dot at the current time), then the quick-add and today's lists. The side column holds countdowns as a name, time left and a thin bar, then coming up, reminders, starred projects and upcoming events. Under 1100px the side column moves below and splits in two; on phones everything stacks.
+Two columns at full app width: the work (fluid, up to 820px) and what's ahead (340px, a hairline to its left, sticky). The work column is the dated heading with the greeting and quote in muted text, **Next up** (the first overdue task, else the first open task for today; a 16px-radius surface, 22px title), the **day line** (tasks and routines with a time as blocks on the hours, in rows when they overlap, from 6:00, or earlier, to midnight; done blocks cobalt, missed ones outlined; a cobalt line and dot at the current time), then the quick-add and today's lists. The side column holds countdowns as a name, time left and a thin bar, then coming up, reminders, starred projects and upcoming events. Under 1100px the side column moves below and splits in two; on phones everything stacks.
 
 ### Motion
 
@@ -712,6 +712,81 @@ Desktop: sidebar (236px, icons only at 761–1100px) beside a toolbar and the co
 - No system logos, window buttons or product names.
 - Don't put long text straight on the picture; it always sits on the window surface or a widget.
 - No coloured shadows or glows; depth comes from the darkened edge, the highlight and one soft neutral shadow.
+
+## Relief theme
+
+Everything below applies to **Relief** only (`src/styles/relief.css`, `data-look="relief"`). It stands alone: its stylesheet, navigation (`src/ui/relief/Console.jsx`) and Today parts (`src/ui/relief/TodayParts.jsx`) borrow nothing from the other looks.
+
+### Overview
+
+**Idea: "A desk instrument moulded from one piece."** Page, panels and keys are the same material. Shape alone says what a thing is.
+
+- **Raised** is a slab that holds a group, or a key you can press. **Sunken** is a field, a groove, or a key that is on. Nothing else gets a shadow.
+- Rows inside a slab are flat, parted by an engraved line (`--cut`).
+- Shadow lists always have the same four parts (two outside, two inside), so a key moves smoothly from raised to pressed. Their colours are `--shade` and `--lit`, so they follow the accent.
+- Colour is for state: petrol for on, today and progress; green for done; rust for overdue.
+- Shape is never the only signal. A pressed key also changes ink, ticks have a real border, and `prefers-contrast` and forced colours add outlines.
+
+### Colors and type
+
+- Surface `#e3e8ed` by day, `#262b31` by night. Accent `#0a6577` and `#58c0d3`. A picked accent is moved lighter or darker until it reads on this surface (`GROUNDS` in `src/lib/accent.js`).
+- Rubik throughout, 400 and 500, 600 only for the logo and small emphasis. Its rounded corners match the moulded shapes. Figures are tabular.
+
+### Layout
+
+- Desktop: the console on the right with search, clock, a 3 by 3 keypad, starred projects and tools. At 761 to 1180px it is one column of round keys. Phones use the shared header and tab bar.
+- Today: the progress dial, date and countdowns; then tasks and events beside routine pads and reminders; the next seven days as keys; starred projects.
+
+### Don'ts
+
+- No raised shape on something that can't be pressed, unless it is a slab holding a group.
+- No slab inside a slab. Use a groove or an engraved line.
+- No gradients on surfaces, no glows, no second accent.
+
+## Clay theme
+
+Everything below applies to **Clay** only (`src/styles/clay.css`, `data-look="clay"`). It stands alone: its stylesheet, navigation (`src/ui/clay/Shelf.jsx`) and progress tray (`src/ui/clay/DayBalls.jsx`) borrow nothing from the other looks.
+
+### Overview
+
+**Idea: "Lumps of modelling clay on a table."** Claymorphism, with a job for the colour.
+
+- **Colour is place.** Each page owns a clay (`--clay-*`): its block on the shelf, its slabs and its section on Today. A picked accent never changes these.
+- **Slabs and lumps.** A slab (`.card`) wears the page's clay. Tasks, buttons and notes are pale lumps (`--piece`) on top of it.
+- **Puffy or dented.** Lumps are lit from the top left, shaded inside the bottom right, with one soft shadow (`--puff-s/m/l`). Fields, trays and the open page are dents (`--dent`). Pressing squashes a little.
+- **The tray (signature).** A ball for every task and routine on the day: apricot for tasks, butter for routines, brick for overdue. A finished one is squashed flat.
+
+### Colors and type
+
+- Table `#fbe4da` by day, `#2a1f30` by night. Blueberry accent (`#3d4fb8`, `#aab6ff`) for the main action, choices and links only.
+- One set of text colours reads at 4.5:1 on every clay. A new clay must keep that.
+- Fredoka for headings and big figures, Nunito 500 and 700 for the rest.
+
+### Layout
+
+- Desktop and tablet: the logo, search and tools, then nine equal blocks that stay in view while you scroll. Phones use the shared header and a floating tab bar whose open tab takes its page's clay.
+- Today: the date and countdowns, the tray, then two columns of slabs (today and coming up; routines, reminders and events), then starred projects.
+
+### Don'ts
+
+- No clay colour as decoration. If it isn't that page's, don't use it.
+- No outlines on lumps, except in high contrast.
+- No text smaller than 14px on a slab.
+
+## Calendar in each theme
+
+One set of components (`src/ui/calendar/`) and one geometry file (`calendar.css`: hours down the side, dates on top, 56px an hour). Everything visible belongs to the theme, and no two are alike:
+
+- **Planner:** a desk calendar. The month is a strip of days, the week hangs from a cloth band, items are highlighter marks, today is marigold.
+- **Glass:** two panes over the picture. Items are coloured glass that show the hour lines through; today is a filled disc.
+- **Focus:** no panels. The picked day has the widest column and the only colour; the other days step back to grey with a dot.
+- **Stone:** panels on the right, hour lines only, today a pane of amber, items with a dot of their colour.
+- **Relief:** the dates are keys, the picked one pressed in. Days are sunk channels, items raised pads with a lamp, filters switches.
+- **Clay:** seven slabs of the calendar's own clay. Items take the clay of the page they come from.
+- **Cozy:** felt panels, the picked day in yarn. Items are patches: sewn on in Scarf, planks in Cabin, drops in Tea; in Lantern today is lit.
+- **Classic:** white panels and grid, tinted items with their colour down the starting edge.
+
+`--cal-event`, `--cal-routine` and `--cal-task` are set per theme and mode, and a picked accent never changes them. A task in a project takes the project's colour. Over several days an item is one bar, rounded where it starts and ends and cut straight at the edge of a week it goes on past. In the week, a timed item over several days is one block across them at its hours. A block that lies within a longer one is drawn inside it under its title; blocks that only partly overlap share the width. Past items lighten their background and keep readable text (4.5:1).
 
 ## Cozy theme
 

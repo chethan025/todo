@@ -1,0 +1,205 @@
+/* The Calendar page's geometry, the same in every look: where hours, days
+   and blocks go. Colours, type and shapes are in each look's stylesheet,
+   under "Calendar"; the looks load after this file, so they win.
+   --k is an item's colour: its kind's (--cal-*, set by the look), or its
+   project's. */
+.cv { --hour: 56px; --gutter: 60px; --gap: 0px; --above: 200px; --k: var(--cal-task); }
+.cv .is-event { --k: var(--cal-event); }
+.cv .is-routine { --k: var(--cal-routine); }
+.cv .is-task { --k: var(--cal-task); }
+/* Weak on purpose, so the looks' own buttons keep their type. */
+:where(.cv) button, :where(.cv) a { font: inherit; color: inherit; }
+.cv ul { list-style: none; margin: 0; padding: 0; }
+.cv, .cv-main, .cv-side { min-width: 0; }
+
+/* ----- Head ----- */
+.cv-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.cv-head h1 { font-variant-numeric: tabular-nums; }
+.cv-week-tag { flex: none; font-size: 14px; font-weight: 500; white-space: nowrap; }
+.cv-steps { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.cv-create { flex: none; }
+
+/* ----- Layouts ----- */
+.cv.page { grid-template-columns: minmax(0, 1fr); align-content: start; }
+.cv-side { display: grid; align-content: start; gap: 20px; }
+.cv-panel { min-width: 0; }
+@media (min-width: 1101px) {
+  .cv.lay-side { grid-template-columns: 264px minmax(0, 1fr); column-gap: 24px; }
+  .lay-side > .cv-head { grid-column: 1 / -1; }
+  .lay-side > .cv-side { grid-column: 1; grid-row: 2; }
+  .lay-side > .cv-main { grid-column: 2; grid-row: 2; }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .cv > .cv-side { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); align-items: start; }
+}
+
+/* ----- Week ----- */
+.cv-scroll { position: relative; isolation: isolate; height: clamp(460px, calc(100dvh - var(--above)), 980px); overflow-y: auto; overflow-anchor: none; scrollbar-width: thin; }
+.cv-top { position: sticky; top: 0; z-index: 100; }
+.cv-dates, .cv-allday, .cv-body { display: grid; column-gap: var(--gap); }
+.cv-dates, .cv-body { grid-template-columns: var(--gutter) var(--cols); }
+.cv-allday { grid-template-columns: var(--gutter) minmax(0, 1fr); }
+.cv-date { display: grid; justify-items: center; align-content: center; min-width: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.cv-date-num { font-variant-numeric: tabular-nums; }
+.cv-allday-label { font-size: 12px; text-align: right; padding: 7px 10px 0 0; white-space: nowrap; }
+.cv-bars { display: grid; grid-template-columns: var(--cols); gap: 4px var(--gap); align-content: start; min-width: 0; min-height: 34px; padding: 4px 0; }
+.cv-more { display: inline-flex; align-items: center; justify-content: flex-start; gap: 4px; min-height: 24px; padding: 0 8px; border: 0; background: none; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.cv-bars .cv-more { grid-column: 1 / -1; }
+.cv-more[aria-expanded="true"] .icon { transform: rotate(180deg); }
+.cv-hours { display: grid; grid-auto-rows: var(--hour); }
+.cv-hour > span { display: block; padding-right: 10px; transform: translateY(-50%); font-size: 12px; line-height: 16px; text-align: right; font-variant-numeric: tabular-nums; }
+.cv-hours, .cv-day, .cv-span { grid-row: 1; }
+.cv-hours { grid-column: 1; }
+.cv-day { position: relative; min-width: 0; }
+/* A block over several days lies over their columns, under each day's own. */
+.cv-span { position: relative; min-width: 0; pointer-events: none; }
+.cv-span > * { pointer-events: auto; }
+.cv-slots { display: grid; grid-auto-rows: var(--hour); }
+.cv-slot.is-free { cursor: pointer; }
+
+/* ----- Items ----- */
+.cv-item { display: block; min-width: 0; margin: 0; padding: 4px 8px; border: 0; overflow: hidden; font-size: 13px; line-height: 18px; text-align: left; text-decoration: none; cursor: pointer; }
+.cv-item-title { font-weight: 500; overflow-wrap: anywhere; }
+.cv-item-title .icon { display: inline-block; margin-right: 4px; vertical-align: -2px; }
+.cv-item-time { font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cv-item.is-done .cv-item-title { text-decoration: line-through; }
+.cv-block {
+  position: absolute;
+  top: calc(var(--from) * var(--hour) + 1px);
+  left: var(--left);
+  width: calc(var(--width) - var(--trim, 0px));
+  height: calc(var(--long) * var(--hour) - 2px);
+  min-height: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cv-block .cv-item-title { display: -webkit-box; flex: none; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines); overflow: hidden; }
+/* In a short block the time is on the title's line, or, when it doesn't fit
+   there whole, wraps out of sight. */
+.cv-block.is-short { flex-wrap: wrap; align-content: flex-start; row-gap: 12px; padding-top: 4px; }
+.cv-block.is-short .cv-item-title { max-width: 100%; }
+/* Holding others right under its title, there is no room for its time. */
+.cv-block.is-tight { padding-block: 3px; }
+.cv-block.is-tight .cv-item-time { display: none; }
+/* Low and narrow: the hours would wrap and be cut off. */
+.cv-block { container-type: inline-size; }
+@container (max-width: 84px) { .cv-block.is-low .cv-item-time { display: none; } }
+/* Over several days there is room for the title and hours on one line. */
+.cv-block.is-wide { --trim: 0px; flex-direction: row; align-items: flex-start; gap: 6px; padding-block: 4px; padding-right: calc((1 - var(--text-to)) * 100% + 8px); }
+.cv-block.is-wide::before { content: ""; flex: none; width: calc(var(--text-from) / (var(--text-to) + 0.0001) * 100%); margin-right: -6px; }
+.cv-block.is-wide .cv-item-title { display: block; flex: 0 1 auto; min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
+.cv-block.is-wide .cv-item-time { flex: 0 100 auto; min-width: 0; white-space: nowrap; text-overflow: ellipsis; line-height: inherit; }
+/* A bar's due time follows the title on the same line. */
+.cv-bar { display: flex; align-items: center; gap: 6px; }
+.cv-bar .cv-item-title { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cv-bar .cv-item-time { flex: none; }
+/* Side by side there is no room for a dot before the title. */
+.cv-block.is-split { padding-inline: 6px; }
+.cv-block.is-split .cv-item-title { overflow-wrap: break-word; hyphens: auto; }
+.cv-block.is-split .cv-item-title::before { display: none; }
+.cv-block .cv-item-time { flex: none; overflow: hidden; }
+.cv-block:not(.is-short, .is-wide) .cv-item-time { white-space: normal; }
+.cv-block.is-short { flex-direction: row; align-items: center; gap: 6px; padding-block: 0; }
+.cv-block.is-short .cv-item-title { display: block; flex: 0 1 auto; min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
+.cv-block.is-short .cv-item-time { flex: 0 100 auto; min-width: 0; }
+.cv-bar, .cv-line { white-space: nowrap; }
+.cv-bar .cv-item-title, .cv-line .cv-item-title { display: block; overflow: hidden; text-overflow: ellipsis; }
+.cv-bar { margin-right: 4px; margin-left: 2px; }
+.cv-now { position: absolute; top: calc(var(--from) * var(--hour)); left: 0; right: 0; z-index: 90; height: 0; pointer-events: none; border-top: 2px solid var(--now, var(--accent)); }
+.cv-now::before { content: ""; position: absolute; top: -6px; left: -5px; width: 10px; height: 10px; border-radius: 50%; background: var(--now, var(--accent)); }
+
+/* ----- Month ----- */
+.cv-month { min-width: 0; }
+.cv-month-head, .cv-month-week { display: grid; grid-template-columns: 36px repeat(7, minmax(0, 1fr)); column-gap: var(--gap); }
+/* Each week is one grid: the days span all its rows, and the items lie over
+   them, a line each, across the days they cover. */
+.cv-month-week { --lead: 2; grid-template-rows: 36px repeat(3, minmax(26px, auto)) minmax(4px, 1fr); row-gap: 4px; }
+.cv-month-head { font-size: 13px; text-align: center; }
+.cv-month-head > span { padding: 8px 0; }
+.cv-month-week > .cv-weekno { grid-area: 1 / 1; }
+.cv-weekno { padding-top: 8px; font-size: 12px; text-align: center; font-variant-numeric: tabular-nums; }
+.cv-cell { grid-row: 1 / -1; grid-column: calc(var(--col) + var(--lead)); position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 4px; min-width: 0; min-height: 128px; padding: 4px; }
+.cv-cell-num { justify-self: end; padding: 0; border: 0; background: none; cursor: pointer; }
+.cv-cell-num > span { display: grid; place-items: center; min-width: 28px; height: 28px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.cv-month-week > .cv-line, .cv-thread { grid-row: calc(var(--lane) + 2); grid-column: calc(var(--col) + var(--lead)) / span var(--span); }
+.cv-month-week > .cv-more { grid-row: calc(var(--lane) + 2); grid-column: calc(var(--col) + var(--lead)); position: relative; margin: 0 4px; }
+.cv-line { display: flex; align-items: center; gap: 6px; padding: 3px 8px; }
+.cv-month-week > .cv-line { position: relative; margin: 0 5px; }
+.cv-line .cv-item-title { flex: 0 1 auto; min-width: 0; }
+.cv-line .cv-item-time { flex: none; }
+/* Cut by the week's edge, a bar runs up to it with a straight end. */
+.cv-item.from-before, .cv-thread.from-before { margin-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.cv-item.goes-on, .cv-thread.goes-on { margin-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+
+/* ----- Small month, strip ----- */
+.cv-mini-head { display: flex; align-items: center; gap: 4px; }
+.cv-mini-head h2 { flex: 1; min-width: 0; }
+.cv-step { display: grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 0; border: 0; background: none; cursor: pointer; }
+.cv-mini-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 8px; }
+.cv-mini-name { padding: 6px 0; font-size: 12px; text-align: center; overflow: hidden; }
+.cv-mini-day { position: relative; display: grid; place-items: center; min-width: 0; height: 36px; padding: 0; border: 0; background: none; font-size: 13px; font-variant-numeric: tabular-nums; cursor: pointer; }
+.cv-mini-day > span:first-child { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; }
+.cv-dots { display: flex; justify-content: center; gap: 3px; height: 5px; }
+.cv-mini-day .cv-dots { position: absolute; bottom: 2px; left: 0; right: 0; }
+.cv-mini-grid .is-picked .cv-dots { visibility: hidden; }
+.cv-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--k); }
+.cv-strip { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.cv-strip-days { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.cv-strip .cv-mini-day > span:first-child { width: 100%; max-width: 28px; }
+@media (max-width: 1100px) { .cv-strip .cv-mini-day { font-size: 12px; } }
+
+/* ----- Filters, overdue ----- */
+.cv-filter { position: relative; display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: 14px; cursor: pointer; }
+.cv-filter-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cv-filter-count { font-size: 13px; font-variant-numeric: tabular-nums; }
+.cv-tick { display: grid; place-items: center; flex: none; width: 20px; height: 20px; }
+.cv-filter input:not(:checked) + .cv-tick .icon { visibility: hidden; }
+.cv-filter input:focus-visible + .cv-tick { outline: 2px solid var(--focus); outline-offset: 2px; }
+.cv > .cv-filters ul { display: flex; flex-wrap: wrap; gap: 8px; }
+.cv > .cv-filters h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.cv-overdue ul { display: grid; margin-top: 8px; }
+.cv-overdue button { display: grid; width: 100%; min-height: 44px; padding: 6px 0; border: 0; background: none; font-size: 14px; line-height: 20px; text-align: left; cursor: pointer; }
+.cv-overdue button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cv-overdue small { font-size: 12px; }
+.cv-all { display: inline-block; margin-top: 8px; font-size: 13px; }
+
+/* ----- Tablets and phones: a shorter head ----- */
+@media (max-width: 1000px) {
+  .cv .cv-head h1 { font-size: 24px; }
+  .cv-week-tag { display: none; }
+  /* Too narrow for a time; the hours at the side give it. */
+  .cv-week:not(.one-day) .cv-block.is-split .cv-item-time { display: none; }
+  .cv-create { padding: 0 14px; }
+  .cv-create > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+/* ----- Phones: one day at a time, picked from the week's dates ----- */
+@media (max-width: 760px) {
+  .cv { --gutter: 52px; }
+  .cv-head { gap: 12px 8px; }
+  .cv-head h1 { flex: 1 0 calc(100% - 80px); }
+  .cv-steps { order: 2; margin-left: 0; }
+  .cv-head .segmented, .cv-head > [role="tablist"], .cv-head > [role="radiogroup"] { order: 3; margin-left: auto; }
+  .cv-create { order: 1; }
+  .cv-scroll { height: clamp(420px, calc(100dvh - 300px), 760px); }
+  .one-day .cv-dates { grid-template-columns: var(--cols); }
+  .one-day .cv-corner { display: none; }
+  .cv-month-head, .cv-month-week { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .cv-month-week { --lead: 1; grid-template-rows: 34px 4px 4px minmax(13px, 1fr); row-gap: 3px; }
+  .cv-thread { position: relative; z-index: 1; margin: 0 8px; border-radius: 2px; background: var(--k); pointer-events: none; }
+  .cv-cell .cv-dots { position: absolute; bottom: 5px; left: 0; right: 0; }
+  .cv-weekno { display: none; }
+  .cv-cell { min-height: 56px; justify-items: center; }
+  .cv-cell-num { justify-self: center; }
+  .cv-cell-num::after { content: ""; position: absolute; inset: 0; }
+  .cv-picked { display: grid; gap: 8px; margin-top: 20px; }
+  .cv-picked .cv-line { padding: 10px 14px; font-size: 15px; line-height: 20px; }
+}
+@media (max-width: 380px) {
+  .cv-head .cv-steps .icon-btn { width: 34px; }
+}
+@media (forced-colors: active) {
+  .cv-item, .cv-tick { border: 1px solid ButtonBorder; }
+  .cv-date.is-picked, .cv-mini-day.is-picked, .cv-cell.is-picked { outline: 2px solid Highlight; }
+}

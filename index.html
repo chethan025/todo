@@ -23,6 +23,10 @@
       html[data-look="focus"][data-theme="light"] { --boot: #f7f7f8; }
       html[data-look="glass"] { --boot: #0c1433; }
       html[data-look="glass"][data-theme="light"] { --boot: #c9dcf5; }
+      html[data-look="relief"] { --boot: #262b31; }
+      html[data-look="relief"][data-theme="light"] { --boot: #e3e8ed; }
+      html[data-look="clay"] { --boot: #2a1f30; }
+      html[data-look="clay"][data-theme="light"] { --boot: #fbe4da; }
       html[data-look="cozy-scarf"] { --boot: #111c2e; }
       html[data-look="cozy-scarf"][data-theme="light"] { --boot: #dce7f1; }
       html[data-look="cozy-cabin"] { --boot: #221a15; }
@@ -51,7 +55,7 @@
         var saved = localStorage.getItem("look");
         var mode = localStorage.getItem("theme");
         var light = mode ? mode === "light" : window.matchMedia("(prefers-color-scheme: light)").matches;
-        var bars = { planner: ["#133b30", "#1b4d3e"], classic: ["#0f1014", "#ffffff"], stone: ["#1b1a17", "#eeede9"], focus: ["#121314", "#f7f7f8"], glass: ["#0c1433", "#c9dcf5"], "cozy-scarf": ["#111c2e", "#dce7f1"], "cozy-cabin": ["#221a15", "#e2e6ea"], "cozy-tea": ["#092020", "#dae9e9"], "cozy-lantern": ["#1e172e", "#e6e3f4"] };
+        var bars = { planner: ["#133b30", "#1b4d3e"], classic: ["#0f1014", "#ffffff"], stone: ["#1b1a17", "#eeede9"], focus: ["#121314", "#f7f7f8"], glass: ["#0c1433", "#c9dcf5"], relief: ["#262b31", "#e3e8ed"], clay: ["#2a1f30", "#fbe4da"], "cozy-scarf": ["#111c2e", "#dce7f1"], "cozy-cabin": ["#221a15", "#e2e6ea"], "cozy-tea": ["#092020", "#dae9e9"], "cozy-lantern": ["#1e172e", "#e6e3f4"] };
         var look = Object.keys(bars).indexOf(saved) >= 0 ? saved : "planner";
         document.documentElement.dataset.look = look;
         document.documentElement.dataset.theme = light ? "light" : "dark";

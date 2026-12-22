@@ -50,6 +50,22 @@ export const ACCENTS = {
     { value: "#2e9c48", label: "Green" },
     { value: "#6e6e78", label: "Graphite" },
   ],
+  relief: [
+    { value: null, label: "Petrol", hex: "#0a6577" },
+    { value: "#a3266d", label: "Magenta" },
+    { value: "#6a46c9", label: "Violet" },
+    { value: "#a8501c", label: "Copper" },
+    { value: "#4d6b1f", label: "Moss" },
+    { value: "#4c5561", label: "Graphite" },
+  ],
+  clay: [
+    { value: null, label: "Blueberry", hex: "#3d4fb8" },
+    { value: "#b0245c", label: "Raspberry" },
+    { value: "#7a3fa0", label: "Plum" },
+    { value: "#1f6b57", label: "Pine" },
+    { value: "#8a4a22", label: "Cocoa" },
+    { value: "#4d4658", label: "Ink" },
+  ],
   "cozy-scarf": [
     { value: null, label: "Mulberry", hex: "#a12f57" },
     { value: "#2f6b4f", label: "Pine" },
@@ -93,7 +109,10 @@ export const ACCENTS = {
 };
 
 // Looks whose primary buttons are filled with the accent.
-const FILLS_BUTTONS = new Set(["planner", "classic", ...Object.keys(ACCENTS).filter((k) => k.startsWith("cozy-"))]);
+const FILLS_BUTTONS = new Set(["planner", "classic", "relief", "clay", ...Object.keys(ACCENTS).filter((k) => k.startsWith("cozy-"))]);
+
+// The surface the accent must stay readable on, as [light, dark].
+const GROUNDS = { relief: ["#e3e8ed", "#262b31"], clay: ["#f3dcd2", "#4a3a52"] };
 
 const KEY = "accents";
 export const isHex = (v) => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
@@ -130,9 +149,9 @@ function until(hex, to, ground, wanted) {
 }
 
 // The CSS variables for one colour, on light and on dark.
-export function shades(hex) {
-  const light = until(hex, "#000000", "#ffffff", 4.6);
-  const dark = until(hex, "#ffffff", "#151618", 5.2);
+export function shades(hex, [onLight, onDark] = ["#ffffff", "#151618"]) {
+  const light = until(hex, "#000000", onLight, 4.6);
+  const dark = until(hex, "#ffffff", onDark, 5.2);
   return {
     light: { accent: light, hover: mix(light, "#000000", 0.12), strong: mix(light, "#000000", 0.25), soft: rgba(light, 0.1), ink: inkOn(light) },
     dark: { accent: dark, hover: mix(dark, "#ffffff", 0.12), strong: mix(dark, "#ffffff", 0.3), soft: rgba(dark, 0.15), ink: inkOn(dark) },
@@ -140,7 +159,7 @@ export function shades(hex) {
 }
 
 function css(hex, look) {
-  const s = shades(hex);
+  const s = shades(hex, GROUNDS[look]);
   const vars = (v) => [
     `--accent: ${v.accent};`, `--accent-hover: ${v.hover};`, `--accent-strong: ${v.strong};`,
     `--accent-soft: ${v.soft};`, `--accent-ink: ${v.ink};`, `--focus: ${v.accent};`, `--brand-hash: ${v.accent};`,
@@ -193,8 +212,8 @@ function fromOklch(L, C, H) {
 const angle = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
 
 // Properties whose colours mean something and keep them (and Glass's
-// picture, which wallCss colours, and Cozy's cold outdoors).
-const KEEP = /^--(success|danger|star|tag|st|overlay|raw-focus|wall|frost)\b|shadow/;
+// picture, which wallCss colours, Clay's page colours, Cozy's cold outdoors, and the calendar's kinds).
+const KEEP = /^--(success|danger|star|tag|st|overlay|raw-focus|wall|clay|cal|frost)\b|shadow/;
 const COLOR = /#([0-9a-f]{6}|[0-9a-f]{3})\b|rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)/gi;
 
 // A function that re-tints one colour from the look's hue to the pick's.

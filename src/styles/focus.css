@@ -2669,14 +2669,14 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
 .day-line { margin: 0; display: grid; gap: 8px; }
 .day-track {
   position: relative;
-  height: 32px;
+  height: calc(var(--rows) * (var(--row-height) + 3px) + 9px);
   border-radius: var(--r-md);
   background: var(--surface-2);
 }
 .day-block {
   position: absolute;
-  top: 6px;
-  bottom: 6px;
+  top: calc(6px + var(--row) * (var(--row-height) + 3px));
+  height: var(--row-height);
   min-width: 4px;
   border-radius: 4px;
   background: var(--border-strong);
@@ -2916,4 +2916,61 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
    don't appear from nowhere. (The shared rule above turns the rest off.) */
 @media (prefers-reduced-motion: reduce) {
   .modal, .modal.task-editor, .modal.event-dialog, .modal-backdrop { animation: fade-in 0.2s var(--ease) both !important; }
+}
+
+/* ===== Calendar (pages/CalendarPage.jsx; its geometry is in calendar.css) =====
+   The picked day is in the spotlight, with the widest column and its items
+   in colour. The other days step back to grey with a dot. No panels, no
+   vertical lines. */
+@media (min-width: 761px) { .cv { --above: 310px; } }
+:root { --cal-event: #b79cf0; --cal-routine: #5cc28c; --cal-task: #7d9bff; }
+:root[data-theme="light"] { --cal-event: #7a55c7; --cal-routine: #1d7f50; --cal-task: #3157e0; }
+
+.cv.page { gap: 20px; }
+.cv-week-tag, .cv-filter-count, .cv-weekno, .cv-hour > span, .cv-allday-label, .cv-month-head { color: var(--muted); }
+.cv > .cv-filters ul { gap: 4px 20px; }
+.cv-filter { gap: 8px; color: var(--text); }
+.cv-tick { width: 10px; height: 10px; border-radius: 50%; background: var(--k); box-shadow: 0 0 0 1px var(--k); }
+.cv-tick .icon { display: none; }
+.cv-filter input:not(:checked) + .cv-tick { background: none; }
+.cv-filter input:not(:checked) ~ .cv-filter-name { color: var(--muted); }
+.cv-filter:hover .cv-filter-name { text-decoration: underline; text-underline-offset: 4px; }
+
+.cv-scroll { --gap: 8px; }
+.cv-top { background: var(--bg); border-bottom: 1px solid var(--border); }
+.cv-date { justify-items: start; height: 76px; padding: 0 8px; color: var(--muted); }
+.cv-date-name { font-size: 13px; }
+.cv-date-num { font-size: 22px; line-height: 30px; font-weight: 500; }
+.cv-date:hover { color: var(--text); }
+.cv-date.is-picked { color: var(--text); }
+.cv-date.is-picked .cv-date-num { font-size: 36px; line-height: 42px; font-weight: 560; letter-spacing: -0.02em; }
+.cv-date.is-today .cv-date-name::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: var(--accent); vertical-align: 1px; }
+.cv-day.is-picked { background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.cv-slot + .cv-slot { box-shadow: 0 -1px var(--line); }
+.cv-slot.is-free:hover { background: var(--accent-soft); }
+.cv-more { color: var(--text-2); font-weight: 500; }
+.cv-item { border-radius: 6px; background: var(--surface-2); color: var(--text-2); }
+.cv-item:hover { background: var(--surface-3); color: var(--text); }
+.cv-item-title::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--k); vertical-align: 2px; }
+.cv-day.is-picked .cv-item { background: color-mix(in srgb, var(--k) 16%, var(--surface)); color: var(--text); font-size: 15px; line-height: 20px; }
+.cv-day.is-picked .cv-item:hover { background: color-mix(in srgb, var(--k) 26%, var(--surface)); }
+.cv-day.is-picked .cv-block:not(.is-short, .is-tight) { padding: 8px 12px; }
+.cv-span.is-picked .cv-item:not(.is-past) { background: color-mix(in srgb, var(--k) 16%, var(--surface)); color: var(--text); }
+.cv-block.is-split { background: color-mix(in srgb, var(--k) 14%, var(--bg)); }
+.cv-block.is-inside { box-shadow: 0 0 0 1.5px var(--bg); }
+.cv-day .cv-item.is-past { background: var(--surface-2); color: var(--muted); }
+.cv-now { border-top-width: 1px; }
+.cv-month-week { border-top: 1px solid var(--line); }
+.cv-cell-num { justify-self: start; }
+.cv-cell.is-out .cv-cell-num { color: var(--muted); }
+.cv-cell-num > span { border-radius: 6px; }
+.cv-cell-num:hover > span { background: var(--surface-3); }
+.cv-cell.is-today .cv-cell-num > span { background: var(--accent); color: var(--bg); font-weight: 600; }
+@media (max-width: 760px) {
+  .cv-date { justify-items: center; height: 72px; padding: 0; }
+  .cv-date-num { font-size: 18px; }
+  .cv-date.is-picked .cv-date-num { font-size: 26px; line-height: 32px; }
+  .cv-day.is-picked { background: none; box-shadow: none; }
+  .cv-cell-num { justify-self: center; }
+  .cv-cell.is-picked { background: var(--surface-2); border-radius: 8px; }
 }
