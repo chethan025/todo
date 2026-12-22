@@ -1,5 +1,5 @@
-// The app's look (its theme): "planner", "glass", "focus", "stone" or "classic". Each look is a whole
-// stylesheet (styles/planner.css, focus.css, stone.css, classic.css), and a few pages lay
+// The app's look (its theme): "planner", "glass", "focus", "stone",
+// "neumorphism" or "classic". Each look is a whole stylesheet (styles/<look>.css), and a few pages lay
 // themselves out differently per look (useLook). Light or dark is chosen
 // separately (lib/theme.js) and works in either look.
 //
@@ -17,6 +17,7 @@ export const LOOKS = [
   { value: "glass", label: "Glass", text: "Liquid glass over a picture you choose: controls that bend what is behind them, widgets on Today." },
   { value: "focus", label: "Focus", text: "Calm graphite with one blue accent. The next task in the spotlight, pages in a dock." },
   { value: "stone", label: "Stone", text: "Pale stone and white pages, amber for today and progress. Small type, lots of air." },
+  { value: "neumorphism", label: "Neumorphism", text: "One soft moulded surface. A console with a keypad on the right, a dial for your day and pads to press." },
   { value: "classic", label: "Classic", text: "The original look: indigo, rounded cards and tabs across the top." },
 ];
 const KEY = "look";
@@ -29,6 +30,7 @@ export const BAR_COLORS = {
   stone: { light: "#eeede9", dark: "#1b1a17" },
   focus: { light: "#f7f7f8", dark: "#121314" },
   glass: { light: "#c9dcf5", dark: "#0c1433" },
+  neumorphism: { light: "#e3e8ed", dark: "#262b31" },
 };
 
 export const valid = (v) => LOOKS.some((l) => l.value === v);
@@ -53,6 +55,7 @@ const SHEETS = {
   stone: () => import("../styles/stone.css?inline"),
   focus: () => import("../styles/focus.css?inline"),
   glass: () => import("../styles/glass.css?inline"),
+  neumorphism: () => import("../styles/neumorphism.css?inline"),
 };
 
 // Glass only: its components (ui/glass/kit.js) and their utility classes,
@@ -93,6 +96,7 @@ const PAGE_COLORS = {
   stone: { light: "#eeede9", dark: "#1b1a17" },
   focus: { light: "#f7f7f8", dark: "#121314" },
   glass: BAR_COLORS.glass,
+  neumorphism: BAR_COLORS.neumorphism,
 };
 
 // The browser bar's colour (on phones, the strip behind the clock), in your

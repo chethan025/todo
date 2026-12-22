@@ -14,6 +14,7 @@ import ProjectIcon from "../ui/ProjectIcon";
 import Markdown from "../ui/Markdown";
 import Avatar from "../ui/Avatar";
 import { setTheme, useTheme } from "../lib/theme";
+import Console from "../ui/neumorphism/Console";
 import { GlassSearchLink, GlassTabBar, GlassTools } from "../ui/glass/GlassTools";
 
 const NAV = [
@@ -46,6 +47,8 @@ const MORE = [
 //   (ui/glass) over the content with the page's name, tools and search (the
 //   sidebar's own search and tools are hidden by CSS). On phones the tab
 //   bar is glass too, with a lens that travels to the open page.
+// - Neumorphism: a console on the right with a clock and a keypad of pages
+//   (ui/neumorphism/Console).
 // On phones all of them use a slim top bar and a tab bar at the bottom of the
 // screen, which slides away while you scroll down and comes back when you
 // scroll up.
@@ -287,11 +290,12 @@ function Dock({ route }) {
 
 export default function AppShell({ route, param, user, children }) {
   // Planner and Stone put the navigation in a sidebar; Classic in a header;
-  // Focus in a dock.
+  // Focus in a dock; Neumorphism in a console on the right.
   const look = useLook();
   const kit = useGlassKit();
   const sidebar = look === "planner" || look === "stone" || look === "glass";
   const focus = look === "focus";
+  const moulded = look === "neumorphism";
   const here = [...NAV, ...MORE].find((n) => n.route === route);
   // The theme saved on your profile wins over this browser's copy.
   const profile = useLoader(() => loadProfile(user.id), `profile-${user.id}`);
@@ -317,7 +321,7 @@ export default function AppShell({ route, param, user, children }) {
   const inMore = MORE.some((n) => n.route === route);
 
   return (
-    <div className={`app ${sidebar ? "has-spine" : ""} ${focus ? "has-dock" : ""}`}>
+    <div className={`app ${sidebar ? "has-spine" : ""} ${focus ? "has-dock" : ""} ${moulded ? "has-console" : ""}`}>
       <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>Skip to content</a>
       {sidebar && <Spine route={route} param={param} user={user} onHelp={() => setHelp(true)} />}
       <header className="header">
@@ -362,6 +366,15 @@ export default function AppShell({ route, param, user, children }) {
       <main id="main" tabIndex={-1} className={`main route-${route}`}>{children}</main>
 
       {focus && <Dock route={route} />}
+      {moulded && (
+        <Console pages={NAV} route={route} param={param} user={user}>
+          <UndoButtons />
+          <ThemeButton />
+          <button type="button" className="icon-btn keys-btn" aria-label="Keyboard shortcuts" title="Keyboard shortcuts ( ? )" onClick={() => setHelp(true)}>
+            <Icon name="keyboard" size={17} />
+          </button>
+        </Console>
+      )}
 
       <nav className={`tabbar ${hideBar && !more ? "tucked" : ""}`} aria-label="Main">
         {kit ? <GlassTabBar kit={kit} tabs={TABS} value={inMore ? "more" : route} moreOpen={more} onMore={() => setMore(true)} /> : (

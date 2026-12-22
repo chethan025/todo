@@ -712,3 +712,33 @@ Desktop: sidebar (236px, icons only at 761–1100px) beside a toolbar and the co
 - No system logos, window buttons or product names.
 - Don't put long text straight on the picture; it always sits on the window surface or a widget.
 - No coloured shadows or glows; depth comes from the darkened edge, the highlight and one soft neutral shadow.
+
+## Neumorphism theme
+
+Everything below applies to **Neumorphism** only (`src/styles/neumorphism.css`, `data-look="neumorphism"`). It stands alone: its stylesheet, navigation (`src/ui/neumorphism/Console.jsx`) and Today parts (`src/ui/neumorphism/TodayParts.jsx`) borrow nothing from the other looks.
+
+### Overview
+
+**Idea: "A desk instrument moulded from one piece."** Page, panels and keys are the same material. Shape alone says what a thing is.
+
+- **Raised** is a slab that holds a group, or a key you can press. **Sunken** is a field, a groove, or a key that is on. Nothing else gets a shadow.
+- Rows inside a slab are flat, parted by an engraved line (`--cut`).
+- Shadow lists always have the same four parts (two outside, two inside), so a key moves smoothly from raised to pressed. Their colours are `--shade` and `--lit`, so they follow the accent.
+- Colour is for state: petrol for on, today and progress; green for done; rust for overdue.
+- Shape is never the only signal. A pressed key also changes ink, ticks have a real border, and `prefers-contrast` and forced colours add outlines.
+
+### Colors and type
+
+- Surface `#e3e8ed` by day, `#262b31` by night. Accent `#0a6577` and `#58c0d3`. A picked accent is moved lighter or darker until it reads on this surface (`GROUNDS` in `src/lib/accent.js`).
+- Rubik throughout, 400 and 500, 600 only for the logo and small emphasis. Its rounded corners match the moulded shapes. Figures are tabular.
+
+### Layout
+
+- Desktop: the console on the right with search, clock, a 2 by 4 keypad, starred projects and tools. At 761 to 1180px it is one column of round keys. Phones use the shared header and tab bar.
+- Today: the progress dial, date and countdowns; then tasks and events beside routine pads and reminders; the next seven days as keys; starred projects.
+
+### Don'ts
+
+- No raised shape on something that can't be pressed, unless it is a slab holding a group.
+- No slab inside a slab. Use a groove or an engraved line.
+- No gradients on surfaces, no glows, no second accent.

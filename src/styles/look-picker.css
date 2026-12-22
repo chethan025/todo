@@ -174,6 +174,13 @@
 .look-preview-glass .lp-page span { background: rgba(255, 255, 255, 0.7); }
 .look-preview-glass .lp-page span:first-child { width: 60%; background: #0a84ff; }
 
+/* Neumorphism: one surface; a raised slab with a sunken line, a console of keys. */
+.look-preview-neumorphism { grid-template-columns: 1fr 20px; background: #e3e8ed; }
+.look-preview-neumorphism .lp-page { order: -1; margin: 9px 5px 9px 8px; padding: 8px 7px; border-radius: 8px; box-shadow: 3px 3px 6px #b3bdc9, -3px -3px 6px #fff; }
+.look-preview-neumorphism .lp-page span { background: #cdd5dd; }
+.look-preview-neumorphism .lp-page span:first-child { width: 60%; background: #0a6577; }
+.look-preview-neumorphism .lp-bar { align-self: center; justify-self: center; width: 10px; height: 10px; border-radius: 4px; background: #e3e8ed; box-shadow: 2px 2px 4px #b3bdc9, -2px -2px 4px #fff, 0 -15px 0 -1px #cdd5dd, 0 15px 0 -1px #cdd5dd; }
+
 /* Glass: Edit on its card, and the dialog it opens (ui/glass/GlassSettings). */
 .look-card { position: relative; }
 .look-edit { position: absolute; top: 8px; right: 8px; height: 30px; padding: 0 10px; gap: 6px; font-size: 13px; }

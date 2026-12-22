@@ -24,6 +24,7 @@ import DashboardCountdowns from "../ui/DashboardCountdowns";
 import DashboardUpcomingEvents from "../ui/DashboardUpcomingEvents";
 import { DayPage, ClassicHello, CalmHello, FocusHead } from "../ui/DashboardHello";
 import { NextUp, DayLine } from "../ui/FocusToday";
+import { DayDial, RoutinePads, WeekAhead } from "../ui/neumorphism/TodayParts";
 import useLook from "../lib/look";
 import Widget from "../ui/Widget";
 import TaskStats from "../ui/TaskStats";
@@ -81,12 +82,16 @@ function Panel({ title, href, count, children, className = "" }) {
 // - Glass: the date, then a row of glass cards (task figures, the day line of
 //   routines, countdowns), then a board of cards: today's tasks with routines
 //   beside them; coming up, reminders and events in a row; starred projects.
+// - Neumorphism: the day's dial beside the date and countdowns, today's tasks
+//   and events beside push-pads for routines and reminders, a key per day
+//   for the week ahead, then starred projects.
 export default function Dashboard({ user }) {
   const look = useLook();
   const planner = look === "planner";
   const stone = look === "stone";
   const focus = look === "focus";
   const glass = look === "glass";
+  const moulded = look === "neumorphism";
   const today = localDate();
   const weekEnd = addDays(today, 7);
 
@@ -204,7 +209,7 @@ export default function Dashboard({ user }) {
       )}
 
       <div className="group">
-        {(late.length > 0 || (routines.length > 0 && !glass)) && <G className="group-title">Tasks <span className="count">{todayDone}/{todayTasks.length}</span></G>}
+        {(late.length > 0 || (routines.length > 0 && !glass && !moulded)) && <G className="group-title">Tasks <span className="count">{todayDone}/{todayTasks.length}</span></G>}
         {scheduled.loading ? <Skeleton rows={2} /> : todayTasks.length === 0 ? (
           <p className="muted small today-empty">Nothing scheduled for today. Add one above, or plan ahead in <a className="link" href="#/scheduled">Scheduled</a>.</p>
         ) : (
@@ -212,7 +217,7 @@ export default function Dashboard({ user }) {
         )}
       </div>
 
-      {hasRoutines && !glass && (
+      {hasRoutines && !glass && !moulded && (
         <div className="group routines-group">
           <G className="group-title">
             <a href="#/daily">Routines</a> <span className="count">{routinesDone}/{routines.length}</span>
@@ -368,6 +373,33 @@ export default function Dashboard({ user }) {
         <DashboardUpcomingEvents />
         {starredSection}
       </div>
+    </div>
+  ) : moulded ? (
+    <div className="desk">
+      <div className="desk-top">
+        <DayDial done={todayDone + routinesDone} total={todayTasks.length + routines.length + late.length} loading={loadingDay} />
+        <FocusHead userId={user.id} subtitle={subtitle} />
+        <DashboardCountdowns />
+      </div>
+      <div className="desk-column">
+        <Panel title="Today" href="#/scheduled"
+          count={late.length === 0 && todayTasks.length > 0 ? `${todayDone}/${todayTasks.length}` : null}>
+          {todayParts}
+        </Panel>
+        <DashboardUpcomingEvents />
+      </div>
+      <div className="desk-column">
+        {hasRoutines && (
+          <Panel title="Routines" href="#/daily" count={`${routinesDone}/${routines.length}`}>
+            {daily.loading ? <Skeleton rows={2} /> : <RoutinePads routines={routines} onToggle={toggleRoutine} />}
+          </Panel>
+        )}
+        {reminders}
+      </div>
+      <Panel title="Next 7 days" href="#/scheduled" className="desk-week">
+        {upcoming.loading ? <Skeleton rows={2} /> : <WeekAhead tasks={thisWeek} today={today} row={row} />}
+      </Panel>
+      {starredSection}
     </div>
   ) : stone ? (
     <div className="calm">
