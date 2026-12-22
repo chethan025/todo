@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import Wall from "./ui/glass/Wall";
 import useRoute from "./hooks/useRoute";
 import useSession from "./hooks/useSession";
 import { SignIn, SetPassword } from "./ui/AuthScreens";
@@ -67,13 +68,11 @@ function Screen() {
   );
 }
 
-// Glass: the desktop picture behind every screen. A real element, because
-// the glass can only bend what is in the page (not a ::before).
 export default function App() {
   const glass = useLook() === "glass";
   return (
     <>
-      {glass && <div className="glass-wall" aria-hidden="true"><span /><span /><span /></div>}
+      {glass && <Wall />}
       <Screen />
     </>
   );

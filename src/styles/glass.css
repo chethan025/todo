@@ -2956,26 +2956,16 @@ body {
    Specific enough to beat the loading colour in index.html. */
 :root:root[data-look="glass"] { background: var(--wall-top); }
 
-/* The desktop picture, fixed behind everything: a dusk sky with a glow on
-   the horizon, and three hills. Real elements with plain gradients and
-   round corners, which is what the glass can see. */
+/* The background picture (ui/glass/Wall.jsx), fixed behind everything. */
 .glass-wall {
   position: fixed;
   inset: 0;
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 55% 40% at 68% 62%, var(--wall-glow), transparent),
-    linear-gradient(180deg, var(--wall-top) 0%, var(--wall-sky) 38%, var(--wall-low) 72%);
+  background: linear-gradient(180deg, var(--wall-top), var(--wall-sky));
 }
-.glass-wall > span { position: absolute; border-radius: 50%; }
-.glass-wall > :nth-child(1) { left: -30%; top: 58%; width: 100%; height: 90%; background: linear-gradient(180deg, var(--wall-hill-1), var(--wall-hill-2) 60%); }
-.glass-wall > :nth-child(2) { left: 32%; top: 66%; width: 105%; height: 90%; background: linear-gradient(180deg, var(--wall-hill-2), var(--wall-hill-3) 50%); }
-.glass-wall > :nth-child(3) { left: -20%; top: 82%; width: 110%; height: 70%; background: var(--wall-hill-3); }
-/* "Plain": the sky alone, no hills. */
-:root[data-glass-wall="plain"] .glass-wall { background: linear-gradient(180deg, var(--wall-top), var(--wall-sky)); }
-:root[data-glass-wall="plain"] .glass-wall > span { display: none; }
+.glass-wall img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 h1 { font-size: 28px; font-weight: 650; letter-spacing: -0.022em; }
 h2 { font-size: 15px; font-weight: 600; }
@@ -3180,6 +3170,9 @@ select option { background: var(--surface); color: var(--text); }
    dialog's own blur from seeing the page. */
 .modal-backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; animation: dim-in 0.2s var(--ease) backwards !important; }
 @keyframes dim-in { from { background-color: transparent; } }
+/* The Glass settings leave the page clear, to see each change on it. */
+.modal-backdrop:has(.glass-settings) { background: rgba(0, 0, 0, 0.12); }
+@media (max-width: 760px) { .modal.glass-settings { max-height: 68dvh; } }
 .status-menu, .accent-menu { background: color-mix(in srgb, var(--surface) 86%, transparent); border-color: var(--glass-light); border-radius: 18px; box-shadow: var(--pop-shadow); }
 
 /* ----- Phones: the toolbar on top, a floating glass tab bar ----- */

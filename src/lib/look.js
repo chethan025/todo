@@ -9,11 +9,12 @@
 // chosen look's stylesheet is loaded; main.jsx waits for it before
 // drawing the app, so nothing shows unstyled.
 import { useEffect, useSyncExternalStore } from "react";
+import { PICTURES } from "../ui/glass/wall";
 import { paintLook, skyColors, tintColor } from "./accent";
 
 export const LOOKS = [
   { value: "planner", label: "Planner", text: "Paper pages in a green cover, with a sidebar and a day page for Today." },
-  { value: "glass", label: "Glass", text: "Liquid glass over dusk hills: controls that bend what is behind them, widgets on Today." },
+  { value: "glass", label: "Glass", text: "Liquid glass over a picture you choose: controls that bend what is behind them, widgets on Today." },
   { value: "focus", label: "Focus", text: "Calm graphite with one blue accent. The next task in the spotlight, pages in a dock." },
   { value: "stone", label: "Stone", text: "Pale stone and white pages, amber for today and progress. Small type, lots of air." },
   { value: "classic", label: "Classic", text: "The original look: indigo, rounded cards and tabs across the top." },
@@ -146,23 +147,25 @@ export default function useLook() {
 // but doesn't see a changed <style> (a new accent, the sliders, the
 // picture). This tells it.
 let paints = 0;
-const repaintKit = () => { if (kit) document.documentElement.style.setProperty("--kit-paint", ++paints); };
+export const repaintKit = () => { if (kit) document.documentElement.style.setProperty("--kit-paint", ++paints); };
 if (typeof window !== "undefined") window.addEventListener("app:accent", repaintKit);
 
 // The Glass look's components, or null in every other look.
 export const useGlassKit = () => (useLook() === "glass" ? kit : null);
 
-// Glass only: the glass effect settings, from the sliders under the Glass
-// card in Settings. One group for the window glass (sidebar, toolbar, page,
+// Glass only: the glass effect settings, from the dialog behind Edit
+// on the Glass card in Settings. One group for the window glass (sidebar, toolbar, page,
 // widgets) and one for cards and sections, each with opacity (0 to 100,
 // 50 is the designed amount), blur (px) and brightness (50 to 150%), plus
-// the desktop picture. Kept in this browser as JSON ("glass-fx") and as the
+// the background picture (ui/glass/wall.js) and how soft it is (0 to 100).
+// Kept in this browser as JSON ("glass-fx") and as the
 // CSS rule they make ("glass-css"), which index.html puts in place before
 // the first draw.
 export const GLASS_DEFAULTS = {
   win: { opacity: 50, blur: 28, bright: 100 },
   card: { opacity: 50, blur: 0, bright: 100 },
-  wall: "dusk",
+  wall: "hills",
+  soft: 0,
 };
 const FX_KEY = "glass-fx";
 const CSS_KEY = "glass-css";
@@ -175,7 +178,8 @@ const cleanGroup = (g = {}, d) => ({
 const clean = (fx = {}) => ({
   win: cleanGroup(fx.win, GLASS_DEFAULTS.win),
   card: cleanGroup(fx.card, GLASS_DEFAULTS.card),
-  wall: fx.wall === "plain" ? "plain" : "dusk",
+  wall: PICTURES.some((p) => p.value === fx.wall) ? fx.wall : GLASS_DEFAULTS.wall,
+  soft: clamp(fx.soft, 0, 100, 0),
 });
 function readGlass() {
   if (typeof window === "undefined") return GLASS_DEFAULTS;
@@ -211,8 +215,6 @@ function paintGlass() {
   let el = document.getElementById("glass-fx");
   if (!el) { el = document.createElement("style"); el.id = "glass-fx"; document.head.appendChild(el); }
   el.textContent = glassCss(glass);
-  if (glass.wall === "plain") document.documentElement.dataset.glassWall = "plain";
-  else delete document.documentElement.dataset.glassWall;
 }
 paintGlass();
 const glassListeners = new Set();
@@ -223,6 +225,7 @@ export function setGlass(change) {
     win: { ...glass.win, ...change.win },
     card: { ...glass.card, ...change.card },
     wall: change.wall ?? glass.wall,
+    soft: change.soft ?? glass.soft,
   });
   try {
     localStorage.setItem(FX_KEY, JSON.stringify(glass));
