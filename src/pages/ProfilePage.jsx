@@ -240,7 +240,7 @@ export default function ProfilePage({ user }) {
         <section className="card">
           <h2>Profile</h2>
           {/* key: refill the form once the profile has loaded */}
-          {profile.loading || !p ? <Skeleton rows={3} /> : <ProfileForm key={p.id} profile={p} userId={user.id} />}
+          {profile.loading || profile.old || !p ? <Skeleton rows={3} /> : <ProfileForm key={p.id} profile={p} userId={user.id} />}
         </section>
         <div className="side stack">
           <section className="card">

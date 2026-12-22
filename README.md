@@ -64,7 +64,7 @@ src/
 ├── pages/               # Dashboard, Daily, Scheduled, Calendar, Projects, Reminders, Events, History
 ├── ui/                  # Shared pieces: TaskItem / TaskRow (list rows), TaskEditor (task dialog),
 │                        #   TaskForm (the one add form), QuickAdd, Modal, Board (Kanban), …
-├── hooks/               # useLoader (data loading, cached per page visit), useRoute (hash routing)
+├── hooks/               # useLoader (data loading, cached in memory and on the device), useRoute (hash routing)
 ├── lib/
 │   ├── api.js           # Every Supabase query
 │   ├── date.js          # Local-time date helpers (one date style: Today / In 3 days / Dec 24)
@@ -75,6 +75,7 @@ src/
 │   ├── theme.js         # Light / dark
 │   ├── undo.js          # Undo / redo of saved changes
 │   ├── errors.js        # Error logging and toasts
+│   ├── deviceCache.js   # Last loaded data kept in this browser (IndexedDB) for a quick start; erased on sign-out
 │   └── supabase.js      # Supabase client
 └── styles/             # planner.css, glass.css, focus.css, stone.css, relief.css, clay.css and classic.css (one per theme), calendar.css (the calendar's geometry; its look is in each theme), fonts/, look-picker.css
 ```
