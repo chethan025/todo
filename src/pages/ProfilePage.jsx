@@ -5,12 +5,12 @@ import { supabase } from "../lib/supabase";
 import { clearUndo, dataChanged } from "../lib/undo";
 import { themePreference, setTheme } from "../lib/theme";
 import useLook, { GLASS_DEFAULTS, LOOKS, setGlass, setLook, useGlass, useGlassKit } from "../lib/look";
-import { ACCENTS, isHex, setAccent, useAccents } from "../lib/accent";
+import { ACCENTS, WALLS, isHex, setAccent, setWall, spread, useAccents, wallPick } from "../lib/accent";
 import "../styles/look-picker.css";
 import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
 import Segmented from "../ui/Segmented";
-import useGlassFill from "../ui/glass/useGlassFill";
+import useGlassColors from "../ui/glass/useGlassColors";
 import Avatar from "../ui/Avatar";
 
 // Your profile (the profiles table): name, bio and the quotes shown on the
@@ -119,7 +119,7 @@ const GLASS_GROUPS = [
 ];
 function GlassSliders({ group, title, hint }) {
   const kit = useGlassKit();
-  const fill = useGlassFill();
+  const { fill } = useGlassColors();
   const values = useGlass()[group];
   const defaults = GLASS_DEFAULTS[group];
   const changed = GLASS_SLIDERS.some(({ key }) => values[key] !== defaults[key]);
@@ -272,9 +272,57 @@ function AccentChoice({ profile, userId }) {
   );
 }
 
+// Glass only: the colours of the hills picture. They follow the accent, or
+// are three of their own: a ready-made mix, or one you pick.
+const WALL_PARTS = ["Sky", "Middle", "Glow"];
+const blend = (colors) => ({ "--sw": `linear-gradient(135deg, ${colors.join(", ")})` });
+function WallColors({ profile, userId }) {
+  const picks = useAccents();
+  const current = wallPick(picks);
+  const auto = isHex(picks.glass) ? spread(picks.glass) : WALLS[0].colors;
+  const shown = current ?? auto;
+  const timer = useRef(0);
+
+  // Shows at once; saved once you stop, as a colour picker sends a change
+  // for every step of a drag.
+  const save = (colors) => {
+    const all = setWall(colors);
+    if (!profile.data || !("accents" in profile.data)) return;
+    profile.setData((p) => (p ? { ...p, accents: all } : p));
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => updateProfile(userId, { accents: all }), 500);
+  };
+
+  return (
+    <div className="wall-colors">
+      <div className="wall-options" role="group" aria-label="Ready-made colours">
+        {[{ label: "Match accent", colors: null }, ...WALLS].map((w) => {
+          const on = w.colors ? current?.join() === w.colors.join() : !current;
+          return (
+            <button key={w.label} type="button" aria-pressed={on} className={`accent-option ${on ? "on" : ""}`} onClick={() => save(w.colors)}>
+              <span className="accent-swatch" style={blend(w.colors ?? auto)} aria-hidden="true" />
+              <span>{w.label}</span>
+              {on && <Icon name="check" size={14} />}
+            </button>
+          );
+        })}
+      </div>
+      <div className="wall-custom" role="group" aria-label="Your own colours">
+        {WALL_PARTS.map((part, i) => (
+          <label key={part}>
+            <input type="color" value={shown[i]} onChange={(e) => save(shown.map((c, n) => (n === i ? e.target.value : c)))} />
+            <span>{part}</span>
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function ProfilePage({ user }) {
   const profile = useLoader(() => loadProfile(user.id), `profile-${user.id}`);
   const p = profile.data;
+  const look = useLook();
 
   return (
     <div className="page profile-page">
@@ -306,6 +354,13 @@ export default function ProfilePage({ user }) {
               <AccentChoice profile={profile} userId={user.id} />
               <p className="muted small">Each theme keeps its own colour. Text in it stays readable in light and dark.</p>
             </div>
+            {look === "glass" && (
+              <div className="field-group">
+                <h3 className="field-label">Hills colours</h3>
+                <WallColors profile={profile} userId={user.id} />
+                <p className="muted small">Pick a mix, or set the sky, middle and glow yourself. Light and dark each use their own shades of them.</p>
+              </div>
+            )}
             <div className="field-group">
               <h3 className="field-label">Light or dark</h3>
               <ThemeChoice />

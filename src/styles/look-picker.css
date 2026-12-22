@@ -255,3 +255,13 @@
 @media (prefers-reduced-motion: reduce) {
   .glass-effect summary .icon:last-child { transition: none; }
 }
+
+/* Glass: the colours of the hills picture. */
+.wall-colors { display: grid; gap: 10px; }
+.wall-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.wall-custom { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.wall-custom label { display: grid; gap: 4px; color: var(--text-2); font-size: 13px; cursor: pointer; }
+.wall-custom input[type="color"] { width: 100%; height: 36px; padding: 0; border: 0; border-radius: 10px; background: none; cursor: pointer; }
+.wall-custom input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.wall-custom input[type="color"]::-webkit-color-swatch { border: 1px solid rgba(0, 0, 0, 0.15); border-radius: 10px; }
+.wall-custom input[type="color"]::-moz-color-swatch { border: 1px solid rgba(0, 0, 0, 0.15); border-radius: 10px; }

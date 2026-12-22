@@ -1,4 +1,5 @@
 import Icon from "../Icon";
+import useGlassColors from "./useGlassColors";
 
 // Glass: the toolbar's actions as one body of glass, and search beside it.
 // They float over the page, so what scrolls under them bends at their rims.
@@ -39,6 +40,7 @@ export function GlassSearchLink({ kit }) {
 // Glass, on phones: the tab bar as a floating pill whose selection travels
 // as a lens. The tabs stay links; the lens finds them by their tab role.
 export function GlassTabBar({ kit, tabs, value, moreOpen, onMore }) {
+  const { pane } = useGlassColors();
   const item = "tab relative";
   const label = (icon, text, on) => (
     <>
@@ -50,7 +52,7 @@ export function GlassTabBar({ kit, tabs, value, moreOpen, onMore }) {
     </>
   );
   return (
-    <kit.GlassCard className="tabbar-glass rounded-full" tint={0.6} blur={4} optics={{ dark: { tint: 0.55, tintColor: "#1e223c", borderAlpha: 0.28 } }}>
+    <kit.GlassCard className="tabbar-glass rounded-full" tint={0.6} blur={4} optics={{ dark: { tint: 0.55, tintColor: pane, borderAlpha: 0.28 } }}>
       <div role="tablist" aria-label="Pages" data-glass-host="" className="tabbar-row relative isolate rounded-full">
         <kit.GlassLens value={value} />
         {tabs.map((n) => (

@@ -160,7 +160,8 @@ function fromOklch(L, C, H) {
 }
 const angle = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
 
-// Properties whose colours mean something and keep them (and Glass's picture).
+// Properties whose colours mean something and keep them (and Glass's
+// picture, which wallCss colours).
 const KEEP = /^--(success|danger|star|tag|st|overlay|raw-focus|wall)\b|shadow/;
 const COLOR = /#([0-9a-f]{6}|[0-9a-f]{3})\b|rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)/gi;
 
@@ -211,6 +212,63 @@ export function tintColor(color, look) {
   return t ? toHex(t) : color;
 }
 
+/* ---------- Glass's picture ---------- */
+
+// Colours for the hills picture: the sky, the middle and the glow on the
+// horizon. The hills take all three. With none picked it follows the accent.
+export const WALLS = [
+  { label: "Dusk", colors: ["#3a4fc4", "#8a4fc0", "#d0568f"] },
+  { label: "Sunset", colors: ["#6a3fb5", "#d8456b", "#f08a3c"] },
+  { label: "Aurora", colors: ["#3b3fa8", "#0f9a92", "#5fc45a"] },
+  { label: "Lagoon", colors: ["#1f5fc0", "#1398b8", "#3cc7a0"] },
+  { label: "Candy", colors: ["#7a5be0", "#e05cb0", "#4aa8e8"] },
+  { label: "Meadow", colors: ["#1f8a8a", "#4c9a3a", "#d0b030"] },
+  { label: "Ember", colors: ["#8a2f5a", "#c8402f", "#e0a030"] },
+];
+const WALL_KEYS = ["glass-1", "glass-2", "glass-3"];
+
+// The picked colours ([sky, middle, glow]), or null to follow the accent.
+export const wallPick = (all) => (WALL_KEYS.every((k) => isHex(all[k])) ? WALL_KEYS.map((k) => all[k]) : null);
+
+// The accent spread into three neighbouring colours.
+export function spread(hex) {
+  const [L, C, H] = toOklch(rgb(hex));
+  return [-40, 0, 40].map((turn) => toHex(fromOklch(L, C, (H + turn + 360) % 360)));
+}
+
+// Each part of the picture: which colour it takes, and its lightness on dark
+// and on light. Only hue and strength come from the pick; the lightness is
+// fixed so text straight on the picture stays readable in any colour.
+const WALL_PARTS = [
+  ["top", 0, 0.2, 0.88], ["sky", 0, 0.29, 0.91], ["low", 1, 0.34, 0.92], ["glow", 2, 0.38, 0.93],
+  ["hill-1", 1, 0.33, 0.9], ["hill-2", 2, 0.27, 0.88], ["hill-3", 0, 0.21, 0.86],
+];
+export function wallCss(colors) {
+  const lch = colors.map((c) => toOklch(rgb(c)));
+  const vars = (light) => WALL_PARTS.map(([part, i, onDark, onLight]) => {
+    const [, C, H] = lch[i];
+    const L = light ? onLight : onDark;
+    return `--wall-${part}: ${toHex(fromOklch(L, Math.min(C * 0.7, light ? 0.075 : 0.115), H))};`;
+  }).join(" ");
+  // On dark, the see-through panels take a hint of the sky: a plain grey
+  // looks muddy over warm hills.
+  const [, skyC, skyH] = lch[0];
+  const panel = (L) => toHex(fromOklch(L, Math.min(skyC, 0.04), skyH));
+  return `:root:root { ${vars(false)} --group: ${panel(0.24)}; --surface: ${panel(0.29)}; }\n:root:root[data-theme="light"] { ${vars(true)} --group: #ffffff; --surface: #ffffff; }`;
+}
+
+// Puts the picture's colours on the page. None picked and no accent: the
+// stylesheet's own.
+function applyWall(look) {
+  document.getElementById("wall-css")?.remove();
+  const colors = look !== "glass" ? null : wallPick(picks) ?? (isHex(picks.glass) ? spread(picks.glass) : null);
+  if (!colors) return;
+  const el = document.createElement("style");
+  el.id = "wall-css";
+  el.textContent = wallCss(colors);
+  document.head.appendChild(el);
+}
+
 /* ---------- The picks ---------- */
 
 function saved() {
@@ -243,6 +301,7 @@ export function paintLook(look, css) {
   const hex = picks[look];
   sheet.textContent = isHex(hex) ? tintCss(sheets[look], look, hex) : sheets[look];
   applyAccent(look);
+  applyWall(look);
 }
 
 // Puts the current look's accent on the page (or takes it off).
@@ -282,6 +341,21 @@ export function setAccent(look, hex) {
   picks = next;
   try { localStorage.setItem(KEY, JSON.stringify(picks)); } catch { /* private mode */ }
   if (look === currentLook()) repaint();
+  listeners.forEach((fn) => fn());
+  return picks;
+}
+
+// colors: [sky, middle, glow], or null to follow the accent. Kept with the
+// accents, so they are saved on your profile too.
+export function setWall(colors) {
+  const next = { ...picks };
+  WALL_KEYS.forEach((k, i) => {
+    if (colors) next[k] = colors[i].toLowerCase();
+    else delete next[k];
+  });
+  picks = next;
+  try { localStorage.setItem(KEY, JSON.stringify(picks)); } catch { /* private mode */ }
+  if (currentLook() === "glass") repaint();
   listeners.forEach((fn) => fn());
   return picks;
 }
