@@ -85,8 +85,16 @@ export function keepTimes(t) {
   return { task_time: formatTime(t.task_time), task_end_time: formatTime(t.task_end_time) };
 }
 
-// "Tomorrow" -> "Tomorrow, 14:00" when there's a time.
-export const withTime = (text, time) => (time ? `${text}, ${formatTime(time)}` : text);
+// The moment a task is due: its last day at its "to" time (a one-day task
+// with only a "from": that). null without a time.
+export function dueMoment(t) {
+  const day = t.due_date || t.date;
+  const at = minutes(t.task_end_time || (isOneDay(t) ? t.task_time : null));
+  if (!day || at === null) return null;
+  const d = parse(day);
+  d.setHours(Math.floor(at / 60), at % 60);
+  return d;
+}
 
 // A task's hours: "10:00 – 12:00", "10:00", "by 12:00" or "".
 export function hoursText(t) {
@@ -104,7 +112,7 @@ export function taskDateText(t, today = localDate()) {
   if (isOneDay(t)) return withHours(t.date ? shortDate(t.date, today) : dueText(t.due_date, today), t);
   return withHours(`${shortDate(t.date, today)} → ${shortDate(t.due_date, today)}`, t);
 }
-export const withHours = (text, t) => [text, hoursText(t)].filter(Boolean).join(", ");
+const withHours = (text, t) => [text, hoursText(t)].filter(Boolean).join(", ");
 
 // "Completed today", "Completed 9 Dec", or "Completed" when the time
 // wasn't recorded (tasks finished before it was tracked).
