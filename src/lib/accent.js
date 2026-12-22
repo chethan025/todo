@@ -169,8 +169,10 @@ const COLOR = /#([0-9a-f]{6}|[0-9a-f]{3})\b|rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\
 function tinter(look, hex) {
   const [, baseC, baseH] = toOklch(rgb(ACCENTS[look][0].hex));
   const [, pickC, pickH] = toOklch(rgb(hex));
-  const ratio = Math.min(2.5, Math.max(0.15, pickC / baseC));
   const greyPick = pickC < 0.02; // a grey pick: no tint at all
+  // A grey has no hue to speak of (the maths says yellow), so it must not be
+  // strengthened: it came out olive.
+  const ratio = greyPick ? pickC / baseC : Math.min(2.5, Math.max(0.15, pickC / baseC));
   return ([r, g, b]) => {
     const [L, C, H] = toOklch([r, g, b]);
     if (C < 0.002 && (L > 0.985 || L < 0.02)) return null; // pure white / black stay
@@ -256,6 +258,12 @@ export function wallCss(colors) {
   const panel = (L) => toHex(fromOklch(L, Math.min(skyC, 0.04), skyH));
   return `:root:root { ${vars(false)} --group: ${panel(0.24)}; --surface: ${panel(0.29)}; }\n:root:root[data-theme="light"] { ${vars(true)} --group: #ffffff; --surface: #ffffff; }`;
 }
+
+// The top of the sky as [dark, light], or null while it is the stylesheet's.
+export const skyColors = () => {
+  const found = document.getElementById("wall-css")?.textContent.match(/(?<=--wall-top: )#\w{6}/g);
+  return found?.length === 2 ? found : null;
+};
 
 // Puts the picture's colours on the page. None picked and no accent: the
 // stylesheet's own.

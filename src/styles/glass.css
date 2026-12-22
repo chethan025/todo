@@ -3201,7 +3201,9 @@ input, textarea, select { background: var(--surface); border-color: var(--border
   .tab { border-radius: var(--r-pill); color: var(--text-2); }
   .tab.active { color: var(--accent-strong); background: none; }
   .tab-lens { background: color-mix(in srgb, var(--text) 13%, transparent); }
-  .fab { z-index: 55; background: var(--primary); color: var(--primary-text); box-shadow: none; padding: 0; }
+  .fab { z-index: 55; background: var(--primary); box-shadow: none; padding: 0; }
+  /* White on the fill in every accent, like the other main buttons. */
+  :root:root:root .fab { color: var(--primary-text); }
   .card, .panel { padding: 12px 14px; }
   .glass-widgets > *, .glass-widgets > .next-widget { flex-basis: 100%; }
   .glass-lists { padding: 4px 8px 8px; }

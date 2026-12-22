@@ -9,7 +9,7 @@
 // chosen look's stylesheet is loaded; main.jsx waits for it before
 // drawing the app, so nothing shows unstyled.
 import { useEffect, useSyncExternalStore } from "react";
-import { paintLook, tintColor } from "./accent";
+import { paintLook, skyColors, tintColor } from "./accent";
 
 export const LOOKS = [
   { value: "planner", label: "Planner", text: "Paper pages in a green cover, with a sidebar and a day page for Today." },
@@ -85,12 +85,31 @@ async function applySheet(value) {
   paintBar(value);
 }
 
+// The page colour of each look, per light and dark (as in index.html).
+const PAGE_COLORS = {
+  planner: { light: "#e7ebe8", dark: "#0d1110" },
+  classic: { light: "#ffffff", dark: "#0f1014" },
+  stone: { light: "#eeede9", dark: "#1b1a17" },
+  focus: { light: "#f7f7f8", dark: "#121314" },
+  glass: BAR_COLORS.glass,
+};
+
 // The browser bar's colour (on phones, the strip behind the clock), in your
 // colour too. In Glass it is the top of the sky, so it runs into the picture.
+// Also remembers it and the page's colour, for index.html to use from the
+// first moment of the next visit.
 export function paintBar(value = look) {
-  const theme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
-  const sky = value === "glass" && getComputedStyle(document.documentElement).getPropertyValue("--wall-top").trim();
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", sky || tintColor(BAR_COLORS[value][theme], value));
+  const sky = value === "glass" ? skyColors() : null;
+  const pair = (colors) => sky ?? [colors[value].dark, colors[value].light].map((c) => (value === "glass" ? c : tintColor(c, value)));
+  const bar = pair(BAR_COLORS);
+  try { localStorage.setItem("boot", JSON.stringify({ look: value, bar, page: pair(PAGE_COLORS) })); } catch { /* private mode */ }
+  const color = bar[document.documentElement.dataset.theme === "light" ? 1 : 0];
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (!meta || meta.content === color) return;
+  // A new element: iPhones can miss a change to the old one.
+  const next = meta.cloneNode();
+  next.content = color;
+  meta.replaceWith(next);
 }
 if (typeof window !== "undefined") window.addEventListener("app:accent", () => paintBar());
 

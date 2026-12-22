@@ -10,18 +10,31 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>#todo</title>
-    <!-- The page colour of each look and theme until its stylesheet loads. -->
+    <!-- The page colour of each look and theme until its stylesheet loads,
+         and the logo shown over it until the app is ready (src/App.jsx). -->
     <style>
-      html { background: #0d1110; }
-      html[data-theme="light"] { background: #e7ebe8; }
-      html[data-look="classic"] { background: #0f1014; }
-      html[data-look="classic"][data-theme="light"] { background: #ffffff; }
-      html[data-look="stone"] { background: #1b1a17; }
-      html[data-look="stone"][data-theme="light"] { background: #eeede9; }
-      html[data-look="focus"] { background: #121314; }
-      html[data-look="focus"][data-theme="light"] { background: #f7f7f8; }
-      html[data-look="glass"] { background: #0c1433; }
-      html[data-look="glass"][data-theme="light"] { background: #c9dcf5; }
+      html { --boot: #0d1110; }
+      html[data-theme="light"] { --boot: #e7ebe8; }
+      html[data-look="classic"] { --boot: #0f1014; }
+      html[data-look="classic"][data-theme="light"] { --boot: #ffffff; }
+      html[data-look="stone"] { --boot: #1b1a17; }
+      html[data-look="stone"][data-theme="light"] { --boot: #eeede9; }
+      html[data-look="focus"] { --boot: #121314; }
+      html[data-look="focus"][data-theme="light"] { --boot: #f7f7f8; }
+      html[data-look="glass"] { --boot: #0c1433; }
+      html[data-look="glass"][data-theme="light"] { --boot: #c9dcf5; }
+      html { background: var(--boot); }
+      #boot {
+        position: fixed; inset: 0; z-index: 1000;
+        display: grid; place-items: center;
+        background: var(--boot); color: #f4f4f5;
+        font: 700 40px/1 ui-rounded, "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+        letter-spacing: -0.02em;
+        transition: opacity 0.2s ease-out;
+      }
+      html[data-theme="light"] #boot { color: #1c1c1f; }
+      #boot b { opacity: 0.5; }
+      #boot.done { opacity: 0; pointer-events: none; }
     </style>
     <script>
       // The saved look and theme (lib/look.js, lib/theme.js), or the
@@ -34,6 +47,16 @@
         var bars = { planner: ["#133b30", "#1b4d3e"], classic: ["#0f1014", "#ffffff"], stone: ["#1b1a17", "#eeede9"], focus: ["#121314", "#f7f7f8"], glass: ["#0c1433", "#c9dcf5"] };
         document.documentElement.dataset.look = look;
         document.documentElement.dataset.theme = light ? "light" : "dark";
+        // Your own colours, as last painted (paintBar in lib/look.js).
+        var boot = JSON.parse(localStorage.getItem("boot") || "null");
+        var hex = /^#[0-9a-f]{6}$/i;
+        if (boot && boot.look === look && boot.bar.concat(boot.page).every(function (c) { return hex.test(c); })) {
+          bars[look] = boot.bar;
+          var own = document.createElement("style");
+          own.textContent = 'html[data-look="' + look + '"][data-theme="dark"] { --boot: ' + boot.page[0] + '; }' +
+            'html[data-look="' + look + '"][data-theme="light"] { --boot: ' + boot.page[1] + '; }';
+          document.head.appendChild(own);
+        }
         // Glass effect sliders (lib/look.js): the rule they make, and the picture.
         var glassCss = localStorage.getItem("glass-css");
         if (glassCss && /^:root[^<]*$/.test(glassCss)) {
@@ -49,6 +72,7 @@
     </script>
   </head>
   <body>
+    <div id="boot" role="status" aria-label="Loading todo"><span aria-hidden="true"><b>#</b>todo</span></div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
