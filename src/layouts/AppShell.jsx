@@ -8,12 +8,13 @@ import { installMarkdownShortcuts } from "../lib/mdShortcuts";
 import { undo, redo, undoState, subscribe } from "../lib/undo";
 import useLoader from "../hooks/useLoader";
 import { loadProfile, loadStarredProjects } from "../lib/api";
-import useLook, { useProfileLook } from "../lib/look";
+import useLook, { useGlassKit, useProfileLook } from "../lib/look";
 import { useProfileAccents } from "../lib/accent";
 import ProjectIcon from "../ui/ProjectIcon";
 import Markdown from "../ui/Markdown";
 import Avatar from "../ui/Avatar";
-import { currentTheme, setTheme } from "../lib/theme";
+import { setTheme, useTheme } from "../lib/theme";
+import { GlassSearchLink, GlassTabBar, GlassTools } from "../ui/glass/GlassTools";
 
 const NAV = [
   { route: "dashboard", label: "Dashboard", short: "Today", icon: "dashboard", tab: true },
@@ -41,9 +42,10 @@ const MORE = [
 // - Classic: a header with the logo and navigation across the top.
 // - Focus: a slim top bar with the page's name, search and tools, and the
 //   pages in a dock floating at the bottom of the screen.
-// - Glass: a translucent sidebar running the full height of the window,
-//   and one toolbar across the content with the page's name, search and
-//   tools (the sidebar's own search and tools are hidden by CSS).
+// - Glass: a floating sidebar panel, and a toolbar of liquid glass controls
+//   (ui/glass) over the content with the page's name, tools and search (the
+//   sidebar's own search and tools are hidden by CSS). On phones the tab
+//   bar is glass too, with a lens that travels to the open page.
 // On phones all of them use a slim top bar and a tab bar at the bottom of the
 // screen, which slides away while you scroll down and comes back when you
 // scroll up.
@@ -162,33 +164,48 @@ function ProfileLink({ user, active }) {
 }
 
 function ThemeButton() {
-  const [theme, setState] = useState(currentTheme);
-  useEffect(() => {
-    const sync = () => setState(currentTheme());
-    window.addEventListener("app:theme", sync);
-    return () => window.removeEventListener("app:theme", sync);
-  }, []);
+  const theme = useTheme();
   const next = theme === "light" ? "dark" : "light";
   const label = `Switch to ${next} theme`;
   return (
     <button type="button" className="icon-btn theme-btn" aria-label={label} title={label}
-      onClick={() => { setTheme(next); setState(next); }}>
+      onClick={() => setTheme(next)}>
       <Icon name={theme === "light" ? "moon" : "sun"} size={17} />
     </button>
   );
 }
 
-function UndoButtons() {
+// What undo and redo would do now.
+function useUndo() {
   const s = useSyncExternalStore(subscribe, undoState);
-  const undoTitle = s.undoLabel ? `Undo: ${s.undoLabel} (${MOD}Z)` : "Nothing to undo";
-  const redoTitle = s.redoLabel ? `Redo: ${s.redoLabel} (${MOD}${isMac ? "⇧Z" : "Y"})` : "Nothing to redo";
+  return {
+    canUndo: s.canUndo,
+    canRedo: s.canRedo,
+    undoTitle: s.undoLabel ? `Undo: ${s.undoLabel} (${MOD}Z)` : "Nothing to undo",
+    redoTitle: s.redoLabel ? `Redo: ${s.redoLabel} (${MOD}${isMac ? "⇧Z" : "Y"})` : "Nothing to redo",
+  };
+}
+
+function ToolbarGlass({ kit, onHelp }) {
+  const light = useTheme() === "light";
+  return (
+    <>
+      <GlassTools kit={kit} {...useUndo()} undo={() => { undo(); }} redo={() => { redo(); }}
+        light={light} onTheme={() => setTheme(light ? "dark" : "light")} onHelp={onHelp} />
+      <GlassSearchLink kit={kit} />
+    </>
+  );
+}
+
+function UndoButtons() {
+  const { canUndo, canRedo, undoTitle, redoTitle } = useUndo();
   return (
     <div className="undo-btns" role="group" aria-label="Undo and redo">
-      <button type="button" className="icon-btn" onClick={() => undo()} disabled={!s.canUndo}
+      <button type="button" className="icon-btn" onClick={() => undo()} disabled={!canUndo}
         aria-label={undoTitle} title={undoTitle}>
         <Icon name="undo" size={17} />
       </button>
-      <button type="button" className="icon-btn" onClick={() => redo()} disabled={!s.canRedo}
+      <button type="button" className="icon-btn" onClick={() => redo()} disabled={!canRedo}
         aria-label={redoTitle} title={redoTitle}>
         <Icon name="redo" size={17} />
       </button>
@@ -272,6 +289,7 @@ export default function AppShell({ route, param, user, children }) {
   // Planner and Stone put the navigation in a sidebar; Classic in a header;
   // Focus in a dock.
   const look = useLook();
+  const kit = useGlassKit();
   const sidebar = look === "planner" || look === "stone" || look === "glass";
   const focus = look === "focus";
   const here = [...NAV, ...MORE].find((n) => n.route === route);
@@ -321,16 +339,20 @@ export default function AppShell({ route, param, user, children }) {
             ))}
           </nav>
           <div className="header-end">
-            <UndoButtons />
-            <ThemeButton />
-            <button type="button" className="icon-btn keys-btn" aria-label="Keyboard shortcuts" title="Keyboard shortcuts ( ? )" onClick={() => setHelp(true)}>
-              <Icon name="keyboard" size={17} />
-            </button>
-            <a href="#/search" className={`search-btn ${route === "search" ? "active" : ""}`} aria-label="Search" title="Search ( / )">
-              <Icon name="search" size={18} />
-              <span className="search-btn-label">Search</span>
-              <kbd>/</kbd>
-            </a>
+            {kit ? <ToolbarGlass kit={kit} onHelp={() => setHelp(true)} /> : (
+              <>
+                <UndoButtons />
+                <ThemeButton />
+                <button type="button" className="icon-btn keys-btn" aria-label="Keyboard shortcuts" title="Keyboard shortcuts ( ? )" onClick={() => setHelp(true)}>
+                  <Icon name="keyboard" size={17} />
+                </button>
+                <a href="#/search" className={`search-btn ${route === "search" ? "active" : ""}`} aria-label="Search" title="Search ( / )">
+                  <Icon name="search" size={18} />
+                  <span className="search-btn-label">Search</span>
+                  <kbd>/</kbd>
+                </a>
+              </>
+            )}
             <span className="header-date">{formatDate(localDate())}</span>
             <ProfileLink user={user} active={route === "profile"} />
           </div>
@@ -342,23 +364,27 @@ export default function AppShell({ route, param, user, children }) {
       {focus && <Dock route={route} />}
 
       <nav className={`tabbar ${hideBar && !more ? "tucked" : ""}`} aria-label="Main">
-        {TABS.map((n) => (
-          <a
-            key={n.route}
-            href={`#/${n.route}`}
-            className={`tab ${route === n.route ? "active" : ""}`}
-            aria-current={route === n.route ? "page" : undefined}
-            aria-label={n.label}
-          >
-            <Icon name={n.icon} size={22} />
-            <span>{n.short ?? n.label}</span>
-          </a>
-        ))}
-        <button type="button" className={`tab ${inMore ? "active" : ""}`} aria-haspopup="dialog" aria-expanded={more}
-          onClick={() => setMore(true)}>
-          <Icon name="more" size={22} />
-          <span>More</span>
-        </button>
+        {kit ? <GlassTabBar kit={kit} tabs={TABS} value={inMore ? "more" : route} moreOpen={more} onMore={() => setMore(true)} /> : (
+          <>
+            {TABS.map((n) => (
+              <a
+                key={n.route}
+                href={`#/${n.route}`}
+                className={`tab ${route === n.route ? "active" : ""}`}
+                aria-current={route === n.route ? "page" : undefined}
+                aria-label={n.label}
+              >
+                <Icon name={n.icon} size={22} />
+                <span>{n.short ?? n.label}</span>
+              </a>
+            ))}
+            <button type="button" className={`tab ${inMore ? "active" : ""}`} aria-haspopup="dialog" aria-expanded={more}
+              onClick={() => setMore(true)}>
+              <Icon name="more" size={22} />
+              <span>More</span>
+            </button>
+          </>
+        )}
       </nav>
 
       {more && (

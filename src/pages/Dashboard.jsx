@@ -25,6 +25,7 @@ import DashboardUpcomingEvents from "../ui/DashboardUpcomingEvents";
 import { DayPage, ClassicHello, CalmHello, FocusHead } from "../ui/DashboardHello";
 import { NextUp, DayLine } from "../ui/FocusToday";
 import useLook from "../lib/look";
+import Widget from "../ui/Widget";
 
 // Classic look: a small totals card.
 function MiniStat({ href, icon, label, value, max }) {
@@ -76,7 +77,7 @@ function Panel({ title, href, count, children, className = "" }) {
 // - Focus: the day's work on the left (the date, the next task in the
 //   spotlight, the day line of routines, then the lists); countdowns, coming
 //   up, reminders, starred projects and events in a quiet column beside it.
-// - Glass: the date, then a row of widgets (the next task, the day line of
+// - Glass: the date, then a row of glass cards (the next task, the day line of
 //   routines, countdowns), then today's lists beside what's ahead.
 export default function Dashboard({ user }) {
   const look = useLook();
@@ -336,16 +337,18 @@ export default function Dashboard({ user }) {
       <FocusHead userId={user.id} subtitle={subtitle} />
       <div className="glass-widgets">
         {!loadingDay && (
-          <NextUp task={nextTask} today={today} onToggle={toggleTask} onStatus={changeStatus}
-            onOpen={(t) => setOpenId(t.id)} />
+          <Widget className="next-widget">
+            <NextUp task={nextTask} today={today} onToggle={toggleTask} onStatus={changeStatus}
+              onOpen={(t) => setOpenId(t.id)} />
+          </Widget>
         )}
         {routines.length > 0 && (
-          <section className="widget day-widget" aria-labelledby="day-widget-title">
+          <Widget className="day-widget" role="region" aria-labelledby="day-widget-title">
             <h2 className="widget-title" id="day-widget-title">Your day</h2>
             <DayLine routines={routines} />
-          </section>
+          </Widget>
         )}
-        <div className="widget countdown-widget"><DashboardCountdowns /></div>
+        <Widget className="countdown-widget"><DashboardCountdowns /></Widget>
       </div>
       <div className="glass-cols">
         <section className="glass-lists" aria-label="Today">{todayParts}</section>

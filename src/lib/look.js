@@ -13,7 +13,7 @@ import { paintLook, tintColor } from "./accent";
 
 export const LOOKS = [
   { value: "planner", label: "Planner", text: "Paper pages in a green cover, with a sidebar and a day page for Today." },
-  { value: "glass", label: "Glass", text: "Frosted glass over a dusk sky: a see-through sidebar, one toolbar, widgets on Today." },
+  { value: "glass", label: "Glass", text: "Liquid glass over dusk hills: controls that bend what is behind them, widgets on Today." },
   { value: "focus", label: "Focus", text: "Calm graphite with one blue accent. The next task in the spotlight, pages in a dock." },
   { value: "stone", label: "Stone", text: "Pale stone and white pages, amber for today and progress. Small type, lots of air." },
   { value: "classic", label: "Classic", text: "The original look: indigo, rounded cards and tabs across the top." },
@@ -54,9 +54,31 @@ const SHEETS = {
   glass: () => import("../styles/glass.css?inline"),
 };
 
+// Glass only: its components (ui/glass/kit.js) and their utility classes,
+// loaded with the look and taken off the page with it. If they can't load,
+// the app's plain controls are used.
+let kit = null;
+async function loadKit(wanted) {
+  if (!wanted) {
+    document.getElementById("kit-css")?.remove();
+    return;
+  }
+  try {
+    const [{ default: css }, parts] = await Promise.all([import("../styles/glass-kit.css?inline"), import("../ui/glass/kit")]);
+    if (!document.getElementById("kit-css")) {
+      const el = document.createElement("style");
+      el.id = "kit-css";
+      el.textContent = css;
+      document.head.appendChild(el);
+    }
+    kit = parts;
+  } catch { /* offline, or an old deploy: no kit */ }
+}
+
 // Puts the look's stylesheet on the page (replacing the other look's).
 async function applySheet(value) {
   const { default: css } = await SHEETS[value]();
+  await loadKit(value === "glass");
   document.documentElement.dataset.look = value;
   // Re-tinted to your colour for this look, if you picked one (lib/accent.js).
   paintLook(value, css);
@@ -98,6 +120,16 @@ export function useProfileLook(saved) {
 export default function useLook() {
   return useSyncExternalStore(subscribe, currentLook, () => DEFAULT);
 }
+
+// The kit re-reads the page's colours when <html>'s style attribute changes,
+// but doesn't see a changed <style> (a new accent, the sliders, the
+// picture). This tells it.
+let paints = 0;
+const repaintKit = () => { if (kit) document.documentElement.style.setProperty("--kit-paint", ++paints); };
+if (typeof window !== "undefined") window.addEventListener("app:accent", repaintKit);
+
+// The Glass look's components, or null in every other look.
+export const useGlassKit = () => (useLook() === "glass" ? kit : null);
 
 // Glass only: the glass effect settings, from the sliders under the Glass
 // card in Settings. One group for the window glass (sidebar, toolbar, page,
@@ -177,6 +209,7 @@ export function setGlass(change) {
     ["glass", "glass-blur", "glass-wall"].forEach((k) => localStorage.removeItem(k));
   } catch { /* private mode */ }
   paintGlass();
+  repaintKit();
   glassListeners.forEach((fn) => fn());
 }
 export const useGlass = () => useSyncExternalStore(

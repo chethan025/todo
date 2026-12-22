@@ -160,8 +160,8 @@ function fromOklch(L, C, H) {
 }
 const angle = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
 
-// Properties whose colours mean something and keep them.
-const KEEP = /^--(success|danger|star|tag|st|overlay|raw-focus)\b|shadow/;
+// Properties whose colours mean something and keep them (and Glass's picture).
+const KEEP = /^--(success|danger|star|tag|st|overlay|raw-focus|wall)\b|shadow/;
 const COLOR = /#([0-9a-f]{6}|[0-9a-f]{3})\b|rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)/gi;
 
 // A function that re-tints one colour from the look's hue to the pick's.

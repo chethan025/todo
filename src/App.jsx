@@ -15,6 +15,7 @@ import ProfilePage from "./pages/ProfilePage";
 import LandingPage from "./pages/LandingPage";
 import NotesPage from "./pages/NotesPage";
 import { authLink } from "./lib/supabase";
+import useLook from "./lib/look";
 
 const PAGES = {
   dashboard: Dashboard,
@@ -33,7 +34,7 @@ const PAGES = {
 // the sign-in screen at #/signin. From an invite or reset email: set a
 // password first. Otherwise the app, for the signed-in user's data only
 // (row-level security in the database does the filtering).
-function App() {
+function Screen() {
   const { route, param, focus } = useRoute();
   const { session, needsPassword, passwordSet } = useSession();
   // #/signin once signed in shows the dashboard.
@@ -57,4 +58,14 @@ function App() {
   );
 }
 
-export default App;
+// Glass: the desktop picture behind every screen. A real element, because
+// the glass can only bend what is in the page (not a ::before).
+export default function App() {
+  const glass = useLook() === "glass";
+  return (
+    <>
+      {glass && <div className="glass-wall" aria-hidden="true"><span /><span /><span /></div>}
+      <Screen />
+    </>
+  );
+}
