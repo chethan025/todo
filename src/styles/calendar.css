@@ -95,15 +95,28 @@
 
 /* ----- Month ----- */
 .cv-month { min-width: 0; }
-.cv-month-head, .cv-month-week { display: grid; grid-template-columns: 36px repeat(7, minmax(0, 1fr)); gap: var(--gap); }
+.cv-month-head, .cv-month-week { display: grid; grid-template-columns: 36px repeat(7, minmax(0, 1fr)); column-gap: var(--gap); }
+/* Each week is one grid: the days span all its rows, and the items lie over
+   them, a line each, across the days they cover. */
+.cv-month-week { --lead: 2; grid-template-rows: 36px repeat(3, minmax(26px, auto)) minmax(4px, 1fr); row-gap: 4px; }
 .cv-month-head { font-size: 13px; text-align: center; }
 .cv-month-head > span { padding: 8px 0; }
+.cv-month-week > .cv-weekno { grid-area: 1 / 1; }
 .cv-weekno { padding-top: 8px; font-size: 12px; text-align: center; font-variant-numeric: tabular-nums; }
-.cv-cell { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 4px; min-width: 0; min-height: 128px; padding: 4px; }
+.cv-cell { grid-row: 1 / -1; grid-column: calc(var(--col) + var(--lead)); position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 4px; min-width: 0; min-height: 128px; padding: 4px; }
 .cv-cell-num { justify-self: end; padding: 0; border: 0; background: none; cursor: pointer; }
 .cv-cell-num > span { display: grid; place-items: center; min-width: 28px; height: 28px; font-size: 14px; font-variant-numeric: tabular-nums; }
-.cv-line { display: flex; gap: 6px; padding: 3px 8px; }
-.cv-line .cv-item-title { flex: 1; min-width: 0; }
+.cv-month-week > .cv-line, .cv-thread { grid-row: calc(var(--lane) + 2); grid-column: calc(var(--col) + var(--lead)) / span var(--span); }
+.cv-month-week > .cv-more { grid-row: calc(var(--lane) + 2); grid-column: calc(var(--col) + var(--lead)); position: relative; margin: 0 4px; }
+.cv-line { display: flex; align-items: center; gap: 6px; padding: 3px 8px; }
+.cv-month-week > .cv-line { position: relative; margin: 0 5px; }
+.cv-line .cv-item-title { flex: 0 1 auto; min-width: 0; }
+.cv-line .cv-item-time { flex: none; }
+/* A longer task's due time is at the far end of its bar. */
+.cv-item-time.is-end { margin-left: auto; }
+/* Cut by the week's edge, a bar runs up to it with a straight end. */
+.cv-item.from-before, .cv-thread.from-before { margin-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.cv-item.goes-on, .cv-thread.goes-on { margin-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
 
 /* ----- Small month, strip ----- */
 .cv-mini-head { display: flex; align-items: center; gap: 4px; }
@@ -159,6 +172,9 @@
   .one-day .cv-dates { grid-template-columns: var(--cols); }
   .one-day .cv-corner { display: none; }
   .cv-month-head, .cv-month-week { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .cv-month-week { --lead: 1; grid-template-rows: 34px 4px 4px minmax(13px, 1fr); row-gap: 3px; }
+  .cv-thread { position: relative; z-index: 1; margin: 0 8px; border-radius: 2px; background: var(--k); pointer-events: none; }
+  .cv-cell .cv-dots { position: absolute; bottom: 5px; left: 0; right: 0; }
   .cv-weekno { display: none; }
   .cv-cell { min-height: 56px; justify-items: center; }
   .cv-cell-num { justify-self: center; }

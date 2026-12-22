@@ -4,14 +4,15 @@ import MarkdownField from "./MarkdownField";
 import TagInput from "./TagInput";
 import StatusPicker from "./StatusPicker";
 import StartDuePicker from "./StartDuePicker";
-import TimeField from "./TimeField";
+import TimeRange from "./TimeRange";
+import { isOneDay, keepTimes } from "../lib/date";
 
 const CREATE_PROJECT = "__create__";
 
 // The one form for adding a task anywhere (shown in a modal). Every page
 // uses it and only hides what doesn't apply:
-// - kind "task" (default): title, status, Start → Due (and a
-//   time, once there's a day), project, tags,
+// - kind "task" (default): title, status, Start → Due (and the
+//   times, once there's a day), project, tags,
 //   description. kind "reminder": title and description only.
 // - projects: show a project picker (with "Create project…") when given;
 //   inProject: the task goes into the current project (tags always shown)
@@ -22,7 +23,7 @@ const CREATE_PROJECT = "__create__";
 // missing underneath.
 export default function TaskForm({ kind = "task", initial, projects, inProject = false, requireDate = false, submitLabel, onSubmit, onCancel, tagSuggestions }) {
   const [f, setF] = useState(() => ({
-    title: "", status: "", note: "", date: "", due_date: "", task_time: "", project_id: "", tags: [],
+    title: "", status: "", note: "", date: "", due_date: "", task_time: "", task_end_time: "", project_id: "", tags: [],
     ...initial,
   }));
   const [saving, setSaving] = useState(false);
@@ -78,14 +79,14 @@ export default function TaskForm({ kind = "task", initial, projects, inProject =
         <div className="field">
           <span>Dates <span className="optional">{requireDate ? "a day, or Start → Due" : "a day, or Start → Due (optional)"}</span></span>
           <StartDuePicker date={f.date} due={f.due_date} required={requireDate}
-            onChange={({ date, due_date }) => setF((s) => ({ ...s, date, due_date }))} />
+            onChange={({ date, due_date }) => setF((s) => ({ ...s, date, due_date, ...keepTimes({ ...s, date, due_date }) }))} />
         </div>
       )}
 
       {isTask && hasDay && (
-        <label className="field"><span>{f.date && f.due_date && f.due_date !== f.date ? "Due time" : "Time"} <span className="optional">optional</span></span>
-          <TimeField value={f.task_time} onChange={(task_time) => setF((s) => ({ ...s, task_time }))} />
-        </label>
+        <div className="field"><span>{isOneDay(f) ? "Time" : "Times"} <span className="optional">optional</span></span>
+          <TimeRange task={f} onChange={(times) => setF((s) => ({ ...s, ...times }))} />
+        </div>
       )}
 
       {showTags && (

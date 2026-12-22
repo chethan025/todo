@@ -61,7 +61,7 @@ export default function WeekGrid({ strip, days, picked, spotlight, items, onPick
             <span className="cv-allday-label">All day</span>
             <div className="cv-bars">
               {shown.map((b) => (
-                <CalendarItem key={b.item.key} item={b.item} onOpen={onOpen} past={b.item.last < today}
+                <CalendarItem key={b.item.key} item={b.item} onOpen={onOpen} past={b.item.last < today} starts={!b.before} ends={!b.after}
                   className={`cv-bar ${b.before ? "from-before" : ""} ${b.after ? "goes-on" : ""}`}
                   style={{ gridColumn: `${b.col + 1} / span ${b.span}`, gridRow: b.lane + 1 }} />
               ))}

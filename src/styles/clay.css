@@ -886,8 +886,8 @@ body.modal-open { overflow: hidden; }
 .cv-mini-day.is-today > span:first-child { background: var(--piece); }
 .cv-mini-day.is-picked > span:first-child { background: var(--accent); box-shadow: var(--puff-s); color: var(--accent-ink); }
 /* The clays are too pale for a dot, so it takes a deeper tone of the same hue. */
-.cv-dots i { background: oklch(from var(--k) 0.8 0.13 h); }
-:root[data-theme="light"] .cv-dots i { background: oklch(from var(--k) 0.5 0.15 h); }
+.cv-dots i, .cv-thread { background: oklch(from var(--k) 0.8 0.13 h); }
+:root[data-theme="light"] :is(.cv-dots i, .cv-thread) { background: oklch(from var(--k) 0.5 0.15 h); }
 .cv-filters ul { display: grid; gap: 4px; margin-top: 8px; }
 .cv-filter { font-size: 15px; font-weight: 700; }
 .cv-tick { width: 24px; height: 24px; border-radius: 50%; background: color-mix(in srgb, var(--k) 70%, var(--piece)); box-shadow: var(--puff-s); }

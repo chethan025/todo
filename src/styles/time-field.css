@@ -1,3 +1,9 @@
-/* The time input with its clear button (ui/TimeField.jsx). */
-.time-field { display: flex; align-items: center; gap: 8px; max-width: 220px; }
-.time-field .picker { flex: 1; min-width: 0; }
+/* A task's from and to times (ui/TimeRange.jsx, ui/TimeField.jsx). */
+.time-range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; }
+.time-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 6px; min-width: 0; }
+.time-field label { grid-column: 1 / -1; color: var(--muted); font-size: 13px; font-weight: 500; line-height: 18px; }
+.time-field .picker { min-width: 0; }
+.time-wrong { grid-column: 1 / -1; margin: 0; color: var(--danger); font-size: 13px; }
+@media (max-width: 420px) {
+  .editor-props .time-range { grid-template-columns: minmax(0, 1fr); }
+}

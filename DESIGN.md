@@ -785,4 +785,4 @@ One set of components (`src/ui/calendar/`) and one geometry file (`calendar.css`
 - **Clay:** seven slabs of the calendar's own clay. Items take the clay of the page they come from.
 - **Classic:** white panels and grid, tinted items with their colour down the starting edge.
 
-`--cal-event`, `--cal-routine` and `--cal-task` are set per theme and mode, and a picked accent never changes them. A task in a project takes the project's colour. Past items lighten their background and keep readable text (4.5:1).
+`--cal-event`, `--cal-routine` and `--cal-task` are set per theme and mode, and a picked accent never changes them. A task in a project takes the project's colour. Over several days an item is one bar, rounded where it starts and ends and cut straight at the edge of a week it goes on past; its start time follows the title and its due time sits at the far end. Past items lighten their background and keep readable text (4.5:1).
