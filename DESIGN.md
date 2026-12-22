@@ -669,7 +669,7 @@ Everything below applies to **Focus** only (`src/styles/focus.css`, `data-look="
 
 ### Today
 
-Two columns at full app width: the work (fluid, up to 820px) and what's ahead (340px, a hairline to its left, sticky). The work column is the dated heading with the greeting and quote in muted text, **Next up** (the first overdue task, else the first open task for today; a 16px-radius surface, 22px title), the **day line** (timed routines as blocks on the hours from 6:00, or earlier, to midnight; done blocks cobalt, missed ones outlined; a cobalt line and dot at the current time), then the quick-add and today's lists. The side column holds countdowns as a name, time left and a thin bar, then coming up, reminders, starred projects and upcoming events. Under 1100px the side column moves below and splits in two; on phones everything stacks.
+Two columns at full app width: the work (fluid, up to 820px) and what's ahead (340px, a hairline to its left, sticky). The work column is the dated heading with the greeting and quote in muted text, **Next up** (the first overdue task, else the first open task for today; a 16px-radius surface, 22px title), the **day line** (tasks and routines with a time as blocks on the hours, in rows when they overlap, from 6:00, or earlier, to midnight; done blocks cobalt, missed ones outlined; a cobalt line and dot at the current time), then the quick-add and today's lists. The side column holds countdowns as a name, time left and a thin bar, then coming up, reminders, starred projects and upcoming events. Under 1100px the side column moves below and splits in two; on phones everything stacks.
 
 ### Motion
 

@@ -24,6 +24,7 @@ import DashboardCountdowns from "../ui/DashboardCountdowns";
 import DashboardUpcomingEvents from "../ui/DashboardUpcomingEvents";
 import { DayPage, ClassicHello, CalmHello, FocusHead } from "../ui/DashboardHello";
 import { NextUp, DayLine } from "../ui/FocusToday";
+import { hasDayLine } from "../lib/dayLine";
 import { DayDial, RoutinePads, WeekAhead } from "../ui/relief/TodayParts";
 import DayBalls from "../ui/clay/DayBalls";
 import useLook from "../lib/look";
@@ -78,10 +79,10 @@ function Panel({ title, href, count, children, className = "" }) {
 //   countdowns, Today on one sheet, then "Later": coming up and reminders
 //   side by side, starred projects and events below.
 // - Focus: the day's work on the left (the date, the next task in the
-//   spotlight, the day line of routines, then the lists); countdowns, coming
+//   spotlight, the day line of what has a time, then the lists); countdowns, coming
 //   up, reminders, starred projects and events in a quiet column beside it.
 // - Glass: the date, then a row of glass cards (task figures, the day line of
-//   routines, countdowns), then a board of cards: today's tasks with routines
+//   what has a time, countdowns), then a board of cards: today's tasks with routines
 //   beside them; coming up, reminders and events in a row; starred projects.
 // - Relief: the day's dial beside the date and countdowns, today's tasks
 //   and events beside push-pads for routines and reminders, a key per day
@@ -337,7 +338,7 @@ export default function Dashboard({ user }) {
           <NextUp task={nextTask} today={today} onToggle={toggleTask} onStatus={changeStatus}
             onOpen={(t) => setOpenId(t.id)} />
         )}
-        {routines.length > 0 && <DayLine routines={routines} />}
+        {hasDayLine(routines, todayTasks) && <DayLine routines={routines} tasks={todayTasks} />}
         <section className="focus-lists" aria-label="Today">{todayParts}</section>
       </div>
       <aside className="focus-side" aria-label="Ahead">
@@ -357,11 +358,11 @@ export default function Dashboard({ user }) {
         </Widget>
         <Widget className="day-widget" role="region" aria-labelledby="day-widget-title">
           <h2 className="widget-title" id="day-widget-title">Your day</h2>
-          <DayLine routines={routines} />
-          {daily.data && !routines.some((r) => r["start-time"]) && (
+          <DayLine routines={routines} tasks={todayTasks} />
+          {daily.data && scheduled.data && !hasDayLine(routines, todayTasks) && (
             <p className="day-empty">
-              {routines.length ? "Give a routine a time to see it here." : "Your routines show up here."}{" "}
-              <a className="link" href="#/daily">{routines.length ? "Set times" : "Add one"}</a>
+              Tasks and routines with a time show up here.{" "}
+              <a className="link" href="#/scheduled">Add one</a>
             </p>
           )}
         </Widget>

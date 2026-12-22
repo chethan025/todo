@@ -2694,14 +2694,14 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
 .day-line { margin: 0; display: grid; gap: 8px; }
 .day-track {
   position: relative;
-  height: 32px;
+  height: calc(var(--rows) * (var(--row-height) + 3px) + 9px);
   border-radius: var(--r-md);
   background: var(--surface-2);
 }
 .day-block {
   position: absolute;
-  top: 6px;
-  bottom: 6px;
+  top: calc(6px + var(--row) * (var(--row-height) + 3px));
+  height: var(--row-height);
   min-width: 4px;
   border-radius: 4px;
   background: var(--border-strong);
