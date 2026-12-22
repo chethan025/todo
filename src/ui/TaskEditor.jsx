@@ -5,6 +5,7 @@ import Icon from "./Icon";
 import Skeleton from "./Skeleton";
 import StatusPicker from "./StatusPicker";
 import StartDuePicker from "./StartDuePicker";
+import TimeField from "./TimeField";
 import TagInput from "./TagInput";
 import TaskNotes from "./TaskNotes";
 import { ProjectTag } from "./TaskBits";
@@ -26,7 +27,7 @@ import { completedText } from "../lib/date";
 
 // A task opened from a list, in a modal. Everything is edited in place:
 // click the title or the description to change it; the status pill, the
-// Start → Due dates, the project and the tags save as soon as they change.
+// Start → Due dates and time, the project and the tags save as soon as they change.
 // There's one status control (the pill at the top). Delete sits apart, in
 // red, in the bottom-left corner; it deletes straight away and the toast
 // offers Undo.
@@ -94,7 +95,15 @@ export default function TaskEditor({ task: listTask, projects, tagSuggestions, o
 
         <dt>Dates</dt>
         <dd><StartDuePicker date={task.date ?? ""} due={task.due_date ?? ""}
-          onChange={({ date, due_date }) => save({ date, due_date }, "Dates changed")} /></dd>
+          onChange={({ date, due_date }) => save({ date, due_date, ...(date || due_date ? null : { task_time: "" }) }, "Dates changed")} /></dd>
+
+        {(task.date || task.due_date) && (
+          <>
+            <dt><label htmlFor={`time-${task.id}`}>{task.date && task.due_date && task.due_date !== task.date ? "Due time" : "Time"}</label></dt>
+            <dd><TimeField id={`time-${task.id}`} settle value={task.task_time?.slice(0, 5) ?? ""}
+              onChange={(task_time) => save({ task_time }, "Time changed")} /></dd>
+          </>
+        )}
 
         {task.project_id && (
           <>

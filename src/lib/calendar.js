@@ -56,6 +56,7 @@ export const hourText = (h) => `${String(h).padStart(2, "0")}:00`;
 // How long something with only a start time is drawn.
 const EVENT_LENGTH = 60;
 const ROUTINE_LENGTH = 30;
+const TASK_LENGTH = 30;
 
 // Everything on the calendar as one kind of item:
 //   { key, id, kind: "event" | "routine" | "task", title, first, last,
@@ -71,12 +72,15 @@ export function eventItem(e) {
   };
 }
 
+// A one-day task with a time sits at that time; a longer one stays in the
+// all-day row, and its time is when it's due.
 export function taskItem(t) {
   const first = t.date ?? t.due_date;
   const end = t.due_date ?? t.end_date ?? first;
+  const start = end > first ? null : minutes(t.task_time);
   return {
     key: `t${t.id}`, id: t.id, kind: "task", group: t.project_id ?? "task", title: t.title, first, last: end > first ? end : first,
-    start: null, end: null, time: "", done: t.completed, project: t.project ?? null,
+    start, end: start === null ? null : Math.min(1440, start + TASK_LENGTH), time: t.task_time?.slice(0, 5) ?? "", done: t.completed, project: t.project ?? null,
     color: t.project ? projectColor(t.project) : null, task: t,
   };
 }

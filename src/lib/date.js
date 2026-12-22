@@ -71,14 +71,18 @@ export function dueText(due, today = localDate()) {
   return `Due ${/^(Today|Tomorrow|Yesterday|In )/.test(rel) ? rel[0].toLowerCase() + rel.slice(1) : rel}`;
 }
 
+// "Tomorrow" -> "Tomorrow, 14:00" when there's a time.
+export const withTime = (text, time) => (time ? `${text}, ${formatTime(time)}` : text);
+
 // A task's dates as one "start → due" span: "Dec 21 → Dec 24", "Today",
-// "Due Dec 24" (no start), or null when it has neither.
+// "Due Dec 24" (no start), or null when it has neither. Its time comes last:
+// "Dec 21 → Dec 24, 14:00".
 export function taskDateText(t, today = localDate()) {
   const due = t.due_date || (t.end_date && t.end_date !== t.date ? t.end_date : "");
   if (!t.date && !due) return null;
-  if (!t.date) return dueText(due, today);
-  if (!due || due === t.date) return shortDate(t.date, today);
-  return `${shortDate(t.date, today)} → ${shortDate(due, today)}`;
+  if (!t.date) return withTime(dueText(due, today), t.task_time);
+  if (!due || due === t.date) return withTime(shortDate(t.date, today), t.task_time);
+  return withTime(`${shortDate(t.date, today)} → ${shortDate(due, today)}`, t.task_time);
 }
 
 // "Completed today", "Completed 9 Dec", or "Completed" when the time

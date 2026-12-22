@@ -39,8 +39,7 @@ function saved() {
   } catch { return { view: "week", off: [] }; }
 }
 
-// Everything with a day on one calendar: events and routines at their time,
-// tasks (which have days, not times) in the all-day row.
+// Everything with a day on one calendar: at its time, or in the all-day row.
 export default function CalendarPage() {
   const today = localDate();
   const narrow = useNarrow();

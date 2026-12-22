@@ -11,7 +11,7 @@ const titleLines = (i) => Math.max(1, Math.floor(((i.end - i.start) / 60 * 56 - 
 const LANES = 3; // all-day lanes shown before "more"
 
 // A week with the dates across the top and the hours down the side: an
-// all-day row (tasks, all-day events), then the day's 24 hours, scrolled to
+// all-day row (what has no time, or runs over several days), then the day's 24 hours, scrolled to
 // a little before now. Clicking an hour still to come adds an
 // event there.
 // - strip: the dates on top; days: the columns below (on phones only the

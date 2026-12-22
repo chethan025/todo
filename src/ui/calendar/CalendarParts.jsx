@@ -115,7 +115,7 @@ export function CreateDialog({ start, projects, onSaved, onClose }) {
         options={[{ value: "task", label: "Task", icon: "check" }, { value: "event", label: "Event", icon: "hourglass" }]} />
       {kind === "event"
         ? <EventForm defaults={{ event_date: start.day, event_time: start.time }} submitLabel="Add event" onCancel={onClose} onSubmit={done(addEvent)} />
-        : <TaskForm initial={{ date: start.day }} projects={projects} requireDate submitLabel="Add task" onCancel={onClose} onSubmit={done(addScheduled)} />}
+        : <TaskForm initial={{ date: start.day, task_time: start.time ?? "" }} projects={projects} requireDate submitLabel="Add task" onCancel={onClose} onSubmit={done(addScheduled)} />}
     </Modal>
   );
 }

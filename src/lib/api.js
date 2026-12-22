@@ -249,12 +249,14 @@ export const deleteDaily = (id) =>
 // One table for both. "date" is the first day, "end_date" the last (null
 // means a one-day task); both are null for an undated project todo.
 // "due_date" is optional; "project_id" links a task to a project.
+// "task_time" is an optional time: when a one-day task happens, or when a
+// longer one is due.
 
 // Lists don't load the full description (often several KB): just the first
 // 280 characters (note_preview) and its checklist counts, which the
 // database keeps up to date. The description itself is loaded when a task
 // is opened (loadTaskNote).
-const LIST_FIELDS = "id, title, status, date, end_date, due_date, completed, completed_at, created_at, project_id, sort_order, tags, note_preview, checklist_done, checklist_total, notes:task_notes(count)";
+const LIST_FIELDS = "id, title, status, date, end_date, due_date, task_time, completed, completed_at, created_at, project_id, sort_order, tags, note_preview, checklist_done, checklist_total, notes:task_notes(count)";
 const TASK_FIELDS = `${LIST_FIELDS}, project:projects(id, name, hidden, color, icon)`;
 
 // { done, total } of a list row's checklist, or null.
@@ -267,11 +269,14 @@ export async function loadTaskNote(id) {
 }
 
 // Dated tasks in order of their start ("from") date, soonest first; a task
-// with only a due date counts from that. Ties: due date, then oldest first.
+// with only a due date counts from that. Ties: due date, then time (tasks
+// without one last), then oldest first.
 const startOf = (t) => t.date ?? t.due_date ?? "9999-12-31";
+const byTime = (a, b) => (a.task_time ?? "99").localeCompare(b.task_time ?? "99");
 export const byStartDate = (a, b) =>
   startOf(a).localeCompare(startOf(b))
   || (a.due_date ?? "9999-12-31").localeCompare(b.due_date ?? "9999-12-31")
+  || byTime(a, b)
   || a.created_at.localeCompare(b.created_at);
 
 // When a task belongs on the calendar: its first day if it has one,
@@ -326,14 +331,14 @@ export async function loadUpcoming(after, limit = 100) {
     .or(`date.gt.${after},due_date.gt.${after}`)
     .limit(limit * 2));
   return data?.filter(notHidden)
-    .sort((a, b) => taskDay(a, after).localeCompare(taskDay(b, after)))
+    .sort((a, b) => taskDay(a, after).localeCompare(taskDay(b, after)) || byTime(a, b))
     .slice(0, limit) ?? null;
 }
 
 // Fields for a new or edited task; empty dates become null.
 // A task runs from its start (date) to its due date. end_date mirrors the
 // due date (or the start, for a one-day task) so day queries can use it.
-function taskRow({ title, status, date, note, due_date, project_id, tags }) {
+function taskRow({ title, status, date, note, due_date, task_time, project_id, tags }) {
   const start = date || null;
   const due = due_date || null;
   return {
@@ -343,6 +348,7 @@ function taskRow({ title, status, date, note, due_date, project_id, tags }) {
     end_date: start ? (due && due >= start ? due : start) : null,
     note: note || null,
     due_date: due,
+    task_time: (start || due) && task_time ? task_time : null, // needs a day
     project_id: project_id || null,
     tags: tags ?? [],
   };
@@ -360,6 +366,7 @@ export function patchTask(task, fields, label = "Task edited") {
     next.due_date = due;
     next.end_date = start ? (due && due >= start ? due : start) : null;
   }
+  if ("task_time" in fields) next.task_time = fields.task_time || null;
   if ("status" in fields) Object.assign(next, statusFields(task, fields.status));
   if ("tags" in fields) next.tags = fields.tags ?? [];
   if ("note" in fields) next.note = fields.note || null;
@@ -439,7 +446,7 @@ export async function loadProjects() {
 // Starred projects with their tasks, for the dashboard.
 export async function loadStarredProjects() {
   const data = await load("starred projects", supabase.from("projects")
-    .select("*, tasks:scheduled_tasks(id, title, status, completed, date, end_date, due_date, created_at)")
+    .select("*, tasks:scheduled_tasks(id, title, status, completed, date, end_date, due_date, task_time, created_at)")
     .eq("starred", true)
     .order("created_at", { ascending: true }));
   return data?.filter((p) => !p.hidden) ?? null;
@@ -713,7 +720,7 @@ async function searchTable(table, select, columns, q, extra = (query) => query) 
 const visible = (project) => !project?.hidden;
 
 const NOTE_SEARCH_FIELDS = "id, title, details, tags, updated_at, project:projects(id, name, hidden)";
-const TODO_SEARCH_FIELDS = "id, title, status, note, tags, date, end_date, due_date, completed, project_id, project:projects(id, name, hidden)";
+const TODO_SEARCH_FIELDS = "id, title, status, note, tags, date, end_date, due_date, task_time, completed, project_id, project:projects(id, name, hidden)";
 
 // Every tag on todos outside hidden projects, with how many use it.
 export async function loadAllTags() {

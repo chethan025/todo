@@ -5,7 +5,7 @@ import {
   loadScheduledOn, loadUpcoming, loadOverdue, setScheduledDone, loadStarredProjects, loadProjects, taskDay, byStartDate,
   loadTodos, addTodo, setTodoDone, withDone, withStatus, loadTaskTotals, addScheduled, setTaskStatus, deleteScheduled,
 } from "../lib/api";
-import { addDays, formatTime, localDate, shortDate } from "../lib/date";
+import { addDays, formatTime, localDate, shortDate, withTime } from "../lib/date";
 import TaskItem from "../ui/TaskItem";
 import TaskRow from "../ui/TaskRow";
 import TaskEditor from "../ui/TaskEditor";
@@ -294,7 +294,7 @@ export default function Dashboard({ user }) {
             <TaskItem key={t.id} title={t.title} onOpen={() => setOpenId(t.id)}
               status={t.status && <StatusPicker value={t.status} />}
               badge={t.date && t.date > today
-                ? <span className="due">{shortDate(t.date, today)}</span>
+                ? <span className="due">{withTime(shortDate(t.date, today), !t.due_date || t.due_date === t.date ? t.task_time : "")}</span>
                 : <DueBadge task={t} today={today} />} />
           ))}
         </ul>
