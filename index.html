@@ -20,8 +20,8 @@
       html[data-look="stone"][data-theme="light"] { background: #eeede9; }
       html[data-look="focus"] { background: #121314; }
       html[data-look="focus"][data-theme="light"] { background: #f7f7f8; }
-      html[data-look="glass"] { background: #121318; }
-      html[data-look="glass"][data-theme="light"] { background: #e9ebf0; }
+      html[data-look="glass"] { background: #0c1433; }
+      html[data-look="glass"][data-theme="light"] { background: #c9dcf5; }
     </style>
     <script>
       // The saved look and theme (lib/look.js, lib/theme.js), or the
@@ -31,7 +31,7 @@
         var look = saved === "classic" || saved === "stone" || saved === "focus" || saved === "glass" ? saved : "planner";
         var saved = localStorage.getItem("theme");
         var light = saved ? saved === "light" : window.matchMedia("(prefers-color-scheme: light)").matches;
-        var bars = { planner: ["#133b30", "#1b4d3e"], classic: ["#0f1014", "#ffffff"], stone: ["#1b1a17", "#eeede9"], focus: ["#121314", "#f7f7f8"], glass: ["#121318", "#e9ebf0"] };
+        var bars = { planner: ["#133b30", "#1b4d3e"], classic: ["#0f1014", "#ffffff"], stone: ["#1b1a17", "#eeede9"], focus: ["#121314", "#f7f7f8"], glass: ["#0c1433", "#c9dcf5"] };
         document.documentElement.dataset.look = look;
         document.documentElement.dataset.theme = light ? "light" : "dark";
         // Glass effect sliders (lib/look.js): the rule they make, and the picture.

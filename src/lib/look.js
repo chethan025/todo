@@ -27,7 +27,7 @@ export const BAR_COLORS = {
   classic: { light: "#ffffff", dark: "#0f1014" },
   stone: { light: "#eeede9", dark: "#1b1a17" },
   focus: { light: "#f7f7f8", dark: "#121314" },
-  glass: { light: "#e9ebf0", dark: "#121318" },
+  glass: { light: "#c9dcf5", dark: "#0c1433" },
 };
 
 export const valid = (v) => LOOKS.some((l) => l.value === v);
@@ -85,10 +85,12 @@ async function applySheet(value) {
   paintBar(value);
 }
 
-// The browser bar's colour, in your colour too.
+// The browser bar's colour (on phones, the strip behind the clock), in your
+// colour too. In Glass it is the top of the sky, so it runs into the picture.
 export function paintBar(value = look) {
   const theme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", tintColor(BAR_COLORS[value][theme], value));
+  const sky = value === "glass" && getComputedStyle(document.documentElement).getPropertyValue("--wall-top").trim();
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", sky || tintColor(BAR_COLORS[value][theme], value));
 }
 if (typeof window !== "undefined") window.addEventListener("app:accent", () => paintBar());
 
