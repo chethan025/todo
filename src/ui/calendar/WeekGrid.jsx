@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import Icon from "../Icon";
 import useNow from "../../hooks/useNow";
 import { localDate } from "../../lib/date";
-import { allDayBars, dayNumber, hourText, longDay, timedBlocks, weekdayText } from "../../lib/calendar";
+import { allDayBars, dayNumber, hourText, longDay, timedBlocks, timedSpans, weekdayText } from "../../lib/calendar";
 import CalendarItem from "./CalendarItem";
 
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
@@ -10,6 +10,7 @@ const HOURS = Array.from({ length: 24 }, (_, h) => h);
 // may wrap) underneath, or without.
 const titleLines = (room, tight) => Math.max(1, Math.floor((room / 60 * 56 - (tight ? 6 : 34)) / 18));
 const TIGHT = 64; // minutes free above the blocks inside: less has no room for the time
+const HEAD = 26; // minutes a title line takes
 const LANES = 3; // all-day lanes shown before "more"
 
 // A week with the dates across the top and the hours down the side: an
@@ -31,7 +32,31 @@ export default function WeekGrid({ strip, days, picked, spotlight, items, onPick
   const shown = allLanes ? bars : bars.filter((b) => b.lane < LANES);
   const hidden = bars.length - bars.filter((b) => b.lane < LANES).length;
   const wide = spotlight && days.length > 1;
-  const cols = days.map((d) => (wide && d === picked ? "minmax(0, 2.4fr)" : "minmax(0, 1fr)")).join(" ");
+  const share = (d) => (wide && d === picked ? 2.4 : 1);
+  const cols = days.map((d) => `minmax(0, ${share(d)}fr)`).join(" ");
+
+  // At their hours: what runs over several days as one block across them, and
+  // each day's own on top of those.
+  const spans = timedSpans(items, days);
+  const blocks = days.map((d, c) => timedBlocks(items, d, spans.filter((s) => s.col <= c && c < s.col + s.span)));
+  // Where a stretched block's title goes: at its start, unless something
+  // beside it there leaves less than a day's width; then the widest gap.
+  // -> { from, to } as shares of the block, fits: is there room for its hours
+  const titleSpot = (s) => {
+    const gaps = [[0, 0]];
+    let at = 0;
+    for (let c = s.col; c < s.col + s.span; c++) {
+      const w = share(days[c]);
+      if (blocks[c].some((b) => b.half && b.top < s.top + HEAD && b.end > s.top)) {
+        gaps.at(-1)[1] = at + w / 2;
+        gaps.push([at + w, at + w]);
+      } else gaps.at(-1)[1] = at + w;
+      at += w;
+    }
+    const size = ([a, b]) => b - a;
+    const [a, b] = size(gaps[0]) >= 1 ? gaps[0] : gaps.reduce((x, y) => (size(y) > size(x) ? y : x));
+    return { from: a / at, to: b / at, fits: b - a >= 2 };
+  };
 
   // Once, when it first shows: an hour before now on a week with today,
   // otherwise 07:00.
@@ -81,19 +106,32 @@ export default function WeekGrid({ strip, days, picked, spotlight, items, onPick
           <div className="cv-hours" aria-hidden="true">
             {HOURS.map((h) => <span key={h} className="cv-hour"><span>{h > 0 && hourText(h)}</span></span>)}
           </div>
-          {days.map((d) => (
-            <div key={d} className={`cv-day ${dayClass(d)}`}>
+          {spans.map((s, n) => ({ ...s, n, spot: titleSpot(s) })).map((s) => (
+            <div key={s.item.key} className={`cv-span ${s.col <= days.indexOf(picked) && days.indexOf(picked) < s.col + s.span ? "is-picked" : ""}`}
+              style={{ gridColumn: `${s.col + 2} / span ${s.span}`, zIndex: s.n + 1 }}>
+              <CalendarItem item={s.item} onOpen={onOpen}
+                past={s.item.last < today || (s.item.last === today && s.item.end <= minute)}
+                className={`cv-block is-wide ${s.spot.fits ? "" : "is-tight"} ${s.depth ? "is-inside" : ""} ${s.before ? "from-before" : ""} ${s.after ? "goes-on" : ""}`}
+                style={{
+                  "--from": s.top / 60, "--long": (s.end - s.top) / 60, "--text-from": s.spot.from, "--text-to": s.spot.to,
+                  "--left": `${s.before ? 0 : 2 + 5 * s.depth}px`,
+                  "--width": `calc(100% - ${(s.before ? 0 : 2 + 5 * s.depth) + (s.after ? 0 : 4 + 5 * s.depth)}px)`,
+                }} />
+            </div>
+          ))}
+          {days.map((d, c) => (
+            <div key={d} className={`cv-day ${dayClass(d)}`} style={{ gridColumn: c + 2 }}>
               <div className="cv-slots" aria-hidden="true">
                 {HOURS.map((h) => (d > today || (d === today && h * 60 > minute)
                   ? <div key={h} className="cv-slot is-free" title={`Add an event at ${hourText(h)}`} onClick={() => onAddAt(d, hourText(h))} />
                   : <div key={h} className="cv-slot" />))}
               </div>
-              {timedBlocks(items, d).map(({ item, top, end, depth, holds, split, room, left, width }) => (
+              {blocks[c].map(({ item, top, end, depth, holds, split, room, half, left, width }) => (
                 <CalendarItem key={item.key} item={item} onOpen={onOpen}
                   past={d < today || (d === today && item.end <= minute)}
-                  className={`cv-block ${end - top < 45 ? "is-short" : ""} ${split ? "is-split" : ""} ${depth ? "is-inside" : ""} ${holds && room < TIGHT ? "is-tight" : ""} ${room < 100 ? "is-low" : ""}`}
+                  className={`cv-block ${end - top < 45 ? "is-short" : ""} ${split ? "is-split" : ""} ${depth || half ? "is-inside" : ""} ${holds && room < TIGHT ? "is-tight" : ""} ${room < 100 ? "is-low" : ""}`}
                   style={{
-                    "--from": top / 60, "--long": (end - top) / 60, "--lines": titleLines(room, holds && room < TIGHT), zIndex: depth,
+                    "--from": top / 60, "--long": (end - top) / 60, "--lines": titleLines(room, holds && room < TIGHT), zIndex: 50 + depth,
                     "--left": `calc(${left[0] * 100}% + ${left[1]}px)`, "--width": `calc(${width[0] * 100}% + ${width[1]}px)`,
                   }} />
               ))}

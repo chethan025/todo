@@ -2955,6 +2955,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
 .cv-day.is-picked .cv-item { background: color-mix(in srgb, var(--k) 16%, var(--surface)); color: var(--text); font-size: 15px; line-height: 20px; }
 .cv-day.is-picked .cv-item:hover { background: color-mix(in srgb, var(--k) 26%, var(--surface)); }
 .cv-day.is-picked .cv-block:not(.is-short, .is-tight) { padding: 8px 12px; }
+.cv-span.is-picked .cv-item:not(.is-past) { background: color-mix(in srgb, var(--k) 16%, var(--surface)); color: var(--text); }
 .cv-block.is-split { background: color-mix(in srgb, var(--k) 14%, var(--bg)); }
 .cv-block.is-inside { box-shadow: 0 0 0 1.5px var(--bg); }
 .cv-day .cv-item.is-past { background: var(--surface-2); color: var(--muted); }

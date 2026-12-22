@@ -1085,7 +1085,9 @@ body.modal-open { overflow: hidden; }
 .cv-block { margin: 2px 2px 0 3px; --trim: 4px; height: calc(var(--long) * var(--hour) - 5px); }
 .cv-item-time { color: var(--muted); }
 .cv-item.is-past { background: var(--well); box-shadow: 0 0 0 1px var(--border); color: var(--muted); }
+.cv-block.is-split .cv-item-time { color: var(--text-2); }
 .cv-block.is-split { background: color-mix(in srgb, var(--k) 16%, var(--base)); }
+.cv-block.is-wide:is(.from-before, .goes-on) { margin-inline: 0; }
 .cv-now::before { left: 2px; }
 .cv-month { padding: 0 12px; --gap: 10px; display: grid; gap: 10px; }
 .cv-cell { border-radius: 16px; background: var(--well); box-shadow: var(--sink-1); padding: 6px; }
