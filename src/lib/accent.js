@@ -178,7 +178,7 @@ function tinter(look, hex) {
     if (C < 0.002 && (L > 0.985 || L < 0.02)) return null; // pure white / black stay
     if (C < 0.04) {
       // Greys and backgrounds: a light tint of the pick.
-      const c = greyPick ? C * 0.3 : Math.min(0.03, Math.max(C, L > 0.9 ? 0.006 : 0.01));
+      const c = greyPick ? Math.min(C * 0.3, pickC) : Math.min(0.03, Math.max(C, L > 0.9 ? 0.006 : 0.01));
       return fromOklch(L, c, pickH);
     }
     if (angle(H, baseH) > 45) return null; // another colour with its own job
