@@ -2948,7 +2948,9 @@ body {
   letter-spacing: -0.005em;
   background: transparent;
 }
-html { background: var(--wall-hill-3); }
+/* Behind the picture, seen when a phone zooms out or bounces past an edge.
+   Specific enough to beat the loading colour in index.html. */
+:root:root[data-look="glass"] { background: var(--wall-top); }
 
 /* The desktop picture, fixed behind everything: a dusk sky with a glow on
    the horizon, and three hills. Real elements with plain gradients and
