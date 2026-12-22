@@ -78,7 +78,8 @@ function Panel({ title, href, count, children, className = "" }) {
 //   spotlight, the day line of routines, then the lists); countdowns, coming
 //   up, reminders, starred projects and events in a quiet column beside it.
 // - Glass: the date, then a row of glass cards (the next task, the day line of
-//   routines, countdowns), then today's lists beside what's ahead.
+//   routines, countdowns), then a board of cards: today's tasks with routines
+//   beside them; coming up, reminders and events in a row; starred projects.
 export default function Dashboard({ user }) {
   const look = useLook();
   const planner = look === "planner";
@@ -177,7 +178,19 @@ export default function Dashboard({ user }) {
       : `${leftToday} thing${leftToday === 1 ? "" : "s"} left to do today${late.length ? `, ${late.length} overdue` : ""}.`;
 
   // Group headings sit under the page's h1 (Planner, Stone) or the "Today" h2.
-  const G = planner || stone || focus || glass ? "h2" : "h3";
+  const G = planner || stone || focus ? "h2" : "h3";
+  const routineList = daily.loading ? <Skeleton rows={1} /> : (
+    <ul className="list">
+      {routines.map((t) => (
+        <TaskItem key={t.id} title={t.title} done={t.completed}
+          {...(planner
+            ? { gutter: formatTime(t["start-time"]) || "–", meta: t["end-time"] ? `until ${formatTime(t["end-time"])}` : null }
+            : { meta: timeRange(t["start-time"], t["end-time"]) })}
+          onToggle={(d) => toggleRoutine(t, d)} />
+      ))}
+    </ul>
+  );
+  const hasRoutines = daily.loading || routines.length > 0;
   const todayParts = (
     <>
       <QuickAdd placeholder="Add a task for today…" onAdd={addToday} onDetails={(title) => setCreating({ title, date: today })} />
@@ -190,7 +203,7 @@ export default function Dashboard({ user }) {
       )}
 
       <div className="group">
-        {(late.length > 0 || routines.length > 0) && <G className="group-title">Tasks <span className="count">{todayDone}/{todayTasks.length}</span></G>}
+        {(late.length > 0 || (routines.length > 0 && !glass)) && <G className="group-title">Tasks <span className="count">{todayDone}/{todayTasks.length}</span></G>}
         {scheduled.loading ? <Skeleton rows={2} /> : todayTasks.length === 0 ? (
           <p className="muted small today-empty">Nothing scheduled for today. Add one above, or plan ahead in <a className="link" href="#/scheduled">Scheduled</a>.</p>
         ) : (
@@ -198,22 +211,12 @@ export default function Dashboard({ user }) {
         )}
       </div>
 
-      {(daily.loading || routines.length > 0) && (
+      {hasRoutines && !glass && (
         <div className="group routines-group">
           <G className="group-title">
             <a href="#/daily">Routines</a> <span className="count">{routinesDone}/{routines.length}</span>
           </G>
-          {daily.loading ? <Skeleton rows={1} /> : (
-            <ul className="list">
-              {routines.map((t) => (
-                <TaskItem key={t.id} title={t.title} done={t.completed}
-                  {...(planner
-                    ? { gutter: formatTime(t["start-time"]) || "–", meta: t["end-time"] ? `until ${formatTime(t["end-time"])}` : null }
-                    : { meta: timeRange(t["start-time"], t["end-time"]) })}
-                  onToggle={(d) => toggleRoutine(t, d)} />
-              ))}
-            </ul>
-          )}
+          {routineList}
         </div>
       )}
     </>
@@ -350,14 +353,18 @@ export default function Dashboard({ user }) {
         )}
         <Widget className="countdown-widget"><DashboardCountdowns /></Widget>
       </div>
-      <div className="glass-cols">
-        <section className="glass-lists" aria-label="Today">{todayParts}</section>
-        <aside className="glass-side" aria-label="Ahead">
-          {comingUp}
-          {starredSection}
-          {reminders}
-          <DashboardUpcomingEvents />
-        </aside>
+      <div className="glass-board">
+        <Panel title="Today" href="#/scheduled" className="board-today"
+          count={late.length === 0 && todayTasks.length > 0 ? `${todayDone}/${todayTasks.length}` : null}>
+          {todayParts}
+        </Panel>
+        {hasRoutines && (
+          <Panel title="Routines" href="#/daily" count={`${routinesDone}/${routines.length}`}>{routineList}</Panel>
+        )}
+        {comingUp}
+        {reminders}
+        <DashboardUpcomingEvents />
+        {starredSection}
       </div>
     </div>
   ) : stone ? (
