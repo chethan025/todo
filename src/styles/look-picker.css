@@ -174,38 +174,26 @@
 .look-preview-glass .lp-page span { background: rgba(255, 255, 255, 0.7); }
 .look-preview-glass .lp-page span:first-child { width: 60%; background: #0a84ff; }
 
-/* Glass effect: a dropdown tucked under the Glass card, indented so it
-   reads as part of it. */
-.glass-effect {
-  margin: -2px 0 2px 24px;
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-}
-.glass-effect summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 12px;
-  color: var(--text);
-  font-size: 14px;
-  cursor: pointer;
-  list-style: none;
-  border-radius: var(--r-md);
-}
-.glass-effect summary::-webkit-details-marker { display: none; }
-.glass-effect summary .icon { color: var(--muted); }
-.glass-effect summary .icon:last-child { margin-left: auto; transition: transform 0.2s cubic-bezier(0.23, 1, 0.32, 1); }
-.glass-effect[open] summary .icon:last-child { transform: rotate(180deg); }
-.glass-effect summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.glass-effect-rows { display: grid; gap: 12px; padding: 4px 12px 14px; }
-.glass-effect-group { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 12px 0 0; border: 0; border-top: 1px solid var(--border); }
-.glass-effect-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 0; font-size: 13px; font-weight: 600; color: var(--text); }
-.glass-effect-title > span { display: grid; gap: 2px; }
-.glass-effect-title .muted { font-weight: 400; }
-.glass-effect-title .btn { height: 26px; padding: 0 10px; font-size: 12.5px; }
-.glass-effect-title .btn:disabled { opacity: 0.4; cursor: default; }
+/* Glass: Edit on its card, and the dialog it opens (ui/glass/GlassSettings). */
+.look-card { position: relative; }
+.look-edit { position: absolute; top: 8px; right: 8px; height: 30px; padding: 0 10px; gap: 6px; font-size: 13px; }
+.look-card:has(.look-edit) .look-text strong { padding-right: 76px; }
+.glass-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.glass-group + .glass-group { padding-top: 18px; border-top: 1px solid var(--border); }
+.glass-group-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; margin: 0; padding: 0; font-size: 14px; font-weight: 600; color: var(--text); }
+/* The kit caps its slider at 28rem; here it fills the row. */
+.glass-group[data-kit] .max-w-md { max-width: none; }
+.glass-group-title h3 { margin: 0; font: inherit; }
+.glass-group-title > span { display: grid; gap: 2px; }
+.glass-group-title .muted { font-weight: 400; }
+.glass-group-title .btn { height: 26px; padding: 0 10px; font-size: 12.5px; }
+.glass-group-title .btn:disabled { opacity: 0.4; cursor: default; }
+.wall-pictures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.wall-picture { display: grid; gap: 6px; padding: 0; border: 0; background: none; color: var(--text-2); font: inherit; font-size: 13px; text-align: center; cursor: pointer; }
+.wall-picture img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 12px; box-shadow: 0 0 0 1px var(--border); transition: box-shadow 0.15s; }
+.wall-picture:hover img { box-shadow: 0 0 0 1px var(--hover-border); }
+.wall-picture.on { color: var(--text); font-weight: 600; }
+.wall-picture.on img { box-shadow: 0 0 0 2px var(--window), 0 0 0 4px var(--accent); }
 /* A slider row: label and value above, the track below. */
 .glass-slider { display: grid; grid-template-columns: 1fr auto; row-gap: 4px; align-items: center; }
 .glass-slider label { font-size: 13px; color: var(--text-2); }
@@ -252,11 +240,7 @@
 .glass-slider input[type="range"]:focus, .glass-slider input[type="range"]:focus-visible { outline: none; border: 0; box-shadow: none; }
 .glass-slider input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 55%, transparent); }
 .glass-slider input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 55%, transparent); }
-@media (prefers-reduced-motion: reduce) {
-  .glass-effect summary .icon:last-child { transition: none; }
-}
-
-/* Glass: the colours of the hills picture. */
+/* The picture's colours. */
 .wall-colors { display: grid; gap: 10px; }
 .wall-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
 .wall-custom { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }

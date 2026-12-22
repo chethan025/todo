@@ -57,7 +57,7 @@
             'html[data-look="' + look + '"][data-theme="light"] { --boot: ' + boot.page[1] + '; }';
           document.head.appendChild(own);
         }
-        // Glass effect sliders (lib/look.js): the rule they make, and the picture.
+        // Glass effect sliders (lib/look.js): the rule they make.
         var glassCss = localStorage.getItem("glass-css");
         if (glassCss && /^:root[^<]*$/.test(glassCss)) {
           var el = document.createElement("style");
@@ -65,8 +65,6 @@
           el.textContent = glassCss;
           document.head.appendChild(el);
         }
-        var fx = JSON.parse(localStorage.getItem("glass-fx") || "{}");
-        if (fx.wall === "plain" || localStorage.getItem("glass-wall") === "plain") document.documentElement.dataset.glassWall = "plain";
         document.querySelector('meta[name="theme-color"]').content = bars[look][light ? 1 : 0];
       } catch (e) { /* private mode */ }
     </script>
