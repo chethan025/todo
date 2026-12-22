@@ -1,14 +1,16 @@
 @import "./fonts/nunito.css";
 
 /* =====================================================================
-   Cozy: the sixth look (lib/look.js). Cold outside, warm inside: a frosty
-   blue page, a snowy window on Today (ui/CozyWindow), and wool for
-   everything you touch. The pages hang on a knitted scarf, sections are
-   felt with a stitched edge, and progress is a row of knitting. Rounded
-   type (Nunito, 15.5px) and roomy rows.
+   Cozy: the sixth look (lib/look.js). Cold outside, warm inside: a cold
+   page, a scene on Today (ui/CozyWindow) and warm things to touch. It
+   comes in four kinds, each with its own navigation, colours and progress:
+   Scarf (a knitted band across the top), Cabin (a walnut sidebar), Tea (a
+   tray at the bottom) and Lantern (lanterns on a cord). Rounded type
+   (Nunito, 15.5px) and roomy rows in all of them.
 
-   The file is Cozy's tokens, the original structure (shared with
-   classic.css), then Cozy's own rules in the last section.
+   The file is Scarf's tokens, the other kinds' tokens (every one of them
+   in both dark and light), the original structure (shared with
+   classic.css), then Cozy's own rules and last what differs per kind.
    ===================================================================== */
 
 /* ===== Design tokens: dark (night outside, one lamp on) ===== */
@@ -159,6 +161,247 @@
   --pop-shadow: 0 28px 64px -16px rgba(38, 52, 84, 0.42), 0 2px 8px rgba(38, 52, 84, 0.1);
   --shadow: 0 14px 30px -20px rgba(38, 62, 100, 0.5);
   color-scheme: light;
+}
+
+
+/* ===== Cabin: a warm log cabin: ember orange, walnut, stone ===== */
+:root[data-look="cozy-cabin"] {
+  --frost-bg: #221a15;
+  --frost-sky: #251a12;
+  --frost-sky-low: #604b3e;
+  --frost-far: #544134;
+  --frost-mid: #776254;
+  --frost-near: #b4a398;
+  --frost-text: #c8beb8;
+  --surface: #2f231d;
+  --surface-2: #3b2c25;
+  --surface-3: #4a3830;
+  --border: #4d3b33;
+  --border-strong: #735b51;
+  --text: #f7efeb;
+  --text-2: #e0cfc8;
+  --muted: #beaaa0;
+  --brand-hash: #f09870;
+  --accent: #f09870;
+  --accent-hover: #f6af90;
+  --accent-strong: #f8b99c;
+  --accent-ink: #351303;
+  --primary: #f09870;
+  --primary-hover: #f6af90;
+  --primary-text: #351303;
+  --scarf: var(--frost-log);
+  --scarf-deep: var(--frost-log-deep);
+  --scarf-yarn: #eedbc8;
+  --wood: #5d463b;
+  --wood-deep: #49352d;
+  --focus: #f8b99c;
+  --hover-border: #917669;
+  --raw-focus: #1e1410;
+  --accent-soft: rgba(240, 152, 112, 0.15);
+  --thread: rgba(248, 185, 156, 0.26);
+  --frost-pine: #4f8a66;
+  --frost-log: #3a271c;
+  --frost-log-deep: #4c3425;
+  --danger: #ff91a3;
+  --danger-soft: rgba(255, 145, 163, 0.13);
+  --danger-hover: rgba(255, 145, 163, 0.22);
+}
+:root[data-look="cozy-cabin"][data-theme="light"] {
+  --frost-bg: #e2e6ea;
+  --frost-sky: #bcc6d1;
+  --frost-sky-low: #eaedf0;
+  --frost-far: #c6ced6;
+  --frost-mid: #dce0e6;
+  --frost-near: #f2f4f6;
+  --frost-text: #545a61;
+  --surface: #fffdfc;
+  --surface-2: #f8f2ef;
+  --surface-3: #f0e4df;
+  --border: #e9dcd6;
+  --border-strong: #cfbbb2;
+  --text: #312018;
+  --text-2: #58433a;
+  --muted: #735b51;
+  --brand-hash: #9d3e00;
+  --accent: #9d3e00;
+  --accent-hover: #833404;
+  --accent-strong: #7e3101;
+  --accent-ink: #ffffff;
+  --primary: #9d3e00;
+  --primary-hover: #833404;
+  --primary-text: #ffffff;
+  --scarf: var(--frost-log);
+  --scarf-deep: var(--frost-log-deep);
+  --scarf-yarn: #f3e3d3;
+  --wood: #ffffff;
+  --wood-deep: #dacac3;
+  --focus: #9d3e00;
+  --hover-border: #b69c91;
+  --raw-focus: #ffffff;
+  --accent-soft: rgba(157, 62, 0, 0.1);
+  --thread: rgba(157, 62, 0, 0.24);
+  --frost-pine: #3f7a58;
+  --frost-log: #5b3d2c;
+  --frost-log-deep: #4a3022;
+  --danger: #b01f3e;
+  --danger-soft: rgba(176, 31, 62, 0.09);
+  --danger-hover: rgba(176, 31, 62, 0.16);
+}
+
+/* ===== Tea: a rainy day with a pot of tea: teal and rain grey ===== */
+:root[data-look="cozy-tea"] {
+  --frost-bg: #092020;
+  --frost-sky: #002222;
+  --frost-sky-low: #1b5b5b;
+  --frost-far: #114f4f;
+  --frost-mid: #367272;
+  --frost-near: #87b0af;
+  --frost-text: #afc6c5;
+  --surface: #1e2828;
+  --surface-2: #263233;
+  --surface-3: #313f40;
+  --border: #344343;
+  --border-strong: #536566;
+  --text: #ecf2f2;
+  --text-2: #cad6d7;
+  --muted: #a3b2b3;
+  --brand-hash: #76c0c4;
+  --accent: #76c0c4;
+  --accent-hover: #96ced1;
+  --accent-strong: #a2d4d7;
+  --accent-ink: #032425;
+  --primary: #76c0c4;
+  --primary-hover: #96ced1;
+  --primary-text: #032425;
+  --scarf: #005b5f;
+  --scarf-deep: #034a4d;
+  --scarf-yarn: #d5e8e9;
+  --wood: #3e5051;
+  --wood-deep: #2e3e3e;
+  --focus: #a2d4d7;
+  --hover-border: #6c8182;
+  --raw-focus: #111919;
+  --accent-soft: rgba(118, 192, 196, 0.15);
+  --thread: rgba(162, 212, 215, 0.26);
+  --frost-pine: #4f8a66;
+  --frost-tray: #5a4030;
+  --frost-tray-deep: #432e22;
+  --danger: #ff9b78;
+}
+:root[data-look="cozy-tea"][data-theme="light"] {
+  --frost-bg: #dae9e9;
+  --frost-sky: #a1cfce;
+  --frost-sky-low: #e2f0ef;
+  --frost-far: #b2d5d4;
+  --frost-mid: #d0e5e4;
+  --frost-near: #edf6f6;
+  --frost-text: #416060;
+  --surface: #fdfefe;
+  --surface-2: #eff4f5;
+  --surface-3: #e0e9e9;
+  --border: #d8e1e2;
+  --border-strong: #b4c3c4;
+  --text: #1a2728;
+  --text-2: #3c4c4d;
+  --muted: #546566;
+  --brand-hash: #0c6d72;
+  --accent: #0c6d72;
+  --accent-hover: #055b5f;
+  --accent-strong: #01585b;
+  --accent-ink: #ffffff;
+  --primary: #0c6d72;
+  --primary-hover: #055b5f;
+  --primary-text: #ffffff;
+  --scarf: #0c6d72;
+  --scarf-deep: #035b5e;
+  --scarf-yarn: #edf7f7;
+  --wood: #ffffff;
+  --wood-deep: #c5d1d1;
+  --focus: #0c6d72;
+  --hover-border: #94a7a7;
+  --raw-focus: #ffffff;
+  --accent-soft: rgba(12, 109, 114, 0.1);
+  --thread: rgba(12, 109, 114, 0.24);
+  --frost-pine: #3f7a58;
+  --frost-tray: #b98a60;
+  --frost-tray-deep: #8a5e3b;
+  --danger: #b23c0e;
+}
+
+/* ===== Lantern: a tent under the northern lights: heather and lantern gold ===== */
+:root[data-look="cozy-lantern"] {
+  --frost-bg: #1e172e;
+  --frost-sky: #1f1536;
+  --frost-sky-low: #55447f;
+  --frost-far: #4a3a71;
+  --frost-mid: #6b5b97;
+  --frost-near: #a99fce;
+  --frost-text: #c2bcd7;
+  --surface: #27242f;
+  --surface-2: #312d3a;
+  --surface-3: #3e3949;
+  --border: #423c4d;
+  --border-strong: #645d72;
+  --text: #f2eff7;
+  --text-2: #d5d1df;
+  --muted: #b1abbd;
+  --brand-hash: #bca1ef;
+  --accent: #bca1ef;
+  --accent-hover: #cbb6f4;
+  --accent-strong: #d1bef6;
+  --accent-ink: #231735;
+  --primary: #bca1ef;
+  --primary-hover: #cbb6f4;
+  --primary-text: #231735;
+  --scarf: #5a3c87;
+  --scarf-deep: #4a306f;
+  --scarf-yarn: #e6dff6;
+  --wood: #4f485c;
+  --wood-deep: #3d3748;
+  --focus: #d1bef6;
+  --hover-border: #807890;
+  --raw-focus: #18151e;
+  --accent-soft: rgba(188, 161, 239, 0.15);
+  --thread: rgba(209, 190, 246, 0.26);
+  --frost-flame: #ffcf5c;
+  --frost-flame-ink: #3a2600;
+}
+:root[data-look="cozy-lantern"][data-theme="light"] {
+  --frost-bg: #e6e3f4;
+  --frost-sky: #c7bcee;
+  --frost-sky-low: #edeafa;
+  --frost-far: #cfc7ec;
+  --frost-mid: #e1dcf4;
+  --frost-near: #f4f2fd;
+  --frost-text: #5b5474;
+  --surface: #fefdff;
+  --surface-2: #f4f2f8;
+  --surface-3: #e8e5ef;
+  --border: #e0dde8;
+  --border-strong: #c2bcce;
+  --text: #272130;
+  --text-2: #4b4558;
+  --muted: #645d72;
+  --brand-hash: #6e48a4;
+  --accent: #6e48a4;
+  --accent-hover: #5c3b8b;
+  --accent-strong: #583886;
+  --accent-ink: #ffffff;
+  --primary: #6e48a4;
+  --primary-hover: #5c3b8b;
+  --primary-text: #ffffff;
+  --scarf: #6e48a4;
+  --scarf-deep: #5b3a8a;
+  --scarf-yarn: #f6f2fe;
+  --wood: #ffffff;
+  --wood-deep: #d0cbd9;
+  --focus: #6e48a4;
+  --hover-border: #a59eb4;
+  --raw-focus: #ffffff;
+  --accent-soft: rgba(110, 72, 164, 0.1);
+  --thread: rgba(110, 72, 164, 0.24);
+  --frost-flame: #ffcf5c;
+  --frost-flame-ink: #3a2600;
 }
 
 * { box-sizing: border-box; }
@@ -2430,11 +2673,13 @@ kbd { border-bottom-width: 1px; background: var(--surface-2); }
 @media (min-width: 761px) {
   /* The logo row scrolls away; the scarf stays. */
   .header { top: -64px; }
+  .has-dock > .header { position: static; }
+  .has-dock .header-inner { height: 76px; padding-bottom: 0; }
   .header-inner { max-width: 1200px; height: 152px; padding: 0 32px 24px; flex-wrap: wrap; gap: 0; }
   .header-inner > .logo, .header-end { height: 64px; align-items: center; }
   .header-end { margin-left: auto; gap: 8px; }
 
-  .nav {
+  [data-look="cozy-scarf"] .nav {
     position: relative;
     order: 3;
     flex: 0 0 calc(100% - 28px);
@@ -2448,7 +2693,7 @@ kbd { border-bottom-width: 1px; background: var(--surface-2); }
     isolation: isolate;
   }
   /* The knit itself: darker gaps between the stitches. */
-  .nav::before {
+  [data-look="cozy-scarf"] .nav::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -2459,7 +2704,7 @@ kbd { border-bottom-width: 1px; background: var(--surface-2); }
     opacity: 0.09;
   }
   /* A snowflake pattern in light yarn at both ends. */
-  .nav::after {
+  [data-look="cozy-scarf"] .nav::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -2469,17 +2714,17 @@ kbd { border-bottom-width: 1px; background: var(--surface-2); }
     mask: var(--knit-snow) left center / 74px 64px repeat-x, var(--knit-snow) right center / 74px 64px repeat-x;
     clip-path: polygon(0 0, 74px 0, 74px 100%, 0 100%, 0 0, 100% 0, 100% 100%, calc(100% - 74px) 100%, calc(100% - 74px) 0, 100% 0);
   }
-  .nav-link { height: 44px; padding: 0 13px; gap: 7px; color: var(--scarf-yarn); font-size: 15px; font-weight: 700; }
-  .nav-link:hover { background: var(--scarf-deep); color: #fff; }
-  .nav-link.active { background: var(--surface); color: var(--accent-strong); }
-  .nav-link:focus-visible { outline-color: #fff; }
+  [data-look="cozy-scarf"] .nav-link { height: 44px; padding: 0 13px; gap: 7px; color: var(--scarf-yarn); font-size: 15px; font-weight: 700; }
+  [data-look="cozy-scarf"] .nav-link:hover { background: var(--scarf-deep); color: #fff; }
+  [data-look="cozy-scarf"] .nav-link.active { background: var(--surface); color: var(--accent-strong); }
+  [data-look="cozy-scarf"] .nav-link:focus-visible { outline-color: #fff; }
 
   .grid-main .side { top: calc(var(--header-h) + 16px); }
 }
 /* The fringe hangs off both ends (drawn on the row behind the scarf). */
 @media (min-width: 761px) {
   .header-inner { position: relative; }
-  .header-inner::before {
+  [data-look="cozy-scarf"] .header-inner::before {
     content: "";
     position: absolute;
     left: 30px;
@@ -2494,8 +2739,11 @@ kbd { border-bottom-width: 1px; background: var(--surface-2); }
 /* Narrow windows: the names go, except the open page's. */
 @media (min-width: 761px) and (max-width: 1140px) {
   .nav { gap: 6px; }
-  .nav-link { padding: 0 14px; }
-  .nav-link:not(.active) .nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  [data-look="cozy-scarf"] .nav-link { padding: 0 14px; }
+  [data-look="cozy-scarf"] .nav-link:not(.active) .nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (min-width: 761px) and (max-width: 940px) {
+  [data-look="cozy-lantern"] .nav-link .nav-label { font-size: 0; }
 }
 
 /* ----- Task rows: roomy, no lines ----- */
@@ -2619,7 +2867,7 @@ input:focus, textarea:focus, select:focus { background-color: var(--surface); bo
 .cw-fur { fill: var(--frost-fur); }
 .cw-fur-2, .cw-tail, .cw-face { fill: none; stroke: var(--frost-fur-2); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .cw-tail { stroke: var(--frost-fur-2); stroke-width: 11; }
-.cw-face { stroke: #3b2119; stroke-width: 2.4; }
+.cw-face { stroke: var(--frost-whisker); stroke-width: 2.4; }
 .cw-ear { fill: var(--frost-fur-2); }
 .cw-mug { fill: var(--scarf); }
 .cw-handle { fill: none; stroke: var(--scarf); stroke-width: 7; }
@@ -2760,3 +3008,212 @@ input:focus, textarea:focus, select:focus { background-color: var(--surface); bo
   .cozy-side .panel { padding: 20px 12px 16px; }
   .task-row { padding: 8px 8px; gap: 12px; }
 }
+
+/* =====================================================================
+   Cabin: the pages are carved into a walnut plank down the left side;
+   progress is a row of logs; cards have a plain edge, no stitches.
+   ===================================================================== */
+.spine { display: none; }
+@media (min-width: 761px) {
+  .has-spine { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: 100dvh; }
+  .has-spine > .header { display: none; }
+  .has-spine > .main { grid-column: 2; width: 100%; padding-top: 36px; }
+  .has-spine .grid-main .side { top: 24px; }
+  .spine {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: 22px 16px 16px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    color: var(--scarf-yarn);
+    /* Four boards side by side: a dark seam with a thin lit edge. */
+    background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.3) 0 2px, rgba(255, 255, 255, 0.06) 2px 3px, transparent 3px 63px) var(--scarf);
+  }
+  .spine :focus-visible { outline-color: var(--scarf-yarn); }
+  .spine-top { display: grid; gap: 14px; }
+  .spine .logo { padding-left: 10px; justify-self: start; }
+  .spine .logo-mark { color: #fff; }
+  .spine .logo-hash { color: var(--scarf-yarn); }
+  .spine-search { display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 10px 0 12px; border-radius: 12px; background: rgba(0, 0, 0, 0.24); color: var(--scarf-yarn); font-weight: 600; }
+  .spine-search kbd { margin-left: auto; background: transparent; border-color: rgba(255, 255, 255, 0.3); color: inherit; }
+  .spine-search:hover, .spine-search.active { background: rgba(0, 0, 0, 0.36); color: #fff; }
+  .spine-nav, .spine-starred { display: grid; gap: 4px; }
+  .spine-link { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 12px; border-radius: 12px; color: var(--scarf-yarn); font-size: 15.5px; font-weight: 700; }
+  .spine-link:hover { background: rgba(0, 0, 0, 0.2); color: #fff; }
+  .spine-link.active { background: var(--surface); color: var(--accent-strong); }
+  .spine-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .spine-heading { padding: 0 12px 2px; font-size: 13.5px; font-weight: 700; color: var(--scarf-yarn); }
+  .spine-project .folder-icon { width: 24px; height: 24px; border-radius: 8px; }
+  .spine-project .folder-icon .icon { width: 14px; height: 14px; }
+  .spine-foot { margin-top: auto; display: grid; gap: 8px; }
+  .spine-tools { display: flex; gap: 4px; }
+  .spine .icon-btn { width: 36px; height: 36px; color: var(--scarf-yarn); }
+  .spine .icon-btn:hover:not(:disabled) { background: rgba(0, 0, 0, 0.24); color: #fff; }
+  .spine-profile { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 8px; border-radius: 12px; font-weight: 700; }
+  .spine-profile:hover, .spine-profile.active { background: rgba(0, 0, 0, 0.24); color: #fff; }
+  .spine-profile .avatar { background: var(--surface); color: var(--accent-strong); }
+}
+@media (min-width: 761px) and (max-width: 1140px) {
+  .has-spine { grid-template-columns: 74px minmax(0, 1fr); }
+  .has-spine > .main { padding-left: 22px; padding-right: 22px; }
+  .spine { padding: 18px 12px; }
+  .spine-label { display: none; }
+  .spine-top, .spine-foot { justify-items: center; }
+  .spine .logo { padding: 0; justify-self: center; }
+  .spine .logo-mark { font-size: 15px; }
+  .spine-search, .spine-link { width: 50px; padding: 0; justify-content: center; }
+  .spine-tools, .spine .undo-btns { flex-direction: column; }
+  .spine-profile { padding: 4px; }
+}
+[data-look="cozy-cabin"] {
+  --r-xl: 18px;
+  --r-lg: 14px;
+  --r-md: 11px;
+}
+[data-look="cozy-cabin"] .card { outline: 0; border: 1.5px solid var(--border); }
+[data-look="cozy-cabin"] .btn, [data-look="cozy-cabin"] .quick-add-bar, [data-look="cozy-cabin"] .strip-chip, [data-look="cozy-cabin"] .search-box { border-radius: 13px; }
+[data-look="cozy-cabin"] .progress { --knit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='14' viewBox='0 0 26 14'%3E%3Crect x='1' y='1' width='23' height='12' rx='5'/%3E%3C/svg%3E"); -webkit-mask-size: 26px 14px; mask-size: 26px 14px; }
+
+/* =====================================================================
+   Tea: the pages sit on a wooden tray at the bottom of the screen;
+   progress is a cup filling up; cards are plain and very round.
+   ===================================================================== */
+.dock { display: none; }
+@media (min-width: 761px) {
+  .has-dock .nav { display: none; }
+  .has-dock .main { padding-bottom: 150px; }
+  .has-dock .toaster { bottom: 116px; }
+  .dock {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    z-index: 60;
+    display: flex;
+    gap: 4px;
+    padding: 9px;
+    transform: translateX(-50%);
+    border: 5px solid var(--frost-tray-deep);
+    border-radius: 34px;
+    background: var(--frost-tray);
+    box-shadow: 0 18px 34px -14px rgba(20, 20, 24, 0.7);
+  }
+  /* The tray's two handles. */
+  .dock::before, .dock::after { content: ""; position: absolute; top: 50%; width: 22px; height: 40px; margin-top: -20px; border: 6px solid var(--frost-tray-deep); }
+  .dock::before { right: 100%; border-right: 0; border-radius: 16px 0 0 16px; }
+  .dock::after { left: 100%; border-left: 0; border-radius: 0 16px 16px 0; }
+  .dock-link { display: grid; justify-items: center; align-content: center; gap: 1px; width: 84px; height: 54px; border-radius: 20px; color: var(--dock-ink); font-size: 13px; font-weight: 800; }
+  .dock-link:hover { background: rgba(255, 255, 255, 0.2); }
+  .dock-link.active { background: var(--surface); color: var(--accent-strong); }
+  .dock-link:focus-visible { outline-color: var(--dock-ink); }
+}
+@media (min-width: 761px) and (max-width: 900px) { .dock-link { width: 72px; font-size: 12px; } }
+[data-look="cozy-tea"] { --r-xl: 34px; --dock-ink: #fff4e8; }
+[data-look="cozy-tea"][data-theme="light"] { --dock-ink: #2b1a0e; }
+[data-look="cozy-tea"] .card { outline: 0; }
+[data-look="cozy-tea"] .progress { -webkit-mask: none; mask: none; border-radius: 7px; overflow: hidden; }
+[data-look="cozy-tea"] .progress span { border-radius: 7px; }
+[data-look="cozy-tea"] .calm-progress .progress { height: 18px; border-radius: 9px; }
+
+/* =====================================================================
+   Lantern: the pages are lanterns on a cord, and the open one is lit;
+   progress is a string of bulbs; cards are quilted with a double line.
+   ===================================================================== */
+@media (min-width: 761px) {
+  [data-look="cozy-lantern"] .header-inner { height: 166px; }
+  [data-look="cozy-lantern"] .nav { position: relative; order: 3; flex: 0 0 100%; height: 78px; margin: 0; gap: 14px; justify-content: center; align-items: flex-start; }
+  /* The cord, from edge to edge. */
+  [data-look="cozy-lantern"] .nav::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; border-radius: 2px; background: var(--wood-deep); }
+  [data-look="cozy-lantern"] .nav-link {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 0;
+    width: 94px;
+    height: 54px;
+    margin-top: 14px;
+    padding: 0;
+    border-radius: 14px 14px 20px 20px;
+    background: var(--scarf);
+    color: var(--scarf-yarn);
+    font-size: 13.5px;
+    font-weight: 700;
+    transform-origin: 50% -12px;
+    transition: transform 0.3s cubic-bezier(.16, 1, .3, 1), background-color 0.15s;
+  }
+  [data-look="cozy-lantern"] .nav-link:nth-child(even) { margin-top: 22px; }
+  /* Its hook and cap. */
+  [data-look="cozy-lantern"] .nav-link::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 3px; height: 20px; margin-left: -1.5px; background: var(--wood-deep); z-index: -1; }
+  [data-look="cozy-lantern"] .nav-link:nth-child(odd)::before { height: 12px; }
+  [data-look="cozy-lantern"] .nav-link::after { content: ""; position: absolute; left: 50%; top: -4px; width: 34px; height: 7px; margin-left: -17px; border-radius: 4px 4px 0 0; background: var(--scarf-deep); }
+  [data-look="cozy-lantern"] .nav-link:hover { background: var(--scarf-deep); color: #fff; transform: rotate(-3deg); }
+  [data-look="cozy-lantern"] .nav-link.active { background: var(--frost-flame); color: var(--frost-flame-ink); }
+  [data-look="cozy-lantern"] .nav-link.active:hover { transform: none; }
+  [data-look="cozy-lantern"] .nav-link:focus-visible { outline-color: var(--focus); }
+}
+@media (min-width: 761px) and (max-width: 940px) {
+  [data-look="cozy-lantern"] .nav { gap: 8px; }
+  [data-look="cozy-lantern"] .nav-link { width: 60px; }
+}
+[data-look="cozy-lantern"] .card { outline: 4px double var(--thread); }
+[data-look="cozy-lantern"] .progress { --knit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='14' viewBox='0 0 18 14'%3E%3Ccircle cx='9' cy='7' r='5.6'/%3E%3C/svg%3E"); -webkit-mask-size: 18px 14px; mask-size: 18px 14px; }
+[data-look="cozy-lantern"] .tab.active { background: var(--frost-flame); color: var(--frost-flame-ink); }
+
+/* The scene on Today swaps sides in Tea and Lantern. */
+@media (min-width: 761px) {
+  :is([data-look="cozy-tea"], [data-look="cozy-lantern"]) .cozy-hearth { grid-template-columns: minmax(0, 470px) minmax(0, 1fr); }
+  :is([data-look="cozy-tea"], [data-look="cozy-lantern"]) .cozy-window { order: -1; }
+}
+@media (min-width: 761px) and (max-width: 960px) {
+  :is([data-look="cozy-tea"], [data-look="cozy-lantern"]) .cozy-hearth { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  /* The strip under the logo: a plank, the tray's edge, or bulbs. */
+  :is([data-look="cozy-cabin"], [data-look="cozy-tea"]) .header-inner::after { display: none; }
+  :is([data-look="cozy-cabin"], [data-look="cozy-tea"]) .header-inner::before { height: 8px; }
+  [data-look="cozy-tea"] .header-inner::before { background: var(--frost-tray); }
+  [data-look="cozy-lantern"] .header-inner::after { background: var(--frost-flame); --knit-band: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='14' viewBox='0 0 18 14'%3E%3Ccircle cx='9' cy='7' r='5.6'/%3E%3C/svg%3E"); -webkit-mask-size: 26px 10px; mask-size: 26px 10px; }
+  [data-look="cozy-cabin"] .tabbar { border-radius: 20px; }
+  [data-look="cozy-cabin"] .tab { border-radius: 14px; }
+  [data-look="cozy-tea"] .tabbar { background: var(--frost-tray); border: 4px solid var(--frost-tray-deep); }
+  [data-look="cozy-tea"] .tab { color: var(--dock-ink); }
+  [data-look="cozy-tea"] .tab.active { color: var(--accent-strong); }
+}
+
+/* Parts of the other scenes. Fire, lamps and lights keep their colour under
+   any accent (the frost names, KEEP in lib/accent.js). */
+:root { --frost-fire: #f26b1d; --frost-fire-2: #ffb02e; --frost-fire-3: #fff0b8; --frost-hearth: #24130d; --frost-aurora: #63d8a8; --frost-aurora-2: #a58bf0; --frost-lamp: #ffcf5c; --frost-whisker: #3b2119; }
+.cw-wood { fill: var(--frost-log, var(--frost-tray)); }
+.cw-wood-2 { fill: var(--frost-log-deep, var(--frost-tray-deep)); }
+.cw-stone { fill: var(--wood-deep); }
+.cw-stone-2 { fill: var(--surface-3); }
+.cw-dark { fill: var(--frost-hearth); }
+.cw-flame { fill: var(--frost-fire); transform-box: fill-box; transform-origin: 50% 100%; animation: cozy-flame 1.1s ease-in-out infinite alternate; }
+.cw-flame.b { fill: var(--frost-fire-2); animation-duration: 0.8s; }
+.cw-flame.c { fill: var(--frost-fire-3); animation-duration: 0.6s; }
+.cw-yarn { fill: var(--accent); }
+.cw-cream { fill: var(--scarf-yarn); }
+.cw-leaf { fill: var(--frost-pine); }
+.cw-roofs { fill: var(--frost-far); }
+.cw-roofs.near { fill: var(--frost-mid); }
+.cw-rain { fill: none; stroke: var(--frost-snow); stroke-width: 2.4; stroke-linecap: round; opacity: 0.75; animation: cozy-snow 1.5s linear infinite; }
+.cw-rain.far { opacity: 0.4; animation-duration: 2.2s; }
+.cw-star { fill: var(--frost-snow); }
+.cw-aurora { fill: none; stroke: var(--frost-aurora); stroke-width: 26; stroke-linecap: round; opacity: 0.5; animation: cozy-aurora 7s ease-in-out infinite alternate; }
+.cw-aurora.b { stroke: var(--frost-aurora-2); animation-duration: 9s; animation-direction: alternate-reverse; }
+[data-theme="light"] .cw-aurora { opacity: 0.6; }
+.cw-tent { fill: var(--scarf); }
+.cw-tent-2 { fill: var(--scarf-deep); }
+.cw-cord { fill: none; stroke: var(--scarf-deep); stroke-width: 3; }
+.cw-lamp { fill: var(--frost-lamp); }
+[data-look="cozy-lantern"] .cw-mug { fill: var(--scarf-yarn); }
+[data-look="cozy-lantern"] .cw-handle { stroke: var(--scarf-yarn); }
+[data-look="cozy-lantern"] .cw-mug-knit { stroke: var(--scarf); }
+@keyframes cozy-flame { from { transform: scale(1, 0.9); } to { transform: scale(0.94, 1.06); } }
+@keyframes cozy-aurora { from { transform: translate(-14px, 5px); } to { transform: translate(14px, -5px); } }

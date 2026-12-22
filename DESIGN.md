@@ -715,7 +715,7 @@ Desktop: sidebar (236px, icons only at 761–1100px) beside a toolbar and the co
 
 ## Cozy theme
 
-Everything below applies to **Cozy** only (`src/styles/cozy.css`, `data-look="cozy"`): Cozy's tokens, the shared structure, then Cozy's own rules.
+Everything below applies to **Cozy** only (`src/styles/cozy.css`, `data-look="cozy-<kind>"`): Scarf's tokens, the other kinds' tokens, the shared structure, Cozy's own rules, then what differs per kind.
 
 **Idea: "Cold outside, warm inside."** The page is the cold: a frosty blue (#dce7f1; night #111c2e). Everything you touch is wool in mulberry (#a12f57; night #f090ac).
 
@@ -727,3 +727,16 @@ Everything below applies to **Cozy** only (`src/styles/cozy.css`, `data-look="co
 - **Type:** Nunito, self-hosted. Body 15.5px, page titles 30px/800, greeting 38px/900. Rows are 52px with no lines between them.
 - **Meaning:** pine for done, rust orange for overdue (kept apart from mulberry), gold for starred.
 - **Today:** greeting and window, countdowns, then today's tasks and starred projects (name, count, knitting) beside coming up, reminders and events.
+
+### Kinds
+
+One stylesheet, four looks, saved on the profile as `cozy-<name>` (the database accepts any such name). Scarf is described above; the others share its type, rows and layout.
+
+| Kind | Navigation | Page and accent | Progress | Cards | Scene |
+|---|---|---|---|---|---|
+| `cozy-scarf` | Knitted scarf across the top | Frost blue, mulberry | Knitting | Running stitch | Snow outside the window |
+| `cozy-cabin` | Walnut sidebar | Snow grey (night walnut), ember | Logs | Plain edge, 18px corners | Fireplace |
+| `cozy-tea` | Wooden tray at the bottom | Rain teal | A plain bar filling up | No edge, 34px corners | Rain outside the window |
+| `cozy-lantern` | Lanterns on a cord, the open page lit | Dusk violet, heather | Bulbs | Double quilted line | Tent under the northern lights |
+
+To add a kind: a `COZY` entry, bar and page colours in `lib/look.js`; accents in `lib/accent.js`; boot colours in `index.html`; its token block (every token, dark and light) and differences in `cozy.css`; a scene in `ui/CozyWindow.jsx`; a small drawing in `look-picker.css`.

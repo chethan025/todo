@@ -24,7 +24,7 @@ import DashboardCountdowns from "../ui/DashboardCountdowns";
 import DashboardUpcomingEvents from "../ui/DashboardUpcomingEvents";
 import { DayPage, ClassicHello, CalmHello, FocusHead } from "../ui/DashboardHello";
 import { NextUp, DayLine } from "../ui/FocusToday";
-import useLook from "../lib/look";
+import useLook, { themeOf } from "../lib/look";
 import CozyWindow from "../ui/CozyWindow";
 import Widget from "../ui/Widget";
 import TaskStats from "../ui/TaskStats";
@@ -88,7 +88,7 @@ export default function Dashboard({ user }) {
   const stone = look === "stone";
   const focus = look === "focus";
   const glass = look === "glass";
-  const cozy = look === "cozy";
+  const cozy = themeOf(look) === "cozy";
   const today = localDate();
   const weekEnd = addDays(today, 7);
 
@@ -389,7 +389,7 @@ export default function Dashboard({ user }) {
       <div className="cozy-hearth">
         <CalmHello userId={user.id} subtitle={subtitle}
           done={todayDone + routinesDone} total={todayTasks.length + routines.length + late.length} />
-        <CozyWindow />
+        <CozyWindow look={look} />
       </div>
       <DashboardCountdowns />
       <div className="cozy-room">

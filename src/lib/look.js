@@ -1,4 +1,5 @@
-// The app's look (its theme): "planner", "glass", "focus", "stone", "cozy" or "classic". Each look is a whole
+// The app's look (its theme): "planner", "glass", "focus", "stone", "classic" or one of
+// the Cozy kinds ("cozy-scarf"…). Each look is a whole
 // stylesheet (styles/planner.css, focus.css, stone.css, classic.css), and a few pages lay
 // themselves out differently per look (useLook). Light or dark is chosen
 // separately (lib/theme.js) and works in either look.
@@ -12,12 +13,21 @@ import { useEffect, useSyncExternalStore } from "react";
 import { PICTURES } from "../ui/glass/wall";
 import { paintLook, skyColors, tintColor } from "./accent";
 
+// Cozy's kinds: one stylesheet, each with its own navigation, colours and
+// scene. Saved as "cozy-<name>".
+const COZY = [
+  { value: "cozy-scarf", label: "Scarf", text: "Pages on a knitted scarf across the top. Snow outside the window." },
+  { value: "cozy-cabin", label: "Cabin", text: "A walnut sidebar, a fire in the fireplace, logs for progress." },
+  { value: "cozy-tea", label: "Tea", text: "A rainy day. Pages on a wooden tray at the bottom." },
+  { value: "cozy-lantern", label: "Lantern", text: "Pages as lanterns on a cord, northern lights outside the tent." },
+];
+
 export const LOOKS = [
   { value: "planner", label: "Planner", text: "Paper pages in a green cover, with a sidebar and a day page for Today." },
   { value: "glass", label: "Glass", text: "Liquid glass over a picture you choose: controls that bend what is behind them, widgets on Today." },
   { value: "focus", label: "Focus", text: "Calm graphite with one blue accent. The next task in the spotlight, pages in a dock." },
   { value: "stone", label: "Stone", text: "Pale stone and white pages, amber for today and progress. Small type, lots of air." },
-  { value: "cozy", label: "Cozy", text: "Snow outside, wool inside. A knitted scarf for the pages, big soft cards and roomy rows." },
+  { value: "cozy", label: "Cozy", text: "Cold outside, warm inside. Big soft cards, roomy rows and a small scene on Today. Pick the kind you like.", kinds: COZY },
   { value: "classic", label: "Classic", text: "The original look: indigo, rounded cards and tabs across the top." },
 ];
 const KEY = "look";
@@ -30,10 +40,15 @@ export const BAR_COLORS = {
   stone: { light: "#eeede9", dark: "#1b1a17" },
   focus: { light: "#f7f7f8", dark: "#121314" },
   glass: { light: "#c9dcf5", dark: "#0c1433" },
-  cozy: { light: "#dce7f1", dark: "#111c2e" },
+  "cozy-scarf": { light: "#dce7f1", dark: "#111c2e" },
+  "cozy-cabin": { light: "#e2e6ea", dark: "#221a15" },
+  "cozy-tea": { light: "#dae9e9", dark: "#092020" },
+  "cozy-lantern": { light: "#e6e3f4", dark: "#1e172e" },
 };
 
-export const valid = (v) => LOOKS.some((l) => l.value === v);
+export const valid = (v) => LOOKS.some((l) => (l.kinds ?? [l]).some((k) => k.value === v));
+// The theme a look belongs to: "cozy" for its kinds, itself for the rest.
+export const themeOf = (v) => (v.startsWith("cozy-") ? "cozy" : v);
 
 function savedLook() {
   try {
@@ -81,7 +96,7 @@ async function loadKit(wanted) {
 
 // Puts the look's stylesheet on the page (replacing the other look's).
 async function applySheet(value) {
-  const { default: css } = await SHEETS[value]();
+  const { default: css } = await SHEETS[themeOf(value)]();
   await loadKit(value === "glass");
   document.documentElement.dataset.look = value;
   // Re-tinted to your colour for this look, if you picked one (lib/accent.js).
@@ -96,17 +111,20 @@ const PAGE_COLORS = {
   stone: { light: "#eeede9", dark: "#1b1a17" },
   focus: { light: "#f7f7f8", dark: "#121314" },
   glass: BAR_COLORS.glass,
-  cozy: BAR_COLORS.cozy,
+  "cozy-scarf": BAR_COLORS["cozy-scarf"],
+  "cozy-cabin": BAR_COLORS["cozy-cabin"],
+  "cozy-tea": BAR_COLORS["cozy-tea"],
+  "cozy-lantern": BAR_COLORS["cozy-lantern"],
 };
 
 // The browser bar's colour (on phones, the strip behind the clock), in your
 // colour too. In Glass it is the top of the sky, so it runs into the picture;
-// in Cozy the page stays frosty blue whatever the accent.
+// in Cozy the page keeps its cold colour whatever the accent.
 // Also remembers it and the page's colour, for index.html to use from the
 // first moment of the next visit.
 export function paintBar(value = look) {
   const sky = value === "glass" ? skyColors() : null;
-  const pair = (colors) => sky ?? [colors[value].dark, colors[value].light].map((c) => (value === "glass" || value === "cozy" ? c : tintColor(c, value)));
+  const pair = (colors) => sky ?? [colors[value].dark, colors[value].light].map((c) => (value === "glass" || themeOf(value) === "cozy" ? c : tintColor(c, value)));
   const bar = pair(BAR_COLORS);
   try { localStorage.setItem("boot", JSON.stringify({ look: value, bar, page: pair(PAGE_COLORS) })); } catch { /* private mode */ }
   const color = bar[document.documentElement.dataset.theme === "light" ? 1 : 0];

@@ -50,13 +50,37 @@ export const ACCENTS = {
     { value: "#2e9c48", label: "Green" },
     { value: "#6e6e78", label: "Graphite" },
   ],
-  cozy: [
+  "cozy-scarf": [
     { value: null, label: "Mulberry", hex: "#a12f57" },
     { value: "#2f6b4f", label: "Pine" },
     { value: "#2f5d92", label: "Fjord" },
     { value: "#6a4a9c", label: "Heather" },
     { value: "#a4551c", label: "Cinnamon" },
     { value: "#5c6470", label: "Grey wool" },
+  ],
+  "cozy-cabin": [
+    { value: null, label: "Ember", hex: "#9d3e00" },
+    { value: "#2f6b4f", label: "Pine" },
+    { value: "#8c2f39", label: "Cranberry" },
+    { value: "#2f5d92", label: "Denim" },
+    { value: "#7a6a1c", label: "Moss" },
+    { value: "#5c6470", label: "Stone" },
+  ],
+  "cozy-tea": [
+    { value: null, label: "Rain", hex: "#0c6d72" },
+    { value: "#4d7a35", label: "Matcha" },
+    { value: "#a4551c", label: "Rooibos" },
+    { value: "#a13d6a", label: "Hibiscus" },
+    { value: "#4a5fa8", label: "Earl Grey" },
+    { value: "#6b5a4c", label: "Oolong" },
+  ],
+  "cozy-lantern": [
+    { value: null, label: "Heather", hex: "#6e48a4" },
+    { value: "#1f7a63", label: "Aurora" },
+    { value: "#2f5fae", label: "Polar blue" },
+    { value: "#b03a6b", label: "Fireweed" },
+    { value: "#a4551c", label: "Campfire" },
+    { value: "#5a6072", label: "Slate" },
   ],
   classic: [
     { value: null, label: "Indigo", hex: "#5b5bd6" },
@@ -69,7 +93,7 @@ export const ACCENTS = {
 };
 
 // Looks whose primary buttons are filled with the accent.
-const FILLS_BUTTONS = new Set(["planner", "classic", "cozy"]);
+const FILLS_BUTTONS = new Set(["planner", "classic", ...Object.keys(ACCENTS).filter((k) => k.startsWith("cozy-"))]);
 
 const KEY = "accents";
 export const isHex = (v) => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
