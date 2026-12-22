@@ -24,6 +24,8 @@
      behind them. */
   --surface-2: rgba(242, 242, 245, 0.08);
   --surface-3: rgba(242, 242, 245, 0.14);
+  --field: rgba(242, 242, 245, 0.06);
+  --field-line: rgba(242, 242, 245, 0.2);
   --group: #1e2130;
   --border: #3b4055;
   --border-strong: #555a70;
@@ -103,6 +105,8 @@
   --surface: #ffffff;
   --surface-2: rgba(28, 28, 31, 0.05);
   --surface-3: rgba(28, 28, 31, 0.09);
+  --field: rgba(28, 28, 31, 0.04);
+  --field-line: rgba(28, 28, 31, 0.18);
   --group: #ffffff;
   --border: #dcdce2;
   --border-strong: #c5c6ce;
@@ -3098,7 +3102,12 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
 .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
 .btn-ghost { color: var(--text-2); }
 .btn:not(.btn-primary):not(.btn-ghost):not(.btn-danger-solid) { background: color-mix(in srgb, var(--text) 9%, transparent); border-color: transparent; box-shadow: none; }
-input, textarea, select { background: var(--surface); border-color: var(--border); border-radius: 12px; }
+/* Fields are see-through too, so the hills carry on behind them. */
+input, textarea, select { background: var(--field); border-radius: 12px; }
+input, textarea, select, .drp-trigger, .rich-input, .tag-input { border-color: var(--field-line); }
+input:hover, textarea:hover, select:hover, .drp-trigger:hover, .rich-input:hover { border-color: var(--hover-border); }
+input:focus, textarea:focus, select:focus { border-color: var(--accent); background: var(--surface-3); }
+select option { background: var(--surface); color: var(--text); }
 .chip.on, .tag-chip.on, .accent-option.on { background: var(--accent-soft); border-color: transparent; color: var(--accent-strong); }
 .check.checked { background: var(--accent); border-color: var(--accent); }
 :root:not([data-theme="light"]) .check .icon { color: #ffffff; }
