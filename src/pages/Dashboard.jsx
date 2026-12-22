@@ -25,6 +25,7 @@ import DashboardUpcomingEvents from "../ui/DashboardUpcomingEvents";
 import { DayPage, ClassicHello, CalmHello, FocusHead } from "../ui/DashboardHello";
 import { NextUp, DayLine } from "../ui/FocusToday";
 import useLook from "../lib/look";
+import CozyWindow from "../ui/CozyWindow";
 import Widget from "../ui/Widget";
 import TaskStats from "../ui/TaskStats";
 
@@ -87,6 +88,7 @@ export default function Dashboard({ user }) {
   const stone = look === "stone";
   const focus = look === "focus";
   const glass = look === "glass";
+  const cozy = look === "cozy";
   const today = localDate();
   const weekEnd = addDays(today, 7);
 
@@ -178,8 +180,8 @@ export default function Dashboard({ user }) {
       ? "You're all done for today."
       : `${leftToday} thing${leftToday === 1 ? "" : "s"} left to do today${late.length ? `, ${late.length} overdue` : ""}.`;
 
-  // Group headings sit under the page's h1 (Planner, Stone) or the "Today" h2.
-  const G = planner || stone || focus ? "h2" : "h3";
+  // Group headings sit under the page's h1 (Planner, Stone, Cozy) or the "Today" h2.
+  const G = planner || stone || focus || cozy ? "h2" : "h3";
   const routineList = daily.loading ? <Skeleton rows={1} /> : (
     <ul className="list">
       {routines.map((t) => (
@@ -380,6 +382,26 @@ export default function Dashboard({ user }) {
         {reminders}
         {starredSection}
         <DashboardUpcomingEvents />
+      </div>
+    </div>
+  ) : cozy ? (
+    <div className="cozy-today">
+      <div className="cozy-hearth">
+        <CalmHello userId={user.id} subtitle={subtitle}
+          done={todayDone + routinesDone} total={todayTasks.length + routines.length + late.length} />
+        <CozyWindow />
+      </div>
+      <DashboardCountdowns />
+      <div className="cozy-room">
+        <div className="cozy-work">
+          <section className="card cozy-main" aria-label="Today">{todayParts}</section>
+          {starredSection}
+        </div>
+        <aside className="cozy-side" aria-label="Ahead">
+          {comingUp}
+          {reminders}
+          <DashboardUpcomingEvents />
+        </aside>
       </div>
     </div>
   ) : planner ? (

@@ -712,3 +712,18 @@ Desktop: sidebar (236px, icons only at 761–1100px) beside a toolbar and the co
 - No system logos, window buttons or product names.
 - Don't put long text straight on the picture; it always sits on the window surface or a widget.
 - No coloured shadows or glows; depth comes from the darkened edge, the highlight and one soft neutral shadow.
+
+## Cozy theme
+
+Everything below applies to **Cozy** only (`src/styles/cozy.css`, `data-look="cozy"`): Cozy's tokens, the shared structure, then Cozy's own rules.
+
+**Idea: "Cold outside, warm inside."** The page is the cold: a frosty blue (#dce7f1; night #111c2e). Everything you touch is wool in mulberry (#a12f57; night #f090ac).
+
+- **Two temperatures.** `--frost-*` tokens (page, text straight on it, the window's view) stay cold whatever accent is picked (`KEEP` in `lib/accent.js`). Surfaces, yarn and stitches follow the accent. Text on the page is `--frost-text`, text on felt is `--muted`.
+- **The scarf** is the navigation: a knitted band with a snowflake pattern and a fringe at both ends. The logo row scrolls away and the scarf stays. On phones a thin patterned strip sits under the logo and the tab bar is the scarf. At 761 to 1140px only the open page shows its name.
+- **Felt** (`.card`): 28px corners and a dashed running stitch 9px inside the edge (an outline, so it takes no space). Never stitch a card inside a card.
+- **Knitting** (`.progress`): rows of stitches, a mask over a plain fill (`--knit`).
+- **The window** (`ui/CozyWindow.jsx`, Today only): snowy morning in light, night in dark, with a cat and a mug on the sill. It is a button that stops the snow, and is still under reduced motion. The only looping motion in the theme.
+- **Type:** Nunito, self-hosted. Body 15.5px, page titles 30px/800, greeting 38px/900. Rows are 52px with no lines between them.
+- **Meaning:** pine for done, rust orange for overdue (kept apart from mulberry), gold for starred.
+- **Today:** greeting and window, countdowns, then today's tasks and starred projects (name, count, knitting) beside coming up, reminders and events.

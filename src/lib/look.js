@@ -1,4 +1,4 @@
-// The app's look (its theme): "planner", "glass", "focus", "stone" or "classic". Each look is a whole
+// The app's look (its theme): "planner", "glass", "focus", "stone", "cozy" or "classic". Each look is a whole
 // stylesheet (styles/planner.css, focus.css, stone.css, classic.css), and a few pages lay
 // themselves out differently per look (useLook). Light or dark is chosen
 // separately (lib/theme.js) and works in either look.
@@ -17,6 +17,7 @@ export const LOOKS = [
   { value: "glass", label: "Glass", text: "Liquid glass over a picture you choose: controls that bend what is behind them, widgets on Today." },
   { value: "focus", label: "Focus", text: "Calm graphite with one blue accent. The next task in the spotlight, pages in a dock." },
   { value: "stone", label: "Stone", text: "Pale stone and white pages, amber for today and progress. Small type, lots of air." },
+  { value: "cozy", label: "Cozy", text: "Snow outside, wool inside. A knitted scarf for the pages, big soft cards and roomy rows." },
   { value: "classic", label: "Classic", text: "The original look: indigo, rounded cards and tabs across the top." },
 ];
 const KEY = "look";
@@ -29,6 +30,7 @@ export const BAR_COLORS = {
   stone: { light: "#eeede9", dark: "#1b1a17" },
   focus: { light: "#f7f7f8", dark: "#121314" },
   glass: { light: "#c9dcf5", dark: "#0c1433" },
+  cozy: { light: "#dce7f1", dark: "#111c2e" },
 };
 
 export const valid = (v) => LOOKS.some((l) => l.value === v);
@@ -53,6 +55,7 @@ const SHEETS = {
   stone: () => import("../styles/stone.css?inline"),
   focus: () => import("../styles/focus.css?inline"),
   glass: () => import("../styles/glass.css?inline"),
+  cozy: () => import("../styles/cozy.css?inline"),
 };
 
 // Glass only: its components (ui/glass/kit.js) and their utility classes,
@@ -93,15 +96,17 @@ const PAGE_COLORS = {
   stone: { light: "#eeede9", dark: "#1b1a17" },
   focus: { light: "#f7f7f8", dark: "#121314" },
   glass: BAR_COLORS.glass,
+  cozy: BAR_COLORS.cozy,
 };
 
 // The browser bar's colour (on phones, the strip behind the clock), in your
-// colour too. In Glass it is the top of the sky, so it runs into the picture.
+// colour too. In Glass it is the top of the sky, so it runs into the picture;
+// in Cozy the page stays frosty blue whatever the accent.
 // Also remembers it and the page's colour, for index.html to use from the
 // first moment of the next visit.
 export function paintBar(value = look) {
   const sky = value === "glass" ? skyColors() : null;
-  const pair = (colors) => sky ?? [colors[value].dark, colors[value].light].map((c) => (value === "glass" ? c : tintColor(c, value)));
+  const pair = (colors) => sky ?? [colors[value].dark, colors[value].light].map((c) => (value === "glass" || value === "cozy" ? c : tintColor(c, value)));
   const bar = pair(BAR_COLORS);
   try { localStorage.setItem("boot", JSON.stringify({ look: value, bar, page: pair(PAGE_COLORS) })); } catch { /* private mode */ }
   const color = bar[document.documentElement.dataset.theme === "light" ? 1 : 0];

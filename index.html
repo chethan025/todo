@@ -23,6 +23,8 @@
       html[data-look="focus"][data-theme="light"] { --boot: #f7f7f8; }
       html[data-look="glass"] { --boot: #0c1433; }
       html[data-look="glass"][data-theme="light"] { --boot: #c9dcf5; }
+      html[data-look="cozy"] { --boot: #111c2e; }
+      html[data-look="cozy"][data-theme="light"] { --boot: #dce7f1; }
       html { background: var(--boot); }
       #boot {
         position: fixed; inset: 0; z-index: 1000;
@@ -41,10 +43,10 @@
       // device's setting, before anything is drawn.
       try {
         var saved = localStorage.getItem("look");
-        var look = saved === "classic" || saved === "stone" || saved === "focus" || saved === "glass" ? saved : "planner";
+        var look = saved === "classic" || saved === "stone" || saved === "focus" || saved === "glass" || saved === "cozy" ? saved : "planner";
         var saved = localStorage.getItem("theme");
         var light = saved ? saved === "light" : window.matchMedia("(prefers-color-scheme: light)").matches;
-        var bars = { planner: ["#133b30", "#1b4d3e"], classic: ["#0f1014", "#ffffff"], stone: ["#1b1a17", "#eeede9"], focus: ["#121314", "#f7f7f8"], glass: ["#0c1433", "#c9dcf5"] };
+        var bars = { planner: ["#133b30", "#1b4d3e"], classic: ["#0f1014", "#ffffff"], stone: ["#1b1a17", "#eeede9"], focus: ["#121314", "#f7f7f8"], glass: ["#0c1433", "#c9dcf5"], cozy: ["#111c2e", "#dce7f1"] };
         document.documentElement.dataset.look = look;
         document.documentElement.dataset.theme = light ? "light" : "dark";
         // Your own colours, as last painted (paintBar in lib/look.js).

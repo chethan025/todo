@@ -50,6 +50,14 @@ export const ACCENTS = {
     { value: "#2e9c48", label: "Green" },
     { value: "#6e6e78", label: "Graphite" },
   ],
+  cozy: [
+    { value: null, label: "Mulberry", hex: "#a12f57" },
+    { value: "#2f6b4f", label: "Pine" },
+    { value: "#2f5d92", label: "Fjord" },
+    { value: "#6a4a9c", label: "Heather" },
+    { value: "#a4551c", label: "Cinnamon" },
+    { value: "#5c6470", label: "Grey wool" },
+  ],
   classic: [
     { value: null, label: "Indigo", hex: "#5b5bd6" },
     { value: "#2563eb", label: "Blue" },
@@ -61,7 +69,7 @@ export const ACCENTS = {
 };
 
 // Looks whose primary buttons are filled with the accent.
-const FILLS_BUTTONS = new Set(["planner", "classic"]);
+const FILLS_BUTTONS = new Set(["planner", "classic", "cozy"]);
 
 const KEY = "accents";
 export const isHex = (v) => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
@@ -161,8 +169,8 @@ function fromOklch(L, C, H) {
 const angle = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
 
 // Properties whose colours mean something and keep them (and Glass's
-// picture, which wallCss colours).
-const KEEP = /^--(success|danger|star|tag|st|overlay|raw-focus|wall)\b|shadow/;
+// picture, which wallCss colours, and Cozy's cold outdoors).
+const KEEP = /^--(success|danger|star|tag|st|overlay|raw-focus|wall|frost)\b|shadow/;
 const COLOR = /#([0-9a-f]{6}|[0-9a-f]{3})\b|rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)/gi;
 
 // A function that re-tints one colour from the look's hue to the pick's.

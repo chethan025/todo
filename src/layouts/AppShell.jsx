@@ -286,8 +286,8 @@ function Dock({ route }) {
 }
 
 export default function AppShell({ route, param, user, children }) {
-  // Planner and Stone put the navigation in a sidebar; Classic in a header;
-  // Focus in a dock.
+  // Planner and Stone put the navigation in a sidebar; Classic and Cozy
+  // in a header; Focus in a dock.
   const look = useLook();
   const kit = useGlassKit();
   const sidebar = look === "planner" || look === "stone" || look === "glass";
@@ -334,7 +334,7 @@ export default function AppShell({ route, param, user, children }) {
                 title={n.label}
               >
                 <Icon name={n.icon} size={18} />
-                <span className="nav-label">{n.label}</span>
+                <span className="nav-label">{look === "cozy" ? n.short ?? n.label : n.label}</span>
               </a>
             ))}
           </nav>
