@@ -3237,3 +3237,57 @@ select option { background: var(--surface); color: var(--text); }
   .task-figures { justify-content: space-between; }
   .modal, .modal-lg { border-radius: 28px 28px 0 0; }
 }
+
+/* ===== Calendar (pages/CalendarPage.jsx; its geometry is in calendar.css) =====
+   Two quiet panes over the picture. Items are panes of coloured glass
+   that show the hour lines through them; today's date is a filled disc. */
+@media (min-width: 761px) { .cv { --above: 230px; } }
+:root { --cal-event: #c58bff; --cal-routine: #4fd27c; --cal-task: #5ab0ff; }
+:root[data-theme="light"] { --cal-event: #9a3fd6; --cal-routine: #1f9a4a; --cal-task: #0a72e0; }
+
+.cv-week-tag { color: var(--text-2); }
+.cv-panel, .cv-scroll, .cv-month { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--card-fill); -webkit-backdrop-filter: var(--card-filter); backdrop-filter: var(--card-filter); }
+.cv-panel { padding: 16px; }
+.cv-mini-name, .cv-filter-count, .cv-weekno, .cv-hour > span, .cv-allday-label, .cv-month-head { color: var(--muted); }
+.cv-step { border-radius: 50%; color: var(--accent-strong); }
+.cv-step:hover, .cv-mini-day:hover > span:first-child { background: var(--surface-3); }
+.cv-mini-day.is-out { color: var(--muted); }
+.cv-mini-day.is-today > span:first-child { color: var(--accent-strong); font-weight: 700; }
+.cv-mini-day.is-picked > span:first-child { background: var(--primary); color: var(--primary-text); }
+.cv-filters ul { margin-top: 6px; }
+.cv-tick { border-radius: 50%; background: var(--k); color: var(--bg); }
+.cv-filter input:not(:checked) + .cv-tick { background: none; box-shadow: inset 0 0 0 1.5px var(--field-line); }
+.cv-overdue small { color: var(--danger); }
+.cv-overdue button:hover span, .cv-all { color: var(--accent-strong); }
+
+.cv-top { background: var(--group); border-bottom: 1px solid var(--border); }
+.cv-date { grid-auto-flow: column; align-items: center; justify-content: center; gap: 6px; height: 56px; }
+.cv-date-name { font-size: 13px; color: var(--muted); }
+.cv-date-num { display: grid; place-items: center; min-width: 32px; height: 32px; border-radius: 50%; font-size: 17px; font-weight: 600; }
+.cv-date:hover .cv-date-num, .cv-date.is-picked .cv-date-num { background: var(--surface-3); }
+.cv-date.is-today .cv-date-num { background: var(--primary); color: var(--primary-text); }
+.cv-day { border-left: 1px solid var(--line); }
+.cv-slot + .cv-slot { box-shadow: 0 -1px var(--line); }
+.cv-slot.is-free:hover { background: var(--surface-2); }
+.cv-more { color: var(--accent-strong); font-weight: 600; }
+.cv-item { border-radius: 9px; background: color-mix(in srgb, var(--k) 26%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k) 45%, transparent), inset 0 1px 0 color-mix(in srgb, white 35%, transparent); color: var(--text); }
+.cv-item:hover { background: color-mix(in srgb, var(--k) 38%, transparent); }
+.cv-item-title { font-weight: 600; }
+.cv-item.is-past { background: color-mix(in srgb, var(--k) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k) 25%, transparent); color: var(--muted); }
+.cv-now { --now: var(--danger); }
+.cv-month { padding: 4px 8px 8px 0; }
+.cv-month-week { border-top: 1px solid var(--line); }
+.cv-cell { border-left: 1px solid var(--line); }
+.cv-cell.is-out .cv-cell-num { color: var(--muted); }
+.cv-cell-num > span { border-radius: 50%; }
+.cv-cell-num:hover > span { background: var(--surface-3); }
+.cv-cell.is-today .cv-cell-num > span { background: var(--primary); color: var(--primary-text); font-weight: 600; }
+@media (max-width: 760px) {
+  .cv-date { grid-auto-flow: row; align-content: center; gap: 2px; height: 66px; }
+  .cv-date-name { font-size: 12px; }
+  .cv-date.is-picked .cv-date-num { box-shadow: 0 0 0 2px var(--accent); }
+  .cv-day { border: 0; }
+  .cv-month { padding: 4px; }
+  .cv-cell { border: 0; }
+  .cv-cell.is-picked .cv-cell-num > span { box-shadow: 0 0 0 2px var(--accent); }
+}

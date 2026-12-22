@@ -56,6 +56,7 @@
   --clay-dashboard: #84421f;
   --clay-daily: #6b4e08;
   --clay-scheduled: #245680;
+  --clay-calendar: #155c60;
   --clay-projects: #1f6143;
   --clay-reminders: #86365a;
   --clay-events: #5a4794;
@@ -104,6 +105,7 @@
   --clay-dashboard: #ffb98a;
   --clay-daily: #ffd86b;
   --clay-scheduled: #9fd0f7;
+  --clay-calendar: #9ddfdc;
   --clay-projects: #9fdcb4;
   --clay-reminders: #ffb0c3;
   --clay-events: #cdbcf7;
@@ -134,6 +136,7 @@
 .clay-dashboard { --c: var(--clay-dashboard); }
 .clay-daily, .route-daily { --c: var(--clay-daily); }
 .clay-scheduled, .route-scheduled { --c: var(--clay-scheduled); }
+.clay-calendar, .route-calendar { --c: var(--clay-calendar); }
 .clay-projects, .route-projects { --c: var(--clay-projects); }
 .clay-reminders, .route-reminders { --c: var(--clay-reminders); }
 .clay-events, .route-events { --c: var(--clay-events); }
@@ -173,7 +176,7 @@ kbd { display: inline-grid; place-items: center; min-width: 24px; height: 24px; 
 .main { width: 100%; max-width: 1320px; margin: 0 auto; padding: 32px 32px 96px; }
 @media (min-width: 761px) {
   .shelf-top { display: flex; align-items: center; gap: 12px; max-width: 1320px; margin: 0 auto; padding: 24px 32px 16px; }
-  .shelf { position: sticky; z-index: 50; top: 12px; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px; max-width: 1256px; margin: 0 auto; width: calc(100% - 64px); }
+  .shelf { position: sticky; z-index: 50; top: 12px; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 12px; max-width: 1256px; margin: 0 auto; width: calc(100% - 64px); }
   /* The table behind the blocks, so what scrolls under them is hidden. */
   .shelf::before { content: ""; position: absolute; z-index: -1; inset: -12px -32px -10px; background: var(--bg); }
   html { scroll-padding-top: 112px; }
@@ -840,10 +843,11 @@ body.modal-open { overflow: hidden; }
   .landing-invite { gap: 24px; padding: 56px 0; }
   .auth-card { padding: 32px 22px; border-radius: 40px; }
 }
-.more-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 4px 0 0; list-style: none; }
+.more-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 4px 0 0; list-style: none; }
 .more-list a { display: grid; place-content: center; justify-items: center; gap: 6px; height: 88px; border-radius: 28px; background: var(--c); box-shadow: var(--puff-m); font-weight: 700; }
 .more-list a.active { box-shadow: var(--dent); }
 .more-list a[href$="daily"] { --c: var(--clay-daily); }
+.more-list a[href$="calendar"] { --c: var(--clay-calendar); }
 .more-list a[href$="events"] { --c: var(--clay-events); }
 .more-list a[href$="notes"] { --c: var(--clay-notes); }
 .more-list a[href$="history"] { --c: var(--clay-history); }
@@ -861,4 +865,79 @@ body.modal-open { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ===== Calendar (pages/CalendarPage.jsx; its geometry is in calendar.css) =====
+   Seven slabs of this page's clay side by side, one per day, today's the
+   palest. Items are lumps in the clay of the page they come from, lilac
+   events, butter routines, sky tasks; a project's tasks mix in its colour. */
+@media (min-width: 761px) { .cv { --above: 310px; } }
+.cv { --cal-event: var(--clay-events); --cal-routine: var(--clay-daily); --cal-task: var(--clay-scheduled); }
+.cv-side { gap: 24px; }
+.cv-panel { padding: 20px; border-radius: 30px; background: var(--c); box-shadow: var(--puff-m); }
+.cv-week-tag { padding: 6px 16px; border-radius: 999px; background: var(--c); box-shadow: var(--puff-s); font-weight: 700; }
+.cv-mini-name, .cv-filter-count, .cv-weekno, .cv-hour > span, .cv-allday-label, .cv-month-head { color: var(--muted); }
+.cv-panel h2 { font-size: 20px; }
+.cv-mini-head h2 { font-size: 18px; }
+.cv-step { border-radius: 50%; background: var(--piece); box-shadow: var(--puff-s); }
+.cv-mini-day { font-size: 14px; font-weight: 700; }
+.cv-mini-day:hover > span:first-child { background: var(--trough); }
+.cv-mini-day.is-out { color: var(--muted); font-weight: 500; }
+.cv-mini-day.is-today > span:first-child { background: var(--piece); }
+.cv-mini-day.is-picked > span:first-child { background: var(--accent); box-shadow: var(--puff-s); color: var(--accent-ink); }
+/* The clays are too pale for a dot, so it takes a deeper tone of the same hue. */
+.cv-dots i { background: oklch(from var(--k) 0.8 0.13 h); }
+:root[data-theme="light"] .cv-dots i { background: oklch(from var(--k) 0.5 0.15 h); }
+.cv-filters ul { display: grid; gap: 4px; margin-top: 8px; }
+.cv-filter { font-size: 15px; font-weight: 700; }
+.cv-tick { width: 24px; height: 24px; border-radius: 50%; background: color-mix(in srgb, var(--k) 70%, var(--piece)); box-shadow: var(--puff-s); }
+.cv-filter input:not(:checked) + .cv-tick { background: var(--well); box-shadow: var(--dent); }
+.cv-overdue button { min-height: 56px; margin-bottom: 8px; padding: 8px 14px; border-radius: 18px; background: var(--piece); box-shadow: var(--puff-s); font-weight: 700; }
+.cv-overdue small { color: var(--danger); font-size: 13px; }
+.cv-all { font-weight: 700; }
+
+.cv-main { margin: 0 -8px; }
+.cv-scroll { --gap: 8px; padding: 0 8px 20px; }
+.cv-top { padding: 8px 0 10px; background: var(--bg); }
+.cv-date { height: 72px; border-radius: 26px; background: var(--c); box-shadow: var(--puff-m); transition: transform 0.16s var(--ease); }
+.cv-date:active { transform: scale(0.95); }
+.cv-date-name { font-size: 14px; font-weight: 700; }
+.cv-date-num { font: 500 24px/28px var(--head); }
+.cv-date.is-today { background: var(--piece); }
+.cv-date.is-picked { background: var(--accent); color: var(--accent-ink); }
+.cv-allday { margin-top: 10px; }
+.cv-bars { gap: 6px var(--gap); }
+.cv-bar { margin: 0; }
+.cv-day { border-radius: 26px; background: var(--c); box-shadow: inset -4px -5px 10px var(--shadow-in), inset 4px 4px 8px var(--shadow-lit); overflow: hidden; }
+.cv-day.is-today { background: color-mix(in srgb, var(--c) 35%, var(--piece)); }
+.cv-slot + .cv-slot { box-shadow: 0 -2px var(--trough); }
+.cv-day.is-today .cv-slot + .cv-slot { box-shadow: 0 -2px var(--line); }
+.cv-slot.is-free:hover { background: var(--trough); }
+.cv-more { font-size: 13px; font-weight: 700; }
+.cv-item { padding: 5px 10px; border-radius: 14px; background: color-mix(in srgb, var(--k) 40%, var(--piece)); box-shadow: var(--puff-s); font-size: 14px; }
+.cv-item[class*="is-event"], .cv-item[class*="is-routine"] { background: var(--k); }
+.cv-item:hover { filter: brightness(1.04); }
+.cv-item-title { font-weight: 700; }
+.cv-item-time { font-size: 13px; }
+.cv-item.is-past { background: var(--piece-2); box-shadow: var(--dent); color: var(--muted); }
+.cv-block { margin-left: 3px; width: calc(var(--part) * (100% - 6px) - 6px); }
+.cv-block.is-short { border-radius: 12px; }
+.cv-now { border-top-width: 3px; }
+.cv-now::before { left: 2px; }
+.cv-month { --gap: 8px; display: grid; gap: 8px; padding: 0 8px; }
+.cv-cell { padding: 6px; border-radius: 22px; background: var(--c); box-shadow: var(--puff-s); }
+.cv-cell.is-out { background: none; box-shadow: none; }
+.cv-cell-num > span { border-radius: 50%; font-weight: 700; }
+.cv-cell-num:hover > span { background: var(--trough); }
+.cv-cell.is-today { background: color-mix(in srgb, var(--c) 35%, var(--piece)); }
+.cv-cell.is-today .cv-cell-num > span { background: var(--accent); color: var(--accent-ink); }
+@media (max-width: 760px) {
+  .cv-picked { padding: 0 8px; }
+  .cv-dates { --gap: 5px; }
+  .cv-date { height: 60px; border-radius: 20px; box-shadow: var(--puff-s); }
+  .cv-date-name { font-size: 12px; }
+  .cv-date-num { font-size: 20px; line-height: 24px; }
+  .cv-month { --gap: 5px; gap: 5px; }
+  .cv-cell { min-height: 54px; padding: 2px; border-radius: 16px; }
+  .cv-cell.is-picked { box-shadow: var(--puff-s), 0 0 0 3px var(--accent); }
 }

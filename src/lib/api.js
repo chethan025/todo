@@ -288,6 +288,15 @@ export async function loadScheduledOn(date) {
   return data?.filter(notHidden).sort(byStartDate) ?? null;
 }
 
+// Tasks on any day from `from` to `to` (both included), for the calendar
+// (not those of hidden projects).
+export async function loadTasksBetween(from, to) {
+  const data = await load("the calendar's tasks", supabase.from("scheduled_tasks").select(TASK_FIELDS)
+    .or(`and(date.lte.${to},end_date.gte.${from}),and(date.gte.${from},date.lte.${to},end_date.is.null),and(due_date.gte.${from},due_date.lte.${to})`)
+    .limit(1000));
+  return data?.filter(notHidden).sort(byStartDate) ?? null;
+}
+
 // Open tasks whose due date (or, with none, last day) is before the given
 // day, oldest first (not those of hidden projects).
 export async function loadOverdue(today) {

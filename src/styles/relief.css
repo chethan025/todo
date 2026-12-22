@@ -193,7 +193,7 @@ kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; 
 .console-date { color: var(--muted); font-size: 13px; }
 
 /* Keys: pressing one pushes it in, and the open page stays in. */
-.keypad { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.keypad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 10px; }
 .key, .round-key, .icon-btn, .btn, .pad, .week-key, .chip, .tag-chip, .tab { transition: box-shadow var(--press), color 0.15s, background-color 0.15s; }
 .key {
   display: grid;
@@ -204,7 +204,7 @@ kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; 
   border-radius: 18px;
   box-shadow: var(--raise-2);
   color: var(--text-2);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
 }
 .key .icon { color: var(--muted); transition: color 0.15s; }
@@ -1041,4 +1041,67 @@ body.modal-open { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ===== Calendar (pages/CalendarPage.jsx; its geometry is in calendar.css) =====
+   Each day is a key, and pressing one pushes it in. Below it runs a channel
+   cut into the surface, with the day's items as raised pads that carry a
+   lamp in their colour. The filters are switches with the same lamps. */
+@media (min-width: 761px) { .cv { --above: 250px; } }
+:root { --cal-event: #b79df0; --cal-routine: #7fca94; --cal-task: #66b2f0; }
+:root[data-theme="light"] { --cal-event: #7449b8; --cal-routine: #23804a; --cal-task: #2466b0; }
+
+.route-calendar { max-width: 1400px; }
+.cv.page { gap: 24px; }
+.cv-week-tag, .cv-filter-count, .cv-weekno, .cv-hour > span, .cv-allday-label, .cv-month-head { color: var(--muted); }
+.cv > .cv-filters ul { gap: 14px; }
+.cv-filter { min-height: 40px; padding: 0 16px 0 14px; border-radius: var(--r-md); box-shadow: var(--raise-1); color: var(--text-2); }
+.cv-filter:has(input:checked) { background: var(--well); box-shadow: var(--sink-1); color: var(--text); }
+.cv-tick { width: 10px; height: 10px; border-radius: 50%; background: var(--k); }
+.cv-tick .icon { display: none; }
+.cv-filter input:not(:checked) + .cv-tick { background: var(--well); box-shadow: var(--sink-1); }
+
+/* The room around the grid is for the keys' shadows. */
+.cv-main { margin: 0 -12px; }
+.cv-scroll { --gap: 10px; padding: 0 12px 12px; }
+.cv-top { padding: 12px 0 6px; background: var(--base); }
+.cv-date { height: 68px; border-radius: 18px; box-shadow: var(--raise-2); color: var(--text-2); }
+.cv-date:hover { box-shadow: var(--raise-1); }
+.cv-date.is-picked { background: var(--well); box-shadow: var(--sink-2); color: var(--accent-strong); }
+.cv-date-name { font-size: 13px; }
+.cv-date-num { font-size: 24px; line-height: 30px; }
+.cv-date.is-today .cv-date-num { color: var(--accent-strong); font-weight: 600; }
+.cv-allday { margin-top: 14px; }
+.cv-bars { gap: 8px var(--gap); padding: 2px 0 6px; }
+.cv-bar { margin: 0; }
+.cv-day { border-radius: 18px; background: var(--well); box-shadow: var(--sink-1); overflow: hidden; }
+.cv-slot + .cv-slot { box-shadow: 0 -1px var(--border); }
+.cv-slot.is-free:hover { background: var(--accent-soft); }
+.cv-more { color: var(--accent-strong); font-weight: 500; }
+.cv-item { border-radius: 11px; background: var(--base); box-shadow: var(--near); color: var(--text); }
+.cv-item:hover { background: var(--surface-3); }
+.cv-item:active { box-shadow: var(--sink-1); }
+.cv-item-title::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--k); vertical-align: 0; }
+.cv-block { margin: 2px 2px 0 3px; width: calc(var(--part) * (100% - 6px) - 5px); height: calc(var(--long) * var(--hour) - 5px); }
+.cv-item-time { color: var(--muted); }
+.cv-item.is-past { background: var(--well); box-shadow: 0 0 0 1px var(--border); color: var(--muted); }
+.cv-block.is-split { background: color-mix(in srgb, var(--k) 16%, var(--base)); }
+.cv-now::before { left: 2px; }
+.cv-month { padding: 0 12px; --gap: 10px; display: grid; gap: 10px; }
+.cv-cell { border-radius: 16px; background: var(--well); box-shadow: var(--sink-1); padding: 6px; }
+.cv-cell.is-out { background: none; box-shadow: none; }
+.cv-cell.is-out .cv-cell-num { color: var(--muted); }
+.cv-cell-num > span { border-radius: 9px; }
+.cv-cell-num:hover > span { background: var(--surface-3); }
+.cv-cell.is-today .cv-cell-num > span { background: var(--accent); color: var(--accent-ink); font-weight: 500; }
+@media (max-width: 760px) {
+  .cv-picked { padding: 0 12px; }
+  .cv-dates { --gap: 6px; }
+  .cv-date { height: 60px; border-radius: 14px; box-shadow: var(--raise-1); }
+  .cv-date-name { font-size: 12px; }
+  .cv-date-num { font-size: 19px; line-height: 24px; }
+  .cv > .cv-filters ul { gap: 10px; }
+  .cv-month { --gap: 6px; gap: 6px; }
+  .cv-cell { min-height: 52px; padding: 2px; border-radius: 12px; }
+  .cv-cell.is-picked { box-shadow: var(--sink-1), 0 0 0 2px var(--accent); }
 }

@@ -7,6 +7,7 @@ A comprehensive task management application built with React, Vite, and Supabase
 - **Dashboard**: a greeting with your name (and a quote of the day once you've added quotes on your profile page), then small totals, running countdowns as a compact strip (to the second), and **Today**: overdue tasks in red at the top, today's tasks and routines, with a quick-add bar. Starred projects, what's coming up and reminders follow
 - **Daily**: recurring routines with start/end times, notes and a "for tomorrow" note; ticks reset each day
 - **Scheduled**: tasks with a start and/or due date (one **Start → Due** span); a task shows on every day from its start to its due date. Pick a single day or a start and due date in one calendar (tap the start, then the due day). Browse day by day: today lists overdue tasks first, and each day's completed tasks (including anything ticked off that day) are in a Completed group below. See what's upcoming
+- **Calendar**: a week with the hours down the side and the dates across the top, or a month with week numbers. Events and routines sit at their time, tasks in the **All day** row (they have dates, not times). Click a free hour to add an event there, or **Create** (`N`) for a task or an event on the picked day. Filters show or hide events, routines, tasks and each project, and are remembered with the view in this browser. Phones show one day at a time under the week's dates. Every theme draws the calendar its own way
 - **Projects**: folders of todos with a colour, an icon and a description. The project list is a sidebar you can fold away (it starts folded when there's only one project), and the page scrolls as one. Each project has three views: **List** (filter by All / Uncompleted / Completed and by tag; drag to reorder), **Board** (a Kanban column per status: drag cards between columns, or use a card's move menu) and **Notes**. Star a project to pin it to the top of the list and to the dashboard. Dated project todos show in Today and Scheduled
 - **Reminders**: undated to-dos, with completed ones tucked away
 - **Events**: count down to the days that matter. Each event has a name, description, date (and optional time) and a "Countdown starts" choice: now, tomorrow or a custom date. Clicking an event opens it in a dialog (live countdown, description, edit, delete and notes). The Events page lists ongoing countdowns (live days/hours/minutes/seconds with a progress bar), upcoming events whose countdown hasn't started yet, and event history. Events have dated notes, like project todos. Running countdowns also show on the dashboard
@@ -60,7 +61,7 @@ Then `npm install` and `npm run dev`. Database changes are in `supabase/migratio
 src/
 ├── App.jsx              # Picks the page from the URL hash (#/daily, …)
 ├── layouts/AppShell.jsx # Planner sidebar, Classic header, phone tab bar
-├── pages/               # Dashboard, Daily, Scheduled, Projects, Reminders, Events, History
+├── pages/               # Dashboard, Daily, Scheduled, Calendar, Projects, Reminders, Events, History
 ├── ui/                  # Shared pieces: TaskItem / TaskRow (list rows), TaskEditor (task dialog),
 │                        #   TaskForm (the one add form), QuickAdd, Modal, Board (Kanban), …
 ├── hooks/               # useLoader (data loading, cached per page visit), useRoute (hash routing)
@@ -75,7 +76,7 @@ src/
 │   ├── undo.js          # Undo / redo of saved changes
 │   ├── errors.js        # Error logging and toasts
 │   └── supabase.js      # Supabase client
-└── styles/             # planner.css, glass.css, focus.css, stone.css, relief.css, clay.css and classic.css (one per theme), fonts/, look-picker.css
+└── styles/             # planner.css, glass.css, focus.css, stone.css, relief.css, clay.css and classic.css (one per theme), calendar.css (the calendar's geometry; its look is in each theme), fonts/, look-picker.css
 ```
 
 ## Roadmap

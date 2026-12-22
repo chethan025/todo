@@ -1725,7 +1725,7 @@ button.todo-tag:hover, button.todo-tag:focus-visible { background: var(--tag-bg-
 
 /* Medium screens: keep the header on one line. Search becomes an icon;
    below 1240px the menu shows icons, with the current page's name. */
-@media (max-width: 1360px) and (min-width: 761px) {
+@media (max-width: 1520px) and (min-width: 761px) {
   .search-btn-label, .search-btn kbd { display: none; }
   .search-btn { width: 36px; padding: 0; justify-content: center; }
   .header-end { gap: 8px; }
@@ -2299,3 +2299,59 @@ button.todo-status { font-family: inherit; cursor: pointer; }
 .done-group { margin-top: 6px; }
 .event-dialog-title { display: grid; gap: 4px; }
 .event-dialog-title .muted { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ===== Calendar (pages/CalendarPage.jsx; its geometry is in calendar.css) =====
+   White panels beside a white grid. Items are tinted cards with their
+   colour down the starting edge. */
+:root { --cal-event: #a78bfa; --cal-routine: #4cc38a; --cal-task: #5aa9f5; }
+:root[data-theme="light"] { --cal-event: #7048d6; --cal-routine: #2b9a5f; --cal-task: #2f7fd6; }
+
+.cv-week-tag { padding: 5px 14px; border: 1px solid var(--border); border-radius: var(--r-pill); background: var(--surface); }
+.cv-panel { padding: 20px; border: 1px solid var(--border); border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--shadow); }
+.cv-step { border-radius: 50%; color: var(--accent-strong); }
+.cv-step:hover, .cv-mini-day:hover > span:first-child { background: var(--surface-2); }
+.cv-mini-name, .cv-filter-count, .cv-overdue small, .cv-weekno, .cv-hour > span, .cv-allday-label { color: var(--muted); }
+.cv-mini-day.is-out { color: var(--muted); }
+.cv-mini-day.is-today > span:first-child { color: var(--accent-strong); font-weight: 600; background: var(--accent-soft); }
+.cv-mini-day.is-picked > span:first-child { background: var(--accent); color: var(--primary-text); }
+.cv-tick { border-radius: 6px; background: var(--k); color: var(--surface); }
+.cv-filter input:not(:checked) + .cv-tick { background: none; box-shadow: inset 0 0 0 2px var(--k); }
+.cv-filters ul { margin-top: 8px; }
+.cv-overdue small { color: var(--danger); }
+.cv-overdue button:hover span, .cv-all { color: var(--accent-strong); }
+
+.cv-scroll, .cv-month { border: 1px solid var(--border); border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--shadow); }
+.cv-top { background: var(--surface); border-bottom: 1px solid var(--border); }
+.cv-dates { background: var(--surface-2); }
+.cv-date { height: 84px; border-left: 1px solid var(--border); color: var(--text-2); }
+.cv-date:hover { background: var(--surface-3); }
+.cv-date-name { font-size: 13px; color: var(--muted); }
+.cv-date-num { font-size: 26px; line-height: 32px; font-weight: 500; }
+.cv-date.is-picked { box-shadow: inset 0 -3px var(--border-strong); }
+.cv-date.is-today, .cv-date.is-today .cv-date-name { color: var(--accent-strong); }
+.cv-date.is-today { box-shadow: inset 0 -3px var(--accent); }
+.cv-allday { border-top: 1px solid var(--border); }
+.cv-day { border-left: 1px solid var(--border); }
+.cv-slot + .cv-slot { border-top: 1px solid var(--border); }
+.cv-slot.is-free:hover { background: var(--accent-soft); }
+.cv-more { color: var(--accent-strong); font-weight: 500; }
+.cv-item { padding-left: 11px; border-radius: 0 10px 10px 0; background: linear-gradient(90deg, var(--k) 4px, transparent 4px), color-mix(in srgb, var(--k) 15%, var(--surface)); color: color-mix(in srgb, var(--k) 35%, var(--text)); }
+.cv-item:hover { background: linear-gradient(90deg, var(--k) 4px, transparent 4px), color-mix(in srgb, var(--k) 25%, var(--surface)); }
+.cv-block { padding-top: 6px; }
+.cv-item.is-past { background: linear-gradient(90deg, color-mix(in srgb, var(--k) 45%, var(--surface)) 4px, transparent 4px), color-mix(in srgb, var(--k) 8%, var(--surface)); color: var(--muted); }
+.cv-month { overflow: hidden; }
+.cv-month-head { background: var(--surface-2); color: var(--muted); }
+.cv-month-week { border-top: 1px solid var(--border); }
+.cv-cell { border-left: 1px solid var(--border); }
+.cv-cell.is-out .cv-cell-num { color: var(--muted); }
+.cv-cell-num > span { border-radius: 10px; }
+.cv-cell-num:hover > span { background: var(--surface-3); }
+.cv-cell.is-today .cv-cell-num > span { background: var(--accent); color: var(--primary-text); }
+@media (max-width: 760px) {
+  .cv-date { height: 64px; border: 0; }
+  .cv-date-num { font-size: 20px; line-height: 26px; }
+  .cv-date.is-picked { background: var(--accent); }
+  .cv-date.is-picked, .cv-date.is-picked .cv-date-name { color: var(--primary-text); }
+  .cv-day { border: 0; }
+  .cv-cell.is-picked { background: var(--accent-soft); }
+}

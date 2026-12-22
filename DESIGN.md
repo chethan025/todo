@@ -734,7 +734,7 @@ Everything below applies to **Relief** only (`src/styles/relief.css`, `data-look
 
 ### Layout
 
-- Desktop: the console on the right with search, clock, a 2 by 4 keypad, starred projects and tools. At 761 to 1180px it is one column of round keys. Phones use the shared header and tab bar.
+- Desktop: the console on the right with search, clock, a 3 by 3 keypad, starred projects and tools. At 761 to 1180px it is one column of round keys. Phones use the shared header and tab bar.
 - Today: the progress dial, date and countdowns; then tasks and events beside routine pads and reminders; the next seven days as keys; starred projects.
 
 ### Don'ts
@@ -764,7 +764,7 @@ Everything below applies to **Clay** only (`src/styles/clay.css`, `data-look="cl
 
 ### Layout
 
-- Desktop and tablet: the logo, search and tools, then eight equal blocks that stay in view while you scroll. Phones use the shared header and a floating tab bar whose open tab takes its page's clay.
+- Desktop and tablet: the logo, search and tools, then nine equal blocks that stay in view while you scroll. Phones use the shared header and a floating tab bar whose open tab takes its page's clay.
 - Today: the date and countdowns, the tray, then two columns of slabs (today and coming up; routines, reminders and events), then starred projects.
 
 ### Don'ts
@@ -772,3 +772,17 @@ Everything below applies to **Clay** only (`src/styles/clay.css`, `data-look="cl
 - No clay colour as decoration. If it isn't that page's, don't use it.
 - No outlines on lumps, except in high contrast.
 - No text smaller than 14px on a slab.
+
+## Calendar in each theme
+
+One set of components (`src/ui/calendar/`) and one geometry file (`calendar.css`: hours down the side, dates on top, 56px an hour). Everything visible belongs to the theme, and no two are alike:
+
+- **Planner:** a desk calendar. The month is a strip of days, the week hangs from a cloth band, items are highlighter marks, today is marigold.
+- **Glass:** two panes over the picture. Items are coloured glass that show the hour lines through; today is a filled disc.
+- **Focus:** no panels. The picked day has the widest column and the only colour; the other days step back to grey with a dot.
+- **Stone:** panels on the right, hour lines only, today a pane of amber, items with a dot of their colour.
+- **Relief:** the dates are keys, the picked one pressed in. Days are sunk channels, items raised pads with a lamp, filters switches.
+- **Clay:** seven slabs of the calendar's own clay. Items take the clay of the page they come from.
+- **Classic:** white panels and grid, tinted items with their colour down the starting edge.
+
+`--cal-event`, `--cal-routine` and `--cal-task` are set per theme and mode, and a picked accent never changes them. A task in a project takes the project's colour. Past items lighten their background and keep readable text (4.5:1).
