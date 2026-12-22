@@ -2704,6 +2704,7 @@ button.todo-status { font-family: inherit; cursor: pointer; }
 .cv-more { color: var(--accent-strong); font-weight: 500; }
 .cv-item { border-radius: 3px; background: color-mix(in srgb, var(--k) 28%, var(--surface)); color: var(--text); }
 .cv-item:hover { background: color-mix(in srgb, var(--k) 42%, var(--surface)); }
+.cv-block.is-inside { box-shadow: 0 0 0 1.5px var(--surface); }
 .cv-item.is-past { background: color-mix(in srgb, var(--k) 12%, var(--surface)); color: var(--muted); }
 .cv-now { --now: var(--danger); }
 .cv-month { overflow: hidden; }

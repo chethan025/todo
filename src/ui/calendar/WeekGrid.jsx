@@ -6,12 +6,14 @@ import { allDayBars, dayNumber, hourText, longDay, timedBlocks, weekdayText } fr
 import CalendarItem from "./CalendarItem";
 
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
-// How many lines of a title fit in a block, with its time underneath.
-const titleLines = (i) => Math.max(1, Math.floor(((i.end - i.start) / 60 * 56 - 34) / 18));
+// How many lines of a title fit in this many minutes, with its time (which
+// may wrap) underneath, or without.
+const titleLines = (room, tight) => Math.max(1, Math.floor((room / 60 * 56 - (tight ? 6 : 34)) / 18));
+const TIGHT = 64; // minutes free above the blocks inside: less has no room for the time
 const LANES = 3; // all-day lanes shown before "more"
 
 // A week with the dates across the top and the hours down the side: an
-// all-day row (what has no time, or runs over several days), then the day's 24 hours, scrolled to
+// all-day row (what has no time), then the day's 24 hours, scrolled to
 // a little before now. Clicking an hour still to come adds an
 // event there.
 // - strip: the dates on top; days: the columns below (on phones only the
@@ -61,7 +63,7 @@ export default function WeekGrid({ strip, days, picked, spotlight, items, onPick
             <span className="cv-allday-label">All day</span>
             <div className="cv-bars">
               {shown.map((b) => (
-                <CalendarItem key={b.item.key} item={b.item} onOpen={onOpen} past={b.item.last < today} starts={!b.before} ends={!b.after}
+                <CalendarItem key={b.item.key} item={b.item} onOpen={onOpen} past={b.item.last < today}
                   className={`cv-bar ${b.before ? "from-before" : ""} ${b.after ? "goes-on" : ""}`}
                   style={{ gridColumn: `${b.col + 1} / span ${b.span}`, gridRow: b.lane + 1 }} />
               ))}
@@ -86,11 +88,14 @@ export default function WeekGrid({ strip, days, picked, spotlight, items, onPick
                   ? <div key={h} className="cv-slot is-free" title={`Add an event at ${hourText(h)}`} onClick={() => onAddAt(d, hourText(h))} />
                   : <div key={h} className="cv-slot" />))}
               </div>
-              {timedBlocks(items, d).map(({ item, col, cols: n }) => (
+              {timedBlocks(items, d).map(({ item, top, end, depth, holds, split, room, left, width }) => (
                 <CalendarItem key={item.key} item={item} onOpen={onOpen}
                   past={d < today || (d === today && item.end <= minute)}
-                  className={`cv-block ${item.end - item.start < 45 ? "is-short" : ""} ${n > 1 ? "is-split" : ""}`}
-                  style={{ "--from": item.start / 60, "--long": (item.end - item.start) / 60, "--at": col / n, "--part": 1 / n, "--lines": titleLines(item) }} />
+                  className={`cv-block ${end - top < 45 ? "is-short" : ""} ${split ? "is-split" : ""} ${depth ? "is-inside" : ""} ${holds && room < TIGHT ? "is-tight" : ""} ${room < 100 ? "is-low" : ""}`}
+                  style={{
+                    "--from": top / 60, "--long": (end - top) / 60, "--lines": titleLines(room, holds && room < TIGHT), zIndex: depth,
+                    "--left": `calc(${left[0] * 100}% + ${left[1]}px)`, "--width": `calc(${width[0] * 100}% + ${width[1]}px)`,
+                  }} />
               ))}
               {d === today && <div className="cv-now" style={{ "--from": minute / 60 }} aria-hidden="true" />}
             </div>

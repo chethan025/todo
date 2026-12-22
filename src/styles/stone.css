@@ -2962,6 +2962,7 @@ kbd { border-radius: 5px; border-bottom-width: 1px; font-size: 10.5px; backgroun
 .cv-item-title { font-weight: 600; }
 .cv-item-title::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--k); vertical-align: 1px; }
 .cv-item-time { color: var(--text-2); }
+.cv-block.is-inside { box-shadow: 0 0 0 1.5px var(--surface); }
 .cv-item.is-past { background: var(--surface-2); color: var(--muted); }
 .cv-item.is-past .cv-item-time { color: inherit; }
 .cv-month { padding: 8px 12px 12px; }

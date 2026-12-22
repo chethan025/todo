@@ -23,7 +23,7 @@ const progressTone = ({ done, total }) => {
   if (pct <= 80) return "tone-mid";
   return "tone-end";
 };
-import { completedText, isOneDay, keepTimes } from "../lib/date";
+import { completedText, keepTimes } from "../lib/date";
 
 // A task opened from a list, in a modal. Everything is edited in place:
 // click the title or the description to change it; the status pill, the
@@ -99,7 +99,7 @@ export default function TaskEditor({ task: listTask, projects, tagSuggestions, o
 
         {(task.date || task.due_date) && (
           <>
-            <dt>{isOneDay(task) ? "Time" : "Times"}</dt>
+            <dt>Time</dt>
             <dd><TimeRange task={task} onChange={(times) => save(times, "Time changed")} /></dd>
           </>
         )}

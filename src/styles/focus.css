@@ -2954,8 +2954,9 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
 .cv-item-title::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--k); vertical-align: 2px; }
 .cv-day.is-picked .cv-item { background: color-mix(in srgb, var(--k) 16%, var(--surface)); color: var(--text); font-size: 15px; line-height: 20px; }
 .cv-day.is-picked .cv-item:hover { background: color-mix(in srgb, var(--k) 26%, var(--surface)); }
-.cv-day.is-picked .cv-block:not(.is-short) { padding: 8px 12px; }
+.cv-day.is-picked .cv-block:not(.is-short, .is-tight) { padding: 8px 12px; }
 .cv-block.is-split { background: color-mix(in srgb, var(--k) 14%, var(--bg)); }
+.cv-block.is-inside { box-shadow: 0 0 0 1.5px var(--bg); }
 .cv-day .cv-item.is-past { background: var(--surface-2); color: var(--muted); }
 .cv-now { border-top-width: 1px; }
 .cv-month-week { border-top: 1px solid var(--line); }

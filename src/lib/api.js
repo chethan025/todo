@@ -249,8 +249,8 @@ export const deleteDaily = (id) =>
 // One table for both. "date" is the first day, "end_date" the last (null
 // means a one-day task); both are null for an undated project todo.
 // "due_date" is optional; "project_id" links a task to a project.
-// "task_time" and "task_end_time" are optional: a one-day task's hours, or
-// when a longer one starts on its first day and is due on its last.
+// "task_time" and "task_end_time" are optional: its hours, the same on each
+// of its days.
 
 // Lists don't load the full description (often several KB): just the first
 // 280 characters (note_preview) and its checklist counts, which the

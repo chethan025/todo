@@ -5,7 +5,7 @@ import TagInput from "./TagInput";
 import StatusPicker from "./StatusPicker";
 import StartDuePicker from "./StartDuePicker";
 import TimeRange from "./TimeRange";
-import { isOneDay, keepTimes } from "../lib/date";
+import { keepTimes } from "../lib/date";
 
 const CREATE_PROJECT = "__create__";
 
@@ -84,7 +84,7 @@ export default function TaskForm({ kind = "task", initial, projects, inProject =
       )}
 
       {isTask && hasDay && (
-        <div className="field"><span>{isOneDay(f) ? "Time" : "Times"} <span className="optional">optional</span></span>
+        <div className="field"><span>Time <span className="optional">optional</span></span>
           <TimeRange task={f} onChange={(times) => setF((s) => ({ ...s, ...times }))} />
         </div>
       )}

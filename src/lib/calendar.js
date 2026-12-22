@@ -1,6 +1,6 @@
 // The calendar's dates and layout (pages/CalendarPage.jsx). Weeks start on
 // Monday. Days are YYYY-MM-DD strings, times are minutes since midnight.
-import { addDays, daysBetween, formatTime, hoursText, isOneDay, localDate, minutes } from "./date";
+import { addDays, daysBetween, hoursText, localDate, minutes } from "./date";
 import { projectColor } from "./projectStyle";
 
 const parts = (ymd) => ymd.split("-").map(Number);
@@ -59,8 +59,7 @@ const TASK_LENGTH = 30;
 
 // Everything on the calendar as one kind of item:
 //   { key, id, kind: "event" | "routine" | "task", title, first, last,
-//     start, end (minutes, null for all day), time (as written), endTime (a longer
-//     task's due time), done,
+//     start, end (minutes, null for all day), time (as written), done,
 //     group (what the filters switch), color (a project's), href | task }
 export function eventItem(e) {
   const start = minutes(e.event_time);
@@ -72,21 +71,19 @@ export function eventItem(e) {
   };
 }
 
-// A one-day task with a time takes up its hours; a longer one stays in the
-// all-day row, with its start time first and its due time last.
+// A task with a time takes up its hours, on each of its days.
 export function taskItem(t) {
   const first = t.date ?? t.due_date;
   const end = t.due_date ?? t.end_date ?? first;
-  const oneDay = isOneDay(t);
-  const from = oneDay ? minutes(t.task_time) : null;
-  const to = oneDay ? minutes(t.task_end_time) : null;
+  const from = minutes(t.task_time);
+  const to = minutes(t.task_end_time);
   // With only an end time it's drawn just before it.
   const start = from ?? (to === null ? null : Math.max(0, to - TASK_LENGTH));
   const until = to !== null && to > start ? to : start + TASK_LENGTH;
   return {
     key: `t${t.id}`, id: t.id, kind: "task", group: t.project_id ?? "task", title: t.title, first, last: end > first ? end : first,
     start, end: start === null ? null : Math.min(1440, until),
-    time: oneDay ? hoursText(t) : formatTime(t.task_time), endTime: oneDay ? "" : formatTime(t.task_end_time), done: t.completed, project: t.project ?? null,
+    time: hoursText(t), done: t.completed, project: t.project ?? null,
     color: t.project ? projectColor(t.project) : null, task: t,
   };
 }
@@ -153,23 +150,60 @@ export function monthLines(items, days, room) {
   return { lines, hidden: days.map((_, c) => placed.filter((p) => p.on[c] && p.lane >= roomOn[c]).map((p) => p.item)) };
 }
 
-// One day's timed items, side by side where they overlap.
-// -> [{ item, col, cols }]
-const SHORTEST = 30; // a shorter item still takes up this much room
+// One day's timed items as blocks. At the same time, the longer one holds
+// the shorter: a block that lies within another is drawn inside it, below its
+// title. Blocks that only partly overlap, or don't fit inside, share the width.
+// Lengths are in minutes; the drawn top and end can differ a little from the
+// item's own hours to leave room for the title of the block around it.
+// -> [{ item, top, end, depth, holds, room, left, width }], outer ones first.
+//    room: what's free for its own text. left, width: [share, px].
+const SHORTEST = 28; // the least a block is drawn at
+const HEAD = 26; // a block's title line
 export function timedBlocks(items, day) {
-  const list = items.filter((i) => i.start !== null && i.first === day)
-    .sort((a, b) => a.start - b.start || b.end - a.end);
+  const list = items.filter((i) => i.start !== null && isOn(i, day))
+    .sort((a, b) => (b.end - b.start) - (a.end - a.start) || a.start - b.start || a.title.localeCompare(b.title));
+  const roots = [];
+  const put = (item, among, around) => {
+    // The smallest block here that covers it and has room for one more.
+    const holder = among.filter((b) => b.item.start <= item.start && b.item.end >= item.end
+      && b.end - b.top >= HEAD + SHORTEST + 2).at(-1);
+    if (holder) return put(item, holder.inner, holder);
+    let top = around ? Math.max(item.start, around.top + HEAD) : item.start;
+    let end = Math.max(item.end, top + SHORTEST);
+    if (around && end > around.end - 2) {
+      end = around.end - 2;
+      top = Math.min(top, end - SHORTEST);
+    }
+    among.push({ item, top, end, depth: around ? around.depth + 1 : 0, inner: [] });
+  };
+  list.forEach((item) => put(item, roots, null));
+
   const out = [];
-  let group = [];
-  let ends = []; // when each column of the group is free
-  const close = () => { group.forEach((b) => { b.cols = ends.length; }); out.push(...group); group = []; ends = []; };
-  for (const item of list) {
-    if (group.length && item.start >= Math.max(...ends)) close();
-    let col = ends.findIndex((e) => e <= item.start);
-    if (col < 0) col = ends.length;
-    ends[col] = Math.max(item.end, item.start + SHORTEST);
-    group.push({ item, col, cols: 1 });
-  }
-  close();
+  const lay = (blocks, area) => {
+    const sorted = [...blocks].sort((a, b) => a.top - b.top || b.end - a.end);
+    let group = [];
+    let ends = []; // when each column of the group is free
+    const close = () => {
+      const n = ends.length;
+      for (const { b, col } of group) {
+        const { inner, ...rest } = b;
+        const left = [area.left[0] + (area.width[0] * col) / n, area.left[1] + (area.width[1] * col) / n];
+        const width = [area.width[0] / n, area.width[1] / n - 2];
+        out.push({ ...rest, left, width, split: n > 1, holds: inner.length > 0, room: Math.min(b.end, ...inner.map((i) => i.top)) - b.top });
+        lay(inner, { left: [left[0], left[1] + 5], width: [width[0], width[1] - 8] });
+      }
+      group = [];
+      ends = [];
+    };
+    for (const b of sorted) {
+      if (group.length && b.top >= Math.max(...ends)) close();
+      let col = ends.findIndex((e) => e <= b.top);
+      if (col < 0) col = ends.length;
+      ends[col] = b.end;
+      group.push({ b, col });
+    }
+    close();
+  };
+  lay(roots, { left: [0, 2], width: [1, -6] });
   return out;
 }

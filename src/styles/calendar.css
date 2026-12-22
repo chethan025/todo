@@ -35,7 +35,7 @@
 
 /* ----- Week ----- */
 .cv-scroll { position: relative; height: clamp(460px, calc(100dvh - var(--above)), 980px); overflow-y: auto; overflow-anchor: none; scrollbar-width: thin; }
-.cv-top { position: sticky; top: 0; z-index: 4; }
+.cv-top { position: sticky; top: 0; z-index: 10; }
 .cv-dates, .cv-allday, .cv-body { display: grid; column-gap: var(--gap); }
 .cv-dates, .cv-body { grid-template-columns: var(--gutter) var(--cols); }
 .cv-allday { grid-template-columns: var(--gutter) minmax(0, 1fr); }
@@ -61,10 +61,10 @@
 .cv-block {
   position: absolute;
   top: calc(var(--from) * var(--hour) + 1px);
-  left: calc(var(--at) * (100% - 6px) + 2px);
-  width: calc(var(--part) * (100% - 6px) - 2px);
+  left: var(--left);
+  width: calc(var(--width) - var(--trim, 0px));
   height: calc(var(--long) * var(--hour) - 2px);
-  min-height: 26px;
+  min-height: 24px;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -74,12 +74,19 @@
    there whole, wraps out of sight. */
 .cv-block.is-short { flex-wrap: wrap; align-content: flex-start; row-gap: 12px; padding-top: 4px; }
 .cv-block.is-short .cv-item-title { max-width: 100%; }
+/* Holding others right under its title, there is no room for its time. */
+.cv-block.is-tight { padding-block: 3px; }
+.cv-block.is-tight .cv-item-time { display: none; }
+/* Low and narrow: the hours would wrap and be cut off. */
+.cv-block { container-type: inline-size; }
+@container (max-width: 84px) { .cv-block.is-low .cv-item-time { display: none; } }
 /* A bar's due time follows the title on the same line. */
 .cv-bar { display: flex; align-items: center; gap: 6px; }
 .cv-bar .cv-item-title { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cv-bar .cv-item-time { flex: none; }
 /* Side by side there is no room for a dot before the title. */
 .cv-block.is-split { padding-inline: 6px; }
+.cv-block.is-split .cv-item-title { overflow-wrap: break-word; hyphens: auto; }
 .cv-block.is-split .cv-item-title::before { display: none; }
 .cv-block .cv-item-time { flex: none; overflow: hidden; }
 .cv-block:not(.is-short) .cv-item-time { white-space: normal; }
@@ -89,9 +96,8 @@
 .cv-bar, .cv-line { white-space: nowrap; }
 .cv-bar .cv-item-title, .cv-line .cv-item-title { display: block; overflow: hidden; text-overflow: ellipsis; }
 .cv-bar { margin-right: 4px; margin-left: 2px; }
-.cv-now { position: absolute; top: calc(var(--from) * var(--hour)); left: 0; right: 0; z-index: 3; height: 0; pointer-events: none; border-top: 2px solid var(--now, var(--accent)); }
+.cv-now { position: absolute; top: calc(var(--from) * var(--hour)); left: 0; right: 0; z-index: 9; height: 0; pointer-events: none; border-top: 2px solid var(--now, var(--accent)); }
 .cv-now::before { content: ""; position: absolute; top: -6px; left: -5px; width: 10px; height: 10px; border-radius: 50%; background: var(--now, var(--accent)); }
-.cv-item:hover { z-index: 2; }
 
 /* ----- Month ----- */
 .cv-month { min-width: 0; }
@@ -112,8 +118,6 @@
 .cv-month-week > .cv-line { position: relative; margin: 0 5px; }
 .cv-line .cv-item-title { flex: 0 1 auto; min-width: 0; }
 .cv-line .cv-item-time { flex: none; }
-/* A longer task's due time is at the far end of its bar. */
-.cv-item-time.is-end { margin-left: auto; }
 /* Cut by the week's edge, a bar runs up to it with a straight end. */
 .cv-item.from-before, .cv-thread.from-before { margin-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
 .cv-item.goes-on, .cv-thread.goes-on { margin-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }

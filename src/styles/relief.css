@@ -1082,7 +1082,7 @@ body.modal-open { overflow: hidden; }
 .cv-item:hover { background: var(--surface-3); }
 .cv-item:active { box-shadow: var(--sink-1); }
 .cv-item-title::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--k); vertical-align: 0; }
-.cv-block { margin: 2px 2px 0 3px; width: calc(var(--part) * (100% - 6px) - 5px); height: calc(var(--long) * var(--hour) - 5px); }
+.cv-block { margin: 2px 2px 0 3px; --trim: 4px; height: calc(var(--long) * var(--hour) - 5px); }
 .cv-item-time { color: var(--muted); }
 .cv-item.is-past { background: var(--well); box-shadow: 0 0 0 1px var(--border); color: var(--muted); }
 .cv-block.is-split { background: color-mix(in srgb, var(--k) 16%, var(--base)); }

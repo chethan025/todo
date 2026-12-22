@@ -920,7 +920,7 @@ body.modal-open { overflow: hidden; }
 .cv-item-title { font-weight: 700; }
 .cv-item-time { font-size: 13px; }
 .cv-item.is-past { background: var(--piece-2); box-shadow: var(--dent); color: var(--muted); }
-.cv-block { margin-left: 3px; width: calc(var(--part) * (100% - 6px) - 6px); }
+.cv-block { margin-left: 3px; --trim: 4px; }
 .cv-block.is-short { border-radius: 12px; }
 .cv-now { border-top-width: 3px; }
 .cv-now::before { left: 2px; }

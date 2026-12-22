@@ -49,7 +49,7 @@ export default function MonthGrid({ weeks, month, picked, items, narrow, onPick,
                 const cut = `${l.before ? "from-before" : ""} ${l.after ? "goes-on" : ""}`;
                 return narrow
                   ? <i key={key} aria-hidden="true" className={`cv-thread is-${l.item.kind} ${cut}`} style={{ ...place, ...(l.item.color && { "--k": l.item.color }) }} />
-                  : <CalendarItem key={key} item={l.item} onOpen={onOpen} past={week[l.col + l.span - 1] < today} starts={!l.before} ends={!l.after}
+                  : <CalendarItem key={key} item={l.item} onOpen={onOpen} past={week[l.col + l.span - 1] < today}
                       className={`cv-line ${cut}`} style={place} />;
               })}
               {!narrow && hidden.map((h, c) => h.length > 0 && (
@@ -64,7 +64,7 @@ export default function MonthGrid({ weeks, month, picked, items, narrow, onPick,
         <section className="cv-picked" aria-live="polite">
           <h2>{longDay(picked)}</h2>
           {pickedItems.length === 0 ? <p className="muted">Nothing on this day.</p>
-            : pickedItems.map((i) => <CalendarItem key={i.key} item={i} onOpen={onOpen} className="cv-line" starts={i.first === picked} ends={i.last === picked} />)}
+            : pickedItems.map((i) => <CalendarItem key={i.key} item={i} onOpen={onOpen} className="cv-line" />)}
         </section>
       )}
     </>

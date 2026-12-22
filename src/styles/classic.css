@@ -2338,6 +2338,7 @@ button.todo-status { font-family: inherit; cursor: pointer; }
 .cv-item { padding-left: 11px; border-radius: 0 10px 10px 0; background: linear-gradient(90deg, var(--k) 4px, transparent 4px), color-mix(in srgb, var(--k) 15%, var(--surface)); color: color-mix(in srgb, var(--k) 35%, var(--text)); }
 .cv-item:hover { background: linear-gradient(90deg, var(--k) 4px, transparent 4px), color-mix(in srgb, var(--k) 25%, var(--surface)); }
 .cv-block { padding-top: 6px; }
+.cv-block.is-inside { box-shadow: 0 0 0 1.5px var(--surface); }
 .cv-item.is-past { background: linear-gradient(90deg, color-mix(in srgb, var(--k) 45%, var(--surface)) 4px, transparent 4px), color-mix(in srgb, var(--k) 8%, var(--surface)); color: var(--muted); }
 .cv-month { overflow: hidden; }
 .cv-month-head { background: var(--surface-2); color: var(--muted); }
