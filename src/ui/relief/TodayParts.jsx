@@ -4,7 +4,7 @@ import { taskDay } from "../../lib/api";
 import Icon from "../Icon";
 import Markdown from "../Markdown";
 
-// The Neumorphism look's own parts of Today (pages/Dashboard):
+// The Relief look's own parts of Today (pages/Dashboard):
 // - DayDial: how much of the day is done, as a dial (a knob in a groove).
 // - RoutinePads: a push-pad per routine; pressing it in ticks it.
 // - WeekAhead: a key per day for the next seven days. The pressed one shows

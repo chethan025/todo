@@ -1,7 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&display=swap");
 
 /* =====================================================================
-   Neumorphism (lib/look.js): everything is moulded from one surface.
+   Relief (lib/look.js): everything is moulded from one surface.
    Nothing here is shared with another look; the file stands alone.
 
    Two depths, and each means something:

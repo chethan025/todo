@@ -713,9 +713,9 @@ Desktop: sidebar (236px, icons only at 761–1100px) beside a toolbar and the co
 - Don't put long text straight on the picture; it always sits on the window surface or a widget.
 - No coloured shadows or glows; depth comes from the darkened edge, the highlight and one soft neutral shadow.
 
-## Neumorphism theme
+## Relief theme
 
-Everything below applies to **Neumorphism** only (`src/styles/neumorphism.css`, `data-look="neumorphism"`). It stands alone: its stylesheet, navigation (`src/ui/neumorphism/Console.jsx`) and Today parts (`src/ui/neumorphism/TodayParts.jsx`) borrow nothing from the other looks.
+Everything below applies to **Relief** only (`src/styles/relief.css`, `data-look="relief"`). It stands alone: its stylesheet, navigation (`src/ui/relief/Console.jsx`) and Today parts (`src/ui/relief/TodayParts.jsx`) borrow nothing from the other looks.
 
 ### Overview
 
@@ -742,3 +742,33 @@ Everything below applies to **Neumorphism** only (`src/styles/neumorphism.css`, 
 - No raised shape on something that can't be pressed, unless it is a slab holding a group.
 - No slab inside a slab. Use a groove or an engraved line.
 - No gradients on surfaces, no glows, no second accent.
+
+## Clay theme
+
+Everything below applies to **Clay** only (`src/styles/clay.css`, `data-look="clay"`). It stands alone: its stylesheet, navigation (`src/ui/clay/Shelf.jsx`) and progress tray (`src/ui/clay/DayBalls.jsx`) borrow nothing from the other looks.
+
+### Overview
+
+**Idea: "Lumps of modelling clay on a table."** Claymorphism, with a job for the colour.
+
+- **Colour is place.** Each page owns a clay (`--clay-*`): its block on the shelf, its slabs and its section on Today. A picked accent never changes these.
+- **Slabs and lumps.** A slab (`.card`) wears the page's clay. Tasks, buttons and notes are pale lumps (`--piece`) on top of it.
+- **Puffy or dented.** Lumps are lit from the top left, shaded inside the bottom right, with one soft shadow (`--puff-s/m/l`). Fields, trays and the open page are dents (`--dent`). Pressing squashes a little.
+- **The tray (signature).** A ball for every task and routine on the day: apricot for tasks, butter for routines, brick for overdue. A finished one is squashed flat.
+
+### Colors and type
+
+- Table `#fbe4da` by day, `#2a1f30` by night. Blueberry accent (`#3d4fb8`, `#aab6ff`) for the main action, choices and links only.
+- One set of text colours reads at 4.5:1 on every clay. A new clay must keep that.
+- Fredoka for headings and big figures, Nunito 500 and 700 for the rest.
+
+### Layout
+
+- Desktop and tablet: the logo, search and tools, then eight equal blocks that stay in view while you scroll. Phones use the shared header and a floating tab bar whose open tab takes its page's clay.
+- Today: the date and countdowns, the tray, then two columns of slabs (today and coming up; routines, reminders and events), then starred projects.
+
+### Don'ts
+
+- No clay colour as decoration. If it isn't that page's, don't use it.
+- No outlines on lumps, except in high contrast.
+- No text smaller than 14px on a slab.

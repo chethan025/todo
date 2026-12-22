@@ -50,13 +50,21 @@ export const ACCENTS = {
     { value: "#2e9c48", label: "Green" },
     { value: "#6e6e78", label: "Graphite" },
   ],
-  neumorphism: [
+  relief: [
     { value: null, label: "Petrol", hex: "#0a6577" },
     { value: "#a3266d", label: "Magenta" },
     { value: "#6a46c9", label: "Violet" },
     { value: "#a8501c", label: "Copper" },
     { value: "#4d6b1f", label: "Moss" },
     { value: "#4c5561", label: "Graphite" },
+  ],
+  clay: [
+    { value: null, label: "Blueberry", hex: "#3d4fb8" },
+    { value: "#b0245c", label: "Raspberry" },
+    { value: "#7a3fa0", label: "Plum" },
+    { value: "#1f6b57", label: "Pine" },
+    { value: "#8a4a22", label: "Cocoa" },
+    { value: "#4d4658", label: "Ink" },
   ],
   classic: [
     { value: null, label: "Indigo", hex: "#5b5bd6" },
@@ -69,10 +77,10 @@ export const ACCENTS = {
 };
 
 // Looks whose primary buttons are filled with the accent.
-const FILLS_BUTTONS = new Set(["planner", "classic", "neumorphism"]);
+const FILLS_BUTTONS = new Set(["planner", "classic", "relief", "clay"]);
 
 // The surface the accent must stay readable on, as [light, dark].
-const GROUNDS = { neumorphism: ["#e3e8ed", "#262b31"] };
+const GROUNDS = { relief: ["#e3e8ed", "#262b31"], clay: ["#f3dcd2", "#4a3a52"] };
 
 const KEY = "accents";
 export const isHex = (v) => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
@@ -172,8 +180,8 @@ function fromOklch(L, C, H) {
 const angle = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
 
 // Properties whose colours mean something and keep them (and Glass's
-// picture, which wallCss colours).
-const KEEP = /^--(success|danger|star|tag|st|overlay|raw-focus|wall)\b|shadow/;
+// picture, which wallCss colours, and Clay's page colours).
+const KEEP = /^--(success|danger|star|tag|st|overlay|raw-focus|wall|clay)\b|shadow/;
 const COLOR = /#([0-9a-f]{6}|[0-9a-f]{3})\b|rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)/gi;
 
 // A function that re-tints one colour from the look's hue to the pick's.

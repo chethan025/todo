@@ -7,7 +7,7 @@ import Logo from "../Logo";
 import Markdown from "../Markdown";
 import ProjectIcon from "../ProjectIcon";
 
-// Neumorphism: the navigation, a moulded console on the right of the screen.
+// Relief: the navigation, a moulded console on the right of the screen.
 // From the top: the logo and search, a sunken display with the time and
 // date, a keypad with a key per page (the open page's key stays pressed in),
 // your starred projects, then the tools (children) and your profile.
