@@ -26,6 +26,7 @@ import { DayPage, ClassicHello, CalmHello, FocusHead } from "../ui/DashboardHell
 import { NextUp, DayLine } from "../ui/FocusToday";
 import useLook from "../lib/look";
 import Widget from "../ui/Widget";
+import TaskStats from "../ui/TaskStats";
 
 // Classic look: a small totals card.
 function MiniStat({ href, icon, label, value, max }) {
@@ -77,7 +78,7 @@ function Panel({ title, href, count, children, className = "" }) {
 // - Focus: the day's work on the left (the date, the next task in the
 //   spotlight, the day line of routines, then the lists); countdowns, coming
 //   up, reminders, starred projects and events in a quiet column beside it.
-// - Glass: the date, then a row of glass cards (the next task, the day line of
+// - Glass: the date, then a row of glass cards (task figures, the day line of
 //   routines, countdowns), then a board of cards: today's tasks with routines
 //   beside them; coming up, reminders and events in a row; starred projects.
 export default function Dashboard({ user }) {
@@ -339,18 +340,19 @@ export default function Dashboard({ user }) {
     <div className="glass-today">
       <FocusHead userId={user.id} subtitle={subtitle} />
       <div className="glass-widgets">
-        {!loadingDay && (
-          <Widget className="next-widget">
-            <NextUp task={nextTask} today={today} onToggle={toggleTask} onStatus={changeStatus}
-              onOpen={(t) => setOpenId(t.id)} />
-          </Widget>
-        )}
-        {routines.length > 0 && (
-          <Widget className="day-widget" role="region" aria-labelledby="day-widget-title">
-            <h2 className="widget-title" id="day-widget-title">Your day</h2>
-            <DayLine routines={routines} />
-          </Widget>
-        )}
+        <Widget className="stats-widget">
+          <TaskStats totals={totals.data} overdue={overdue.data && late.filter((t) => !t.completed).length} />
+        </Widget>
+        <Widget className="day-widget" role="region" aria-labelledby="day-widget-title">
+          <h2 className="widget-title" id="day-widget-title">Your day</h2>
+          <DayLine routines={routines} />
+          {daily.data && !routines.some((r) => r["start-time"]) && (
+            <p className="day-empty">
+              {routines.length ? "Give a routine a time to see it here." : "Your routines show up here."}{" "}
+              <a className="link" href="#/daily">{routines.length ? "Set times" : "Add one"}</a>
+            </p>
+          )}
+        </Widget>
         <Widget className="countdown-widget"><DashboardCountdowns /></Widget>
       </div>
       <div className="glass-board">
