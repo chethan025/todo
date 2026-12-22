@@ -3063,7 +3063,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
 }
 
 /* ----- Plain panels: every list sits on one quiet sheet ----- */
-.card, .panel, .glass-lists, .glass-side .starred {
+.card, .panel {
   padding: 14px 18px 16px;
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
@@ -3071,7 +3071,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
   -webkit-backdrop-filter: var(--card-filter);
   backdrop-filter: var(--card-filter);
 }
-.card .card, .card .panel, .panel .panel, .glass-side .project-card, .glass-lists .card, .glass-lists .panel {
+.card .card, .card .panel, .panel .panel {
   padding: 0;
   border: 0;
   background: transparent;
@@ -3113,7 +3113,7 @@ select option { background: var(--surface); color: var(--text); }
   .task:active { background: var(--surface-2); }
 }
 
-/* ----- Today: the date, a row of glass widgets, lists beside what's ahead ----- */
+/* ----- Today: the date, a row of glass widgets, a board of cards ----- */
 .glass-today { display: grid; gap: 24px; }
 .glass-widgets { display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch; }
 .glass-widgets > * { flex: 1 1 260px; min-width: 0; }
@@ -3148,15 +3148,24 @@ select option { background: var(--surface); color: var(--text); }
 .countdown-widget .strip-bar { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--text) 14%, transparent); }
 .countdown-widget .strip-bar > span { border-radius: 2px; }
 
-.glass-cols { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
-.glass-lists { display: grid; gap: 16px; min-width: 0; padding: 8px 12px 14px; }
-.glass-side { display: grid; gap: 16px; position: sticky; top: calc(var(--header-h) + 16px); }
-.glass-side .project-cards { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.glass-side .add-starred { min-height: 0; padding: 14px; border: 1px dashed var(--border-strong); border-radius: 14px; justify-items: start; }
-.glass-side .task-row { min-height: 40px; }
+/* The board: six columns. Today with routines beside it, then three cards in
+   a row, then starred projects. Cards in a row are the same height. */
+.glass-board { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+.glass-board > * { grid-column: span 2; min-width: 0; }
+.glass-board > .panel { align-content: start; }
+.glass-board > .board-today { grid-column: span 4; }
+.glass-board > .board-today:not(:has(+ .panel + .panel + .panel + .panel)) { grid-column: 1 / -1; } /* no routines */
+.glass-board > .starred { grid-column: 1 / -1; margin-top: 8px; gap: 8px; }
+.glass-board > .starred > .panel-head { border: 0; margin: 0; padding: 0 4px; }
+.glass-board .add-starred { min-height: 0; border: 1px dashed var(--border-strong); }
 @media (max-width: 1100px) {
-  .glass-cols { grid-template-columns: minmax(0, 1fr); }
-  .glass-side { position: static; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; }
+  .glass-board > .panel { grid-column: span 3; }
+  .glass-board > .panel:nth-child(4):has(+ .starred) { grid-column: 1 / -1; } /* no routines: three left */
+  .glass-board > .board-today { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .glass-board { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .glass-board > *, .glass-board > .panel, .glass-board > .board-today { grid-column: 1 / -1; }
 }
 
 /* ----- Dialogs and menus ----- */
@@ -3208,6 +3217,5 @@ select option { background: var(--surface); color: var(--text); }
   :root:root:root .fab { color: var(--primary-text); }
   .card, .panel { padding: 12px 14px; }
   .glass-widgets > *, .glass-widgets > .next-widget { flex-basis: 100%; }
-  .glass-lists { padding: 4px 8px 8px; }
   .modal, .modal-lg { border-radius: 28px 28px 0 0; }
 }
