@@ -179,34 +179,34 @@
 .look-preview-clay .lp-page span { height: 5px; border-radius: 3px; background: #fff8f1; }
 .look-preview-clay .lp-page span:first-child { width: 60%; background: #3d4fb8; }
 
-/* Cozy and its Scarf: a scarf across a frosty page, a felt card with a row of knitting. */
+/* Cozy and its Scarf: a scarf across a frosty page, a plain card. */
 :is(.look-preview-cozy, .look-preview-cozy-scarf) { grid-template-rows: 11px 1fr; background: #dce7f1; }
-:is(.look-preview-cozy, .look-preview-cozy-scarf) .lp-bar { margin: 5px 6px 0; height: 8px; background: repeating-linear-gradient(90deg, #a12f57 0 2px, #f7dbe4 2px 4px) left / 10px 100% no-repeat, repeating-linear-gradient(90deg, #f7dbe4 0 2px, #a12f57 2px 4px) right / 10px 100% no-repeat, #a12f57; }
-:is(.look-preview-cozy, .look-preview-cozy-scarf) .lp-page { margin: 7px 9px 6px; padding: 7px; border-radius: 9px; background: #fffdfd; outline: 1px dashed rgba(161, 47, 87, 0.4); outline-offset: -3px; gap: 4px; }
+:is(.look-preview-cozy, .look-preview-cozy-scarf) .lp-bar { margin: 5px 6px 0; height: 7px; background: #a12f57; }
+:is(.look-preview-cozy, .look-preview-cozy-scarf) .lp-page { margin: 7px 9px 6px; padding: 7px; border-radius: 9px; background: #fffdfd; gap: 4px; }
 :is(.look-preview-cozy, .look-preview-cozy-scarf) .lp-page span { background: #e6d5dc; }
 :is(.look-preview-cozy, .look-preview-cozy-scarf) .lp-page span:first-child { width: 60%; background: #2e1f2a; }
-:is(.look-preview-cozy, .look-preview-cozy-scarf) .lp-page span:nth-child(2) { width: 90%; background: repeating-linear-gradient(90deg, #a12f57 0 3px, transparent 3px 4px); }
+:is(.look-preview-cozy, .look-preview-cozy-scarf) .lp-page span:nth-child(2) { background: linear-gradient(90deg, #a12f57 60%, #e6d5dc 60%); }
 
-/* Cabin: a plank sidebar, a row of logs. Tea: a tray at the bottom.
-   Lantern: lanterns on a cord, one lit. */
+/* Cabin: a walnut sidebar. Tea: a tray at the bottom.
+   Lantern: a cord with one lit lantern. */
 .look-preview-cozy-cabin { grid-template-columns: 20px 1fr; background: #e2e6ea; }
-.look-preview-cozy-cabin .lp-bar { background: repeating-linear-gradient(90deg, #3e291d 0 1px, #5b3d2c 1px 7px); }
-.look-preview-cozy-cabin .lp-page { margin: 8px 7px; padding: 7px; border-radius: 5px; background: #fffdfc; border: 1px solid #ead9cf; }
+.look-preview-cozy-cabin .lp-bar { background: #5b3d2c; }
+.look-preview-cozy-cabin .lp-page { margin: 8px 7px; padding: 7px; border-radius: 5px; background: #fffdfc; }
 .look-preview-cozy-cabin .lp-page span { background: #ead9cf; }
 .look-preview-cozy-cabin .lp-page span:first-child { width: 60%; background: #33231a; }
-.look-preview-cozy-cabin .lp-page span:nth-child(2) { background: repeating-linear-gradient(90deg, #9d3e00 0 7px, transparent 7px 9px); }
+.look-preview-cozy-cabin .lp-page span:nth-child(2) { background: linear-gradient(90deg, #9d3e00 60%, #ead9cf 60%); }
 .look-preview-cozy-tea { grid-template-rows: 1fr 17px; background: #dae9e9; }
-.look-preview-cozy-tea .lp-bar { order: 2; justify-self: center; width: 44px; height: 11px; border: 2px solid #8a5e3b; border-radius: 6px; background: radial-gradient(circle at 9px 50%, #fff 2.5px, transparent 3px), #a9784f; }
+.look-preview-cozy-tea .lp-bar { order: 2; justify-self: center; width: 42px; height: 9px; border-radius: 5px; background: radial-gradient(circle at 8px 50%, #fff 2.5px, transparent 3px), #b98a60; }
 .look-preview-cozy-tea .lp-page { margin: 6px 9px 4px; padding: 6px 8px; gap: 4px; border-radius: 9px; background: #fcfefe; }
 .look-preview-cozy-tea .lp-page span { background: #d3e3e4; }
 .look-preview-cozy-tea .lp-page span:first-child { width: 60%; background: #16282a; }
 .look-preview-cozy-tea .lp-page span:nth-child(2) { background: linear-gradient(90deg, #0c6d72 60%, #d3e3e4 60%); }
 .look-preview-cozy-lantern { grid-template-rows: 17px 1fr; background: #1e172e; }
-.look-preview-cozy-lantern .lp-bar { margin: 4px 5px 0; border-top: 1px solid #6b5a86; background: radial-gradient(ellipse 5px 5px at 50% 7px, #ffcf5c 95%, transparent) center / 14px 100% no-repeat, radial-gradient(ellipse 4px 5px at 50% 7px, #7a55b5 95%, transparent) center / 14px 100%; }
+.look-preview-cozy-lantern .lp-bar { margin: 5px 5px 0; border-top: 1px solid #6b5a86; background: radial-gradient(ellipse 5px 5px at 50% 7px, #ffcf5c 95%, transparent) 10px 0 / 14px 100% no-repeat; }
 .look-preview-cozy-lantern .lp-page { margin: 4px 9px 6px; padding: 6px; gap: 4px; border-radius: 7px; background: #2c243d; }
 .look-preview-cozy-lantern .lp-page span { background: #4a3f60; }
 .look-preview-cozy-lantern .lp-page span:first-child { width: 60%; background: #f4effb; }
-.look-preview-cozy-lantern .lp-page span:nth-child(2) { background: radial-gradient(circle at 3px 2px, #bca1ef 2px, transparent 2.2px) 0 0 / 7px 4px; }
+.look-preview-cozy-lantern .lp-page span:nth-child(2) { background: linear-gradient(90deg, #bca1ef 60%, #4a3f60 60%); }
 
 /* The dialog of Glass (ui/glass/GlassSettings). */
 .glass-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; margin: 0; padding: 0; border: 0; }

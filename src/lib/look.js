@@ -16,10 +16,10 @@ import { paintLook, skyColors, tintColor } from "./accent";
 // Cozy's kinds: one stylesheet, each with its own navigation, colours and
 // scene. Saved as "cozy-<name>".
 const COZY = [
-  { value: "cozy-scarf", label: "Scarf", text: "Pages on a knitted scarf across the top. Snow outside the window." },
-  { value: "cozy-cabin", label: "Cabin", text: "A walnut sidebar, a fire in the fireplace, logs for progress." },
-  { value: "cozy-tea", label: "Tea", text: "A rainy day. Pages on a wooden tray at the bottom." },
-  { value: "cozy-lantern", label: "Lantern", text: "Pages as lanterns on a cord, northern lights outside the tent." },
+  { value: "cozy-scarf", label: "Scarf", text: "Pages on a scarf across the top. Snow outside the window." },
+  { value: "cozy-cabin", label: "Cabin", text: "A walnut sidebar and a fire in the fireplace." },
+  { value: "cozy-tea", label: "Tea", text: "Pages on a wooden tray at the bottom. Rain outside." },
+  { value: "cozy-lantern", label: "Lantern", text: "The open page is a lit lantern. Northern lights outside." },
 ];
 
 export const LOOKS = [
@@ -29,7 +29,7 @@ export const LOOKS = [
   { value: "stone", label: "Stone", text: "Pale stone and white pages, amber for today and progress. Small type, lots of air." },
   { value: "relief", label: "Relief", text: "One soft moulded surface. A console with a keypad on the right, a dial for your day and pads to press." },
   { value: "clay", label: "Clay", text: "Puffy modelling clay, a colour for every page. Pages on a shelf of blocks, a ball for each thing to do." },
-  { value: "cozy", label: "Cozy", text: "Cold outside, warm inside. Big soft cards, roomy rows and a small scene on Today. Pick the kind you like.", kinds: COZY },
+  { value: "cozy", label: "Cozy", text: "Cold outside, warm inside. Soft plain cards, roomy rows and a small scene on Today. Pick the kind you like.", kinds: COZY },
   { value: "classic", label: "Classic", text: "The original look: indigo, rounded cards and tabs across the top." },
 ];
 const KEY = "look";
