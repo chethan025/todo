@@ -783,6 +783,35 @@ One set of components (`src/ui/calendar/`) and one geometry file (`calendar.css`
 - **Stone:** panels on the right, hour lines only, today a pane of amber, items with a dot of their colour.
 - **Relief:** the dates are keys, the picked one pressed in. Days are sunk channels, items raised pads with a lamp, filters switches.
 - **Clay:** seven slabs of the calendar's own clay. Items take the clay of the page they come from.
+- **Cozy:** felt panels, the picked day in yarn. Items are patches: sewn on in Scarf, planks in Cabin, drops in Tea; in Lantern today is lit.
 - **Classic:** white panels and grid, tinted items with their colour down the starting edge.
 
 `--cal-event`, `--cal-routine` and `--cal-task` are set per theme and mode, and a picked accent never changes them. A task in a project takes the project's colour. Over several days an item is one bar, rounded where it starts and ends and cut straight at the edge of a week it goes on past. In the week, a timed item over several days is one block across them at its hours. A block that lies within a longer one is drawn inside it under its title; blocks that only partly overlap share the width. Past items lighten their background and keep readable text (4.5:1).
+
+## Cozy theme
+
+Everything below applies to **Cozy** only (`src/styles/cozy.css`, `data-look="cozy-<kind>"`): Scarf's tokens, the other kinds' tokens, the shared structure, Cozy's own rules, then what differs per kind.
+
+**Idea: "Cold outside, warm inside."** The page is the cold: a frosty blue (#dce7f1; night #111c2e). Everything you touch is wool in mulberry (#a12f57; night #f090ac).
+
+- **Two temperatures.** `--frost-*` tokens (page, text straight on it, the window's view) stay cold whatever accent is picked (`KEEP` in `lib/accent.js`). Surfaces, yarn and stitches follow the accent. Text on the page is `--frost-text`, text on felt is `--muted`.
+- **The scarf** is the navigation: a knitted band with a snowflake pattern and a fringe at both ends. The logo row scrolls away and the scarf stays. On phones a thin patterned strip sits under the logo and the tab bar is the scarf. At 761 to 1140px only the open page shows its name.
+- **Felt** (`.card`): 28px corners and a dashed running stitch 9px inside the edge (an outline, so it takes no space). Never stitch a card inside a card.
+- **Knitting** (`.progress`): rows of stitches, a mask over a plain fill (`--knit`).
+- **The window** (`ui/CozyWindow.jsx`, Today only): snowy morning in light, night in dark, with a cat and a mug on the sill. It is a button that stops the snow, and is still under reduced motion. The only looping motion in the theme.
+- **Type:** Nunito, self-hosted. Body 15.5px, page titles 30px/800, greeting 38px/900. Rows are 52px with no lines between them.
+- **Meaning:** pine for done, rust orange for overdue (kept apart from mulberry), gold for starred.
+- **Today:** greeting and window, countdowns, then today's tasks and starred projects (name, count, knitting) beside coming up, reminders and events.
+
+### Kinds
+
+One stylesheet, four looks, saved on the profile as `cozy-<name>` (the database accepts any such name). Scarf is described above; the others share its type, rows and layout.
+
+| Kind | Navigation | Page and accent | Progress | Cards | Scene |
+|---|---|---|---|---|---|
+| `cozy-scarf` | Knitted scarf across the top | Frost blue, mulberry | Knitting | Running stitch | Snow outside the window |
+| `cozy-cabin` | Walnut sidebar | Snow grey (night walnut), ember | Logs | Plain edge, 18px corners | Fireplace |
+| `cozy-tea` | Wooden tray at the bottom | Rain teal | A plain bar filling up | No edge, 34px corners | Rain outside the window |
+| `cozy-lantern` | Lanterns on a cord, the open page lit | Dusk violet, heather | Bulbs | Double quilted line | Tent under the northern lights |
+
+To add a kind: a `COZY` entry, bar and page colours in `lib/look.js`; accents in `lib/accent.js`; boot colours in `index.html`; its token block (every token, dark and light) and differences in `cozy.css`; a scene in `ui/CozyWindow.jsx`; a small drawing in `look-picker.css`.

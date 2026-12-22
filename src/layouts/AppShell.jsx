@@ -8,7 +8,7 @@ import { installMarkdownShortcuts } from "../lib/mdShortcuts";
 import { undo, redo, undoState, subscribe } from "../lib/undo";
 import useLoader from "../hooks/useLoader";
 import { loadProfile, loadStarredProjects } from "../lib/api";
-import useLook, { useGlassKit, useProfileLook } from "../lib/look";
+import useLook, { themeOf, useGlassKit, useProfileLook } from "../lib/look";
 import { useProfileAccents } from "../lib/accent";
 import ProjectIcon from "../ui/ProjectIcon";
 import Markdown from "../ui/Markdown";
@@ -220,10 +220,10 @@ function UndoButtons() {
   );
 }
 
-// Planner, Stone and Glass: the sidebar.
+// Planner, Stone, Glass and Cozy's Cabin: the sidebar.
 function Spine({ route, param, user, onHelp }) {
   // Stone and Glass call the dashboard "Today", as the phone tab does.
-  const stone = ["stone", "glass"].includes(useLook());
+  const stone = ["stone", "glass", "cozy-cabin"].includes(useLook());
   const starred = useLoader(loadStarredProjects, "starred");
   const profile = useLoader(() => loadProfile(user.id), `profile-${user.id}`);
   const name = profile.data?.display_name || user.email;
@@ -275,7 +275,7 @@ function Spine({ route, param, user, onHelp }) {
   );
 }
 
-// Focus: every page in a dock at the bottom of the screen (desktop; phones
+// Focus and Cozy's Tea: every page in a dock at the bottom of the screen (desktop; phones
 // use the tab bar).
 function Dock({ route }) {
   return (
@@ -293,13 +293,14 @@ function Dock({ route }) {
 }
 
 export default function AppShell({ route, param, user, children }) {
-  // Planner and Stone put the navigation in a sidebar; Classic in a header;
-  // Focus in a dock; Relief in a console on the right;
-  // Clay on a shelf across the top.
+  // Planner, Stone, Glass and Cozy's Cabin put the navigation in a sidebar;
+  // Focus and Cozy's Tea in a dock; Relief in a console on the right; Clay on
+  // a shelf across the top; Classic and the other Cozy kinds in the header.
   const look = useLook();
   const kit = useGlassKit();
-  const sidebar = look === "planner" || look === "stone" || look === "glass";
+  const sidebar = look === "planner" || look === "stone" || look === "glass" || look === "cozy-cabin";
   const focus = look === "focus";
+  const dock = focus || look === "cozy-tea";
   const relief = look === "relief";
   const clay = look === "clay";
   const here = [...NAV, ...MORE].find((n) => n.route === route);
@@ -327,7 +328,7 @@ export default function AppShell({ route, param, user, children }) {
   const inMore = MORE.some((n) => n.route === route);
 
   return (
-    <div className={`app ${sidebar ? "has-spine" : ""} ${focus ? "has-dock" : ""} ${relief ? "has-console" : ""} ${clay ? "has-shelf" : ""}`}>
+    <div className={`app ${sidebar ? "has-spine" : ""} ${dock ? "has-dock" : ""} ${relief ? "has-console" : ""} ${clay ? "has-shelf" : ""}`}>
       <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>Skip to content</a>
       {sidebar && <Spine route={route} param={param} user={user} onHelp={() => setHelp(true)} />}
       {clay && (
@@ -353,7 +354,7 @@ export default function AppShell({ route, param, user, children }) {
                 title={n.label}
               >
                 <Icon name={n.icon} size={18} />
-                <span className="nav-label">{n.label}</span>
+                <span className="nav-label">{themeOf(look) === "cozy" ? n.short ?? n.label : n.label}</span>
               </a>
             ))}
           </nav>
@@ -380,7 +381,7 @@ export default function AppShell({ route, param, user, children }) {
 
       <main id="main" tabIndex={-1} className={`main route-${route}`}>{children}</main>
 
-      {focus && <Dock route={route} />}
+      {dock && <Dock route={route} />}
       {relief && (
         <Console pages={NAV} route={route} param={param} user={user}>
           <UndoButtons />

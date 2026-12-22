@@ -18,8 +18,8 @@ import Progress from "./Progress";
 //   quote in a box beside it.
 // - FocusHead (Focus): the date as the page's title, then the greeting and
 //   what's left in one line, with the quote in small print.
-// - CalmHello (Stone): the greeting, the date and what's left, and the
-//   day's progress as an amber line ("4 of 11 done today"), with the quote
+// - CalmHello (Stone, Cozy): the greeting, the date and what's left, and the
+//   day's progress as a line ("4 of 11 done today"), with the quote
 //   in small print below.
 
 

@@ -1,10 +1,10 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import useLoader from "../hooks/useLoader";
 import { loadProfile, updateProfile } from "../lib/api";
 import { supabase } from "../lib/supabase";
 import { clearUndo, dataChanged } from "../lib/undo";
 import { themePreference, setTheme } from "../lib/theme";
-import useLook, { LOOKS, setLook } from "../lib/look";
+import useLook, { LOOKS, setLook, themeOf } from "../lib/look";
 import { ACCENTS, isHex, setAccent, useAccents } from "../lib/accent";
 import "../styles/look-picker.css";
 import Skeleton from "../ui/Skeleton";
@@ -41,7 +41,7 @@ function ProfileForm({ profile, userId }) {
   };
 
   return (
-    <form className="form" onSubmit={submit} onChange={() => setSaved(false)}>
+    <form className="form profile-form" onSubmit={submit} onChange={() => setSaved(false)}>
       <label className="field">Name
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Shown in your greeting" autoComplete="name" />
       </label>
@@ -105,69 +105,97 @@ function ThemeChoice() {
   );
 }
 
-// The app's look (lib/look.js): a card per theme with a small drawing of
-// it. Arrow keys move between them, like other radio groups. The pick shows
-// at once and is saved on your profile so other devices use it too. Glass,
-// while on, has an Edit button for its own settings.
+// A row of looks to pick from, each with a small drawing. Arrow keys move
+// between them, like other radio groups.
+function LookCards({ label, options, value, onPick, className = "" }) {
+  const onKey = (e) => {
+    const i = options.findIndex((o) => o.value === value);
+    const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const next = options[(i + step + options.length) % options.length].value;
+    onPick(next);
+    e.currentTarget.querySelector(`[data-look-option="${next}"]`)?.focus();
+  };
+  // On phones the row scrolls: keep the one that is on in view.
+  const row = useRef(null);
+  useEffect(() => {
+    const on = row.current?.querySelector(".on");
+    if (on) row.current.scrollLeft = on.offsetLeft - row.current.offsetLeft - (row.current.clientWidth - on.offsetWidth) / 2;
+  }, [value]);
+  return (
+    <div ref={row} className={`look-options ${className}`} role="radiogroup" aria-label={label} onKeyDown={onKey}>
+      {options.map((o) => (
+        <button key={o.value} type="button" role="radio" data-look-option={o.value}
+          aria-checked={value === o.value} tabIndex={value === o.value ? 0 : -1}
+          className={`look-option ${value === o.value ? "on" : ""}`} onClick={() => onPick(o.value)}>
+          <span className={`look-preview look-preview-${o.value}`} aria-hidden="true">
+            <span className="lp-bar" /><span className="lp-page"><span /><span /><span /></span>
+          </span>
+          <strong>{o.label}{value === o.value && <Icon name="check" size={14} />}</strong>
+          {className && <span className="muted small">{o.text}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// The app's look (lib/look.js): the themes in a row and, below them, the
+// settings of the one that is on: Cozy's kinds, its accent colour, and for
+// Glass a dialog with its picture and glass. The pick shows at once and is
+// saved on your profile so other devices use it too.
 function LookChoice({ profile, userId }) {
   const look = useLook();
   const [editing, setEditing] = useState(false);
+  const theme = LOOKS.find((l) => l.value === themeOf(look));
   const pick = (value) => {
     if (value === look) return;
     setLook(value);
     profile.setData((p) => (p ? { ...p, look: value } : p));
     updateProfile(userId, { look: value });
   };
-  const onKey = (e) => {
-    if (!e.target.closest("[data-look-option]")) return;
-    const i = LOOKS.findIndex((l) => l.value === look);
-    const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
-    if (!step) return;
-    e.preventDefault();
-    const next = LOOKS[(i + step + LOOKS.length) % LOOKS.length].value;
-    pick(next);
-    e.currentTarget.querySelector(`[data-look-option="${next}"]`)?.focus();
+  // A theme with kinds starts on its first one.
+  const pickTheme = (value) => {
+    if (value !== theme.value) pick(LOOKS.find((l) => l.value === value).kinds?.[0].value ?? value);
   };
   return (
-    <div className="look-options" role="radiogroup" aria-label="Theme" onKeyDown={onKey}>
-      {LOOKS.map((l) => (
-        <div key={l.value} className="look-card">
-          <button type="button" role="radio" data-look-option={l.value}
-            aria-checked={look === l.value} tabIndex={look === l.value ? 0 : -1}
-            className={`look-option ${look === l.value ? "on" : ""}`} onClick={() => pick(l.value)}>
-            <span className={`look-preview look-preview-${l.value}`} aria-hidden="true">
-              <span className="lp-bar" /><span className="lp-page"><span /><span /><span /></span>
-            </span>
-            <span className="look-text">
-              <strong>{l.label}{look === l.value && <Icon name="check" size={14} />}</strong>
-              <span className="muted small">{l.text}</span>
-            </span>
-          </button>
-          {l.value === "glass" && look === "glass" && (
-            <button type="button" className="btn btn-ghost btn-sm look-edit" aria-label="Edit Glass" aria-haspopup="dialog" onClick={() => setEditing(true)}>
-              <Icon name="edit" size={14} /> Edit
+    <>
+      <LookCards label="Theme" options={LOOKS} value={theme.value} onPick={pickTheme} />
+      <section className="look-panel" aria-labelledby="look-panel-title">
+        <div className="look-panel-head">
+          <div>
+            <h3 id="look-panel-title">{theme.label}</h3>
+            <p className="muted small">{theme.text}</p>
+          </div>
+          {look === "glass" && (
+            <button type="button" className="btn btn-ghost btn-sm" aria-haspopup="dialog" onClick={() => setEditing(true)}>
+              <Icon name="edit" size={14} /> Picture and glass
             </button>
           )}
         </div>
-      ))}
+        {theme.kinds && (
+          <div className="field-group">
+            <h4 className="field-label">Kind</h4>
+            <LookCards label={`Kind of ${theme.label}`} options={theme.kinds} value={look} onPick={pick} className="look-kinds" />
+          </div>
+        )}
+        <div className="field-group">
+          <h4 className="field-label">Accent colour</h4>
+          <AccentChoice key={look} look={look} profile={profile} userId={userId} />
+        </div>
+      </section>
       {editing && look === "glass" && <GlassSettings profile={profile} userId={userId} onClose={() => setEditing(false)} />}
-    </div>
+    </>
   );
 }
 
-// The accent colour of the current look: a dropdown with the look's own
-// colour, a few that suit it, and any colour you like.
-function AccentChoice({ profile, userId }) {
-  const look = useLook();
+// The accent colour of a look: its own colour, a few that suit it, and any
+// colour you like.
+function AccentChoice({ look, profile, userId }) {
   const picks = useAccents();
-  const [open, setOpen] = useState(false);
-  const box = useRef(null);
-  const id = useId();
   const options = ACCENTS[look];
   const current = isHex(picks[look]) ? picks[look] : null;
-  const known = options.find((o) => o.value === current);
-  const label = known ? known.label : "Custom";
-  const swatch = (o) => o.value ?? o.hex;
+  const custom = current && !options.some((o) => o.value === current);
 
   // Saved on the profile too, once the profiles table has the column.
   const save = (hex) => {
@@ -178,44 +206,19 @@ function AccentChoice({ profile, userId }) {
     }
   };
 
-  useEffect(() => {
-    if (!open) return;
-    const away = (e) => { if (!box.current?.contains(e.target)) setOpen(false); };
-    const esc = (e) => { if (e.key === "Escape") { setOpen(false); box.current?.querySelector(".accent-trigger")?.focus(); } };
-    document.addEventListener("mousedown", away);
-    document.addEventListener("keydown", esc);
-    return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", esc); };
-  }, [open]);
-
   return (
-    <div className="accent-choice" ref={box}>
-      <button type="button" className="accent-trigger" aria-expanded={open} aria-controls={id}
-        onClick={() => setOpen((o) => !o)}>
-        <span className="accent-swatch" style={{ "--sw": current ?? options[0].hex }} aria-hidden="true" />
-        <span className="accent-name">{label}{!current && <span className="muted"> (theme colour)</span>}</span>
-        <Icon name="down" size={14} />
-      </button>
-      {open && (
-        <div className="accent-menu" id={id}>
-          <div className="accent-options" role="radiogroup" aria-label="Accent colour">
-            {options.map((o) => (
-              <button key={o.label} type="button" role="radio" aria-checked={o.value === current}
-                className={`accent-option ${o.value === current ? "on" : ""}`}
-                onClick={() => { save(o.value); setOpen(false); }}>
-                <span className="accent-swatch" style={{ "--sw": swatch(o) }} aria-hidden="true" />
-                <span>{o.label}</span>
-                {o.value === current && <Icon name="check" size={14} />}
-              </button>
-            ))}
-          </div>
-          <label className="accent-custom">
-            <input type="color" value={current ?? options[0].hex}
-              onChange={(e) => save(e.target.value)} />
-            <span>Custom colour…</span>
-            {current && !known && <span className="muted small">{current}</span>}
-          </label>
-        </div>
-      )}
+    <div className="accent-options">
+      {options.map((o) => (
+        <button key={o.label} type="button" aria-pressed={o.value === current}
+          className={`accent-option ${o.value === current ? "on" : ""}`} onClick={() => save(o.value)}>
+          <span className="accent-swatch" style={{ "--sw": o.value ?? o.hex }} aria-hidden="true" />
+          {o.label}
+        </button>
+      ))}
+      <label className={`accent-option accent-custom ${custom ? "on" : ""}`}>
+        <input type="color" value={current ?? options[0].hex} onChange={(e) => save(e.target.value)} />
+        Custom{custom && <span className="muted small">{current}</span>}
+      </label>
     </div>
   );
 }
@@ -236,45 +239,36 @@ export default function ProfilePage({ user }) {
         </div>
       </div>
 
-      <div className="grid-main">
-        <section className="card">
-          <h2>Profile</h2>
-          {/* key: refill the form once the profile has loaded */}
-          {profile.loading || profile.old || !p ? <Skeleton rows={3} /> : <ProfileForm key={p.id} profile={p} userId={user.id} />}
-        </section>
-        <div className="side stack">
-          <section className="card">
-            <h2>Appearance</h2>
-            <div className="field-group">
-              <h3 className="field-label">Theme</h3>
-              <LookChoice profile={profile} userId={user.id} />
-            </div>
-            <div className="field-group">
-              <h3 className="field-label">Accent colour</h3>
-              <AccentChoice profile={profile} userId={user.id} />
-              <p className="muted small">Each theme keeps its own colour. Text in it stays readable in light and dark.</p>
-            </div>
-            <div className="field-group">
-              <h3 className="field-label">Light or dark</h3>
-              <ThemeChoice />
-            </div>
-          </section>
-          <section className="card">
-            <h2>Password</h2>
-            <PasswordForm />
-          </section>
-          <section className="card">
-            <h2>Sign out</h2>
-            <p className="muted small">Signed in as {user.email}.</p>
-            <button type="button" className="btn btn-danger" onClick={async () => {
-              clearUndo();
-              await supabase.auth.signOut();
-              window.location.hash = "#/dashboard";
-            }}>
-              <Icon name="logout" size={16} /> Sign out
-            </button>
-          </section>
+      <section className="card">
+        <h2>Profile</h2>
+        {/* key: refill the form once the profile has loaded */}
+        {profile.loading || profile.old || !p ? <Skeleton rows={3} /> : <ProfileForm key={p.id} profile={p} userId={user.id} />}
+      </section>
+
+      <section className="card appearance">
+        <div className="appearance-head">
+          <h2>Appearance</h2>
+          <ThemeChoice />
         </div>
+        <LookChoice profile={profile} userId={user.id} />
+      </section>
+
+      <div className="grid-2">
+        <section className="card">
+          <h2>Password</h2>
+          <PasswordForm />
+        </section>
+        <section className="card">
+          <h2>Sign out</h2>
+          <p className="muted small">Signed in as {user.email}.</p>
+          <button type="button" className="btn btn-danger" onClick={async () => {
+            clearUndo();
+            await supabase.auth.signOut();
+            window.location.hash = "#/dashboard";
+          }}>
+            <Icon name="logout" size={16} /> Sign out
+          </button>
+        </section>
       </div>
     </div>
   );
