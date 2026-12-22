@@ -25,6 +25,8 @@ import useSortable from "../hooks/useSortable";
 import DragHandle from "../ui/DragHandle";
 import Markdown from "../ui/Markdown";
 import ReadMore from "../ui/ReadMore";
+import Segmented from "../ui/Segmented";
+import useLook from "../lib/look";
 
 const go = (hash) => { window.location.hash = hash; };
 
@@ -134,6 +136,7 @@ function ProjectView({ project, onChanged, focus, onHide, sidebarOpen, onToggleS
   const today = localDate();
   const tasks = useLoader(() => loadProjectTasks(project.id), `project-tasks:${project.id}`);
   const [editing, setEditing] = useState(false);
+  const glass = useLook() === "glass";
   const [view, setViewState] = useState(() => (focus?.startsWith("note-") ? "notes" : remember("project-view", "list")));
   const setView = (v) => { setViewState(v); keep("project-view", v); };
   const [showDone, setShowDone] = useState(null); // null: closed, unless opening a completed item
@@ -246,14 +249,17 @@ function ProjectView({ project, onChanged, focus, onHide, sidebarOpen, onToggleS
         )}
       </section>
 
-      <div className="view-tabs" role="tablist" aria-label="View">
+      {glass ? (
+        <Segmented label="View" value={view} onChange={setView}
+          options={VIEWS.map(([value, icon, label]) => ({ value, icon, label }))} />
+      ) : <div className="view-tabs" role="tablist" aria-label="View">
         {VIEWS.map(([value, icon, label]) => (
           <button key={value} type="button" role="tab" aria-selected={view === value}
             className={`view-tab ${view === value ? "on" : ""}`} onClick={() => setView(value)}>
             <Icon name={icon} size={16} /> {label}
           </button>
         ))}
-      </div>
+      </div>}
 
       {view === "notes" ? (
         <ProjectNotes projectId={project.id} focusId={focus?.startsWith("note-") ? focus.slice(5) : null} />

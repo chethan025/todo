@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Icon from "./Icon";
+import { useGlassKit } from "../lib/look";
 
 // The quick-add bar at the top of a list: type a title and press Enter.
 // "Details" opens the full form (in a modal) with what you typed.
@@ -51,8 +52,13 @@ export default function QuickAdd({ placeholder = "Add a task…", onAdd, onDetai
 
 // The round "+" button on phones (bottom right, above the tab bar).
 export function Fab({ label, onClick }) {
+  const kit = useGlassKit();
   return createPortal(
-    <button type="button" className="fab" aria-label={label} title={label} onClick={onClick}>
+    kit ? (
+      <kit.GlassButton material="tinted" className="fab" aria-label={label} title={label} onClick={() => { onClick(); }}>
+        <Icon name="plus" size={24} />
+      </kit.GlassButton>
+    ) : <button type="button" className="fab" aria-label={label} title={label} onClick={onClick}>
       <Icon name="plus" size={24} />
     </button>,
     document.body

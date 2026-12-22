@@ -1,0 +1,22 @@
+/* The utility classes used by the Glass look's components
+   (components/liquid-glass, a verbatim copy of github.com/bilalgursen/liquid-glass).
+   Loaded and removed with the look (lib/look.js), so no other look sees
+   them. Only that folder and the files that use it are scanned, and Tailwind's page
+   reset is left out: the few resets the kit needs are below. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+/* Not in a layer: glass.css isn't either, and would always win. */
+@import "tailwindcss/utilities.css" source(none);
+@source "../components/liquid-glass";
+@source "../ui/Widget.jsx";
+@source "../ui/Segmented.jsx";
+@source "../ui/glass";
+
+/* The app is dark unless data-theme says light (index.html, lib/theme.js). */
+@custom-variant dark (&:where(:root:not([data-theme="light"]) *));
+
+@layer base {
+  :where([data-glass-host], [data-glass-host] *, [data-kit] *) { border: 0 solid; }
+  :where(button[data-glass-host], [data-glass-host] button, [data-kit] button) { margin: 0; padding: 0; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; }
+  :where([data-glass-host] svg, [data-kit] canvas) { display: block; }
+}

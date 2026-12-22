@@ -4,11 +4,13 @@ import { loadProfile, updateProfile } from "../lib/api";
 import { supabase } from "../lib/supabase";
 import { clearUndo, dataChanged } from "../lib/undo";
 import { themePreference, setTheme } from "../lib/theme";
-import useLook, { GLASS_DEFAULTS, LOOKS, setGlass, setLook, useGlass } from "../lib/look";
-import { ACCENTS, isHex, setAccent, useAccents } from "../lib/accent";
+import useLook, { GLASS_DEFAULTS, LOOKS, setGlass, setLook, useGlass, useGlassKit } from "../lib/look";
+import { ACCENTS, WALLS, isHex, setAccent, setWall, spread, useAccents, wallPick } from "../lib/accent";
 import "../styles/look-picker.css";
 import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
+import Segmented from "../ui/Segmented";
+import useGlassColors from "../ui/glass/useGlassColors";
 import Avatar from "../ui/Avatar";
 
 // Your profile (the profiles table): name, bio and the quotes shown on the
@@ -94,14 +96,12 @@ function ThemeChoice() {
     return () => window.removeEventListener("app:theme", sync);
   }, []);
   return (
-    <div className="segmented" role="radiogroup" aria-label="Light or dark">
-      {[["system", "monitor", "Device"], ["dark", "moon", "Dark"], ["light", "sun", "Light"]].map(([value, icon, label]) => (
-        <button key={value} type="button" role="radio" aria-checked={theme === value} className={theme === value ? "on" : ""}
-          onClick={() => { setTheme(value); setState(value); }}>
-          <Icon name={icon} size={16} /> {label}
-        </button>
-      ))}
-    </div>
+    <Segmented label="Light or dark" value={theme} onChange={(value) => { setTheme(value); setState(value); }}
+      options={[
+        { value: "system", icon: "monitor", label: "Device" },
+        { value: "dark", icon: "moon", label: "Dark" },
+        { value: "light", icon: "sun", label: "Light" },
+      ]} />
   );
 }
 
@@ -109,27 +109,32 @@ function ThemeChoice() {
 // card. Sliders for the window glass and for cards and sections, and the
 // desktop picture. Changes show at once and are kept in this browser.
 const GLASS_SLIDERS = [
-  { key: "opacity", label: "Opacity", min: 0, max: 100, show: (v) => `${v}%` },
-  { key: "blur", label: "Blur", min: 0, max: 64, show: (v) => `${v}px` },
-  { key: "bright", label: "Brightness", min: 50, max: 150, show: (v) => `${v}%` },
+  { key: "opacity", label: "Opacity", unit: "%", min: 0, max: 100, show: (v) => `${v}%` },
+  { key: "blur", label: "Blur", unit: "px", min: 0, max: 64, show: (v) => `${v}px` },
+  { key: "bright", label: "Brightness", unit: "%", min: 50, max: 150, show: (v) => `${v}%` },
 ];
 const GLASS_GROUPS = [
-  { group: "win", title: "Window glass", hint: "Sidebar, toolbar, page and widgets" },
+  { group: "win", title: "Window glass", hint: "Sidebar, widgets and dialogs" },
   { group: "card", title: "Cards and sections", hint: "Task lists, project blocks and panels" },
 ];
 function GlassSliders({ group, title, hint }) {
+  const kit = useGlassKit();
+  const { fill } = useGlassColors();
   const values = useGlass()[group];
   const defaults = GLASS_DEFAULTS[group];
   const changed = GLASS_SLIDERS.some(({ key }) => values[key] !== defaults[key]);
   const id = useId();
   return (
-    <fieldset className="glass-effect-group">
+    <fieldset className="glass-effect-group" data-kit="">
       <legend className="glass-effect-title">
         <span>{title}<span className="muted small">{hint}</span></span>
         <button type="button" className="btn btn-ghost btn-sm" disabled={!changed}
           onClick={() => setGlass({ [group]: defaults })}>Reset</button>
       </legend>
-      {GLASS_SLIDERS.map(({ key, label, min, max, show }) => (
+      {GLASS_SLIDERS.map(({ key, label, unit, min, max, show }) => (kit ? (
+        <kit.RangeSlider key={key} label={`${label} (${unit})`} min={min} max={max} value={values[key]} color={fill} size="sm"
+          onChange={(value) => setGlass({ [group]: { [key]: value } })} />
+      ) : (
         <div className="glass-slider" key={key}>
           <label htmlFor={`${id}-${key}`}>{label}</label>
           <output htmlFor={`${id}-${key}`}>{show(values[key])}</output>
@@ -138,7 +143,7 @@ function GlassSliders({ group, title, hint }) {
             style={{ "--fill": `${((values[key] - min) / (max - min)) * 100}%` }}
             onChange={(e) => setGlass({ [group]: { [key]: +e.target.value } })} />
         </div>
-      ))}
+      )))}
     </fieldset>
   );
 }
@@ -153,15 +158,9 @@ function GlassEffect() {
       <div className="glass-effect-rows">
         {GLASS_GROUPS.map((g) => <GlassSliders key={g.group} {...g} />)}
         <div className="glass-effect-group">
-          <span className="glass-effect-title" id="glass-wall-label">Desktop picture</span>
-          <div className="segmented" role="radiogroup" aria-labelledby="glass-wall-label">
-            {[["dusk", "Dusk"], ["plain", "Plain"]].map(([value, text]) => (
-              <button key={value} type="button" role="radio" aria-checked={wall === value}
-                className={wall === value ? "on" : ""} onClick={() => setGlass({ wall: value })}>
-                {text}
-              </button>
-            ))}
-          </div>
+          <span className="glass-effect-title">Desktop picture</span>
+          <Segmented label="Desktop picture" value={wall} onChange={(value) => setGlass({ wall: value })}
+            options={[{ value: "dusk", label: "Hills" }, { value: "plain", label: "Plain" }]} />
         </div>
       </div>
     </details>
@@ -273,9 +272,57 @@ function AccentChoice({ profile, userId }) {
   );
 }
 
+// Glass only: the colours of the hills picture. They follow the accent, or
+// are three of their own: a ready-made mix, or one you pick.
+const WALL_PARTS = ["Sky", "Middle", "Glow"];
+const blend = (colors) => ({ "--sw": `linear-gradient(135deg, ${colors.join(", ")})` });
+function WallColors({ profile, userId }) {
+  const picks = useAccents();
+  const current = wallPick(picks);
+  const auto = isHex(picks.glass) ? spread(picks.glass) : WALLS[0].colors;
+  const shown = current ?? auto;
+  const timer = useRef(0);
+
+  // Shows at once; saved once you stop, as a colour picker sends a change
+  // for every step of a drag.
+  const save = (colors) => {
+    const all = setWall(colors);
+    if (!profile.data || !("accents" in profile.data)) return;
+    profile.setData((p) => (p ? { ...p, accents: all } : p));
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => updateProfile(userId, { accents: all }), 500);
+  };
+
+  return (
+    <div className="wall-colors">
+      <div className="wall-options" role="group" aria-label="Ready-made colours">
+        {[{ label: "Match accent", colors: null }, ...WALLS].map((w) => {
+          const on = w.colors ? current?.join() === w.colors.join() : !current;
+          return (
+            <button key={w.label} type="button" aria-pressed={on} className={`accent-option ${on ? "on" : ""}`} onClick={() => save(w.colors)}>
+              <span className="accent-swatch" style={blend(w.colors ?? auto)} aria-hidden="true" />
+              <span>{w.label}</span>
+              {on && <Icon name="check" size={14} />}
+            </button>
+          );
+        })}
+      </div>
+      <div className="wall-custom" role="group" aria-label="Your own colours">
+        {WALL_PARTS.map((part, i) => (
+          <label key={part}>
+            <input type="color" value={shown[i]} onChange={(e) => save(shown.map((c, n) => (n === i ? e.target.value : c)))} />
+            <span>{part}</span>
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function ProfilePage({ user }) {
   const profile = useLoader(() => loadProfile(user.id), `profile-${user.id}`);
   const p = profile.data;
+  const look = useLook();
 
   return (
     <div className="page profile-page">
@@ -307,6 +354,13 @@ export default function ProfilePage({ user }) {
               <AccentChoice profile={profile} userId={user.id} />
               <p className="muted small">Each theme keeps its own colour. Text in it stays readable in light and dark.</p>
             </div>
+            {look === "glass" && (
+              <div className="field-group">
+                <h3 className="field-label">Hills colours</h3>
+                <WallColors profile={profile} userId={user.id} />
+                <p className="muted small">Pick a mix, or set the sky, middle and glow yourself. Light and dark each use their own shades of them.</p>
+              </div>
+            )}
             <div className="field-group">
               <h3 className="field-label">Light or dark</h3>
               <ThemeChoice />

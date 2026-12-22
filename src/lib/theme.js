@@ -3,6 +3,7 @@
 // header button or the profile page) is remembered in localStorage.
 // index.html applies the theme before the app loads, so the page doesn't
 // flash.
+import { useSyncExternalStore } from "react";
 import { paintBar } from "./look";
 
 const KEY = "theme";
@@ -25,6 +26,13 @@ export function themePreference() {
 export function currentTheme() {
   return document.documentElement.dataset.theme === "light" ? "light" : "dark";
 }
+
+// The current theme, re-rendering when it changes.
+const onTheme = (fn) => {
+  window.addEventListener("app:theme", fn);
+  return () => window.removeEventListener("app:theme", fn);
+};
+export const useTheme = () => useSyncExternalStore(onTheme, currentTheme);
 
 function apply(theme) {
   document.documentElement.dataset.theme = theme;

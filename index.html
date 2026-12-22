@@ -33,7 +33,7 @@
         var light = saved ? saved === "light" : window.matchMedia("(prefers-color-scheme: light)").matches;
         var bars = { planner: ["#133b30", "#1b4d3e"], classic: ["#0f1014", "#ffffff"], stone: ["#1b1a17", "#eeede9"], focus: ["#121314", "#f7f7f8"], glass: ["#121318", "#e9ebf0"] };
         document.documentElement.dataset.look = look;
-        if (light) document.documentElement.dataset.theme = "light";
+        document.documentElement.dataset.theme = light ? "light" : "dark";
         // Glass effect sliders (lib/look.js): the rule they make, and the picture.
         var glassCss = localStorage.getItem("glass-css");
         if (glassCss && /^:root[^<]*$/.test(glassCss)) {
