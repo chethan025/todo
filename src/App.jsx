@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import useRoute from "./hooks/useRoute";
 import useSession from "./hooks/useSession";
 import { SignIn, SetPassword } from "./ui/AuthScreens";
@@ -37,10 +38,18 @@ const PAGES = {
 function Screen() {
   const { route, param, focus } = useRoute();
   const { session, needsPassword, passwordSet } = useSession();
+  // The logo of index.html stays up until there is a screen to show.
+  const ready = session !== undefined;
+  useEffect(() => {
+    const boot = document.getElementById("boot");
+    if (!ready || !boot) return;
+    boot.classList.add("done");
+    setTimeout(() => boot.remove(), 250);
+  }, [ready]);
   // #/signin once signed in shows the dashboard.
   const Page = PAGES[route] ?? Dashboard;
 
-  if (session === undefined) return <div className="splash" aria-busy="true" />;
+  if (!ready) return <div className="splash" aria-busy="true" />;
   if (!session || needsPassword) {
     return (
       <>
