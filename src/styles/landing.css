@@ -37,8 +37,6 @@
 .land .btn { transition: background-color 0.15s, color 0.15s, transform 0.16s var(--land-ease); }
 .land .btn:active { transform: scale(0.97); }
 
-/* The <picture> around a shot only picks the file. */
-.land picture { display: contents; }
 .land-shot { display: block; width: 100%; height: auto; border-radius: var(--land-r); box-shadow: var(--land-shadow); }
 
 .land-hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 56px; padding: 28px 0 40px; }
@@ -57,7 +55,7 @@
 .land-row:nth-child(odd) > .land-copy { order: 1; }
 .land-phones { display: flex; justify-content: center; gap: 28px; }
 .land-phones .land-shot { width: min(252px, 46%); height: auto; border-radius: var(--land-phone-r); }
-.land-phones picture:last-child .land-shot { margin-top: 56px; }
+.land-phones .land-shot:last-child { margin-top: 56px; }
 
 .land-more { display: grid; gap: 32px; }
 .land-more dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 40px; margin: 0; }
@@ -98,7 +96,4 @@
   .land-ctas { width: 100%; }
   .land-ctas .btn { flex: 1 1 100%; }
   .land-phones { gap: 16px; }
-  /* Zoomed in on the top left corner, so what's in them can be read. */
-  .land-hero .land-shot, .land-row .land-shot:not(.shot-phone) { aspect-ratio: 1; object-fit: cover; object-position: left top; }
-  .land-row .land-shot.shot-calendar:not(.shot-phone) { aspect-ratio: 4 / 5; }
 }

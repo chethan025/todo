@@ -11,8 +11,6 @@ import "../styles/landing.css";
 // the theme that's on, and so are its screenshots: public/landing has a set
 // for each theme, light and dark, taken by scripts/landing-shots.
 
-// Where the desktop pictures would be too small to read (styles/landing.css).
-const SMALL = "(max-width: 560px)";
 const shotUrl = (look, theme, name) => `/landing/${themeOf(look)}-${theme}/${name}.png`;
 
 // Sizes in pixels, as scripts/landing-shots makes them.
@@ -25,17 +23,13 @@ const SHOTS = {
   phone: { size: [780, 1600], alt: "The Today page on a phone, with the pages in a bar at the bottom." },
 };
 
-// `small`: another shot to show in its place on a phone.
-function Shot({ name, theme, small, eager }) {
+function Shot({ name, theme, eager }) {
   const look = useLook();
   const current = useTheme();
   const { size: [width, height], alt } = SHOTS[name];
   return (
-    <picture>
-      {small && <source media={SMALL} srcSet={shotUrl(look, theme ?? current, small)} width={SHOTS[small].size[0]} height={SHOTS[small].size[1]} />}
-      <img className={`land-shot shot-${name}`} src={shotUrl(look, theme ?? current, name)} alt={alt} width={width} height={height}
-        loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} decoding="async" />
-    </picture>
+    <img className="land-shot" src={shotUrl(look, theme ?? current, name)} alt={alt} width={width} height={height}
+      loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} decoding="async" />
   );
 }
 
@@ -107,7 +101,7 @@ function useThemePick() {
 
 function warmShot(look) {
   const img = new Image();
-  img.src = shotUrl(look, document.documentElement.dataset.theme, matchMedia(SMALL).matches ? "phone" : "today");
+  img.src = shotUrl(look, document.documentElement.dataset.theme, "today");
   return img.decode().catch(() => {});
 }
 
@@ -215,7 +209,7 @@ export default function LandingPage() {
             </div>
           </div>
           <figure>
-            <Shot name="today" small="phone" eager />
+            <Shot name="today" eager />
             <figcaption>Sam's Tuesday. Sam is made up, the app isn't.</figcaption>
           </figure>
         </section>
