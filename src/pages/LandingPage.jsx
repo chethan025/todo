@@ -1,84 +1,135 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { requestInvitation } from "../lib/api";
+import useLook, { LOOKS, currentLook, setLook, themeOf, warmLook } from "../lib/look";
+import { setTheme, useTheme } from "../lib/theme";
 import Icon from "../ui/Icon";
-import useLook from "../lib/look";
+import LookCards from "../ui/LookCards";
+import "../styles/landing.css";
 
 // What signed-out visitors see: what the app does, a way to sign in, and a
-// form to ask for an invitation (the app is invite-only).
+// form to ask for an invitation (the app is invite-only). The page is drawn in
+// the theme that's on, and so are its screenshots: public/landing has a set
+// for each theme, light and dark, taken by scripts/landing-shots.
 
-const FEATURES = [
-  { icon: "dashboard", title: "One calm dashboard", text: "Today's tasks, overdue ones and your routines in one place, with countdowns to the days that matter." },
-  { icon: "folder", title: "Projects your way", text: "A list, a Kanban board and notes for every project, with workflow statuses from Planning to Launched." },
-  { icon: "calendar", title: "Start → due dates", text: "Give a task one span from its start to its due date and see it on every day in between." },
-  { icon: "daily", title: "Daily routines", text: "Recurring routines with times and notes; ticks reset each morning and history keeps the score." },
-  { icon: "checklist", title: "Rich descriptions", text: "Checklists, headings, links and code blocks, with a progress bar as you tick things off." },
-  { icon: "undo", title: "Undo anything", text: "Every change can be undone and redone, so it's safe to move fast." },
-];
+// Where the desktop pictures would be too small to read (styles/landing.css).
+const SMALL = "(max-width: 560px)";
+const shotUrl = (look, theme, name) => `/landing/${themeOf(look)}-${theme}/${name}.png`;
 
-// A sample day page for the hero, drawn with the app's own styles. The
-// tasks are made up (it says so above the page).
-const SAMPLE_TASKS = [
-  { title: "Checkout flow: webhooks", status: "building", label: "Building", icon: "wrench", due: "Due tomorrow" },
-  { title: "Product page zoom", status: "testing", label: "Testing", icon: "flask" },
-  { title: "Pay the electricity bill", done: true },
-];
-const SAMPLE_ROUTINES = [
-  { time: "06:30", title: "Morning run", done: true },
-  { time: "09:00", title: "Deep work block", done: true },
-  { time: "14:00", title: "Two LeetCode problems" },
-];
+// Sizes in pixels, as scripts/landing-shots makes them.
+const SHOTS = {
+  today: { size: [1920, 1200], alt: "The Today page: overdue and today's tasks, with countdowns and what's coming up." },
+  calendar: { size: [1350, 930], alt: "A week in the calendar, with tasks, routines and events at their hours." },
+  projects: { size: [1200, 600], alt: "A project board with Planning, Building and Testing columns." },
+  task: { size: [1080, 780], alt: "An open task with its status, dates and a checklist, 3 of 5 done." },
+  events: { size: [1320, 645], alt: "Four countdowns in days, hours, minutes and seconds." },
+  phone: { size: [780, 1600], alt: "The Today page on a phone, with the pages in a bar at the bottom." },
+};
 
-function SamplePage() {
-  const check = (done) => (
-    <span className={`check ${done ? "checked" : ""}`}>{done && <Icon name="check" size={14} />}</span>
-  );
+// `small`: another shot to show in its place on a phone.
+function Shot({ name, theme, small, eager }) {
+  const look = useLook();
+  const current = useTheme();
+  const { size: [width, height], alt } = SHOTS[name];
   return (
-    <figure className="landing-sample">
-      <figcaption className="muted small">An example day</figcaption>
-      <div className="card day-page" aria-hidden="true">
-        <div className="day-head">
-          <p className="day-date">
-            <span className="day-num">14</span>
-            <span className="day-when"><span className="day-weekday">Tuesday</span><span className="day-month">March</span></span>
-          </p>
-          <div className="day-hello">
-            <p className="sample-greeting">Good morning, Sam</p>
-            <p className="muted small">4 things left to do today.</p>
-          </div>
-        </div>
-        <div className="day-body">
-          <ul className="list">
-            {SAMPLE_TASKS.map((t) => (
-              <li key={t.title} className={`task ${t.done ? "done" : ""}`}>
-                <div className="task-row">
-                  {check(t.done)}
-                  <span className="task-main"><span className="task-title">{t.title}</span></span>
-                  <span className="task-side">
-                    {t.due && <span className="due">{t.due}</span>}
-                    {t.status && <span className={`todo-status st-${t.status}`}><Icon name={t.icon} size={12} className="st-icon" /><span className="st-label">{t.label}</span></span>}
-                  </span>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <div className="group routines-group">
-            <p className="group-title">Routines <span className="count">2/3</span></p>
-            <ul className="list">
-              {SAMPLE_ROUTINES.map((t) => (
-                <li key={t.title} className={`task ${t.done ? "done" : ""}`}>
-                  <div className="task-row">
-                    <span className="task-gutter">{t.time}</span>
-                    {check(t.done)}
-                    <span className="task-main"><span className="task-title">{t.title}</span></span>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </div>
-    </figure>
+    <picture>
+      {small && <source media={SMALL} srcSet={shotUrl(look, theme ?? current, small)} width={SHOTS[small].size[0]} height={SHOTS[small].size[1]} />}
+      <img className={`land-shot shot-${name}`} src={shotUrl(look, theme ?? current, name)} alt={alt} width={width} height={height}
+        loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} decoding="async" />
+    </picture>
   );
+}
+
+const ROWS = [
+  {
+    shot: "calendar", title: "Your whole week, to scale",
+    text: "Tasks, routines and events share one calendar, each as long as it really takes. Click a free hour to put something in it.",
+  },
+  {
+    shot: "projects", title: "Completed isn't Launched",
+    text: "Every project has a list, a board and notes. Eleven statuses start at Planning and lead to two endings: Completed for chores, Launched for things you ship.",
+  },
+  {
+    shot: "task", title: "A task can hold the whole plan",
+    text: "Put checklists, links, headings and code inside it. The bar fills as you tick: blue, then yellow, then green for the last stretch.",
+  },
+  {
+    shot: "events", title: "How long until moving day?",
+    text: "Give a date a countdown and it runs to the second, here and on Today. Events keep their own notes too.",
+  },
+];
+
+const MORE = [
+  ["Daily routines", "Ticks reset every morning. Leave a note for tomorrow."],
+  ["Start and due dates", "A task shows on every day from its first to its last."],
+  ["Reminders", "For the things that don't have a date yet."],
+  ["Notes", "Rich text or Markdown, with tags, pins and projects."],
+  ["History", "A bar for each day of your week, and how each routine went."],
+  ["Search", <>Press <kbd>/</kbd> to look through everything, notes included.</>],
+  ["Undo", "Every saved change can go back, and forward again."],
+  ["Keyboard", <><kbd>N</kbd> for new, <kbd>X</kbd> to tick, <kbd>?</kbd> for the rest.</>],
+  ["Starred projects", "Pin the ones that matter to Today."],
+  ["Tags", <>Type <code>#people</code> and see everyone you owe a reply.</>],
+  ["Your own colour", "Each theme can be tinted with any colour you like."],
+  ["Hidden projects", "There's a way to find them. We won't say it here."],
+];
+
+// Putting on a theme: its stylesheet and first screenshot are fetched first,
+// then the new page opens in a circle from where you clicked. Picking quickly
+// only puts on the last one. `picked` is the choice before it's drawn.
+function useThemePick() {
+  const look = useLook();
+  const [picked, setPicked] = useState(null);
+  const latest = useRef(null);
+  const busy = useRef(false);
+
+  const pick = async (value, click) => {
+    latest.current = value;
+    setPicked(value);
+    if (busy.current) return;
+    busy.current = true;
+    while (latest.current !== themeOf(currentLook())) {
+      const next = latest.current;
+      // Slow connection: change anyway, the picture follows.
+      await Promise.race([Promise.all([warmLook(next), warmShot(next)]), new Promise((done) => setTimeout(done, 1500))]);
+      if (next === latest.current) {
+        try {
+          await putOn(LOOKS.find((l) => l.value === next).kinds?.[0].value ?? next, click);
+        } catch { // offline: stay as we are
+          latest.current = themeOf(currentLook());
+        }
+      }
+    }
+    busy.current = false;
+    setPicked(null);
+  };
+  return [picked ?? themeOf(look), pick];
+}
+
+function warmShot(look) {
+  const img = new Image();
+  img.src = shotUrl(look, document.documentElement.dataset.theme, matchMedia(SMALL).matches ? "phone" : "today");
+  return img.decode().catch(() => {});
+}
+
+async function putOn(value, click) {
+  const still = !click || !document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (still) return setLook(value);
+  const { left, top, width, height } = click.target.closest("button").getBoundingClientRect();
+  const [x, y] = [left + width / 2, top + height / 2];
+  const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  document.documentElement.classList.add("land-changing");
+  let failed;
+  const change = document.startViewTransition(() => setLook(value).catch((e) => { failed = e; }));
+  try {
+    await change.ready;
+    document.documentElement.animate(
+      { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] },
+      { duration: 650, easing: "cubic-bezier(0.77, 0, 0.175, 1)", pseudoElement: "::view-transition-new(root)" },
+    );
+  } catch { /* the browser skipped it: the theme still changes */ }
+  await change.finished.catch(() => {});
+  document.documentElement.classList.remove("land-changing");
+  if (failed) throw failed;
 }
 
 const EMPTY = { name: "", email: "", message: "", website: "" };
@@ -94,6 +145,7 @@ function InviteForm() {
     // "website" is a hidden field only bots fill in: pretend it worked.
     if (f.website) { setState("sent"); return; }
     setState("sending");
+    // Saving it also emails the owner (supabase/migrations/20261223_…).
     setState(await requestInvitation(f));
   };
 
@@ -135,67 +187,89 @@ function InviteForm() {
 }
 
 export default function LandingPage() {
-  // Planner: copy beside an example day page, features as a ruled list.
-  // Classic: centred copy, features as cards.
-  const planner = useLook() === "planner";
+  const mode = useTheme();
+  const other = mode === "light" ? "dark" : "light";
+  const [theme, pickTheme] = useThemePick();
+  const { label } = LOOKS.find((l) => l.value === theme);
+
   return (
-    <div className="landing">
-      <header className="landing-head">
-        <span className="logo-mark landing-logo" aria-label="todo"><span className="logo-hash">#</span>todo</span>
-        <a className="btn btn-ghost btn-sm" href="#/signin">Sign in</a>
+    <div className="land">
+      <header className="land-head">
+        <span className="logo-mark land-logo" aria-label="todo"><span className="logo-hash">#</span>todo</span>
+        <div className="land-head-end">
+          <button type="button" className="icon-btn" aria-label={`Switch to ${other} mode`} title={`Switch to ${other} mode`} onClick={() => setTheme(other)}>
+            <Icon name={mode === "light" ? "moon" : "sun"} size={18} />
+          </button>
+          <a className="btn btn-ghost btn-sm" href="#/signin">Sign in</a>
+        </div>
       </header>
 
       <main>
-        {planner ? <section className="landing-hero">
-          <div className="landing-hero-copy">
-            <h1>Plan the day. Ship the project.{" "}<br />Keep the routine.</h1>
-            <p className="landing-lead">
-              #todo brings your tasks, projects, routines and countdowns together in one quiet,
-              fast app that works on your phone and your desk.
-            </p>
-            <div className="landing-ctas">
-              <a className="btn btn-primary" href="#invite">Request an invitation <Icon name="arrow" size={16} /></a>
+        <section className="land-hero">
+          <div className="land-copy">
+            <h1>What does your Tuesday look like?</h1>
+            <p className="land-lead">#todo keeps your tasks, projects, routines and countdowns on one calm page.</p>
+            <div className="land-ctas">
+              <a className="btn btn-primary" href="#invite">Request an invitation</a>
               <a className="btn btn-ghost" href="#/signin">I have an account</a>
             </div>
-            <p className="landing-note muted small">Invite-only, for now.</p>
           </div>
-          <SamplePage />
-        </section> : <section className="landing-hero">
-          <p className="landing-kicker"><Icon name="sparkle" size={15} /> Invite-only, for now</p>
-          <h1>Plan the day. Ship the project.{" "}<br />Keep the routine.</h1>
-          <p className="landing-lead">
-            #todo brings your tasks, projects, routines and countdowns together in one quiet,
-            fast app that works on your phone and your desk.
-          </p>
-          <div className="landing-ctas">
-            <a className="btn btn-primary" href="#invite">Request an invitation <Icon name="arrow" size={16} /></a>
-            <a className="btn btn-ghost" href="#/signin">I have an account</a>
-          </div>
-        </section>}
-
-        <section className="landing-features" aria-label="Features">
-          {FEATURES.map((x) => (
-            <div key={x.title} className={planner ? "landing-feature" : "card landing-feature"}>
-              <span className="landing-feature-icon"><Icon name={x.icon} size={20} /></span>
-              <h2>{x.title}</h2>
-              <p className="muted">{x.text}</p>
-            </div>
-          ))}
+          <figure>
+            <Shot name="today" small="phone" eager />
+            <figcaption>Sam's Tuesday. Sam is made up, the app isn't.</figcaption>
+          </figure>
         </section>
 
-        <section className="landing-invite" id="invite" aria-labelledby="invite-title">
-          <div className="landing-invite-copy">
-            <h2 id="invite-title">Request an invitation</h2>
-            <p className="muted">
-              We're letting people in a few at a time. Leave your name and email and we'll send you an
-              invitation to set up your account.
-            </p>
+        <section className="land-themes" aria-labelledby="themes-title">
+          <h2 id="themes-title">Try the same Tuesday eight ways</h2>
+          <div onPointerOver={(e) => { const o = e.target.closest("[data-look-option]")?.dataset.lookOption; if (o) { warmLook(o); warmShot(o); } }}>
+            <LookCards label="Theme" options={LOOKS} value={theme} onPick={pickTheme} />
           </div>
-          <div className="card landing-invite-card"><InviteForm /></div>
+        </section>
+
+        <div className="land-rows">
+          {ROWS.map((r) => (
+            <section key={r.shot} className="land-row">
+              <div className="land-copy">
+                <h2>{r.title}</h2>
+                <p>{r.text}</p>
+              </div>
+              <Shot name={r.shot} />
+            </section>
+          ))}
+          <section className="land-row">
+            <div className="land-copy">
+              <h2>It knows when it's night</h2>
+              <p>Every theme has a light and a dark side, and follows your device unless you say otherwise. On a phone, the pages move under your thumb.</p>
+            </div>
+            <div className="land-phones">
+              <Shot name="phone" theme="light" />
+              <Shot name="phone" theme="dark" />
+            </div>
+          </section>
+        </div>
+
+        <section className="land-more" aria-labelledby="more-title">
+          <h2 id="more-title">Things you'll find later</h2>
+          <dl>
+            {MORE.map(([name, text]) => <div key={name}><dt>{name}</dt><dd>{text}</dd></div>)}
+          </dl>
+        </section>
+
+        <section className="land-invite" id="invite" aria-labelledby="invite-title">
+          <div className="land-copy">
+            <h2 id="invite-title">Now, about your Tuesday</h2>
+            <p>
+              #todo is invite-only, and we let people in a few at a time. Leave your name and email and
+              we'll send you an invitation. Other people using #todo can't see what you put in yours.
+            </p>
+            <p>Join from this browser and it opens in {label}, as you left it.</p>
+          </div>
+          <div className="card land-invite-card"><InviteForm /></div>
         </section>
       </main>
 
-      <footer className="landing-foot muted small">
+      <footer className="land-foot">
         <span>#todo</span>
         <a className="link" href="#/signin">Sign in</a>
       </footer>

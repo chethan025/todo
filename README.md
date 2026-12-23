@@ -28,7 +28,16 @@ A comprehensive task management application built with React, Vite, and Supabase
 
 ## Accounts (invite-only)
 
-- **Landing page**: signed-out visitors see what the app does and a **Request an invitation** form (name, email, optional note). Requests go to the `invitation_requests` table: visitors can only add one (one open request per address) and nobody can read them through the API. Review them in Supabase → Table editor → `invitation_requests`, then invite from Authentication → Users. Sign-in is at `#/signin`.
+- **Landing page**: signed-out visitors see what the app does, in pictures of it, and can try on any of the eight themes: the page and every picture change with the pick, light and dark. Below is a **Request an invitation** form (name, email, optional note). Requests go to the `invitation_requests` table: visitors can only add one (one open request per address) and nobody can read them through the API. Review them in Supabase → Table editor → `invitation_requests`, then invite from Authentication → Users. Sign-in is at `#/signin`.
+- **Email on each request**: the database sends you one through [Resend](https://resend.com) after saving the request (`supabase/migrations/20261223_invitation_request_email.sql`). To switch it on, make a Resend API key and run this once in Supabase → SQL editor. Never put either value in the repository:
+
+  ```sql
+  select vault.create_secret('re_…', 'resend_api_key');
+  select vault.create_secret('you@example.com', 'invitation_notify_email');
+  ```
+
+  Until your own domain is verified in Resend, the address must be the one you signed up to Resend with. Without these, requests are only saved. Emails stop past 20 requests in an hour; the requests are still saved.
+- **Landing page pictures** (`public/landing/`) are of the real app with made-up data (`scripts/landing-shots/sample.mjs`). Retake them after changing how a theme looks: `npm i --no-save playwright sharp && npx playwright install chromium`, then `node scripts/landing-shots/shoot.mjs` (add theme or picture names to retake only those, such as `glass today`).
 
 - **Sign-in**: email and password. Public sign-up is switched off; invite people from Supabase → Authentication → Users → **Invite user**. The invite email opens the app to pick a name and password. "Forgot your password?" sends a reset link.
 - **Your data only**: every table has a `user_id` (filled in by the database) and row-level security, so each person sees and changes only their own rows. Logged-out visitors can't read or write anything.
@@ -77,7 +86,7 @@ src/
 │   ├── errors.js        # Error logging and toasts
 │   ├── deviceCache.js   # Last loaded data kept in this browser (IndexedDB) for a quick start; erased on sign-out
 │   └── supabase.js      # Supabase client
-└── styles/             # planner.css, glass.css, focus.css, stone.css, relief.css, clay.css, cozy.css and classic.css (one per theme), calendar.css (the calendar's geometry; its look is in each theme), fonts/, look-picker.css
+└── styles/             # planner.css, glass.css, focus.css, stone.css, relief.css, clay.css, cozy.css and classic.css (one per theme), calendar.css (the calendar's geometry; its look is in each theme), landing.css (the landing page, in every theme), fonts/, look-picker.css
 ```
 
 ## Roadmap

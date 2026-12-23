@@ -1,0 +1,104 @@
+/* The landing page (pages/LandingPage). Loaded with every theme, so it only
+   uses tokens they all define; what differs per theme (how a screenshot sits
+   on the page) is in the --land-* variables below. The form's own parts
+   (.invite-*) are in each theme's stylesheet. */
+.land {
+  --land-soft: var(--text-2);
+  --land-line: var(--border);
+  --land-r: 14px;
+  --land-phone-r: 30px;
+  --land-shadow: 0 0 0 1px var(--border), 0 24px 48px -24px rgba(0, 0, 0, 0.28);
+  --land-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  width: min(1240px, 100%);
+  margin: 0 auto;
+  padding: 0 32px;
+  overflow-x: clip;
+}
+/* Planner: square paper corners. Stone and Focus: barely a shadow. Relief and
+   Clay: the same moulding as their own surfaces. Glass: a rim of light.
+   Cozy: soft and round, with the theme's outdoor text colour. */
+:root[data-look="planner"] .land { --land-r: 8px; }
+:root[data-look="stone"] .land, :root[data-look="focus"] .land { --land-shadow: 0 0 0 1px var(--border), 0 12px 32px -20px rgba(0, 0, 0, 0.22); }
+:root[data-look="relief"] .land { --land-r: 28px; --land-shadow: var(--raise-3); --land-line: var(--border-strong); }
+:root[data-look="clay"] .land { --land-r: 32px; --land-phone-r: 40px; --land-shadow: 0 0 0 1px var(--border), var(--puff-l); --land-line: var(--border-strong); }
+:root[data-look="glass"] .land { --land-r: 20px; --land-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 0 24px 56px -20px rgba(0, 0, 0, 0.45); --land-line: var(--border-strong); }
+:root[data-look^="cozy"] .land { --land-r: 22px; --land-soft: var(--frost-text); --land-shadow: 0 20px 44px -24px rgba(0, 0, 0, 0.4); --land-line: var(--border-strong); }
+
+.land-head { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; }
+.land-head-end { display: flex; align-items: center; gap: 8px; }
+.land-logo { font-size: 24px; }
+
+.land h1, .land h2 { overflow-wrap: break-word; text-wrap: balance; }
+.land h1 { font-size: clamp(38px, 4.5vw, 58px); line-height: 1.06; letter-spacing: -0.03em; }
+.land h2 { font-size: clamp(26px, 2.7vw, 36px); line-height: 1.15; letter-spacing: -0.02em; }
+.land-copy { display: grid; align-content: center; justify-items: start; gap: 16px; min-width: 0; }
+.land-copy p { max-width: 46ch; color: var(--land-soft); font-size: 17px; line-height: 1.6; text-wrap: pretty; }
+.land-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.land .btn { transition: background-color 0.15s, color 0.15s, transform 0.16s var(--land-ease); }
+.land .btn:active { transform: scale(0.97); }
+
+/* The <picture> around a shot only picks the file. */
+.land picture { display: contents; }
+.land-shot { display: block; width: 100%; height: auto; border-radius: var(--land-r); box-shadow: var(--land-shadow); }
+
+.land-hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 56px; padding: 28px 0 40px; }
+.land-hero figure { margin: 0; min-width: 0; }
+.land-hero figcaption { margin-top: 12px; color: var(--land-soft); font-size: 14px; text-align: right; }
+
+.land-themes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.land-themes h2 { font-size: 20px; letter-spacing: -0.01em; }
+.land-themes .look-option { transition: border-color 0.15s, background-color 0.15s, transform 0.16s var(--land-ease); }
+.land-themes .look-option:active { transform: scale(0.97); }
+
+/* Words and picture side by side, changing places row by row. */
+.land-rows { display: grid; gap: 128px; padding: 136px 0; }
+.land-row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 72px; }
+.land-row:nth-child(odd) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.land-row:nth-child(odd) > .land-copy { order: 1; }
+.land-phones { display: flex; justify-content: center; gap: 28px; }
+.land-phones .land-shot { width: min(252px, 46%); height: auto; border-radius: var(--land-phone-r); }
+.land-phones picture:last-child .land-shot { margin-top: 56px; }
+
+.land-more { display: grid; gap: 32px; }
+.land-more dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 40px; margin: 0; }
+.land-more dl > div { display: grid; align-content: start; gap: 4px; padding: 20px 0 24px; border-top: 1px solid var(--land-line); }
+.land-more dt { font-weight: 600; }
+.land-more dd { margin: 0; color: var(--land-soft); font-size: 15px; line-height: 1.55; }
+.land-more code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.92em; }
+
+.land-invite { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); align-items: center; gap: 72px; padding: 128px 0; scroll-margin-top: 0; }
+.land-invite-card textarea { min-height: 90px; }
+
+.land-foot { display: flex; justify-content: space-between; padding: 24px 0 36px; border-top: 1px solid var(--land-line); color: var(--land-soft); font-size: 14px; }
+
+/* The new theme opens in a circle over the old one (putOn in LandingPage). */
+.land-changing::view-transition-old(root), .land-changing::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* A picture settles as it scrolls into view. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.land) { scroll-behavior: smooth; }
+  @supports (animation-timeline: view()) {
+    .land-row .land-shot { animation: land-settle linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+  }
+}
+@keyframes land-settle { from { transform: translateY(36px) scale(0.98); } }
+
+@media (max-width: 900px) {
+  .land { padding: 0 20px; }
+  .land-hero, .land-row, .land-row:nth-child(odd), .land-invite { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .land-row:nth-child(odd) > .land-copy { order: 0; }
+  .land-hero { padding: 20px 0 48px; }
+  .land-rows { gap: 88px; padding: 96px 0; }
+  .land-more dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+  .land-invite { padding: 96px 0 72px; }
+}
+@media (max-width: 560px) {
+  .land-more dl { grid-template-columns: minmax(0, 1fr); }
+  .land-more dl > div { padding: 12px 0 16px; }
+  .land-ctas { width: 100%; }
+  .land-ctas .btn { flex: 1 1 100%; }
+  .land-phones { gap: 16px; }
+  /* Zoomed in on the top left corner, so what's in them can be read. */
+  .land-hero .land-shot, .land-row .land-shot:not(.shot-phone) { aspect-ratio: 1; object-fit: cover; object-position: left top; }
+  .land-row .land-shot.shot-calendar:not(.shot-phone) { aspect-ratio: 4 / 5; }
+}

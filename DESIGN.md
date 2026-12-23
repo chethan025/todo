@@ -414,7 +414,7 @@ The app body is capped at 1360px with 24px side padding (16px on phones), 32px a
 
 The day page is the signature layout: a page head (numeral, weekday and month, then a vertical rule and the greeting with its tally) over a heavy 2px ink rule, then the grid-paper body (28px side padding, 22px between groups) holding the add line, Overdue, Tasks, and Routines with a 46px hour gutter, and the quote at the page foot. Grid paper is a 14px square lattice.
 
-Rows are 52px minimum (8px by 12px padding), with title left and due date then status right; the status collapses to its icon when the row is narrower than 420px. Breakpoints observed: 900px (day head drops its side link), 860px (landing hero stacks), 760px (phones: tab bar replaces header nav, modals become bottom sheets, + button appears), 500px (editor properties stack).
+Rows are 52px minimum (8px by 12px padding), with title left and due date then status right; the status collapses to its icon when the row is narrower than 420px. Breakpoints observed: 900px (day head drops its side link), 760px (phones: tab bar replaces header nav, modals become bottom sheets, + button appears), 500px (editor properties stack).
 
 ## Elevation & Depth
 
@@ -552,7 +552,7 @@ Warm neutrals with one amber, one sage and one teal; status hues appear only on 
 **Font:** Hanken Grotesk (400, 500, 600, 700; fallback system-ui, -apple-system, Segoe UI, sans-serif) carries everything; Poppins is not used in Stone. Hierarchy comes from weight more than size; everything is small. The body sets tabular figures (`font-feature-settings: "tnum" 1`), so every date, time, count and countdown keeps its width.
 
 #### Hierarchy
-- **Headline** (600, 22px, 1.25, -0.015em, balanced wrapping; 20px on phones): page titles and the Today greeting. Project titles 21px; the landing hero is the one larger title, `clamp(28px, 4.4vw, 40px)`.
+- **Headline** (600, 22px, 1.25, -0.015em, balanced wrapping; 20px on phones): page titles and the Today greeting. Project titles 21px; the landing page (`landing.css`, shared by every theme) is the exception, with a `clamp(38px, 4.5vw, 58px)` hero and `clamp(26px, 2.7vw, 36px)` section titles.
 - **Title** (600, 15px, -0.005em): section and panel heads (h2); dialog heads 16px; the editor's inline title 19px.
 - **Body** (400, 14px, 1.55): prose, fields, sidebar links (13.5px, 500). Task titles 14px at 500.
 - **Small** (12.5px): field labels, group labels and links (600), the progress caption, metadata (12px).
@@ -560,9 +560,9 @@ Warm neutrals with one amber, one sage and one teal; status hues appear only on 
 - **Figure** (700, 17px, tabular, Amber Text): event countdown values; countdown chip figures are 12.5px at 700.
 
 #### Named Rules
-**The Small Type Rule.** Nothing on a page is bigger than the 22px title, except the landing hero. Emphasis is weight 600 to 700, never size.
+**The Small Type Rule.** Nothing on a page is bigger than the 22px title, except the landing page. Emphasis is weight 600 to 700, never size.
 
-**The Plain Label Rule.** Group and section labels are sentence case at 12.5px weight 600, never uppercase or tracked, and never an eyebrow above a title. Stone hides the shared `.eyebrow` and `.landing-kicker` elements.
+**The Plain Label Rule.** Group and section labels are sentence case at 12.5px weight 600, never uppercase or tracked, and never an eyebrow above a title. Stone hides the shared `.eyebrow` element.
 
 ### Layout
 
@@ -570,7 +570,7 @@ The page sits beside a 232px sidebar on desktop (icons only, 68px wide, from 761
 
 Today is one centred column, 720px wide: the greeting head, the countdown chips, the Today sheet (add field, Overdue, Tasks, Routines), then "later" sheets (Coming up, Reminders, starred projects as compact cards, Upcoming events), one per row. Single-list pages (Reminders, Notes, History, Search, Daily, Events) cap at 860px and centre. Scheduled from 1101px puts the day beside a 320 to 400px "coming up" column; Projects puts a 236px list beside the open project.
 
-Breakpoints observed: 560px (landing features stack), 760/761px (phones: header and floating tab bar replace the sidebar, dialogs become bottom sheets), 900/901px (side column), 1100/1101px (sidebar labels, Scheduled's second column).
+Breakpoints observed: 760/761px (phones: header and floating tab bar replace the sidebar, dialogs become bottom sheets), 900/901px (side column), 1100/1101px (sidebar labels, Scheduled's second column).
 
 ### Elevation & Depth
 

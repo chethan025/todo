@@ -156,6 +156,14 @@ export async function setLook(value) {
   listeners.forEach((fn) => fn());
 }
 
+// Fetches a look's stylesheet (and Glass's parts) without putting it on, so
+// picking it shows at once. For the landing page's theme row.
+export function warmLook(value) {
+  const parts = [SHEETS[themeOf(value)]()];
+  if (value === "glass") parts.push(import("../styles/glass-kit.css?inline"), import("../ui/glass/kit"));
+  return Promise.allSettled(parts);
+}
+
 const subscribe = (fn) => {
   listeners.add(fn);
   return () => listeners.delete(fn);
