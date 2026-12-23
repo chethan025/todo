@@ -27,6 +27,14 @@
       html[data-look="relief"][data-theme="light"] { --boot: #e3e8ed; }
       html[data-look="clay"] { --boot: #2a1f30; }
       html[data-look="clay"][data-theme="light"] { --boot: #fbe4da; }
+      html[data-look="cozy-scarf"] { --boot: #111c2e; }
+      html[data-look="cozy-scarf"][data-theme="light"] { --boot: #dce7f1; }
+      html[data-look="cozy-cabin"] { --boot: #221a15; }
+      html[data-look="cozy-cabin"][data-theme="light"] { --boot: #e2e6ea; }
+      html[data-look="cozy-tea"] { --boot: #092020; }
+      html[data-look="cozy-tea"][data-theme="light"] { --boot: #dae9e9; }
+      html[data-look="cozy-lantern"] { --boot: #1e172e; }
+      html[data-look="cozy-lantern"][data-theme="light"] { --boot: #e6e3f4; }
       html { background: var(--boot); }
       #boot {
         position: fixed; inset: 0; z-index: 1000;
@@ -45,10 +53,10 @@
       // device's setting, before anything is drawn.
       try {
         var saved = localStorage.getItem("look");
-        var look = saved === "classic" || saved === "stone" || saved === "focus" || saved === "glass" || saved === "relief" || saved === "clay" ? saved : "planner";
-        var saved = localStorage.getItem("theme");
-        var light = saved ? saved === "light" : window.matchMedia("(prefers-color-scheme: light)").matches;
-        var bars = { planner: ["#133b30", "#1b4d3e"], classic: ["#0f1014", "#ffffff"], stone: ["#1b1a17", "#eeede9"], focus: ["#121314", "#f7f7f8"], glass: ["#0c1433", "#c9dcf5"], relief: ["#262b31", "#e3e8ed"], clay: ["#2a1f30", "#fbe4da"] };
+        var mode = localStorage.getItem("theme");
+        var light = mode ? mode === "light" : window.matchMedia("(prefers-color-scheme: light)").matches;
+        var bars = { planner: ["#133b30", "#1b4d3e"], classic: ["#0f1014", "#ffffff"], stone: ["#1b1a17", "#eeede9"], focus: ["#121314", "#f7f7f8"], glass: ["#0c1433", "#c9dcf5"], relief: ["#262b31", "#e3e8ed"], clay: ["#2a1f30", "#fbe4da"], "cozy-scarf": ["#111c2e", "#dce7f1"], "cozy-cabin": ["#221a15", "#e2e6ea"], "cozy-tea": ["#092020", "#dae9e9"], "cozy-lantern": ["#1e172e", "#e6e3f4"] };
+        var look = Object.keys(bars).indexOf(saved) >= 0 ? saved : "planner";
         document.documentElement.dataset.look = look;
         document.documentElement.dataset.theme = light ? "light" : "dark";
         // Your own colours, as last painted (paintBar in lib/look.js).

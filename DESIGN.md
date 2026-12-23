@@ -783,6 +783,36 @@ One set of components (`src/ui/calendar/`) and one geometry file (`calendar.css`
 - **Stone:** panels on the right, hour lines only, today a pane of amber, items with a dot of their colour.
 - **Relief:** the dates are keys, the picked one pressed in. Days are sunk channels, items raised pads with a lamp, filters switches.
 - **Clay:** seven slabs of the calendar's own clay. Items take the clay of the page they come from.
+- **Cozy:** plain soft panels, the picked day in the theme's warm colour, items tinted with theirs; in Lantern today is lit.
 - **Classic:** white panels and grid, tinted items with their colour down the starting edge.
 
 `--cal-event`, `--cal-routine` and `--cal-task` are set per theme and mode, and a picked accent never changes them. A task in a project takes the project's colour. Over several days an item is one bar, rounded where it starts and ends and cut straight at the edge of a week it goes on past. In the week, a timed item over several days is one block across them at its hours. A block that lies within a longer one is drawn inside it under its title; blocks that only partly overlap share the width. Past items lighten their background and keep readable text (4.5:1).
+
+## Cozy theme
+
+Everything below applies to **Cozy** only (`src/styles/cozy.css`, `data-look="cozy-<kind>"`): Scarf's tokens, the other kinds' tokens, the shared structure, Cozy's own rules, then what differs per kind.
+
+**Idea: "Cold outside, warm inside."** The page is the cold: a frosty blue (#dce7f1; night #111c2e). Everything you touch is wool in mulberry (#a12f57; night #f090ac).
+
+- **Two temperatures.** `--frost-*` tokens (page, text straight on it, the window's view) stay cold whatever accent is picked (`KEEP` in `lib/accent.js`). Surfaces and yarn follow the accent. Text on the page is `--frost-text`, text on cards is `--muted`.
+- **One warm thing per kind.** The navigation carries the material (wool, walnut, tray, lantern); everything else is plain. No patterns on cards, progress or the page.
+- **The scarf** is a slim wool band: a barely visible knit and a short fringe. The logo row scrolls away and the band stays. Up to 1240px only the open page shows its name (Scarf and Lantern).
+- **Cards** (`.card`): 28px corners, a soft shadow, no edge or stitching.
+- **Progress:** a plain 6px bar, 8px on Today.
+- **The scene** (`ui/CozyWindow.jsx`, Today only): small (340px, a corner on phones), a few flat shapes and one thing that moves. It is a button that stops the movement, and is still under reduced motion.
+- **Type:** Nunito, self-hosted. Body 15.5px, page titles 30px/800, greeting 34px/800. Rows are 52px with no lines between them.
+- **Meaning:** pine for done, rust orange for overdue (kept apart from mulberry), gold for starred.
+- **Today:** greeting and window, countdowns, then today's tasks and starred projects (name, count, progress) beside coming up, reminders and events.
+
+### Kinds
+
+One stylesheet, four looks, saved on the profile as `cozy-<name>` (the database accepts any such name). Scarf is described above; the others share its type, rows and layout.
+
+| Kind | Navigation | Page and accent | Scene |
+|---|---|---|---|
+| `cozy-scarf` | Wool band across the top | Frost blue, mulberry | Snow outside the window |
+| `cozy-cabin` | Walnut sidebar, 18px card corners | Snow grey (night walnut), ember | Fireplace |
+| `cozy-tea` | Wooden tray at the bottom | Rain teal | Rain, a teapot |
+| `cozy-lantern` | A cord across the top, the open page a lit lantern | Dusk violet, heather | Tent under the northern lights |
+
+To add a kind: a `COZY` entry, bar and page colours in `lib/look.js`; accents in `lib/accent.js`; boot colours in `index.html`; its token block (every token, dark and light) and differences in `cozy.css`; a scene in `ui/CozyWindow.jsx`; a small drawing in `look-picker.css`.
