@@ -194,7 +194,7 @@ export default function EventsPage({ param }) {
           {ongoing.length > 0 && (
             <section className="card">
               <h2>Ongoing events <span className="count">{ongoing.length}</span></h2>
-              <p className="muted small">Started, and on until the end of their last day.</p>
+              <p className="muted small">Started, and not over yet.</p>
               <ul className="event-list">{ongoing.map(card("ongoing"))}</ul>
             </section>
           )}

@@ -4,7 +4,7 @@ const pad = (n) => String(n).padStart(2, "0");
 
 // A live countdown to an event: days, hours, minutes, seconds.
 // Once the event has started it says "Ongoing" (with "Day 2 of 4" for an
-// event over several days) until the end of its last day.
+// event over several days) until it's over (lib/events.js).
 // compact: smaller digits, for the dashboard.
 export default function Countdown({ event, now, compact = false }) {
   const left = timeLeft(eventStart(event), now);

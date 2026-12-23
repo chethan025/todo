@@ -1,16 +1,19 @@
 import { useState } from "react";
 import Icon from "./Icon";
 import DateRangePicker from "./DateRangePicker";
-import PickerInput from "./PickerInput";
+import TimeRange from "./TimeRange";
 import MarkdownField from "./MarkdownField";
 import { countdownFromChoice, eventStart } from "../lib/events";
-import { formatDate, localDate } from "../lib/date";
+import { formatDate, formatTime, localDate, minutes, timeOf } from "../lib/date";
 
 const CHOICES = [
   { value: "now", label: "Now" },
   { value: "tomorrow", label: "Tomorrow" },
   { value: "custom", label: "Custom date" },
 ];
+
+// An hour after a time, if that's still the same day.
+const hourLater = (time) => (time && minutes(time) + 60 < 1440 ? timeOf(minutes(time) + 60) : "");
 
 const toast = (text) => window.dispatchEvent(new CustomEvent("app:toast", { detail: text }));
 
@@ -19,7 +22,8 @@ const toast = (text) => window.dispatchEvent(new CustomEvent("app:toast", { deta
 // now, tomorrow, or on a chosen date. Editing keeps the current start
 // unless another choice is picked.
 // onSubmit(values) returns true on success; a new-event form then clears.
-// defaults: a new event's starting date and time (e.g. from the calendar).
+// defaults: a new event's date and start time (e.g. from the calendar); it
+// then lasts an hour until changed.
 export default function EventForm({ initial, defaults, defaultName = "", submitLabel, onSubmit, onCancel }) {
   const editing = Boolean(initial);
   const [f, setF] = useState(() => ({
@@ -27,7 +31,8 @@ export default function EventForm({ initial, defaults, defaultName = "", submitL
     description: initial?.description ?? "",
     event_date: initial?.event_date ?? defaults?.event_date ?? "",
     end_date: initial?.end_date ?? "",
-    event_time: initial?.event_time?.slice(0, 5) ?? defaults?.event_time ?? "",
+    event_time: formatTime(initial?.event_time ?? defaults?.event_time),
+    event_end_time: initial ? formatTime(initial.event_end_time) : hourLater(defaults?.event_time),
     from: editing ? "keep" : "now",
     from_date: "",
   }));
@@ -37,6 +42,7 @@ export default function EventForm({ initial, defaults, defaultName = "", submitL
   const missing = [
     !f.name.trim() && "a name",
     !f.event_date && "a date",
+    f.event_end_time && !f.event_time && "a start time",
     f.from === "custom" && !f.from_date && "a countdown start date",
   ].filter(Boolean);
   const valid = missing.length === 0;
@@ -51,6 +57,7 @@ export default function EventForm({ initial, defaults, defaultName = "", submitL
       event_date: f.event_date,
       end_date: f.end_date,
       event_time: f.event_time,
+      event_end_time: f.event_end_time,
       countdown_from,
     };
     if (new Date(countdown_from) >= eventStart(values) && f.from !== "keep") {
@@ -61,7 +68,7 @@ export default function EventForm({ initial, defaults, defaultName = "", submitL
     const ok = await onSubmit(values);
     setSaving(false);
     if (ok && !editing) {
-      setF({ name: "", description: "", event_date: "", end_date: "", event_time: "", from: "now", from_date: "" });
+      setF({ name: "", description: "", event_date: "", end_date: "", event_time: "", event_end_time: "", from: "now", from_date: "" });
     }
   };
 
@@ -77,9 +84,10 @@ export default function EventForm({ initial, defaults, defaultName = "", submitL
         <DateRangePicker required label="Event dates" start={f.event_date} end={f.end_date}
           onChange={({ start, end }) => setF((s) => ({ ...s, event_date: start, end_date: end }))} placeholder="Pick a date or range" />
       </div>
-      <label className="field"><span>{f.end_date && f.end_date !== f.event_date ? "Start time" : "Time"} <span className="optional">optional</span></span>
-        <PickerInput type="time" value={f.event_time} onChange={(e) => set("event_time", e.target.value)} placeholder="All day" />
-      </label>
+      <div className="field"><span>Time <span className="optional">optional</span></span>
+        <TimeRange event task={{ date: f.event_date, due_date: f.end_date, task_time: f.event_time, task_end_time: f.event_end_time }}
+          onChange={({ task_time, task_end_time }) => setF((s) => ({ ...s, event_time: task_time, event_end_time: task_end_time }))} />
+      </div>
       <div className="field">Countdown starts
         <div className="choice-row" role="radiogroup" aria-label="Countdown starts">
           {CHOICES.map((c) => (

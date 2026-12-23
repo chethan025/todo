@@ -535,7 +535,7 @@ export const deleteTodo = (id) =>
   deleteTracked("todos", id, "delete the reminder", "Reminder deleted");
 
 /* ---------- Events ---------- */
-// An event has a date (and optional time) and a countdown that starts at
+// An event has a date (and optional times, from and to) and a countdown that starts at
 // countdown_from. See lib/events.js for upcoming / countdown / ongoing / past.
 
 export const loadEvents = () => shared("events", () =>
@@ -543,13 +543,14 @@ export const loadEvents = () => shared("events", () =>
     .order("event_date", { ascending: true })
     .order("event_time", { ascending: true, nullsFirst: true })));
 
-function eventRow({ name, description, event_date, end_date, event_time, countdown_from }) {
+function eventRow({ name, description, event_date, end_date, event_time, event_end_time, countdown_from }) {
   return {
     name,
     description: description || null,
     event_date,
     end_date: end_date && end_date !== event_date ? end_date : null,
     event_time: event_time || null,
+    event_end_time: (event_time && event_end_time) || null,
     countdown_from,
   };
 }
@@ -751,7 +752,7 @@ export async function search(q) {
     tag ? load("search", supabase.from("scheduled_tasks").select(TODO_SEARCH_FIELDS).contains("tags", [tag]).limit(25)) : [],
     searchTable("todos", "id, title, note, completed", ["title", "note"], q),
     searchTable("daily_routines", "id, title, note", ["title", "note"], q),
-    searchTable("events", "id, name, description, event_date, end_date, event_time, countdown_from", ["name", "description"], q),
+    searchTable("events", "id, name, description, event_date, end_date, event_time, event_end_time, countdown_from", ["name", "description"], q),
     searchTable("project_notes", NOTE_SEARCH_FIELDS, ["title", "details"], q),
     tag ? load("search", supabase.from("project_notes").select(NOTE_SEARCH_FIELDS).contains("tags", [tag]).limit(25)) : [],
     searchTable("task_notes", "id, body, note_date, task:scheduled_tasks(id, title, date, project_id, project:projects(id, name, hidden))", ["body"], q),

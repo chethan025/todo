@@ -2,13 +2,16 @@ import { useState } from "react";
 import TimeField from "./TimeField";
 import { formatTime, isOneDay, minutes, timeOf } from "../lib/date";
 
-// A task's hours, from and to, both optional. A task over several days has
-// the same hours on each. onChange({ task_time, task_end_time }).
-export default function TimeRange({ task, onChange }) {
+// A task's (or event's) hours, from and to, both optional. Over several days
+// they're the same on each. onChange({ task_time, task_end_time }).
+// event: with only a start, one over several days isn't the same hours daily.
+export default function TimeRange({ task, event = false, onChange }) {
   const [wrong, setWrong] = useState(false);
   const from = formatTime(task.task_time);
   const to = formatTime(task.task_end_time);
 
+  // The messages below don't come or go as a field is left: that would move the
+  // save button from under the click that left it.
   const send = (next) => { setWrong(false); onChange({ task_time: from, task_end_time: to, ...next }); };
   // Moving the start keeps the task's length, within the day.
   const setFrom = (v) => {
@@ -26,9 +29,9 @@ export default function TimeRange({ task, onChange }) {
 
   return (
     <div className="time-range">
-      <TimeField label="From" value={from} onChange={setFrom} />
-      <TimeField label="To" value={to} onChange={setTo} />
-      {!isOneDay(task) && (from || to) && <p className="time-note">The same hours on each day.</p>}
+      <TimeField label="From" value={from} onChange={setFrom} onType={() => setWrong(false)} />
+      <TimeField label="To" value={to} onChange={setTo} onType={() => setWrong(false)} />
+      {!isOneDay(task) && <p className="time-note">{event ? "With both, the same hours on each day." : "The same hours on each day."}</p>}
       {wrong && <p className="time-wrong" role="alert">The end has to be after {from}.</p>}
     </div>
   );

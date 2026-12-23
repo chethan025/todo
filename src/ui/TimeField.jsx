@@ -6,8 +6,8 @@ import "../styles/time-field.css";
 // An optional time ("HH:MM", or "" for none) with its label and a button
 // that clears it. Typing a time changes the input at every digit, so
 // onChange is called once: shortly after the last change, or when the field
-// is left.
-export default function TimeField({ value, onChange, label }) {
+// is left. onType is called at once.
+export default function TimeField({ value, onChange, onType, label }) {
   const id = useId();
   const [draft, setDraft] = useState(null); // typed, not passed on yet
   const waiting = useRef(null); // { timer, send }
@@ -29,6 +29,7 @@ export default function TimeField({ value, onChange, label }) {
   const change = (v) => {
     clearTimeout(waiting.current?.timer);
     setDraft(v);
+    onType?.();
     waiting.current = { send: () => { if (v !== value) onChange(v); }, timer: setTimeout(() => last.current(), 900) };
   };
   const shown = draft ?? value;

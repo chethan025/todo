@@ -1,6 +1,7 @@
 // The calendar's dates and layout (pages/CalendarPage.jsx). Weeks start on
 // Monday. Days are YYYY-MM-DD strings, times are minutes since midnight.
 import { addDays, daysBetween, hoursText, localDate, minutes } from "./date";
+import { eventHours } from "./events";
 import { projectColor } from "./projectStyle";
 
 const parts = (ymd) => ymd.split("-").map(Number);
@@ -61,13 +62,18 @@ const TASK_LENGTH = 30;
 //   { key, id, kind: "event" | "routine" | "task", title, first, last,
 //     start, end (minutes, null for all day), time (as written), done,
 //     group (what the filters switch), color (a project's), href | task }
+// An event with a from and a to time takes up its hours, on each of its days.
 export function eventItem(e) {
-  const start = minutes(e.event_time);
   const many = Boolean(e.end_date && e.end_date > e.event_date);
+  const from = minutes(e.event_time);
+  const to = minutes(e.event_end_time);
+  const hours = from !== null && to > from;
+  // Several days with only a start time, like a trip, go on day and night.
+  const start = many && !hours ? null : from;
   return {
     key: `e${e.id}`, id: e.id, kind: "event", group: "event", title: e.name, first: e.event_date, last: many ? e.end_date : e.event_date,
-    start: many ? null : start, end: many || start === null ? null : Math.min(1440, start + EVENT_LENGTH),
-    time: e.event_time?.slice(0, 5) ?? "", href: `#/events/${e.id}`,
+    start, end: start === null ? null : hours ? to : Math.min(1440, start + EVENT_LENGTH),
+    time: eventHours(e), href: `#/events/${e.id}`,
   };
 }
 
