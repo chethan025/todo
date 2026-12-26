@@ -1,0 +1,97 @@
+/* Event types, the same in every look: the card in its type's colour (--et)
+   and what moves on it (ui/EventMotion.jsx). The looks' stylesheets load
+   after this file, hence the doubled classes. */
+.has-type.has-type { position: relative; isolation: isolate; }
+.has-type.has-type.has-type .event-icon,
+.type-icon.type-icon { background: color-mix(in srgb, var(--et) 16%, var(--surface)); color: color-mix(in srgb, var(--et) 60%, var(--text)); }
+.event-card.has-type.card-tint, .type-preview.has-type.card-tint { background: color-mix(in srgb, var(--et) 11%, var(--surface)); }
+.event-card.has-type.card-outline, .type-preview.has-type.card-outline { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--et) 60%, var(--surface)); }
+/* Focus and Glass draw cards as bare rows: these two need a box. */
+:is([data-look="focus"], [data-look="glass"]) .event-card.has-type:is(.card-tint, .card-outline) { border-radius: 14px; border-color: transparent; padding: 16px 12px; }
+
+/* ----- What moves ----- */
+/* Behind the card's text; its size is the unit the pieces travel in. */
+.event-motion { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; container-type: size; pointer-events: none; }
+.event-motion svg { position: absolute; left: var(--x); top: 0; width: calc(var(--w) * var(--size)); height: calc(var(--w) * var(--size)); margin-left: calc(var(--w) / -2); fill: var(--et); opacity: 0; animation: var(--move) var(--time) linear calc(var(--time) * var(--wait) * -1) infinite; }
+.event-motion { --w: 16px; --time: 9s; --show: 0.32; }
+.event-motion.is-calm { --pace: 1.5; }
+.event-motion.is-normal { --pace: 1; }
+.event-motion.is-lively { --pace: 0.65; }
+.event-motion.is-off, .event-motion.is-off * { animation-play-state: paused; }
+
+.is-balloons { --w: 24px; --move: et-rise; --time: calc(11s * var(--pace)); }
+.is-hearts { --w: 15px; --move: et-rise; --time: calc(9s * var(--pace)); }
+.is-notes { --w: 17px; --move: et-rise; --time: calc(9s * var(--pace)); }
+.is-confetti { --w: 13px; --move: et-tumble; --time: calc(6s * var(--pace)); --show: 0.65; }
+.is-petals { --w: 13px; --move: et-drift; --time: calc(11s * var(--pace)); }
+.is-snow { --w: 8px; --move: et-drift; --time: calc(12s * var(--pace)); --show: 0.45; }
+.is-planes { --w: 22px; --move: et-cross; --time: calc(14s * var(--pace)); }
+.is-fireworks { --w: 54px; --move: et-burst; --time: calc(4s * var(--pace)); --show: 0.5; }
+.is-stars { --w: 13px; --move: et-twinkle; --time: calc(4s * var(--pace)); --show: 0.5; }
+.event-motion:is(.is-planes, .is-fireworks, .is-stars) svg { top: var(--y); margin-top: calc(var(--w) / -2); }
+.event-motion.is-planes svg { left: 0; }
+
+/* A few hues, so it doesn't read as one flat colour. */
+.event-motion:is(.is-confetti, .is-balloons, .is-fireworks) .bit-1 { fill: #f59e0b; }
+.event-motion:is(.is-confetti, .is-balloons, .is-fireworks) .bit-2 { fill: #14b8a6; }
+.event-motion.is-confetti .bit-3 { fill: #3b82f6; }
+
+/* Inside the edge, so no look's own shadow is replaced. */
+.event-motion.is-glow { opacity: 0.35; box-shadow: inset 0 0 22px 2px color-mix(in srgb, var(--et) 55%, transparent); animation: et-glow calc(3.2s * var(--pace)) ease-in-out infinite; }
+
+@keyframes et-rise {
+  0% { transform: translate(0, calc(100cqh + 10px)) rotate(-7deg); opacity: 0; }
+  12%, 75% { opacity: var(--show); }
+  50% { transform: translate(9px, 45cqh) rotate(7deg); }
+  100% { transform: translate(-4px, -34px) rotate(-7deg); opacity: 0; }
+}
+@keyframes et-tumble {
+  0% { transform: translateY(-14px) rotate3d(1, 0.6, 0.4, 0deg); opacity: var(--show); }
+  80% { opacity: var(--show); }
+  100% { transform: translateY(calc(100cqh + 10px)) rotate3d(1, 0.6, 0.4, 720deg); opacity: 0; }
+}
+@keyframes et-drift {
+  0% { transform: translate(0, -16px) rotate(0); opacity: var(--show); }
+  50% { transform: translate(16px, 50cqh) rotate(110deg); }
+  85% { opacity: var(--show); }
+  100% { transform: translate(-6px, calc(100cqh + 10px)) rotate(200deg); opacity: 0; }
+}
+@keyframes et-cross {
+  0% { transform: translate(-30px, 8px) rotate(-6deg); opacity: 0; }
+  10%, 90% { opacity: var(--show); }
+  100% { transform: translate(calc(100cqw + 30px), -10px) rotate(-6deg); opacity: 0; }
+}
+@keyframes et-burst {
+  0%, 30% { transform: scale(0.1); opacity: 0; }
+  40% { opacity: var(--show); }
+  75%, 100% { transform: scale(1); opacity: 0; }
+}
+@keyframes et-twinkle {
+  0%, 100% { transform: scale(0.4); opacity: 0; }
+  50% { transform: scale(1); opacity: var(--show); }
+}
+@keyframes et-glow { 50% { opacity: 1; } }
+
+/* Less motion: a few pieces lying still. */
+@media (prefers-reduced-motion: reduce) {
+  .event-motion.event-motion, .event-motion.event-motion svg { animation: none !important; }
+  .event-motion svg { top: var(--y); opacity: calc(var(--show) * 0.7); }
+  .event-motion.is-planes svg { left: var(--x); }
+}
+
+.strip-chip .icon.strip-type { display: inline-block; margin-right: 6px; vertical-align: -2px; color: color-mix(in srgb, var(--et) 60%, var(--text)); }
+
+/* ----- Picking and making types ----- */
+.btn.types-open { margin-top: 12px; }
+.type-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.type-chips .chip { display: inline-flex; align-items: center; gap: 6px; }
+.type-chips .chip:not(.on) .icon { color: color-mix(in srgb, var(--et) 60%, var(--text)); }
+.type-list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.type-list li { display: flex; align-items: center; gap: 12px; min-height: 52px; }
+.type-icon { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 50%; }
+.type-main { display: grid; flex: 1; min-width: 0; }
+.type-main strong { font-weight: 600; overflow-wrap: anywhere; }
+.type-manager { display: grid; gap: 20px; }
+.type-manager section { display: grid; gap: 8px; }
+.type-manager h3 { margin: 0; }
+.type-preview { display: flex; align-items: center; gap: 12px; min-height: 104px; padding: 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }

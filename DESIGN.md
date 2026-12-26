@@ -788,6 +788,8 @@ One set of components (`src/ui/calendar/`) and one geometry file (`calendar.css`
 
 `--cal-event`, `--cal-routine` and `--cal-task` are set per theme and mode, and a picked accent never changes them. A task in a project takes the project's colour. Over several days an item is one bar, rounded where it starts and ends and cut straight at the edge of a week it goes on past. In the week, a timed item over several days is one block across them at its hours. A block that lies within a longer one is drawn inside it under its title; blocks that only partly overlap share the width. Past items lighten their background and keep readable text (4.5:1).
 
+**Event types** (`src/styles/event-types.css`, shared by every theme). A type's colour is `--et`: 16% of it into the surface behind the icon, 11% for a tinted card, a 1.5px inner line for an outlined one, and the type's colour for its calendar blocks. What moves stays behind the text (32 to 65% opacity), uses only transform and opacity, pauses off screen and lies still under reduced motion.
+
 ## Cozy theme
 
 Everything below applies to **Cozy** only (`src/styles/cozy.css`, `data-look="cozy-<kind>"`): Scarf's tokens, the other kinds' tokens, the shared structure, Cozy's own rules, then what differs per kind.

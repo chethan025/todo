@@ -539,11 +539,11 @@ export const deleteTodo = (id) =>
 // countdown_from. See lib/events.js for upcoming / countdown / ongoing / past.
 
 export const loadEvents = () => shared("events", () =>
-  load("events", supabase.from("events").select("*, notes:event_notes(count)")
+  load("events", supabase.from("events").select("*, notes:event_notes(count), type:event_types(id, user_id, name, color, icon, animation, amount, plays, card)")
     .order("event_date", { ascending: true })
     .order("event_time", { ascending: true, nullsFirst: true })));
 
-function eventRow({ name, description, event_date, end_date, event_time, event_end_time, countdown_from }) {
+function eventRow({ name, description, event_date, end_date, event_time, event_end_time, countdown_from, type_id }) {
   return {
     name,
     description: description || null,
@@ -552,6 +552,7 @@ function eventRow({ name, description, event_date, end_date, event_time, event_e
     event_time: event_time || null,
     event_end_time: (event_time && event_end_time) || null,
     countdown_from,
+    type_id: type_id || null,
   };
 }
 
@@ -567,6 +568,36 @@ export const setEventDescription = (id, description) =>
 // Also deletes the event's notes (on delete cascade); undo brings them back.
 export const deleteEvent = (id) =>
   deleteTracked("events", id, "delete the event", "Event deleted");
+
+/* ---------- Event types ---------- */
+// The app's own types (no user_id, read-only) first, then yours.
+
+export const loadEventTypes = () =>
+  load("event types", supabase.from("event_types").select("*")
+    .order("sort_order", { ascending: true, nullsFirst: false }).order("created_at", { ascending: true }));
+
+export const addEventType = async (type) =>
+  !!(await insertTracked("event_types", [type], "add the event type", "Event type added"));
+
+export const updateEventType = (id, type) =>
+  updateTracked("event_types", id, type, "save the event type", "Event type edited");
+
+// Its events stay, without a type; undo gives it back to them.
+export async function deleteEventType(id) {
+  const events = await load("the type's events", supabase.from("events").select("id").eq("type_id", id));
+  const saved = events && await snapshot("event_types", [id]);
+  if (!(await save("delete the event type", supabase.from("event_types").delete().eq("id", id)))) return false;
+  if (saved) {
+    const ids = events.map((e) => e.id);
+    record({
+      label: "Event type deleted",
+      undo: async () => (await restore(saved))
+        && (!ids.length || save("undo it", supabase.from("events").update({ type_id: id }).in("id", ids))),
+      redo: () => removeRows("event_types", [id]),
+    }, { withToast: true });
+  }
+  return true;
+}
 
 /* ---------- History ---------- */
 

@@ -2,11 +2,13 @@ import useLoader from "../hooks/useLoader";
 import useNow from "../hooks/useNow";
 import { loadEvents } from "../lib/api";
 import { daysFromToday, eventStatus, eventWhen } from "../lib/events";
+import { typeColor, typeIcon } from "../lib/eventTypes";
 import { localDate } from "../lib/date";
 import Empty from "./Empty";
 import Icon from "./Icon";
 import Markdown from "./Markdown";
 import Skeleton from "./Skeleton";
+import "../styles/event-types.css";
 
 const SHOWN = 5;
 
@@ -29,9 +31,9 @@ export default function DashboardUpcomingEvents() {
       ) : (
         <ul className="list">
           {upcoming.slice(0, SHOWN).map((e) => (
-            <li key={e.id} className="task event-row">
+            <li key={e.id} className={`task event-row ${e.type ? "has-type" : ""}`} style={e.type && { "--et": typeColor(e.type) }}>
               <a className="task-row" href={`#/events/${e.id}`}>
-                <span className="event-icon"><Icon name="hourglass" size={16} /></span>
+                <span className="event-icon"><Icon name={e.type ? typeIcon(e.type) : "hourglass"} size={16} /></span>
                 <span className="task-main">
                   <span className="task-title"><Markdown text={e.name} inline noLinks /></span>
                   <span className="task-meta">

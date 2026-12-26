@@ -5,7 +5,7 @@ import { taskDateText } from "../../lib/date";
 // One thing on the calendar: a block at its time, a bar in the all-day row,
 // or a line in a month's week. Tasks open here; events and routines open on
 // their own page. Its colour is --k (styles/calendar.css): the kind's, or
-// the project's.
+// the project's or event type's.
 export default function CalendarItem({ item, onOpen, className = "", style, past = false }) {
   const title = plainText(item.title);
   const props = {

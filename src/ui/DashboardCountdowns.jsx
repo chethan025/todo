@@ -1,10 +1,12 @@
 import useLoader from "../hooks/useLoader";
 import useNow from "../hooks/useNow";
 import { loadEvents } from "../lib/api";
+import { typeColor, typeIcon } from "../lib/eventTypes";
 import { countdownProgress, eventDay, eventStart, eventStatus, timeLeft } from "../lib/events";
 
 import Icon from "./Icon";
 import Markdown from "./Markdown";
+import "../styles/event-types.css";
 
 const pad = (n) => String(n).padStart(2, "0");
 // Each digit in a fixed-width slot: the app font (Poppins) has no tabular
@@ -47,7 +49,9 @@ export default function DashboardCountdowns() {
           return (
             <li key={e.id}>
               <a className="strip-chip" href={`#/events/${e.id}`}>
-                <span className="strip-name"><Markdown text={e.name} inline noLinks /></span>
+                <span className="strip-name" style={e.type && { "--et": typeColor(e.type) }}>
+                  {e.type && <Icon name={typeIcon(e.type)} size={14} className="strip-type" />}<Markdown text={e.name} inline noLinks />
+                </span>
                 <span className="strip-left">{left.done ? (on ? `Day ${on.day} of ${on.of}` : "Today") : <WithSeconds {...left} />}</span>
                 <span className="strip-bar" aria-hidden="true"><span style={{ width: `${countdownProgress(e, now)}%` }} /></span>
               </a>

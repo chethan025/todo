@@ -61,7 +61,7 @@ const TASK_LENGTH = 30;
 // Everything on the calendar as one kind of item:
 //   { key, id, kind: "event" | "routine" | "task", title, first, last,
 //     start, end (minutes, null for all day), time (as written), done,
-//     group (what the filters switch), color (a project's), href | task }
+//     group (what the filters switch), color (a project's or event type's), href | task }
 // An event with a from and a to time takes up its hours, on each of its days.
 export function eventItem(e) {
   const many = Boolean(e.end_date && e.end_date > e.event_date);
@@ -73,7 +73,7 @@ export function eventItem(e) {
   return {
     key: `e${e.id}`, id: e.id, kind: "event", group: "event", title: e.name, first: e.event_date, last: many ? e.end_date : e.event_date,
     start, end: start === null ? null : hours ? to : Math.min(1440, start + EVENT_LENGTH),
-    time: eventHours(e), href: `#/events/${e.id}`,
+    time: eventHours(e), color: e.type ? projectColor(e.type) : undefined, href: `#/events/${e.id}`,
   };
 }
 

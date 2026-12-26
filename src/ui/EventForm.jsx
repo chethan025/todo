@@ -1,6 +1,10 @@
 import { useState } from "react";
 import Icon from "./Icon";
 import DateRangePicker from "./DateRangePicker";
+import useLoader from "../hooks/useLoader";
+import { loadEventTypes } from "../lib/api";
+import { typeColor, typeIcon } from "../lib/eventTypes";
+import "../styles/event-types.css";
 import TimeRange from "./TimeRange";
 import MarkdownField from "./MarkdownField";
 import { countdownFromChoice, eventStart } from "../lib/events";
@@ -33,9 +37,11 @@ export default function EventForm({ initial, defaults, defaultName = "", submitL
     end_date: initial?.end_date ?? "",
     event_time: formatTime(initial?.event_time ?? defaults?.event_time),
     event_end_time: initial ? formatTime(initial.event_end_time) : hourLater(defaults?.event_time),
+    type_id: initial?.type_id ?? null,
     from: editing ? "keep" : "now",
     from_date: "",
   }));
+  const types = useLoader(loadEventTypes, "event-types");
   const [saving, setSaving] = useState(false);
   const set = (k, v) => setF((s) => ({ ...s, [k]: v }));
 
@@ -59,6 +65,7 @@ export default function EventForm({ initial, defaults, defaultName = "", submitL
       event_time: f.event_time,
       event_end_time: f.event_end_time,
       countdown_from,
+      type_id: f.type_id,
     };
     if (new Date(countdown_from) >= eventStart(values) && f.from !== "keep") {
       toast("The countdown has to start before the event.");
@@ -68,7 +75,7 @@ export default function EventForm({ initial, defaults, defaultName = "", submitL
     const ok = await onSubmit(values);
     setSaving(false);
     if (ok && !editing) {
-      setF({ name: "", description: "", event_date: "", end_date: "", event_time: "", event_end_time: "", from: "now", from_date: "" });
+      setF({ name: "", description: "", event_date: "", end_date: "", event_time: "", event_end_time: "", type_id: null, from: "now", from_date: "" });
     }
   };
 
@@ -77,6 +84,21 @@ export default function EventForm({ initial, defaults, defaultName = "", submitL
       <label className="field">Event name
         <input value={f.name} onChange={(e) => set("name", e.target.value)} placeholder="e.g. Trip to Goa" autoFocus />
       </label>
+      {types.data?.length > 0 && (
+        <div className="field"><span>Type <span className="optional">its colour, icon and animation</span></span>
+          <div className="type-chips" role="radiogroup" aria-label="Type">
+            {[null, ...types.data].map((t) => {
+              const on = f.type_id === (t?.id ?? null);
+              return (
+                <button key={t?.id ?? "none"} type="button" role="radio" aria-checked={on} className={`chip ${on ? "on" : ""}`}
+                  style={t && { "--et": typeColor(t) }} onClick={() => set("type_id", t?.id ?? null)}>
+                  {t && <Icon name={typeIcon(t)} size={15} />} {t ? t.name : "No type"}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
       <div className="field"><span>Description <span className="optional">optional</span></span>
         <MarkdownField rows={2} value={f.description} onChange={(v) => set("description", v)} placeholder="What's happening?" ariaLabel="Event description" />
       </div>

@@ -4,6 +4,9 @@ import useNow from "../hooks/useNow";
 import { loadEvents, addEvent, updateEvent, deleteEvent, setEventDescription, eventNotes, noteCount } from "../lib/api";
 import { countdownProgress, daysFromToday, eventStatus, eventWhen, isMultiDay, timeLeft, shortLeft } from "../lib/events";
 import { formatDate, localDate } from "../lib/date";
+import { eventAnimation, typeIcon, typeLook } from "../lib/eventTypes";
+import EventMotion from "../ui/EventMotion";
+import EventTypes from "../ui/EventTypes";
 import Countdown from "../ui/Countdown";
 import EventForm from "../ui/EventForm";
 import TaskNotes from "../ui/TaskNotes";
@@ -83,6 +86,8 @@ function EventCard({ event, status, now, focused, onOpen }) {
   const today = localDate(now);
   const count = noteCount(event);
   const preview = plainText(event.description);
+  const look = typeLook(event.type);
+  const motion = eventAnimation(event, now);
 
   let sub;
   if (status === "upcoming") {
@@ -94,13 +99,15 @@ function EventCard({ event, status, now, focused, onOpen }) {
   }
 
   return (
-    <li ref={ref} className={`event-card is-${status} ${focused ? "focused" : ""}`}>
+    <li ref={ref} className={`event-card is-${status} ${focused ? "focused" : ""} ${look.className}`} style={look.style}>
+      {motion && <EventMotion {...motion} />}
       <button type="button" className="event-head" aria-haspopup="dialog" onClick={onOpen}>
-        <span className="event-icon"><Icon name={status === "past" ? "check" : "clock"} size={18} /></span>
+        <span className="event-icon"><Icon name={event.type ? typeIcon(event.type) : status === "past" ? "check" : "clock"} size={18} /></span>
         <span className="event-main">
           <span className="event-name"><Markdown text={event.name} inline noLinks /></span>
           <span className="event-when">
             <Icon name="calendar" size={13} />{eventWhen(event)}
+            {event.type && <span className="sr-only">, {event.type.name}</span>}
             {count > 0 && <span className="event-notes-count"><Icon name="note" size={13} />{count}</span>}
           </span>
           {sub && <span className="event-sub">{sub}</span>}
@@ -123,16 +130,18 @@ function EventCard({ event, status, now, focused, onOpen }) {
 // and delete, and its notes.
 function EventDialog({ event, now, onChanged, onClose }) {
   const status = eventStatus(event, now);
+  const motion = eventAnimation(event, now);
   return (
     <Modal size="lg" onClose={onClose} ariaLabel={`Event: ${event.name}`} className="event-dialog"
       title={
         <div className="event-dialog-title">
           <h2><Markdown text={event.name} inline /></h2>
-          <span className="muted small"><Icon name="calendar" size={13} /> {eventWhen(event)}</span>
+          <span className="muted small"><Icon name="calendar" size={13} /> {eventWhen(event)}{event.type && ` · ${event.type.name}`}</span>
         </div>
       }>
       {(status === "countdown" || status === "ongoing") && (
-        <div className="event-timer">
+        <div className={`event-timer ${event.type ? "has-type" : ""}`} style={typeLook(event.type).style}>
+          {motion && <EventMotion {...motion} />}
           <Countdown event={event} now={now} />
           <div className="progress" aria-hidden="true"><span style={{ width: `${countdownProgress(event, now)}%` }} /></div>
         </div>
@@ -147,6 +156,7 @@ export default function EventsPage({ param }) {
   const now = useNow(1000);
   const [showPast, setShowPast] = useState(null); // null: closed, unless opening a past event
   const [creating, setCreating] = useState(null); // the new-event form's name, or null
+  const [typesOpen, setTypesOpen] = useState(false);
   // The event open in the dialog (from search: the one in the URL).
   const [openId, setOpenId] = useState(param);
   const [linked, setLinked] = useState(param);
@@ -175,6 +185,9 @@ export default function EventsPage({ param }) {
           <p className="eyebrow">Countdowns</p>
           <h1>Events</h1>
           <p className="muted">Count down to the days that matter.</p>
+          <button type="button" className="btn btn-ghost btn-sm types-open" aria-haspopup="dialog" onClick={() => setTypesOpen(true)}>
+            <Icon name="sparkle" size={15} /> Event types
+          </button>
         </div>
         {!loading && data && (
           <div className="head-stats">
@@ -239,6 +252,7 @@ export default function EventsPage({ param }) {
 
       <Fab label="New event" onClick={() => setCreating("")} />
       {opened && <EventDialog key={opened.id} event={opened} now={now} onChanged={reload} onClose={() => setOpenId(null)} />}
+      {typesOpen && <EventTypes onChanged={reload} onClose={() => setTypesOpen(false)} />}
       {creating != null && (
         <Modal title="New event" onClose={() => setCreating(null)}>
           <EventForm defaultName={creating} submitLabel="Add event" onCancel={() => setCreating(null)}
