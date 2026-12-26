@@ -208,6 +208,8 @@
 }
 /* What leaps past the dialog's edge must not make the page scroll. */
 .modal-backdrop:has(> .event-dialog > .event-edge) { overflow: clip; }
+/* On phones an event is as tall as what it holds, up to the full sheet. */
+@media (max-width: 760px) { .modal.event-dialog { height: auto; } }
 
 /* ----- What moves ----- */
 /* Behind the card's text; its size is the unit the pieces travel in. */

@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Icon from "./Icon";
 
-// A dialog over a dimmed page: centred on wide screens, a full-height sheet
-// on phones. Escape, the close button or a tap on the backdrop close it.
+// A dialog over a dimmed page: centred on wide screens, a sheet from
+// the bottom on phones. Escape, the close button or a tap on the backdrop close it.
 // Focus moves into it when it opens and back to where it was on close;
 // Tab stays inside it.
 // - title: the heading (a string or a node); ariaLabel when it isn't text
