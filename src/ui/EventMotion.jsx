@@ -14,11 +14,12 @@ const SHAPES = {
   snow: "M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14z",
   planes: "M22 12c0-1-1.5-1.5-3-1.5h-4.5L9.5 3H7l2.5 7.5H5L3 8H1.5l1 4-1 4H3l2-2.5h4.5L7 21h2.5l5-7.5H19c1.5 0 3-.5 3-1.5z",
   notes: "M9 3l11-2v14.5a3.5 3.5 0 1 1-2-3.2V6l-7 1.3v11.2a3.5 3.5 0 1 1-2-3.2z",
+  meteors: "M3.5 13.5L22 2 10.5 20.5A5 5 0 1 1 3.5 13.5z",
   stars: "M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z",
 };
 const COUNT = { calm: 6, normal: 11, lively: 20 };
 // Fewer of the big ones.
-const SHARE = { planes: 0.35, fireworks: 0.5, balloons: 0.75, confetti: 1.4, snow: 1.4 };
+const SHARE = { planes: 0.35, fireworks: 0.5, balloons: 0.75, meteors: 0.7, confetti: 1.4, snow: 1.4 };
 
 // Spread evenly but not in order, and the same on every draw.
 const spread = (i, step) => ((i + 1) * step) % 1;

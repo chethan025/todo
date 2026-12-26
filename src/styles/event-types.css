@@ -27,6 +27,7 @@
 .is-snow { --w: 8px; --move: et-drift; --time: calc(12s * var(--pace)); --show: 0.45; }
 .is-planes { --w: 22px; --move: et-cross; --time: calc(14s * var(--pace)); }
 .is-fireworks { --w: 54px; --move: et-burst; --time: calc(4s * var(--pace)); --show: 0.5; }
+.is-meteors { --w: 24px; --move: et-streak; --time: calc(5s * var(--pace)); --show: 0.55; }
 .is-stars { --w: 13px; --move: et-twinkle; --time: calc(4s * var(--pace)); --show: 0.5; }
 .event-motion:is(.is-planes, .is-fireworks, .is-stars) svg { top: var(--y); margin-top: calc(var(--w) / -2); }
 .event-motion.is-planes svg { left: 0; }
@@ -34,6 +35,7 @@
 /* A few hues, so it doesn't read as one flat colour. */
 .event-motion:is(.is-confetti, .is-balloons, .is-fireworks) .bit-1 { fill: #f59e0b; }
 .event-motion:is(.is-confetti, .is-balloons, .is-fireworks) .bit-2 { fill: #14b8a6; }
+.event-motion.is-meteors :is(.bit-1, .bit-3) { fill: #f97316; }
 .event-motion.is-confetti .bit-3 { fill: #3b82f6; }
 
 /* Inside the edge, so no look's own shadow is replaced. */
@@ -55,6 +57,11 @@
   50% { transform: translate(16px, 50cqh) rotate(110deg); }
   85% { opacity: var(--show); }
   100% { transform: translate(-6px, calc(100cqh + 10px)) rotate(200deg); opacity: 0; }
+}
+/* Down and to the left at 45 degrees, the way the shape points. */
+@keyframes et-streak {
+  0% { transform: translate(calc(50cqh + 30px), -30px); opacity: var(--show); }
+  45%, 100% { transform: translate(calc(-50cqh - 30px), calc(100cqh + 30px)); opacity: var(--show); }
 }
 @keyframes et-cross {
   0% { transform: translate(-30px, 8px) rotate(-6deg); opacity: 0; }

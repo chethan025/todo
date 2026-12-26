@@ -6,7 +6,7 @@ import { PROJECT_COLORS, projectColor } from "./projectStyle";
 import { eventStart, eventStatus, localMoment } from "./events";
 
 export const TYPE_COLORS = PROJECT_COLORS;
-export const TYPE_ICONS = ["calendar", "cake", "gift", "heart", "ring", "sparkle", "snowflake", "plane", "music", "flag", "users", "trophy", "graduation", "camera", "home", "briefcase", "book", "star", "sun", "bell"];
+export const TYPE_ICONS = ["calendar", "cake", "gift", "heart", "ring", "sparkle", "snowflake", "plane", "music", "flag", "users", "trophy", "graduation", "camera", "home", "briefcase", "book", "star", "sun", "bell", "skull"];
 
 export const ANIMATIONS = [
   { value: "none", label: "None" },
@@ -19,6 +19,7 @@ export const ANIMATIONS = [
   { value: "planes", label: "Planes" },
   { value: "notes", label: "Music notes" },
   { value: "stars", label: "Stars" },
+  { value: "meteors", label: "Meteors" },
   { value: "glow", label: "Glow" },
 ];
 export const AMOUNTS = [{ value: "calm", label: "Calm" }, { value: "normal", label: "Normal" }, { value: "lively", label: "Lively" }];
