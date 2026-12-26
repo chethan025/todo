@@ -2719,8 +2719,8 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
 .countdown-part { padding: 0; background: transparent; border: 0; min-width: 0; }
 /* Countdowns at the top of the side column: a name, the time left in
    figures and a thin bar of how much has passed. */
-.focus-side .countdown-strip { display: grid; gap: 8px; }
-.focus-side .countdown-strip ul { display: grid; gap: 12px; padding: 0; overflow: visible; }
+.focus-side .countdown-strip { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.focus-side .countdown-strip ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 0; overflow: visible; }
 .focus-side .strip-chip {
   display: flex;
   justify-content: space-between;
@@ -2733,7 +2733,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
   font-size: 14px;
 }
 .focus-side .strip-name { max-width: none; }
-.focus-side .strip-left { color: var(--accent); font-weight: 500; }
+.focus-side .strip-left { flex: none; color: var(--accent); font-weight: 500; }
 .focus-side .strip-bar { height: 2px; border-radius: 1px; background: var(--surface-3); }
 .focus-side .strip-bar > span { border-radius: 1px; }
 .event-card { background: transparent; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; padding: 16px 0; }
@@ -3100,8 +3100,8 @@ select option { background: var(--surface); color: var(--text); }
 .day-track { background: color-mix(in srgb, var(--text) 12%, transparent); }
 .day-block { background: color-mix(in srgb, var(--text) 32%, transparent); }
 .day-block.done { background: var(--accent); opacity: 0.8; }
-.countdown-widget .countdown-strip { display: grid; gap: 10px; }
-.countdown-widget .countdown-strip ul { display: grid; gap: 12px; padding: 0; overflow: visible; }
+.countdown-widget .countdown-strip { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.countdown-widget .countdown-strip ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 0; overflow: visible; }
 .countdown-widget .strip-label { font-size: 13px; font-weight: 600; color: var(--text-2); }
 .countdown-widget .strip-chip {
   display: flex;
@@ -3115,7 +3115,7 @@ select option { background: var(--surface); color: var(--text); }
   font-size: 14px;
 }
 .countdown-widget .strip-name { max-width: none; }
-.countdown-widget .strip-left { color: var(--accent-strong); font-weight: 600; }
+.countdown-widget .strip-left { flex: none; color: var(--accent-strong); font-weight: 600; }
 .countdown-widget .strip-bar { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--text) 14%, transparent); }
 .countdown-widget .strip-bar > span { border-radius: 2px; }
 

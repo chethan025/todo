@@ -110,6 +110,10 @@
 .event-dialog.card-scene.card-scene { --band: 96px; }
 .event-dialog.card-scene:is(.card-desert, .card-haunted, .card-throne) { --band: 128px; }
 .strip-chip.card-scene.card-scene { --band: 0px; }
+/* Focus and Glass list countdowns as bare rows too: a surface needs its box. */
+:is([data-look="focus"], [data-look="glass"]) .strip-chip.card-scene.card-scene { align-items: baseline; padding: 11px 14px 21px; border-radius: 14px; }
+:is([data-look="focus"], [data-look="glass"]) .strip-chip.card-scene.card-scene .strip-bar { right: 14px; bottom: 10px; left: 14px; height: 4px; border-radius: 2px; }
+:is([data-look="focus"], [data-look="glass"]) .strip-chip.card-scene.card-scene .strip-bar > span { border-radius: inherit; }
 .card-scene.card-scene.card-scene:not(.card-dark):has(> .event-edge) { padding-bottom: calc(var(--band) + 4px); }
 /* Room for the bunting, and for the blood. */
 :is(.card-party, .card-haunted).card-scene.card-scene:has(> .event-edge) { padding-top: 14px; }

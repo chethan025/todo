@@ -2694,8 +2694,8 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
 .countdown-part { padding: 0; background: transparent; border: 0; min-width: 0; }
 /* Countdowns at the top of the side column: a name, the time left in
    figures and a thin bar of how much has passed. */
-.focus-side .countdown-strip { display: grid; gap: 8px; }
-.focus-side .countdown-strip ul { display: grid; gap: 12px; padding: 0; overflow: visible; }
+.focus-side .countdown-strip { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.focus-side .countdown-strip ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 0; overflow: visible; }
 .focus-side .strip-chip {
   display: flex;
   justify-content: space-between;
@@ -2708,7 +2708,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
   font-size: 14px;
 }
 .focus-side .strip-name { max-width: none; }
-.focus-side .strip-left { color: var(--accent); font-weight: 500; }
+.focus-side .strip-left { flex: none; color: var(--accent); font-weight: 500; }
 .focus-side .strip-bar { height: 2px; border-radius: 1px; background: var(--surface-3); }
 .focus-side .strip-bar > span { border-radius: 1px; }
 .event-card { background: transparent; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; padding: 16px 0; }
