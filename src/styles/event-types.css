@@ -47,17 +47,17 @@
   --frame: 0 6px 18px rgba(20, 48, 130, 0.35);
   --hat: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 28'><path d='M13 4L23 26H3z' fill='%23ff5fa2'/><path d='M10.7 9l6.8 5 1.9 4.2L8.2 14.6zM6.4 18.5L20.8 21.2 23 26h-5.5L4.8 22z' fill='%23ffd15c'/><circle cx='13' cy='4' r='3.4' fill='%235ee0c1'/></svg>");
 }
-/* Salary: gold, green notes, and a countdown printed on them. */
+/* Salary: ivory paper, so the gold and green are only the money's. */
 .card-cash {
-  --void: #fff6d8;
-  --back: linear-gradient(160deg, #fffdf2, #ffedb0);
-  --steel: #2e2506; --dull: #67561b;
+  --void: #faf8f1;
+  --back: linear-gradient(160deg, #ffffff, #f4f0e3);
+  --steel: #22302a; --dull: #55635b;
   --glowing: color-mix(in srgb, var(--et) 35%, #0a4020); --num: #ffffff; --num-dull: #e4f7e8; --ink: #ffffff;
-  --trim: #d99a12; --lift: #d8ab33;
+  --trim: #d99a12; --lift: #a9b8a4;
   --tile: #217a41; --tile-edge: inset 0 0 0 3px #217a41, inset 0 0 0 4px rgba(214, 245, 222, 0.75), 0 2px 4px rgba(90, 65, 0, 0.25); --halo: none;
-  --bar: linear-gradient(90deg, #d58f0a, #ffd658); --groove: #ecd693;
+  --bar: linear-gradient(90deg, #d58f0a, #ffd658); --groove: #e4dfcd;
   --icon: radial-gradient(circle, #ffdc6a 58%, #f2b51d 60%); --icon-ink: #7a4d00; --icon-edge: 0 0 0 2px #c98a0c;
-  --frame: inset 0 0 0 1px #e5c566, 0 6px 18px rgba(170, 125, 20, 0.22);
+  --frame: inset 0 0 0 1px #ddd7c3, 0 6px 18px rgba(80, 75, 50, 0.16);
 }
 /* Stone has no tiles: numerals stand on the card itself. */
 [data-look="stone"] .card-cash { --num: var(--glowing); --num-dull: var(--dull); }

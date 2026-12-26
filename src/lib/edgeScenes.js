@@ -334,22 +334,27 @@ function drawCash(ctx, { w, h, r, band, t, n }) {
   inside(ctx, w, h, r);
   const u = band;
 
-  // Dollar signs printed on the ground.
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.font = `800 ${u * 0.42}px system-ui, sans-serif`;
-  ctx.fillStyle = "rgba(214, 160, 30, 0.13)";
-  const step = u * 0.85;
-  for (let j = 0; j * step < h; j++) {
-    for (let i = 0; i * step < w + step; i++) ctx.fillText("$", (i + (j % 2) / 2) * step, (j + 0.5) * step);
+  // Fine engraved waves, as on a banknote, fading in towards the right.
+  const ink = ctx.createLinearGradient(w * 0.3, 0, w, 0);
+  ink.addColorStop(0, "rgba(60, 120, 80, 0)");
+  ink.addColorStop(1, "rgba(60, 120, 80, 0.17)");
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 0.7;
+  for (let k = 0; k < 16; k++) {
+    ctx.beginPath();
+    for (let x = w * 0.3; x <= w; x += 6) {
+      const y = h * 0.42 + Math.sin(x / (u * 1.5) + k * 0.2 + t * 0.12) * (k - 7.5) * u * 0.11 + (k - 7.5) * u * 0.05;
+      ctx[x === w * 0.3 ? "moveTo" : "lineTo"](x, y);
+    }
+    ctx.stroke();
   }
 
   // Falling mostly on the right, clear of the name.
-  const falling = Math.min(26, Math.max(6, Math.round((w * h * n) / 8500)));
+  const falling = Math.min(14, Math.max(4, Math.round((w * h * n) / 15000)));
   for (let i = 0; i < falling; i++) {
     const across = ((i + 1) * 0.618) % 1;
-    const x = w * (i % 4 ? 0.42 + across * 0.56 : across);
-    const y = fall(i, t, i % 2 ? 24 : 38, h, 24);
+    const x = w * (0.45 + across * 0.52);
+    const y = fall(i, t, i % 2 ? 17 : 26, h, 24);
     if (i % 2) {
       ctx.save();
       ctx.globalAlpha = 0.8;
@@ -361,18 +366,22 @@ function drawCash(ctx, { w, h, r, band, t, n }) {
     } else coin(ctx, x, y, u * (0.12 + hash(i) * 0.06), Math.cos(t * 2.2 + i), 0.2);
   }
 
-  // The pile: bundles of notes and stacks of coins, a glint going round.
-  const pieces = Math.max(5, Math.round(w / (u * 0.72)));
-  for (let i = 0; i < pieces; i++) {
-    const x = ((i + 0.5) / pieces) * w;
-    if (i % 2) bundle(ctx, x - u * 0.34, h - 1, u * 0.68, 2 + Math.floor(hash(i * 5) * 3));
-    else stack(ctx, x, h - u * 0.05, u * 0.2, 3 + Math.floor(hash(i * 5 + 1) * 6));
-  }
-  for (let i = 0; i < pieces; i++) coin(ctx, ((i + 0.1 + hash(i * 9) * 0.4) / pieces) * w, h - u * 0.13, u * 0.15, 0.95, hash(i) - 0.5);
-  for (let i = 0; i < 4 * n; i++) {
-    const turn = t * 0.7 + i * 0.37;
+  // Two tidy piles: savings on the left, the pay on the right.
+  const foot = h - u * 0.1;
+  ctx.fillStyle = "rgba(90, 75, 30, 0.1)";
+  for (const [x, wide] of [[u * 0.95, u * 0.75], [w - u * 1.45, u * 1.3]]) { ctx.beginPath(); ctx.ellipse(x, foot + u * 0.03, wide, u * 0.07, 0, 0, TAU); ctx.fill(); }
+  stack(ctx, u * 0.55, foot, u * 0.19, 3);
+  stack(ctx, u * 0.97, foot, u * 0.19, 5);
+  coin(ctx, u * 1.38, foot - u * 0.14, u * 0.15, 0.95, 0.25);
+  bundle(ctx, w - u * 2.5, foot, u * 0.72, 2);
+  bundle(ctx, w - u * 1.72, foot, u * 0.72, 4);
+  stack(ctx, w - u * 0.72, foot, u * 0.19, 6);
+  stack(ctx, w - u * 0.31, foot, u * 0.19, 4);
+  coin(ctx, w - u * 1.0, foot - u * 0.14, u * 0.15, 0.95, -0.2);
+  for (let i = 0; i < 2; i++) {
+    const turn = t * 0.5 + i * 0.37;
     const age = turn % 1, shot = Math.floor(turn);
-    const x = hash(shot * 3 + i * 17) * w, y = h - u * (0.1 + hash(shot * 5 + i) * 0.6);
+    const x = w - u * (0.2 + hash(shot * 3 + i * 17) * 2), y = foot - u * (0.1 + hash(shot * 5 + i) * 0.35);
     const s = Math.sin(age * Math.PI) * u * 0.14;
     shape(ctx, [[x, y - s], [x + s * 0.2, y - s * 0.2], [x + s, y], [x + s * 0.2, y + s * 0.2], [x, y + s], [x - s * 0.2, y + s * 0.2], [x - s, y], [x - s * 0.2, y - s * 0.2]], "rgba(255, 255, 255, 0.95)");
   }
