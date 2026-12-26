@@ -4,8 +4,8 @@ import { ROOM } from "../lib/lightning";
 
 const FRAME = 1000 / 30;
 
-// What runs round the edge of the box it's in and behind its text: lightning,
-// Christmas lights, a sparkler or coins (lib/edgeScenes.js).
+// The scene behind the text of the box it's in: lightning round its edge, a
+// snowy Christmas, a New Year party or coins and cash (lib/edgeScenes.js).
 // Draws only while on screen; one still frame under reduced motion.
 export default function EdgeScene({ animation, amount }) {
   const ref = useRef(null);
@@ -38,7 +38,7 @@ export default function EdgeScene({ animation, amount }) {
       canvas.height = Math.round((h + 2 * ROOM) * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const color = getComputedStyle(canvas).color.match(/[\d.]+/g).slice(0, 3).join(", ");
-      size = { w, h, r: parseFloat(getComputedStyle(box).borderTopLeftRadius) || 0, color };
+      size = { w, h, r: parseFloat(getComputedStyle(box).borderTopLeftRadius) || 0, color, band: parseFloat(getComputedStyle(canvas).getPropertyValue("--band")) || 56 };
       start();
     };
     const sized = new ResizeObserver(measure);

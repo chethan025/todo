@@ -6,7 +6,7 @@ import { PROJECT_COLORS, projectColor } from "./projectStyle";
 import { eventStart, eventStatus, localMoment } from "./events";
 
 export const TYPE_COLORS = PROJECT_COLORS;
-export const TYPE_ICONS = ["calendar", "cake", "gift", "heart", "ring", "sparkle", "snowflake", "plane", "music", "flag", "users", "trophy", "graduation", "camera", "home", "briefcase", "book", "star", "sun", "bell", "bolt", "tree", "flute", "wallet"];
+export const TYPE_ICONS = ["calendar", "cake", "gift", "heart", "ring", "sparkle", "snowflake", "plane", "music", "flag", "users", "trophy", "graduation", "camera", "home", "briefcase", "book", "star", "sun", "bell", "bolt", "tree", "flute", "dollar"];
 
 export const ANIMATIONS = [
   { value: "none", label: "None" },
@@ -20,9 +20,9 @@ export const ANIMATIONS = [
   { value: "notes", label: "Music notes" },
   { value: "stars", label: "Stars" },
   { value: "lightning", label: "Lightning" },
-  { value: "lights", label: "Christmas lights" },
-  { value: "sparkler", label: "Sparkler" },
-  { value: "coins", label: "Coins" },
+  { value: "christmas", label: "Christmas snow" },
+  { value: "newyear", label: "New Year party" },
+  { value: "cash", label: "Coins and cash" },
   { value: "glow", label: "Glow" },
 ];
 export const AMOUNTS = [{ value: "calm", label: "Calm" }, { value: "normal", label: "Normal" }, { value: "lively", label: "Lively" }];
@@ -33,9 +33,9 @@ export const CARDS = [
   { value: "tint", label: "Tinted" },
   { value: "outline", label: "Outlined" },
   { value: "dark", label: "Dark magic", scene: true },
-  { value: "evergreen", label: "Evergreen", scene: true },
-  { value: "midnight", label: "Midnight", scene: true },
-  { value: "banknote", label: "Banknote", scene: true },
+  { value: "snowy", label: "Snowy white", scene: true },
+  { value: "party", label: "Party night", scene: true },
+  { value: "cash", label: "Gold and cash", scene: true },
 ];
 
 export const NEW_TYPE = { name: "", color: "indigo", icon: "calendar", animation: "confetti", amount: "normal", plays: "always", card: "tint" };

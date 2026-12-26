@@ -7,7 +7,7 @@ export const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
 
 // The point `d` px along a rounded box's edge, clockwise from its top left,
 // with the direction that leads out of the box: [x, y, outX, outY].
-export function edge(w, h, r) {
+function edge(w, h, r) {
   const arc = (Math.PI / 2) * r;
   const sides = [w - 2 * r, h - 2 * r, w - 2 * r, h - 2 * r];
   const starts = [[r, 0, 1, 0], [w, r, 0, 1], [w - r, h, -1, 0], [0, h - r, 0, -1]];
