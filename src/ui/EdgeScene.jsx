@@ -18,16 +18,16 @@ export default function EdgeScene({ animation, amount }) {
     const offset = Math.random() * 1000;
     let size = null, seen = false, frame = 0, last = 0;
 
-    const draw = (ms) => size && drawScene(ctx, animation, amount, { ...size, t: ms / 1000 + offset });
+    const draw = (t) => size && drawScene(ctx, animation, amount, { ...size, t });
     const loop = (ms) => {
       frame = requestAnimationFrame(loop);
       if (ms - last < FRAME - 2) return;
       last = ms;
-      draw(ms);
+      draw(ms / 1000 + offset);
     };
     const start = () => {
       cancelAnimationFrame(frame);
-      if (still.matches) draw(1200);
+      if (still.matches) draw(1.2);
       else if (seen) frame = requestAnimationFrame(loop);
     };
     const measure = () => {
@@ -42,7 +42,7 @@ export default function EdgeScene({ animation, amount }) {
       start();
     };
     const sized = new ResizeObserver(measure);
-    const shown = new IntersectionObserver(([x]) => { seen = x.isIntersecting; start(); });
+    const shown = new IntersectionObserver((all) => { seen = all.at(-1).isIntersecting; start(); }); // the last is the newest: a sliding dialog reports several
     // The type's colour, in the form where it's picked.
     const recoloured = new MutationObserver(measure);
     sized.observe(box);

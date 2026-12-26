@@ -23,7 +23,7 @@ export const ANIMATIONS = [
   { value: "christmas", label: "Christmas snow" },
   { value: "newyear", label: "New Year party" },
   { value: "cash", label: "Coins and cash" },
-  { value: "sandworm", label: "Sandworm" },
+  { value: "sandworm", label: "Worm rider" },
   { value: "haunted", label: "Haunted night" },
   { value: "battleworld", label: "Battleworld" },
   { value: "glow", label: "Glow" },
@@ -40,8 +40,8 @@ export const CARDS = [
   { value: "party", label: "Party night", scene: true },
   { value: "cash", label: "Gold and cash", scene: true },
   { value: "desert", label: "Desert sun", scene: true },
-  { value: "haunted", label: "Haunted dusk", scene: true },
-  { value: "comic", label: "Comic book", scene: true },
+  { value: "haunted", label: "Haunted", scene: true },
+  { value: "incursion", label: "Red sky", scene: true },
 ];
 
 export const NEW_TYPE = { name: "", color: "indigo", icon: "calendar", animation: "confetti", amount: "normal", plays: "always", card: "tint" };

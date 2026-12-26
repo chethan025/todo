@@ -31,7 +31,7 @@ export default memo(function EventMotion({ animation, amount }) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const seen = new IntersectionObserver(([x]) => el.classList.toggle("is-off", !x.isIntersecting));
+    const seen = new IntersectionObserver((all) => el.classList.toggle("is-off", !all.at(-1).isIntersecting));
     seen.observe(el);
     return () => seen.disconnect();
   }, [on]);
