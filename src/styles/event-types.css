@@ -59,15 +59,58 @@
   --icon: radial-gradient(circle, #ffdc6a 58%, #f2b51d 60%); --icon-ink: #7a4d00; --icon-edge: 0 0 0 2px #c98a0c;
   --frame: inset 0 0 0 1px #ddd7c3, 0 6px 18px rgba(80, 75, 50, 0.16);
 }
+/* Dune: sand and sun, with the blue of spice eyes for the icon. */
+.card-desert {
+  --void: #fbe3b8;
+  --back: linear-gradient(180deg, #fdeccb, #fadba6 calc(100% - var(--band)), #f2ae62);
+  --steel: #3b1a08; --dull: #6e3d19;
+  --glowing: #8c3608; --num: #fff1d6; --num-dull: #ffe3bd; --ink: #ffffff;
+  --trim: #d9660f; --lift: #d99a55;
+  --tile: #9c4412; --tile-edge: inset 0 -3px 0 rgba(70, 25, 4, 0.35), 0 2px 5px rgba(140, 70, 15, 0.3); --halo: none;
+  --bar: linear-gradient(90deg, #9c4412, #ee7c1b 70%, #ffb54d); --groove: #eac48d;
+  --icon: #12508f; --icon-ink: #d6efff; --icon-edge: 0 0 0 2px #7fc4f5;
+  --frame: inset 0 0 0 1px #e5b274, 0 6px 18px rgba(150, 80, 20, 0.24);
+}
+/* Halloween: dusk over a haunted house. */
+.card-haunted {
+  --void: #351552;
+  --back: linear-gradient(180deg, #2a1045, #5d1f68 calc(100% - var(--band)), #e0602a);
+  --steel: #ffffff; --dull: #ead6f7;
+  --glowing: #ffb257; --num: #2b0f3d; --num-dull: #43184a; --ink: #2b0f3d;
+  --trim: #ff8a1f; --lift: #b27ad8;
+  --tile: #ff9a3c; --tile-edge: inset 0 -3px 0 rgba(150, 50, 0, 0.35), 0 2px 5px rgba(20, 4, 35, 0.4); --halo: none;
+  --bar: repeating-linear-gradient(90deg, #ff8a1f 0 10px, #ffd15c 10px 18px, #fff6e5 18px 24px); --groove: rgba(255, 255, 255, 0.22);
+  --icon: #ff8a1f; --icon-ink: #2b0f3d; --icon-edge: none;
+  --frame: 0 6px 18px rgba(50, 15, 80, 0.4);
+  --hat: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 26'><path d='M10 19C12 12 13 6 19 1c1 3 4 3 6 5-3 0-4 1-3 4l3 9z' fill='%233b1a63' stroke='%23c9a3f5' stroke-width='.8'/><path d='M10.3 17.5c5 2 9.5 2 14.2 0l.8 2.7c-5 2-11 2-15.800 0z' fill='%23ff8a1f'/><path d='M2 20.5c9-2.5 21-2.5 30 0-6 5-24 5-30 0z' fill='%233b1a63' stroke='%23c9a3f5' stroke-width='.8'/></svg>");
+}
+/* Secret Wars: a comic page, every countdown tile its own panel. */
+.card-comic {
+  --void: #a3123c;
+  --back: linear-gradient(200deg, #c21a3a, #96104a 60%, #6d0f52);
+  --steel: #ffffff; --dull: #ffdbe0;
+  --glowing: #ffd93b; --num: #16091c; --num-dull: #16091c; --ink: #16091c;
+  --trim: #ffd93b; --lift: #ff8f9f;
+  --tile: #ffffff; --tile-edge: inset 0 0 0 2px #16091c, 3px 3px 0 #16091c; --halo: none;
+  --bar: #ffd93b; --groove: #16091c;
+  --icon: #ffd93b; --icon-ink: #16091c; --icon-edge: inset 0 0 0 2px #16091c, 2px 2px 0 #16091c;
+  --frame: 0 0 0 2px #16091c, 0 6px 18px rgba(90, 10, 50, 0.35);
+}
+.card-comic .countdown-part:nth-child(1) { --tile: #ffd93b; }
+.card-comic .countdown-part:nth-child(2) { --tile: #6fd6f7; }
+.card-comic .countdown-part:nth-child(3) { --tile: #ff9db8; }
+.card-comic .countdown-part:nth-child(4) { --tile: #8fe08a; }
+.card-comic.card-comic.card-comic.card-comic :is(.progress, .strip-bar) { box-shadow: 0 0 0 2px #16091c; }
 /* Stone has no tiles: numerals stand on the card itself. */
-[data-look="stone"] .card-cash { --num: var(--glowing); --num-dull: var(--dull); }
+[data-look="stone"] :is(.card-cash, .card-desert, .card-haunted, .card-comic) { --num: var(--glowing); --num-dull: var(--dull); }
 .card-cash.card-cash.card-cash.card-cash :is(.event-icon, .type-icon) { border-radius: 50%; }
 /* A hat on the icon. */
-:is(.card-snowy, .card-party).card-scene :is(.event-icon, .type-icon) { position: relative; }
-:is(.card-snowy, .card-party).card-scene :is(.event-icon, .type-icon)::before { content: ""; position: absolute; top: -13px; left: -7px; width: 28px; height: 22px; background: var(--hat) center / contain no-repeat; transform: rotate(-16deg); }
+:is(.card-snowy, .card-party, .card-haunted).card-scene :is(.event-icon, .type-icon) { position: relative; }
+:is(.card-snowy, .card-party, .card-haunted).card-scene :is(.event-icon, .type-icon)::before { content: ""; position: absolute; top: -13px; left: -7px; width: 28px; height: 22px; background: var(--hat) center / contain no-repeat; transform: rotate(-16deg); }
 /* The strip the scenery stands on: no text over it. */
 .card-scene { --band: 56px; }
 .event-dialog.card-scene { --band: 96px; }
+.strip-chip.card-scene { --band: 0px; }
 .card-scene.card-scene.card-scene:not(.card-dark):has(> .event-edge) { padding-bottom: calc(var(--band) + 4px); }
 /* Room for the bunting. */
 .card-party.card-party.card-party:has(> .event-edge) { padding-top: 14px; }
@@ -154,7 +197,7 @@
 .event-dialog.card-scene.card-scene.card-scene .md-toggle { background: var(--surface-3); color: var(--steel); box-shadow: 0 0 0 1px var(--border-strong); }
 .event-dialog.card-scene.card-scene.card-scene .md-toggle:is(.on, :hover) { color: var(--glowing); box-shadow: 0 0 0 2px var(--lift); }
 .event-dialog.card-scene.card-scene.card-scene .progress span { background: var(--bar, var(--trim)); }
-.event-dialog.card-scene.card-scene.card-scene:is(.card-snowy, .card-cash) {
+.event-dialog.card-scene.card-scene.card-scene:is(.card-snowy, .card-cash, .card-desert) {
   color-scheme: light;
   --surface-2: rgba(255, 255, 255, 0.86); --raw-focus: #ffffff;
   --star: #8a5a00; --star-soft: rgba(138, 90, 0, 0.08); --star-line: rgba(138, 90, 0, 0.35);

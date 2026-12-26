@@ -2,37 +2,9 @@
 // animation. Each draws one moment: `t` in seconds, on a box w × h with
 // corner radius r. `band` is the strip kept free of text at the bottom, where
 // the scenery stands; `n` is how much falls or flies (0.6 to 1.6).
-import { ROOM, drawLightning, hash } from "./lightning";
-
-const TAU = Math.PI * 2;
-
-function begin(ctx, w, h) {
-  ctx.clearRect(0, 0, w + 2 * ROOM, h + 2 * ROOM);
-  ctx.save();
-  ctx.translate(ROOM, ROOM);
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-}
-function inside(ctx, w, h, r) {
-  ctx.beginPath();
-  ctx.roundRect(0, 0, w, h, r);
-  ctx.clip();
-}
-function dot(ctx, x, y, r, fill) {
-  ctx.fillStyle = fill;
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, TAU);
-  ctx.fill();
-}
-function shape(ctx, points, fill) {
-  ctx.fillStyle = fill;
-  ctx.beginPath();
-  points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-  ctx.closePath();
-  ctx.fill();
-}
-// Falling from above the box to below it, over and over.
-const fall = (i, t, speed, h, room) => ((hash(i + 20) + (t * speed) / (h + 2 * room)) % 1) * (h + 2 * room) - room;
+import { drawLightning, hash } from "./lightning";
+import { TAU, begin, dot, fall, inside, shape } from "./sceneTools";
+import { drawBattleworld, drawHaunted, drawSandworm } from "./worldScenes";
 
 /* ----- Christmas: a white winter day ----- */
 function snowflake(ctx, x, y, size, turn, alpha) {
@@ -390,7 +362,7 @@ function drawCash(ctx, { w, h, r, band, t, n }) {
 
 const HOW_MUCH = { calm: 0.6, normal: 1, lively: 1.6 };
 const BOLTS = { calm: { strands: 1, every: 3.4 }, normal: { strands: 2, every: 2.2 }, lively: { strands: 3, every: 1.4 } };
-const DRAW = { christmas: drawChristmas, newyear: drawNewYear, cash: drawCash };
+const DRAW = { christmas: drawChristmas, newyear: drawNewYear, cash: drawCash, sandworm: drawSandworm, haunted: drawHaunted, battleworld: drawBattleworld };
 
 export const isScene = (animation) => animation === "lightning" || Object.hasOwn(DRAW, animation);
 export function drawScene(ctx, animation, amount, box) {

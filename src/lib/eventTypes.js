@@ -6,7 +6,7 @@ import { PROJECT_COLORS, projectColor } from "./projectStyle";
 import { eventStart, eventStatus, localMoment } from "./events";
 
 export const TYPE_COLORS = PROJECT_COLORS;
-export const TYPE_ICONS = ["calendar", "cake", "gift", "heart", "ring", "sparkle", "snowflake", "plane", "music", "flag", "users", "trophy", "graduation", "camera", "home", "briefcase", "book", "star", "sun", "bell", "bolt", "tree", "flute", "dollar"];
+export const TYPE_ICONS = ["calendar", "cake", "gift", "heart", "ring", "sparkle", "snowflake", "plane", "music", "flag", "users", "trophy", "graduation", "camera", "home", "briefcase", "book", "star", "sun", "bell", "bolt", "tree", "flute", "dollar", "dunes", "pumpkin", "planet"];
 
 export const ANIMATIONS = [
   { value: "none", label: "None" },
@@ -23,11 +23,14 @@ export const ANIMATIONS = [
   { value: "christmas", label: "Christmas snow" },
   { value: "newyear", label: "New Year party" },
   { value: "cash", label: "Coins and cash" },
+  { value: "sandworm", label: "Sandworm" },
+  { value: "haunted", label: "Haunted night" },
+  { value: "battleworld", label: "Battleworld" },
   { value: "glow", label: "Glow" },
 ];
 export const AMOUNTS = [{ value: "calm", label: "Calm" }, { value: "normal", label: "Normal" }, { value: "lively", label: "Lively" }];
 export const PLAYS = [{ value: "always", label: "Always" }, { value: "day", label: "Only once it's here" }];
-// The last four bring their own surfaces, the same in every look.
+// The scenes bring their own surfaces, the same in every look.
 export const CARDS = [
   { value: "plain", label: "Plain" },
   { value: "tint", label: "Tinted" },
@@ -36,6 +39,9 @@ export const CARDS = [
   { value: "snowy", label: "Snowy white", scene: true },
   { value: "party", label: "Party night", scene: true },
   { value: "cash", label: "Gold and cash", scene: true },
+  { value: "desert", label: "Desert sun", scene: true },
+  { value: "haunted", label: "Haunted dusk", scene: true },
+  { value: "comic", label: "Comic book", scene: true },
 ];
 
 export const NEW_TYPE = { name: "", color: "indigo", icon: "calendar", animation: "confetti", amount: "normal", plays: "always", card: "tint" };
