@@ -6,7 +6,7 @@ import { PROJECT_COLORS, projectColor } from "./projectStyle";
 import { eventStart, eventStatus, localMoment } from "./events";
 
 export const TYPE_COLORS = PROJECT_COLORS;
-export const TYPE_ICONS = ["calendar", "cake", "gift", "heart", "ring", "sparkle", "snowflake", "plane", "music", "flag", "users", "trophy", "graduation", "camera", "home", "briefcase", "book", "star", "sun", "bell", "bolt"];
+export const TYPE_ICONS = ["calendar", "cake", "gift", "heart", "ring", "sparkle", "snowflake", "plane", "music", "flag", "users", "trophy", "graduation", "camera", "home", "briefcase", "book", "star", "sun", "bell", "bolt", "tree", "flute", "wallet"];
 
 export const ANIMATIONS = [
   { value: "none", label: "None" },
@@ -20,11 +20,23 @@ export const ANIMATIONS = [
   { value: "notes", label: "Music notes" },
   { value: "stars", label: "Stars" },
   { value: "lightning", label: "Lightning" },
+  { value: "lights", label: "Christmas lights" },
+  { value: "sparkler", label: "Sparkler" },
+  { value: "coins", label: "Coins" },
   { value: "glow", label: "Glow" },
 ];
 export const AMOUNTS = [{ value: "calm", label: "Calm" }, { value: "normal", label: "Normal" }, { value: "lively", label: "Lively" }];
 export const PLAYS = [{ value: "always", label: "Always" }, { value: "day", label: "Only once it's here" }];
-export const CARDS = [{ value: "plain", label: "Plain" }, { value: "tint", label: "Tinted" }, { value: "outline", label: "Outlined" }, { value: "dark", label: "Dark magic" }];
+// The last four bring their own surfaces, the same in every look.
+export const CARDS = [
+  { value: "plain", label: "Plain" },
+  { value: "tint", label: "Tinted" },
+  { value: "outline", label: "Outlined" },
+  { value: "dark", label: "Dark magic", scene: true },
+  { value: "evergreen", label: "Evergreen", scene: true },
+  { value: "midnight", label: "Midnight", scene: true },
+  { value: "banknote", label: "Banknote", scene: true },
+];
 
 export const NEW_TYPE = { name: "", color: "indigo", icon: "calendar", animation: "confetti", amount: "normal", plays: "always", card: "tint" };
 export const typeFields = ({ name, color, icon, animation, amount, plays, card }) => ({ name, color, icon, animation, amount, plays, card });
@@ -34,9 +46,12 @@ export const typeColor = (type) => projectColor(type);
 export const typeIcon = (type) => (TYPE_ICONS.includes(type?.icon) ? type.icon : "calendar");
 export const animationLabel = (type) => ANIMATIONS.find((a) => a.value === type.animation)?.label ?? "None";
 
+// The class of a card that brings its own surfaces, or nothing.
+export const sceneClass = (type) => (CARDS.some((c) => c.scene && c.value === type?.card) ? `card-scene card-${type.card}` : "");
+
 // The class and colour a card, dialog or preview gets from its type.
 export const typeLook = (type) => (type
-  ? { className: `has-type card-${known(CARDS, type.card, "plain")}`, style: { "--et": typeColor(type) } }
+  ? { className: `has-type ${sceneClass(type) || `card-${known(CARDS, type.card, "plain")}`}`, style: { "--et": typeColor(type) } }
   : { className: "", style: undefined });
 
 // What moves on an event's card now, or null. Nothing on past events.

@@ -1,27 +1,24 @@
 import { useEffect, useRef } from "react";
-import { ROOM, drawLightning } from "../lib/lightning";
+import { drawScene } from "../lib/edgeScenes";
+import { ROOM } from "../lib/lightning";
 
-const AMOUNTS = {
-  calm: { strands: 1, every: 3.4 },
-  normal: { strands: 2, every: 2.2 },
-  lively: { strands: 3, every: 1.4 },
-};
 const FRAME = 1000 / 30;
 
-// Lightning around the edge of the box it's in, in the event type's colour.
+// What runs round the edge of the box it's in and behind its text: lightning,
+// Christmas lights, a sparkler or coins (lib/edgeScenes.js).
 // Draws only while on screen; one still frame under reduced motion.
-export default function Lightning({ amount }) {
+export default function EdgeScene({ animation, amount }) {
   const ref = useRef(null);
   useEffect(() => {
     const canvas = ref.current;
     const box = canvas.parentElement;
     const ctx = canvas.getContext("2d");
     const still = matchMedia("(prefers-reduced-motion: reduce)");
-    // Its own moment, so two cards never strike together.
+    // Its own moment, so two cards never move together.
     const offset = Math.random() * 1000;
     let size = null, seen = false, frame = 0, last = 0;
 
-    const draw = (ms) => size && drawLightning(ctx, { ...size, ...AMOUNTS[amount], t: ms / 1000 + offset });
+    const draw = (ms) => size && drawScene(ctx, animation, amount, { ...size, t: ms / 1000 + offset });
     const loop = (ms) => {
       frame = requestAnimationFrame(loop);
       if (ms - last < FRAME - 2) return;
@@ -57,6 +54,6 @@ export default function Lightning({ amount }) {
       sized.disconnect(); shown.disconnect(); recoloured.disconnect();
       still.removeEventListener("change", start);
     };
-  }, [amount]);
-  return <canvas ref={ref} className="event-lightning" aria-hidden="true" />;
+  }, [animation, amount]);
+  return <canvas ref={ref} className="event-edge" aria-hidden="true" />;
 }

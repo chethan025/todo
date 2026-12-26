@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef } from "react";
+import { isScene } from "../lib/edgeScenes";
 import { useEventMotion } from "../lib/eventTypes";
-import Lightning from "./Lightning";
+import EdgeScene from "./EdgeScene";
 import "../styles/event-types.css";
 
 // What moves on an event's card (its type's animation), behind the text.
@@ -35,7 +36,7 @@ export default memo(function EventMotion({ animation, amount }) {
     return () => seen.disconnect();
   }, [on]);
   if (!on) return null;
-  if (animation === "lightning") return <Lightning amount={amount} />;
+  if (isScene(animation)) return <EdgeScene animation={animation} amount={amount} />;
 
   const n = animation === "glow" ? 0 : Math.max(2, Math.round(COUNT[amount] * (SHARE[animation] ?? 1)));
   return (

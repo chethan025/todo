@@ -1,7 +1,7 @@
 import useLoader from "../hooks/useLoader";
 import useNow from "../hooks/useNow";
 import { loadEvents } from "../lib/api";
-import { typeColor, typeIcon } from "../lib/eventTypes";
+import { sceneClass, typeColor, typeIcon } from "../lib/eventTypes";
 import { countdownProgress, eventDay, eventStart, eventStatus, timeLeft } from "../lib/events";
 
 import Icon from "./Icon";
@@ -48,7 +48,7 @@ export default function DashboardCountdowns() {
           const on = left.done ? eventDay(e, now) : null;
           return (
             <li key={e.id}>
-              <a className={`strip-chip ${e.type?.card === "dark" ? "card-dark" : ""}`} style={e.type && { "--et": typeColor(e.type) }} href={`#/events/${e.id}`}>
+              <a className={`strip-chip ${sceneClass(e.type)}`} style={e.type && { "--et": typeColor(e.type) }} href={`#/events/${e.id}`}>
                 <span className="strip-name">
                   {e.type && <Icon name={typeIcon(e.type)} size={14} className="strip-type" />}<Markdown text={e.name} inline noLinks />
                 </span>
