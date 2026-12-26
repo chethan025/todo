@@ -25,7 +25,7 @@ export const ANIMATIONS = [
   { value: "cash", label: "Coins and cash" },
   { value: "sandworm", label: "Worm rider" },
   { value: "haunted", label: "Haunted night" },
-  { value: "battleworld", label: "Battleworld" },
+  { value: "throne", label: "White throne" },
   { value: "glow", label: "Glow" },
 ];
 export const AMOUNTS = [{ value: "calm", label: "Calm" }, { value: "normal", label: "Normal" }, { value: "lively", label: "Lively" }];
@@ -41,7 +41,7 @@ export const CARDS = [
   { value: "cash", label: "Gold and cash", scene: true },
   { value: "desert", label: "Desert sun", scene: true },
   { value: "haunted", label: "Haunted", scene: true },
-  { value: "incursion", label: "Red sky", scene: true },
+  { value: "throne", label: "White and gold", scene: true },
 ];
 
 export const NEW_TYPE = { name: "", color: "indigo", icon: "calendar", animation: "confetti", amount: "normal", plays: "always", card: "tint" };

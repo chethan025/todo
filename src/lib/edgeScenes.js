@@ -4,7 +4,7 @@
 // the scenery stands; `n` is how much falls or flies (0.6 to 1.6).
 import { drawLightning, hash } from "./lightning";
 import { TAU, begin, dot, fall, inside, shape } from "./sceneTools";
-import { drawBattleworld, drawHaunted, drawSandworm } from "./worldScenes";
+import { drawHaunted, drawSandworm, drawThrone } from "./worldScenes";
 
 /* ----- Christmas: a white winter day ----- */
 function snowflake(ctx, x, y, size, turn, alpha) {
@@ -362,7 +362,7 @@ function drawCash(ctx, { w, h, r, band, t, n }) {
 
 const HOW_MUCH = { calm: 0.6, normal: 1, lively: 1.6 };
 const BOLTS = { calm: { strands: 1, every: 3.4 }, normal: { strands: 2, every: 2.2 }, lively: { strands: 3, every: 1.4 } };
-const DRAW = { christmas: drawChristmas, newyear: drawNewYear, cash: drawCash, sandworm: drawSandworm, haunted: drawHaunted, battleworld: drawBattleworld };
+const DRAW = { christmas: drawChristmas, newyear: drawNewYear, cash: drawCash, sandworm: drawSandworm, haunted: drawHaunted, throne: drawThrone };
 
 export const isScene = (animation) => animation === "lightning" || Object.hasOwn(DRAW, animation);
 export function drawScene(ctx, animation, amount, box) {

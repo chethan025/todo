@@ -1,5 +1,5 @@
 // Three more scenes behind event cards: a ride through the desert, a haunted
-// night, and the end and beginning of worlds. Same terms as lib/edgeScenes.js.
+// night and a white throne. Same terms as lib/edgeScenes.js.
 import { hash } from "./lightning";
 import { TAU, begin, dot, fall, inside, shape } from "./sceneTools";
 
@@ -362,212 +362,173 @@ export function drawHaunted(ctx, { w, h, r, band, t, n }) {
   ctx.restore();
 }
 
-/* ----- Secret Wars: how the worlds end, and the one made of them ----- */
-// Told in 26 seconds. Incursion: two Earths meet under a red sky. White: that
-// is all that is left. The Beyonders, in it. Then the pieces, drawn together
-// into Battleworld.
-const LANDS = [[0.2, -0.35, 0.42, 0.3], [0.9, 0.3, 0.3, 0.42], [2.1, -0.2, 0.5, 0.34], [2.9, 0.42, 0.34, 0.24], [3.9, -0.45, 0.4, 0.22], [4.6, 0.15, 0.36, 0.44], [5.6, 0.5, 0.3, 0.2]];
-function earth(ctx, x, y, size, turn, sea, land, glow, light) {
-  dot(ctx, x, y, size * 1.13, `rgba(${glow}, 0.16)`);
-  dot(ctx, x, y, size * 1.06, `rgba(${glow}, 0.3)`);
-  ctx.save();
-  ctx.beginPath(); ctx.arc(x, y, size, 0, TAU); ctx.clip();
-  ctx.fillStyle = sea;
-  ctx.fillRect(x - size, y - size, size * 2, size * 2);
-  for (const [lon, lat, wide, tall] of LANDS) {
-    for (const [dl, dy, k] of [[0, 0, 1], [0.24, 0.12, 0.7], [-0.2, 0.16, 0.6]]) {
-      const a = lon + dl + turn, face = Math.cos(a);
-      if (face > 0.02) oval(ctx, x + Math.sin(a) * size, y + (lat + dy) * size, wide * k * size * face, tall * k * size, land);
-    }
-  }
-  for (let i = 0; i < 5; i++) {
-    const a = i * 1.35 + turn * 1.3, face = Math.cos(a);
-    if (face > 0.02) oval(ctx, x + Math.sin(a) * size, y + (hash(i) - 0.5) * 1.4 * size, size * 0.42 * face, size * 0.05, "rgba(255, 255, 255, 0.5)");
-  }
-  // Night on the side turned from the other.
-  const shade = ctx.createRadialGradient(x + light * size * 0.6, y - size * 0.25, size * 0.2, x + light * size * 0.3, y, size * 1.5);
-  shade.addColorStop(0, "rgba(20, 0, 10, 0)");
-  shade.addColorStop(1, "rgba(20, 0, 10, 0.92)");
-  ctx.fillStyle = shade;
-  ctx.fillRect(x - size, y - size, size * 2, size * 2);
-  ctx.restore();
-}
-// No face, only light in the shape of someone.
-function beyonder(ctx, x, foot, tall, t, alpha) {
-  if (alpha < 0.01) return;
-  const sway = Math.sin(t * 0.7 + x) * tall * 0.012;
-  const body = (g, fill) => {
-    ctx.fillStyle = fill;
-    ctx.beginPath();
-    ctx.ellipse(x + sway, foot - tall * 0.9, tall * 0.055 + g, tall * 0.085 + g, 0, 0, TAU);
-    ctx.moveTo(x + sway - tall * 0.03 - g, foot - tall * 0.82);
-    ctx.quadraticCurveTo(x + sway - tall * 0.16 - g, foot - tall * 0.79 - g, x - tall * 0.13 - g, foot - tall * 0.5);
-    ctx.lineTo(x - tall * 0.1 - g, foot);
-    ctx.lineTo(x + tall * 0.1 + g, foot);
-    ctx.lineTo(x + tall * 0.13 + g, foot - tall * 0.5);
-    ctx.quadraticCurveTo(x + sway + tall * 0.16 + g, foot - tall * 0.79 - g, x + sway + tall * 0.03 + g, foot - tall * 0.82);
-    ctx.fill();
-  };
-  ctx.save();
-  ctx.globalAlpha = alpha;
-  body(tall * 0.09, "rgba(255, 255, 255, 0.12)");
-  body(tall * 0.045, "rgba(255, 255, 255, 0.25)");
-  const light = ctx.createLinearGradient(0, foot - tall, 0, foot);
-  light.addColorStop(0, "#ffffff");
-  light.addColorStop(0.55, "rgba(255, 246, 236, 0.9)");
-  light.addColorStop(1, "rgba(255, 236, 220, 0)");
-  body(0, light);
-  ctx.restore();
-}
-// Battleworld's realms, cut from the worlds that ended.
-const REALMS = ["#3f7a4a", "#2c6596", "#c79a55", "#a63d20", "#2c6596", "#cfe0e6", "#4c7f45", "#444a78", "#8a6248", "#2c6596", "#6f5686", "#6d8440"];
+/* ----- Secret Wars: the white throne, and Battleworld behind it ----- */
+const GOLD = "#a97a18";
+// The broken worlds as pieces of porcelain, mended with gold.
 const CELLS = (() => {
   const cells = [];
-  const at = (ring, i, count, off) => {
-    const a = ((i + off + (hash(ring * 40 + i) - 0.5) * 0.35) / count) * TAU;
+  const at = (ring, i, count) => {
+    const a = ((i + (hash(ring * 40 + i) - 0.5) * 0.35) / count) * TAU;
     const d = [0, 0.36, 0.72, 1.02][ring] * (ring < 3 ? 0.74 + hash(ring * 9 + i * 3) * 0.5 : 1);
     return [Math.cos(a) * d, Math.sin(a) * d];
   };
-  cells.push(Array.from({ length: 6 }, (_, i) => at(1, i, 6, 0)));
-  for (let i = 0; i < 6; i++) cells.push([at(1, i, 6, 0), at(1, (i + 1) % 6, 6, 0), at(2, (i + 1) % 6, 6, 0), at(2, i, 6, 0)]);
+  cells.push(Array.from({ length: 6 }, (_, i) => at(1, i, 6)));
+  for (let i = 0; i < 6; i++) cells.push([at(1, i, 6), at(1, (i + 1) % 6, 6), at(2, (i + 1) % 6, 6), at(2, i, 6)]);
   for (let i = 0; i < 6; i++) {
-    const a = at(2, i, 6, 0), b = at(2, (i + 1) % 6, 6, 0), c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    cells.push([a, c, at(3, i * 2 + 1, 12, 0), at(3, i * 2, 12, 0)], [c, b, at(3, (i * 2 + 2) % 12, 12, 0), at(3, i * 2 + 1, 12, 0)]);
+    const a = at(2, i, 6), b = at(2, (i + 1) % 6, 6), c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    cells.push([a, c, at(3, i * 2 + 1, 12), at(3, i * 2, 12)], [c, b, at(3, (i * 2 + 2) % 12, 12), at(3, i * 2 + 1, 12)]);
   }
-  // Coastlines: every border broken up, the same from both of its sides.
-  const coast = (a, b) => {
+  // Every border broken up, the same from both of its sides.
+  const crack = (a, b) => {
     const flip = a[0] > b[0] || (a[0] === b[0] && a[1] > b[1]);
     const [p, q] = flip ? [b, a] : [a, b];
-    const line = Array.from({ length: 6 }, (_, i) => {
-      const k = i / 6, off = i ? (hash(p[0] * 91 + q[1] * 57 + i * 13) - 0.5) * 0.13 : 0;
-      return [mix(p[0], q[0], k) - (q[1] - p[1]) * off * 2, mix(p[1], q[1], k) + (q[0] - p[0]) * off * 2];
+    const line = Array.from({ length: 5 }, (_, i) => {
+      const k = i / 5, off = i ? (hash(p[0] * 91 + q[1] * 57 + i * 13) - 0.5) * 0.2 : 0;
+      return [mix(p[0], q[0], k) - (q[1] - p[1]) * off, mix(p[1], q[1], k) + (q[0] - p[0]) * off];
     });
     return flip ? [a, ...line.slice(1).reverse()] : line;
   };
-  return cells.map((cell) => cell.flatMap((a, i) => coast(a, cell[(i + 1) % cell.length])));
+  return cells.map((cell) => cell.flatMap((a, i) => crack(a, cell[(i + 1) % cell.length])));
 })();
-function battleworld(ctx, x, y, size, whole, t) {
-  const glow = smooth((whole - 0.6) / 0.4);
-  for (let k = 3; k > 0; k--) dot(ctx, x, y, size * (1 + k * 0.12), `rgba(170, 214, 255, ${0.13 * glow})`);
+const PORCELAIN = ["#e8d9b6", "#d8c293", "#e0cda2", "#efe4c9", "#cbb27c"];
+function battleworld(ctx, x, y, size, t) {
+  const halo = ctx.createRadialGradient(x, y, size * 0.8, x, y, size * 1.7);
+  halo.addColorStop(0, `rgba(232, 190, 92, ${0.4 + 0.06 * Math.sin(t * 0.7)})`);
+  halo.addColorStop(1, "rgba(232, 190, 92, 0)");
+  ctx.fillStyle = halo;
+  ctx.fillRect(x - size * 1.7, y - size * 1.7, size * 3.4, size * 3.4);
+  ctx.save();
+  ctx.beginPath(); ctx.arc(x, y, size, 0, TAU); ctx.clip();
+  ctx.fillStyle = "#e6b84c";
+  ctx.fillRect(x - size, y - size, size * 2, size * 2);
   CELLS.forEach((cell, i) => {
-    const mx = cell.reduce((a, c) => a + c[0], 0) / cell.length, my = cell.reduce((a, c) => a + c[1], 0) / cell.length;
-    // Each piece leaves on its own time.
-    const home = smooth(whole * 1.7 - hash(i * 3) * 0.7), away = 1 - home;
-    const a = hash(i * 7) * TAU + t * 0.1, far = (1.2 + hash(i * 5 + 2) * 2.6) * away;
-    const ox = x + (mx + Math.cos(a) * far * 1.7) * size, oy = y + (my + Math.sin(a) * far * 0.34) * size;
-    const turn = away * (t * 0.6 * (i % 2 ? 1 : -1) + i), cos = Math.cos(turn), sin = Math.sin(turn), k = size * (1 - away * 0.45);
-    const points = cell.map(([px, py]) => [ox + ((px - mx) * cos - (py - my) * sin) * k, oy + ((px - mx) * sin + (py - my) * cos) * k]);
-    shape(ctx, points, REALMS[i % REALMS.length]);
-    // Molten where it broke, scars once it has set.
-    ctx.strokeStyle = glow > 0.5 ? `rgba(40, 22, 24, ${glow * 0.45})` : `rgba(255, 176, 96, ${0.85 - glow})`;
-    ctx.lineWidth = Math.max(0.6, size * 0.022);
+    shape(ctx, cell.map(([px, py]) => [x + px * size, y + py * size]), PORCELAIN[(i * 7) % PORCELAIN.length]);
+    // Light runs along the seams, one piece after another.
+    const lit = Math.max(0, Math.sin(t * 0.6 + i * 0.7)) ** 3;
+    ctx.strokeStyle = `rgb(${mix(190, 246, lit)}, ${mix(143, 205, lit)}, ${mix(42, 104, lit)})`;
+    ctx.lineWidth = Math.max(0.8, size * 0.026);
     ctx.stroke();
-    if (REALMS[i % REALMS.length] === "#444a78") for (let j = 0; j < 5; j++) dot(ctx, ox + (hash(j + i) - 0.5) * k * 0.3, oy + (hash(j * 3 + i) - 0.5) * k * 0.24, size * 0.016, "#ffe08a");
-    // Rough ground: hills, shallows, dry patches.
-    for (let j = 0; j < 7; j++) {
-      const da = hash(i * 11 + j) * TAU, dd = hash(i * 3 + j * 5) * 0.15 * k;
-      oval(ctx, ox + Math.cos(da) * dd, oy + Math.sin(da) * dd, k * (0.02 + hash(j + i) * 0.045), k * 0.022, j % 2 ? "rgba(255, 240, 210, 0.16)" : "rgba(20, 14, 20, 0.2)");
-    }
-    if (REALMS[i % REALMS.length] === "#a63d20") dot(ctx, ox, oy, k * 0.07, `rgba(255, 190, 70, ${0.7 + 0.3 * Math.sin(t * 3 + i)})`);
   });
-  if (glow > 0.01) {
-    ctx.save();
-    ctx.globalAlpha = glow;
-    ctx.beginPath(); ctx.arc(x, y, size * 1.04, 0, TAU); ctx.clip();
-    for (let i = 0; i < 7; i++) {
-      const a = i * 0.9 + t * 0.16, face = Math.cos(a);
-      if (face > 0.02) oval(ctx, x + Math.sin(a) * size, y + (hash(i + 20) - 0.5) * 1.6 * size, size * 0.4 * face, size * 0.045, "rgba(255, 255, 255, 0.42)");
-    }
-    const shade = ctx.createRadialGradient(x - size * 0.4, y - size * 0.45, size * 0.2, x - size * 0.1, y - size * 0.1, size * 1.35);
-    shade.addColorStop(0, "rgba(255, 244, 220, 0.3)");
-    shade.addColorStop(0.45, "rgba(30, 0, 12, 0)");
-    shade.addColorStop(1, "rgba(30, 0, 12, 0.88)");
-    ctx.fillStyle = shade;
-    ctx.fillRect(x - size * 1.1, y - size * 1.1, size * 2.2, size * 2.2);
-    ctx.restore();
-    // The sun that was made for it, going round.
-    const a = t * 0.5;
-    ctx.globalAlpha = glow;
-    const px = x + Math.cos(a) * size * 1.75, py = y + Math.sin(a) * size * 0.34;
-    if (Math.sin(a) > 0 || Math.abs(Math.cos(a)) > 0.62) { dot(ctx, px, py, size * 0.2, "rgba(255, 190, 80, 0.3)"); dot(ctx, px, py, size * 0.1, "#ffe9ae"); }
-    ctx.globalAlpha = 1;
-  }
+  const shade = ctx.createRadialGradient(x - size * 0.35, y - size * 0.45, size * 0.3, x, y, size * 1.15);
+  shade.addColorStop(0, "rgba(255, 250, 236, 0.4)");
+  shade.addColorStop(0.5, "rgba(120, 92, 40, 0)");
+  shade.addColorStop(1, "rgba(120, 88, 34, 0.55)");
+  ctx.fillStyle = shade;
+  ctx.fillRect(x - size, y - size, size * 2, size * 2);
+  ctx.restore();
+  ctx.strokeStyle = GOLD;
+  ctx.lineWidth = Math.max(0.8, size * 0.02);
+  ctx.beginPath(); ctx.arc(x, y, size, 0, TAU); ctx.stroke();
 }
-export function drawBattleworld(ctx, { w, h, r, band, t, n }) {
+// A blade of white stone: lit on one side, gold along its edge.
+function blade(ctx, foot, half, tip, low, line) {
+  const [fx, fy] = foot, [tx, ty] = tip;
+  const waist = [mix(fx, tx, 0.72), mix(fy, ty, 0.72)];
+  shape(ctx, [[fx - half, fy], [waist[0] - half * 0.8, waist[1]], tip, [tx, fy - low], [fx, fy]], "#ffffff");
+  shape(ctx, [[fx + half, fy], [waist[0] + half * 0.8, waist[1]], tip, [fx, fy]], "#e2d9c8");
+  ctx.strokeStyle = GOLD;
+  ctx.lineWidth = line;
+  ctx.beginPath(); ctx.moveTo(fx - half, fy); ctx.lineTo(waist[0] - half * 0.8, waist[1]); ctx.lineTo(tx, ty); ctx.lineTo(waist[0] + half * 0.8, waist[1]); ctx.lineTo(fx + half, fy); ctx.stroke();
+}
+function throne(ctx, x, foot, u, t) {
+  const p = (a, b) => [x + a * u, foot - b * u];
+  const line = Math.max(0.7, u * 0.009);
+  const steps = 4, rise = 0.045;
+  // The back: a crown of blades, tallest in the middle.
+  for (const [a, tip, high, half] of [[0.23, 0.36, 0.6, 0.045], [0.17, 0.245, 0.77, 0.05], [0.095, 0.12, 0.92, 0.052]]) {
+    for (const s of [-1, 1]) blade(ctx, p(s * a, 0.2), half * u, p(s * tip, high), 0, line);
+  }
+  blade(ctx, p(0, 0.2), 0.07 * u, p(0, 1.06), 0, line);
+  dot(ctx, ...p(0, 0.8), u * 0.02, "#e6b84c");
+
+  // Steps, wide and low.
+  for (let i = 0; i < steps; i++) {
+    const wide = 0.66 - i * 0.095, y = i * rise;
+    shape(ctx, [p(-wide, y), p(-wide, y + rise), p(wide, y + rise), p(wide, y)], ["#d9cfbc", "#e4dccc", "#eee7da", "#f6f1e7"][i]);
+    ctx.fillStyle = GOLD;
+    ctx.fillRect(x - wide * u, foot - (y + rise) * u, wide * 2 * u, line);
+  }
+  const seat = steps * rise;
+  shape(ctx, [p(-0.21, seat), p(-0.21, seat + 0.18), p(0.21, seat + 0.18), p(0.21, seat)], "#efe8db");
+  // Arms of the throne.
+  for (const s of [-1, 1]) {
+    shape(ctx, [p(s * 0.18, seat), p(s * 0.18, seat + 0.27), p(s * 0.265, seat + 0.27), p(s * 0.265, seat)], s < 0 ? "#fffdf9" : "#ded4c1");
+    ctx.fillStyle = GOLD;
+    ctx.fillRect(x + (s < 0 ? -0.275 : 0.17) * u, foot - (seat + 0.285) * u, 0.105 * u, u * 0.02);
+  }
+
+  // The one who sits there: hood, cloak, no face.
+  const stir = Math.sin(t * 0.8) * 0.006;
+  const curve = (...points) => { ctx.beginPath(); ctx.moveTo(...points[0]); for (let i = 1; i < points.length; i += 2) ctx.quadraticCurveTo(...points[i], ...points[i + 1]); ctx.closePath(); };
+  const cloth = ctx.createLinearGradient(x - 0.2 * u, 0, x + 0.2 * u, 0);
+  cloth.addColorStop(0, "#d6cab4"); cloth.addColorStop(0.42, "#f7f1e6"); cloth.addColorStop(1, "#ab9b7e");
+  ctx.fillStyle = cloth;
+  ctx.strokeStyle = "#8a6a2a";
+  ctx.lineWidth = line * 0.9;
+  // The cloak over the arms and down the steps.
+  curve(p(-0.06, seat + 0.42), p(-0.2, seat + 0.41), p(-0.2, seat + 0.25), p(-0.17, seat + 0.1), p(-0.25 - stir, 0.04), p(0, 0.09), p(0.25 + stir, 0.04), p(0.17, seat + 0.1), p(0.2, seat + 0.25), p(0.2, seat + 0.41), p(0.06, seat + 0.42), p(0, seat + 0.44), p(-0.06, seat + 0.42));
+  ctx.fill(); ctx.stroke();
+  // What he wears under it, knees apart.
+  shape(ctx, [p(-0.055, seat + 0.36), p(0.055, seat + 0.36), p(0.1, seat + 0.13), p(0.085, 0.1), p(-0.085, 0.1), p(-0.1, seat + 0.13)], "#5b4a2f");
+  shape(ctx, [p(-0.085, seat + 0.14), p(-0.02, seat + 0.14), p(-0.028, 0.1), p(-0.08, 0.1)], "#7d6841");
+  shape(ctx, [p(0.02, seat + 0.14), p(0.085, seat + 0.14), p(0.08, 0.1), p(0.028, 0.1)], "#6b5836");
+  ctx.fillStyle = "#e6b84c";
+  ctx.fillRect(x - 0.075 * u, foot - (seat + 0.19) * u, 0.15 * u, u * 0.024);
+  // Hands at rest.
+  for (const s of [-1, 1]) dot(ctx, ...p(s * 0.215, seat + 0.3), u * 0.027, "#6b5836");
+  // Hood.
+  ctx.fillStyle = cloth;
+  curve(p(0, seat + 0.61), p(-0.1, seat + 0.58), p(-0.088, seat + 0.44), p(-0.05, seat + 0.37), p(0, seat + 0.36), p(0.05, seat + 0.37), p(0.088, seat + 0.44), p(0.1, seat + 0.58), p(0, seat + 0.61));
+  ctx.fill(); ctx.stroke();
+  oval(ctx, ...p(0, seat + 0.468), u * 0.046, u * 0.065, "#2b2114");
+  for (const s of [-1, 1]) oval(ctx, ...p(s * 0.018, seat + 0.478), u * 0.009, u * 0.0045, `rgba(255, 214, 120, ${0.7 + 0.3 * Math.sin(t * 0.9)})`);
+  // Gold at the shoulders.
+  for (const s of [-1, 1]) { dot(ctx, ...p(s * 0.082, seat + 0.385), u * 0.023, GOLD); dot(ctx, ...p(s * 0.082, seat + 0.388), u * 0.014, "#f3cf74"); }
+}
+export function drawThrone(ctx, { w, h, r, band, t, n }) {
   begin(ctx, w, h);
   inside(ctx, w, h, r);
-  const u = band;
-  const x = w / 2, y = h - u * 0.5, size = u * 0.43;
-  const p = (t / 26 + 0.8) % 1;
-  const red = 1 - smooth((p - 0.4) / 0.08) + smooth((p - 0.96) / 0.04);
+  const u = band, x = w / 2, foot = h - u * 0.03;
 
-  // Dying stars, and the red sky of an incursion.
-  for (let i = 0; i < Math.min(90, (w * h) / 2200); i++) {
-    dot(ctx, hash(i * 3) * w, hash(i * 5 + 2) * h, 0.5 + hash(i) * 0.7, `rgba(255, 226, 214, ${0.15 + 0.4 * Math.abs(Math.sin(t * 0.6 + i))})`);
+  // Veins in the marble.
+  for (let i = 0; i < 5; i++) {
+    const vx = w * (0.52 + i * 0.12), lean = 30 + hash(i) * 50;
+    ctx.strokeStyle = i % 2 ? "rgba(185, 138, 36, 0.2)" : "rgba(120, 112, 98, 0.13)";
+    ctx.lineWidth = 0.6 + hash(i + 4) * 0.7;
+    ctx.beginPath();
+    ctx.moveTo(vx + lean, -2);
+    const at = (k) => [vx + lean * (1 - k / 3) + (hash(i * 20 + k) - 0.5) * 34, (h * k) / 6];
+    for (let k = 1; k <= 6; k++) { const a = at(k), b = at(k + 1); ctx.quadraticCurveTo(...a, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); }
+    ctx.stroke();
   }
-  const sky = ctx.createLinearGradient(0, h - u * 1.7, 0, h);
-  sky.addColorStop(0, "rgba(255, 60, 30, 0)");
-  sky.addColorStop(1, `rgba(255, 78, 34, ${0.62 * Math.min(1, red)})`);
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, h - u * 1.7, w, u * 1.7);
 
-  // Two Earths, each in the other's sky.
-  if (p < 0.47) {
-    const close = Math.min(1, p / 0.42) ** 1.7;
-    const apart = mix(w * 0.42, size * 0.86, close);
-    const shake = close > 0.8 ? Math.sin(t * 40) * (close - 0.8) * 5 : 0;
-    ctx.globalAlpha = smooth(p / 0.05);
-    earth(ctx, x - apart, y + shake, size, t * 0.12, "#1f6db0", "#3c8a4c", "120, 190, 255", 1);
-    earth(ctx, x + apart, y - shake, size, -t * 0.1 + 2, "#23808c", "#a8763c", "255, 176, 120", -1);
-    ctx.globalAlpha = 1;
-    // Where they pull at each other.
-    const pull = smooth((close - 0.35) / 0.65);
-    for (let i = 0; i < 7; i++) {
-      const a = (i - 3) * 0.24, bend = Math.sin(t * 6 + i * 2) * u * 0.05;
-      const ax = x - apart + Math.cos(a) * size, ay = y + Math.sin(a) * size;
-      ctx.strokeStyle = `rgba(255, 220, 180, ${0.75 * pull * hash(Math.floor(t * 9) + i)})`;
-      ctx.lineWidth = 1.3;
-      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(x, y + Math.sin(a) * size * 1.5 + bend, x * 2 - ax, ay); ctx.stroke();
-    }
-    for (let i = 0; i < 26; i++) {
-      const age = (t * 0.4 + hash(i)) % 1, side = i % 2 ? 1 : -1;
-      dot(ctx, x + side * mix(Math.max(0, apart - size), 0, age), y + (hash(i + 9) - 0.5) * size * 1.3 * (1 - age * 0.5), u * (0.008 + hash(i + 3) * 0.016), `rgba(255, 196, 140, ${pull * (1 - age * 0.6)})`);
+  // His hall: towers either side, paler the further they are.
+  for (let i = 7; i > 0; i--) {
+    for (const s of [-1, 1]) {
+      const tx = x + s * u * (0.72 + i * 0.36), high = u * (0.36 + 0.3 * hash(i * 5 + 1) + (i % 2) * 0.1), half = u * 0.06;
+      const tone = `rgba(${200 + i * 3}, ${188 + i * 4}, ${160 + i * 6}, ${0.75 - i * 0.07})`;
+      shape(ctx, [[tx - half, h], [tx - half * 0.8, h - high], [tx, h - high - u * 0.2], [tx + half * 0.8, h - high], [tx + half, h]], tone);
+      ctx.strokeStyle = `rgba(185, 138, 36, ${0.42 - i * 0.045})`;
+      ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(tx, h); ctx.lineTo(tx, h - high - u * 0.26); ctx.stroke();
     }
   }
+  battleworld(ctx, x, h - u * 0.55, u * 0.45, t);
+  // Mist over the floor.
+  const mist = ctx.createLinearGradient(0, h - u * 0.34, 0, h);
+  mist.addColorStop(0, "rgba(255, 252, 244, 0)");
+  mist.addColorStop(1, "rgba(255, 250, 238, 0.95)");
+  ctx.fillStyle = mist;
+  ctx.fillRect(0, h - u * 0.34, w, u * 0.34);
+  ctx.fillStyle = GOLD;
+  ctx.fillRect(0, foot, w, Math.max(0.7, u * 0.009));
+  throne(ctx, x, foot, u * 0.92, t);
 
-  // White, kept to the strip where there is no text.
-  const white = smooth((p - 0.4) / 0.05) * (1 - smooth((p - 0.52) / 0.16));
-  if (white > 0.01) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(Math.max(1, (w * 0.62) / u), 1);
-    const flash = ctx.createRadialGradient(0, 0, 0, 0, 0, u * 0.85);
-    flash.addColorStop(0, `rgba(255, 255, 255, ${white})`);
-    flash.addColorStop(0.45, `rgba(255, 240, 226, ${0.75 * white})`);
-    flash.addColorStop(1, "rgba(255, 220, 200, 0)");
-    ctx.fillStyle = flash;
-    ctx.fillRect(-u, -u, u * 2, u * 2);
-    ctx.restore();
-  }
-
-  // What is left drifts, then comes together.
-  if (p > 0.44) {
-    const gone = 1 - smooth((p - 0.95) / 0.05);
-    const whole = smooth((p - 0.56) / 0.2);
-    ctx.globalAlpha = smooth((p - 0.44) / 0.06) * gone;
-    // The Beyonders stand over it, and fade as it is made.
-    const seen = smooth((p - 0.47) / 0.08) * mix(1, 0.34, smooth((p - 0.68) / 0.12)) * gone;
-    const spread = Math.min(w * 0.36, u * 2.5);
-    for (const [k, tall] of [[-1, 0.9], [-0.62, 1.04], [0.62, 1.04], [1, 0.9]]) beyonder(ctx, x + k * spread, h + u * 0.04, u * tall, t, seen);
-    ctx.globalAlpha = smooth((p - 0.44) / 0.06) * gone;
-    battleworld(ctx, x, y, size, whole, t);
-    ctx.globalAlpha = 1;
-  }
-
-  // Ash of other universes.
-  const ash = Math.min(40, Math.round((w * h * n) / 6000));
-  for (let i = 0; i < ash; i++) {
-    dot(ctx, hash(i * 13) * w + Math.sin(t * 0.5 + i) * 10, h - fall(i, t, 8 + hash(i) * 12, h, 10), 0.7 + hash(i + 4) * 0.9, `rgba(255, 170, 120, ${0.25 + 0.3 * Math.abs(Math.sin(t + i))})`);
+  // Gold dust, rising.
+  const motes = Math.min(34, Math.round((w * h * n) / 5500));
+  for (let i = 0; i < motes; i++) {
+    const y = h - fall(i, t, 5 + hash(i) * 8, h, 8);
+    dot(ctx, hash(i * 13) * w + Math.sin(t * 0.4 + i) * 9, y, 0.6 + hash(i + 4) * 0.9, `rgba(201, 150, 40, ${0.25 + 0.45 * Math.abs(Math.sin(t * 0.9 + i))})`);
   }
   ctx.restore();
 }

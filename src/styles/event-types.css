@@ -84,29 +84,31 @@
   --frame: 0 6px 18px rgba(20, 8, 28, 0.45);
 }
 .card-haunted.card-haunted.card-haunted.card-haunted .countdown-part { border-radius: 16px 16px 4px 4px; }
-/* Secret Wars: the red sky of an incursion, and tiles of the light after it. */
-.card-incursion {
-  --void: #5a0f1c;
-  --back: linear-gradient(180deg, #3d0a18, #74131d calc(100% - var(--band)), #6b1018);
-  --steel: #ffffff; --dull: #ffd6cc;
-  --glowing: #ffe3c2; --num: #5a0f1c; --num-dull: #7a2a2a; --ink: #4a0b16;
-  --trim: #ffd9a8; --lift: #e58a78;
-  --tile: linear-gradient(180deg, #ffffff, #ffeadb) #ffeadb; --tile-edge: 0 0 14px rgba(255, 226, 200, 0.4); --halo: none;
-  --bar: linear-gradient(90deg, #ff6a3a, #ffd9a8 70%, #ffffff); --groove: rgba(255, 255, 255, 0.2);
-  --icon: #fff4ea; --icon-ink: #7a1220; --icon-edge: 0 0 12px rgba(255, 226, 200, 0.5);
-  --frame: 0 6px 18px rgba(80, 10, 20, 0.4);
+/* Secret Wars: white marble, gold lines, bronze numerals. */
+.card-throne {
+  --void: #fbf9f4;
+  --back: linear-gradient(180deg, #ffffff, #f8f4ea calc(100% - var(--band)), #f1e6cb);
+  --steel: #2f2818; --dull: #6a5d42;
+  --glowing: #7d590c; --ink: #ffffff;
+  --trim: #b98a24; --lift: #c9ab66;
+  --tile: rgba(255, 255, 255, 0.75); --tile-edge: inset 0 0 0 1px #d2ad58; --halo: none;
+  --bar: linear-gradient(90deg, #a87710, #edc868 60%, #b98a24); --groove: #ebe3d1;
+  --icon: linear-gradient(145deg, #f3d68b, #b98a24) #b98a24; --icon-ink: #2f2208; --icon-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+  --frame: inset 0 0 0 1px #d2ad58, 0 6px 18px rgba(120, 92, 35, 0.2);
 }
+.card-throne.card-throne.card-throne.card-throne .countdown-part { border-radius: 3px; }
 /* Stone has no tiles: numerals stand on the card itself. */
-[data-look="stone"] :is(.card-cash, .card-desert, .card-haunted, .card-incursion) { --num: var(--glowing); --num-dull: var(--dull); }
+[data-look="stone"] :is(.card-cash, .card-desert, .card-haunted) { --num: var(--glowing); --num-dull: var(--dull); }
 .card-cash.card-cash.card-cash.card-cash :is(.event-icon, .type-icon) { border-radius: 50%; }
 /* A hat on the icon. */
 :is(.card-snowy, .card-party).card-scene :is(.event-icon, .type-icon) { position: relative; }
 :is(.card-snowy, .card-party).card-scene :is(.event-icon, .type-icon)::before { content: ""; position: absolute; top: -13px; left: -7px; width: 28px; height: 22px; background: var(--hat) center / contain no-repeat; transform: rotate(-16deg); }
 /* The strip the scenery stands on: no text over it. */
 .card-scene { --band: 56px; }
-.card-scene:is(.card-desert, .card-haunted, .card-incursion) { --band: 84px; }
+.card-scene:is(.card-desert, .card-haunted) { --band: 84px; }
+.card-scene.card-throne { --band: 104px; }
 .event-dialog.card-scene.card-scene { --band: 96px; }
-.event-dialog.card-scene:is(.card-desert, .card-haunted, .card-incursion) { --band: 128px; }
+.event-dialog.card-scene:is(.card-desert, .card-haunted, .card-throne) { --band: 128px; }
 .strip-chip.card-scene.card-scene { --band: 0px; }
 .card-scene.card-scene.card-scene:not(.card-dark):has(> .event-edge) { padding-bottom: calc(var(--band) + 4px); }
 /* Room for the bunting, and for the blood. */
@@ -194,7 +196,7 @@
 .event-dialog.card-scene.card-scene.card-scene .md-toggle { background: var(--surface-3); color: var(--steel); box-shadow: 0 0 0 1px var(--border-strong); }
 .event-dialog.card-scene.card-scene.card-scene .md-toggle:is(.on, :hover) { color: var(--glowing); box-shadow: 0 0 0 2px var(--lift); }
 .event-dialog.card-scene.card-scene.card-scene .progress span { background: var(--bar, var(--trim)); }
-.event-dialog.card-scene.card-scene.card-scene:is(.card-snowy, .card-cash, .card-desert) {
+.event-dialog.card-scene.card-scene.card-scene:is(.card-snowy, .card-cash, .card-desert, .card-throne) {
   color-scheme: light;
   --surface-2: rgba(255, 255, 255, 0.86); --raw-focus: #ffffff;
   --star: #8a5a00; --star-soft: rgba(138, 90, 0, 0.08); --star-line: rgba(138, 90, 0, 0.35);

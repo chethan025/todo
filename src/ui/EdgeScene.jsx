@@ -5,7 +5,7 @@ import { ROOM } from "../lib/lightning";
 const FRAME = 1000 / 30;
 
 // The scene behind the text of the box it's in: lightning round its edge, a
-// snowy Christmas, a desert, Battleworld and so on (lib/edgeScenes.js).
+// snowy Christmas, a desert, a white throne and so on (lib/edgeScenes.js).
 // Draws only while on screen; one still frame under reduced motion.
 export default function EdgeScene({ animation, amount }) {
   const ref = useRef(null);
