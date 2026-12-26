@@ -127,21 +127,23 @@ function EventCard({ event, status, now, focused, onOpen }) {
 }
 
 // An event opened in a dialog: the live countdown, its description, edit
-// and delete, and its notes.
+// and delete, and its notes. All of it wears its type's look.
 function EventDialog({ event, now, onChanged, onClose }) {
   const status = eventStatus(event, now);
   const motion = eventAnimation(event, now);
+  const look = typeLook(event.type);
   return (
-    <Modal size="lg" onClose={onClose} ariaLabel={`Event: ${event.name}`} className="event-dialog"
+    <Modal size="lg" onClose={onClose} ariaLabel={`Event: ${event.name}`} className={`event-dialog ${look.className}`}
+      style={look.style} backdrop={motion && <EventMotion {...motion} />}
       title={
         <div className="event-dialog-title">
+          {event.type && <span className="event-icon"><Icon name={typeIcon(event.type)} size={20} /></span>}
           <h2><Markdown text={event.name} inline /></h2>
           <span className="muted small"><Icon name="calendar" size={13} /> {eventWhen(event)}{event.type && ` · ${event.type.name}`}</span>
         </div>
       }>
       {(status === "countdown" || status === "ongoing") && (
-        <div className={`event-timer ${typeLook(event.type).className}`} style={typeLook(event.type).style}>
-          {motion && <EventMotion {...motion} />}
+        <div className="event-timer">
           <Countdown event={event} now={now} />
           <div className="progress" aria-hidden="true"><span style={{ width: `${countdownProgress(event, now)}%` }} /></div>
         </div>

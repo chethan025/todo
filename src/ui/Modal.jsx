@@ -8,8 +8,9 @@ import Icon from "./Icon";
 // Tab stays inside it.
 // - title: the heading (a string or a node); ariaLabel when it isn't text
 // - footer: actions shown at the bottom
+// - backdrop: decoration behind the content; style: for its colours
 // - size: "md" (forms) or "lg" (the task editor)
-export default function Modal({ title, ariaLabel, onClose, children, footer, size = "md", className = "" }) {
+export default function Modal({ title, ariaLabel, onClose, children, footer, size = "md", className = "", style, backdrop }) {
   const ref = useRef(null);
   const close = useRef(onClose);
   // What had focus before opening (read before a field inside autofocuses).
@@ -48,7 +49,7 @@ export default function Modal({ title, ariaLabel, onClose, children, footer, siz
 
   return createPortal(
     <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div ref={ref} className={`modal modal-${size} ${className}`} role="dialog" aria-modal="true"
+      <div ref={ref} className={`modal modal-${size} ${className}`} style={style} role="dialog" aria-modal="true"
         aria-label={ariaLabel ?? (typeof title === "string" ? title : undefined)} tabIndex={-1}>
         <div className="modal-head">
           {typeof title === "string" ? <h2>{title}</h2> : title}
@@ -58,6 +59,7 @@ export default function Modal({ title, ariaLabel, onClose, children, footer, siz
         </div>
         <div className="modal-body">{children}</div>
         {footer && <div className="modal-foot">{footer}</div>}
+        {backdrop}
       </div>
     </div>,
     document.body

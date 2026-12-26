@@ -14,7 +14,7 @@
    class, to win over every look's own tiles and wells. */
 .card-dark {
   --void: color-mix(in srgb, var(--et) 7%, #050a08);
-  --lit: color-mix(in srgb, var(--et) 62%, #f2fff6);
+  --glowing: color-mix(in srgb, var(--et) 62%, #f2fff6);
   --steel: #e3ebe6;
   --dull: #a4b3aa;
 }
@@ -26,26 +26,87 @@
 }
 .card-dark.card-dark.card-dark :is(.event-name, .strip-name, .type-main strong) { color: var(--steel); }
 .card-dark.card-dark.card-dark :is(.event-when, .event-sub, .event-desc, .chevron, .muted, .countdown-label) { color: var(--dull); }
-.card-dark.card-dark.card-dark :is(.event-icon, .type-icon) { background: color-mix(in srgb, var(--et) 20%, var(--void)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--et) 50%, transparent); color: var(--lit); }
+.card-dark.card-dark.card-dark :is(.event-icon, .type-icon) { background: color-mix(in srgb, var(--et) 20%, var(--void)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--et) 50%, transparent); color: var(--glowing); }
 .card-dark.card-dark.card-dark :is(.countdown, .countdown-now) { background: none; box-shadow: none; }
 .card-dark.card-dark.card-dark .countdown-part { background: color-mix(in srgb, #000 35%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dull) 22%, transparent); }
+/* These three have no tiles of their own. */
+:is([data-look="relief"], [data-look="focus"], [data-look="glass"]) .card-dark .countdown-part { padding-block: 7px; border-radius: 10px; }
 [data-look="stone"] .card-dark.card-dark.card-dark .countdown-part { background: none; box-shadow: none; }
-.card-dark.card-dark.card-dark :is(.countdown-value, .countdown-now, .strip-left, .strip-type) { color: var(--lit); text-shadow: 0 0 12px color-mix(in srgb, var(--et) 60%, transparent); }
+.card-dark.card-dark.card-dark :is(.countdown-value, .countdown-now, .strip-left, .strip-type) { color: var(--glowing); text-shadow: 0 0 12px color-mix(in srgb, var(--et) 60%, transparent); }
 .card-dark.card-dark.card-dark :is(.progress, .strip-bar) { background: color-mix(in srgb, var(--dull) 24%, transparent); box-shadow: none; }
 .card-dark.card-dark.card-dark :is(.progress, .strip-bar) span { background: var(--et); box-shadow: none; }
-.card-dark.card-dark.card-dark :focus-visible { outline-color: var(--lit); }
-.event-dialog .event-timer.card-dark.card-dark.card-dark { padding: 16px; border-radius: 16px; }
-/* Room for what leaps past the edge. */
-.event-dialog .event-timer.card-dark { margin: 8px 0; }
+.card-dark.card-dark.card-dark :focus-visible { outline-color: var(--glowing); }
+
+/* ----- An event's dialog wears its type too ----- */
+/* Buttons, links and focus rings follow the type's colour; everything in the
+   dialog reads these variables, whichever look is on. */
+.event-dialog.has-type.has-type {
+  --accent: color-mix(in srgb, var(--et) 48%, var(--text));
+  --accent-hover: color-mix(in srgb, var(--et) 36%, var(--text));
+  --accent-strong: var(--accent);
+  --accent-soft: color-mix(in srgb, var(--et) 16%, transparent);
+  --primary: var(--accent);
+  --primary-hover: var(--accent-hover);
+  --primary-text: var(--surface);
+  --focus: var(--accent);
+  --slow: 2; /* a taller box to cross than a card */
+}
+.event-dialog.card-tint.card-tint {
+  --surface-2: color-mix(in srgb, var(--et) 4%, var(--surface));
+  --surface-3: color-mix(in srgb, var(--et) 18%, var(--surface));
+  --field: var(--surface-2);
+  --well: color-mix(in srgb, var(--et) 6%, var(--surface));
+  --base: color-mix(in srgb, var(--et) 11%, var(--surface));
+  --border: color-mix(in srgb, var(--et) 24%, var(--surface));
+  background: var(--base);
+}
+/* The dialog takes focus on opening; a ring round all of it says nothing. */
+.event-dialog.has-type.has-type:not(.card-outline):focus { outline: none; }
+.event-dialog.card-outline.card-outline { outline: 2px solid color-mix(in srgb, var(--et) 60%, var(--surface)); outline-offset: -2px; }
+.event-dialog.has-type .event-dialog-title { grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: center; }
+.event-dialog.has-type .event-dialog-title .event-icon { grid-row: span 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; }
+.event-dialog.card-tint.card-tint.card-tint .event-icon { background: color-mix(in srgb, var(--et) 20%, var(--surface)); }
+.event-dialog.has-type.has-type .progress span { background: var(--et); }
+:is([data-look="planner"], [data-look="classic"], [data-look="clay"], [data-look^="cozy"]) .event-dialog.has-type:not(.card-dark) .countdown-part { background: color-mix(in srgb, var(--et) 12%, var(--surface)); }
+:is([data-look="planner"], [data-look="classic"], [data-look="clay"], [data-look^="cozy"]) .event-dialog.has-type.card-tint .countdown-part { background: var(--surface-2); }
+
+/* Dark magic: every surface, field and button in the dialog goes dark. */
+.event-dialog.card-dark.card-dark.card-dark {
+  color-scheme: dark;
+  --edge-line: color-mix(in srgb, var(--et) 34%, #18211c);
+  --surface: color-mix(in srgb, var(--et) 9%, #070d0a);
+  --surface-2: color-mix(in srgb, var(--et) 12%, #0a120e);
+  --surface-3: color-mix(in srgb, var(--et) 20%, #0d1712);
+  --bg: var(--void); --base: var(--surface); --well: var(--surface-2); --piece: var(--surface); --piece-2: var(--surface-3);
+  --field: var(--surface-2); --field-line: var(--edge-line); --group: var(--surface); --window: var(--surface);
+  --raw-focus: var(--void); --row-bg: transparent; --row-border: transparent;
+  --text: var(--steel); --text-2: #c9d4cd; --muted: var(--dull);
+  --border: var(--edge-line); --border-strong: color-mix(in srgb, var(--et) 48%, #26332c); --hover-border: var(--et); --line: var(--edge-line); --edge: var(--edge-line);
+  --accent: var(--glowing); --accent-hover: color-mix(in srgb, var(--glowing) 80%, #fff); --accent-strong: var(--glowing);
+  --accent-ink: #04100a; --primary-text: #04100a;
+  --success: var(--glowing); --success-ink: #04100a;
+  --star: #f2c14e; --star-soft: rgba(242, 193, 78, 0.1); --star-line: rgba(242, 193, 78, 0.4);
+  --danger: #ff8f80; --danger-ink: #2a0805; --danger-soft: rgba(255, 143, 128, 0.14); --danger-hover: rgba(255, 143, 128, 0.24);
+  /* Relief's and Clay's moulded shadows are lit for their own colours: thin edges here. */
+  --raise-1: inset 0 0 0 1px var(--edge-line); --raise-2: var(--raise-1); --near: inset 0 0 0 1px var(--border-strong);
+  --sink-1: var(--raise-1); --sink-2: var(--raise-1); --puff-s: var(--raise-1); --puff-m: var(--raise-1); --dent: var(--raise-1);
+  --cut: linear-gradient(var(--edge-line), var(--edge-line)) 0 0 / 100% 1px no-repeat;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--et) 45%, transparent), 0 0 44px color-mix(in srgb, var(--et) 34%, transparent), 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+.event-dialog.card-dark.card-dark.card-dark .btn-danger-solid { background: var(--danger); color: var(--danger-ink); }
+.event-dialog.card-dark.card-dark.card-dark .md-toggle { background: var(--surface-3); color: var(--steel); box-shadow: 0 0 0 1px var(--border-strong); }
+.event-dialog.card-dark.card-dark.card-dark .md-toggle:is(.on, :hover) { color: var(--glowing); box-shadow: 0 0 0 2px var(--et); }
+/* What leaps past the dialog's edge must not make the page scroll. */
+.modal-backdrop:has(> .event-dialog > .event-lightning) { overflow: clip; }
 
 /* ----- What moves ----- */
 /* Behind the card's text; its size is the unit the pieces travel in. */
 .event-motion { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; container-type: size; pointer-events: none; }
 .event-motion svg { position: absolute; left: var(--x); top: 0; width: calc(var(--w) * var(--size)); height: calc(var(--w) * var(--size)); margin-left: calc(var(--w) / -2); fill: var(--et); opacity: 0; animation: var(--move) var(--time) linear calc(var(--time) * var(--wait) * -1) infinite; }
 .event-motion { --w: 16px; --time: 9s; --show: 0.32; }
-.event-motion.is-calm { --pace: 1.5; }
-.event-motion.is-normal { --pace: 1; }
-.event-motion.is-lively { --pace: 0.65; }
+.event-motion.is-calm { --pace: calc(1.5 * var(--slow, 1)); }
+.event-motion.is-normal { --pace: calc(1 * var(--slow, 1)); }
+.event-motion.is-lively { --pace: calc(0.65 * var(--slow, 1)); }
 .event-motion.is-off, .event-motion.is-off * { animation-play-state: paused; }
 
 .is-balloons { --w: 24px; --move: et-rise; --time: calc(11s * var(--pace)); }
