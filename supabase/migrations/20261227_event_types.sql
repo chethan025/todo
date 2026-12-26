@@ -51,5 +51,5 @@ insert into public.event_types (id, user_id, name, color, icon, animation, amoun
   ('e7e00000-0000-4000-8000-000000000008', null, 'Concert',     'indigo', 'music',      'notes',     'normal', 'always', 'plain',   8),
   ('e7e00000-0000-4000-8000-000000000009', null, 'Deadline',    'red',    'flag',       'glow',      'normal', 'always', 'outline', 9),
   ('e7e00000-0000-4000-8000-00000000000a', null, 'Meeting',     'slate',  'users',      'none',      'normal', 'always', 'plain',   10),
-  ('e7e00000-0000-4000-8000-00000000000b', null, 'Doomsday',    'red',    'skull',      'meteors',   'lively', 'always', 'tint',    11)
+  ('e7e00000-0000-4000-8000-00000000000b', null, 'Doomsday',    'green',  'bolt',       'lightning', 'normal', 'always', 'dark',    11)
 on conflict (id) do nothing;

@@ -140,7 +140,7 @@ function EventDialog({ event, now, onChanged, onClose }) {
         </div>
       }>
       {(status === "countdown" || status === "ongoing") && (
-        <div className={`event-timer ${event.type ? "has-type" : ""}`} style={typeLook(event.type).style}>
+        <div className={`event-timer ${typeLook(event.type).className}`} style={typeLook(event.type).style}>
           {motion && <EventMotion {...motion} />}
           <Countdown event={event} now={now} />
           <div className="progress" aria-hidden="true"><span style={{ width: `${countdownProgress(event, now)}%` }} /></div>

@@ -48,8 +48,8 @@ export default function DashboardCountdowns() {
           const on = left.done ? eventDay(e, now) : null;
           return (
             <li key={e.id}>
-              <a className="strip-chip" href={`#/events/${e.id}`}>
-                <span className="strip-name" style={e.type && { "--et": typeColor(e.type) }}>
+              <a className={`strip-chip ${e.type?.card === "dark" ? "card-dark" : ""}`} style={e.type && { "--et": typeColor(e.type) }} href={`#/events/${e.id}`}>
+                <span className="strip-name">
                   {e.type && <Icon name={typeIcon(e.type)} size={14} className="strip-type" />}<Markdown text={e.name} inline noLinks />
                 </span>
                 <span className="strip-left">{left.done ? (on ? `Day ${on.day} of ${on.of}` : "Today") : <WithSeconds {...left} />}</span>

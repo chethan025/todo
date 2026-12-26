@@ -6,7 +6,7 @@ import { PROJECT_COLORS, projectColor } from "./projectStyle";
 import { eventStart, eventStatus, localMoment } from "./events";
 
 export const TYPE_COLORS = PROJECT_COLORS;
-export const TYPE_ICONS = ["calendar", "cake", "gift", "heart", "ring", "sparkle", "snowflake", "plane", "music", "flag", "users", "trophy", "graduation", "camera", "home", "briefcase", "book", "star", "sun", "bell", "skull"];
+export const TYPE_ICONS = ["calendar", "cake", "gift", "heart", "ring", "sparkle", "snowflake", "plane", "music", "flag", "users", "trophy", "graduation", "camera", "home", "briefcase", "book", "star", "sun", "bell", "bolt"];
 
 export const ANIMATIONS = [
   { value: "none", label: "None" },
@@ -19,12 +19,12 @@ export const ANIMATIONS = [
   { value: "planes", label: "Planes" },
   { value: "notes", label: "Music notes" },
   { value: "stars", label: "Stars" },
-  { value: "meteors", label: "Meteors" },
+  { value: "lightning", label: "Lightning" },
   { value: "glow", label: "Glow" },
 ];
 export const AMOUNTS = [{ value: "calm", label: "Calm" }, { value: "normal", label: "Normal" }, { value: "lively", label: "Lively" }];
 export const PLAYS = [{ value: "always", label: "Always" }, { value: "day", label: "Only once it's here" }];
-export const CARDS = [{ value: "plain", label: "Plain" }, { value: "tint", label: "Tinted" }, { value: "outline", label: "Outlined" }];
+export const CARDS = [{ value: "plain", label: "Plain" }, { value: "tint", label: "Tinted" }, { value: "outline", label: "Outlined" }, { value: "dark", label: "Dark magic" }];
 
 export const NEW_TYPE = { name: "", color: "indigo", icon: "calendar", animation: "confetti", amount: "normal", plays: "always", card: "tint" };
 export const typeFields = ({ name, color, icon, animation, amount, plays, card }) => ({ name, color, icon, animation, amount, plays, card });

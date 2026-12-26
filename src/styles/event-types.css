@@ -7,7 +7,36 @@
 .event-card.has-type.card-tint, .type-preview.has-type.card-tint { background: color-mix(in srgb, var(--et) 11%, var(--surface)); }
 .event-card.has-type.card-outline, .type-preview.has-type.card-outline { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--et) 60%, var(--surface)); }
 /* Focus and Glass draw cards as bare rows: these two need a box. */
-:is([data-look="focus"], [data-look="glass"]) .event-card.has-type:is(.card-tint, .card-outline) { border-radius: 14px; border-color: transparent; padding: 16px 12px; }
+:is([data-look="focus"], [data-look="glass"]) .event-card.has-type:is(.card-tint, .card-outline, .card-dark) { border-radius: 14px; border-color: transparent; padding: 16px 12px; }
+
+/* Dark magic: near-black with the type's colour glowing up from below, steel
+   text and lit numerals, the same by day and by night. Three times the
+   class, to win over every look's own tiles and wells. */
+.card-dark {
+  --void: color-mix(in srgb, var(--et) 7%, #050a08);
+  --lit: color-mix(in srgb, var(--et) 62%, #f2fff6);
+  --steel: #e3ebe6;
+  --dull: #a4b3aa;
+}
+.card-dark.card-dark.card-dark {
+  border-color: transparent;
+  background: radial-gradient(120% 90% at 50% 115%, color-mix(in srgb, var(--et) 34%, transparent), transparent 70%), var(--void);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--et) 45%, transparent), 0 0 18px color-mix(in srgb, var(--et) 26%, transparent);
+  color: var(--steel);
+}
+.card-dark.card-dark.card-dark :is(.event-name, .strip-name, .type-main strong) { color: var(--steel); }
+.card-dark.card-dark.card-dark :is(.event-when, .event-sub, .event-desc, .chevron, .muted, .countdown-label) { color: var(--dull); }
+.card-dark.card-dark.card-dark :is(.event-icon, .type-icon) { background: color-mix(in srgb, var(--et) 20%, var(--void)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--et) 50%, transparent); color: var(--lit); }
+.card-dark.card-dark.card-dark :is(.countdown, .countdown-now) { background: none; box-shadow: none; }
+.card-dark.card-dark.card-dark .countdown-part { background: color-mix(in srgb, #000 35%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dull) 22%, transparent); }
+[data-look="stone"] .card-dark.card-dark.card-dark .countdown-part { background: none; box-shadow: none; }
+.card-dark.card-dark.card-dark :is(.countdown-value, .countdown-now, .strip-left, .strip-type) { color: var(--lit); text-shadow: 0 0 12px color-mix(in srgb, var(--et) 60%, transparent); }
+.card-dark.card-dark.card-dark :is(.progress, .strip-bar) { background: color-mix(in srgb, var(--dull) 24%, transparent); box-shadow: none; }
+.card-dark.card-dark.card-dark :is(.progress, .strip-bar) span { background: var(--et); box-shadow: none; }
+.card-dark.card-dark.card-dark :focus-visible { outline-color: var(--lit); }
+.event-dialog .event-timer.card-dark.card-dark.card-dark { padding: 16px; border-radius: 16px; }
+/* Room for what leaps past the edge. */
+.event-dialog .event-timer.card-dark { margin: 8px 0; }
 
 /* ----- What moves ----- */
 /* Behind the card's text; its size is the unit the pieces travel in. */
@@ -27,15 +56,16 @@
 .is-snow { --w: 8px; --move: et-drift; --time: calc(12s * var(--pace)); --show: 0.45; }
 .is-planes { --w: 22px; --move: et-cross; --time: calc(14s * var(--pace)); }
 .is-fireworks { --w: 54px; --move: et-burst; --time: calc(4s * var(--pace)); --show: 0.5; }
-.is-meteors { --w: 24px; --move: et-streak; --time: calc(5s * var(--pace)); --show: 0.55; }
 .is-stars { --w: 13px; --move: et-twinkle; --time: calc(4s * var(--pace)); --show: 0.5; }
 .event-motion:is(.is-planes, .is-fireworks, .is-stars) svg { top: var(--y); margin-top: calc(var(--w) / -2); }
 .event-motion.is-planes svg { left: 0; }
 
+/* Lightning (lib/lightning.js) runs round the card, 16px past its edge. */
+.event-lightning { position: absolute; z-index: -1; top: -16px; left: -16px; width: calc(100% + 32px); height: calc(100% + 32px); color: var(--et); pointer-events: none; }
+
 /* A few hues, so it doesn't read as one flat colour. */
 .event-motion:is(.is-confetti, .is-balloons, .is-fireworks) .bit-1 { fill: #f59e0b; }
 .event-motion:is(.is-confetti, .is-balloons, .is-fireworks) .bit-2 { fill: #14b8a6; }
-.event-motion.is-meteors :is(.bit-1, .bit-3) { fill: #f97316; }
 .event-motion.is-confetti .bit-3 { fill: #3b82f6; }
 
 /* Inside the edge, so no look's own shadow is replaced. */
@@ -57,11 +87,6 @@
   50% { transform: translate(16px, 50cqh) rotate(110deg); }
   85% { opacity: var(--show); }
   100% { transform: translate(-6px, calc(100cqh + 10px)) rotate(200deg); opacity: 0; }
-}
-/* Down and to the left at 45 degrees, the way the shape points. */
-@keyframes et-streak {
-  0% { transform: translate(calc(50cqh + 30px), -30px); opacity: var(--show); }
-  45%, 100% { transform: translate(calc(-50cqh - 30px), calc(100cqh + 30px)); opacity: var(--show); }
 }
 @keyframes et-cross {
   0% { transform: translate(-30px, 8px) rotate(-6deg); opacity: 0; }
