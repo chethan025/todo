@@ -1,7 +1,7 @@
 import useLoader from "../hooks/useLoader";
 import useNow from "../hooks/useNow";
 import { loadEvents } from "../lib/api";
-import { daysFromToday, eventStatus, eventWhen } from "../lib/events";
+import { currentTime, daysFromToday, eventStart, eventStatus, eventWhen } from "../lib/events";
 import { typeColor, typeIcon } from "../lib/eventTypes";
 import { localDate } from "../lib/date";
 import Empty from "./Empty";
@@ -18,7 +18,8 @@ export default function DashboardUpcomingEvents() {
   const events = useLoader(loadEvents, "events");
   const now = useNow(60000);
   const today = localDate(now);
-  const upcoming = (events.data ?? []).filter((e) => eventStatus(e, now) === "upcoming");
+  const upcoming = (events.data ?? []).map((e) => currentTime(e, now))
+    .filter((e) => eventStatus(e, now) === "upcoming").sort((a, b) => eventStart(a) - eventStart(b));
 
   return (
     <section className="card panel">

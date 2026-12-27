@@ -1,8 +1,8 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import useLoader from "../hooks/useLoader";
 import { deleteScheduled, loadDaily, loadEvents, loadOverdue, loadProjects, loadTasksBetween, setScheduledDone, withDone } from "../lib/api";
-import { addDays, localDate } from "../lib/date";
-import { addMonths, eventItem, monthText, monthWeeks, routineItem, taskItem, weekNumber, weekOf, weekText } from "../lib/calendar";
+import { addDays, addMonths, localDate } from "../lib/date";
+import { eventItems, monthText, monthWeeks, routineItem, taskItem, weekNumber, weekOf, weekText } from "../lib/calendar";
 import useLook from "../lib/look";
 import Icon from "../ui/Icon";
 import Segmented from "../ui/Segmented";
@@ -80,7 +80,7 @@ export default function CalendarPage() {
   }, [picked]);
 
   const everything = [
-    ...(events.data ?? []).map(eventItem),
+    ...(events.data ?? []).flatMap((e) => eventItems(e, from, to)),
     ...week.flatMap((d) => (routines.data ?? []).map((r) => routineItem(r, d, today))).filter(Boolean),
     ...(tasks.data ?? []).map(taskItem),
   ];

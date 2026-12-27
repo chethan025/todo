@@ -20,6 +20,13 @@ export function addDays(ymd, n) {
   return localDate(d);
 }
 
+// The same day n months on (the 31st becomes the month's last day).
+export function addMonths(ymd, n) {
+  const [y, m, d] = ymd.split("-").map(Number);
+  const last = new Date(y, m + n, 0).getDate();
+  return localDate(new Date(y, m - 1 + n, Math.min(d, last)));
+}
+
 // "Thu, 10 Dec" (with the year only when it isn't the current one).
 export function formatDate(ymd, { weekday = true } = {}) {
   const d = parse(ymd);

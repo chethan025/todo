@@ -1,7 +1,7 @@
 // The calendar's dates and layout (pages/CalendarPage.jsx). Weeks start on
 // Monday. Days are YYYY-MM-DD strings, times are minutes since midnight.
 import { addDays, daysBetween, hoursText, localDate, minutes } from "./date";
-import { eventHours } from "./events";
+import { eventHours, eventTimes } from "./events";
 import { projectColor } from "./projectStyle";
 
 const parts = (ymd) => ymd.split("-").map(Number);
@@ -25,13 +25,6 @@ export function monthWeeks(ymd) {
 export function monthDays(ymd) {
   const [y, m] = parts(ymd);
   return daysFrom(`${ymd.slice(0, 7)}-01`, new Date(y, m, 0).getDate());
-}
-
-// The same day n months on (the 31st becomes the month's last day).
-export function addMonths(ymd, n) {
-  const [y, m, d] = parts(ymd);
-  const last = new Date(y, m + n, 0).getDate();
-  return localDate(new Date(y, m - 1 + n, Math.min(d, last)));
 }
 
 // ISO week number: the week belongs to the year its Thursday is in.
@@ -75,6 +68,13 @@ export function eventItem(e) {
     start, end: start === null ? null : hours ? to : Math.min(1440, start + EVENT_LENGTH),
     time: eventHours(e), color: e.type ? projectColor(e.type) : undefined, href: `#/events/${e.id}`,
   };
+}
+
+// An event as often as it's on between two days. A daily one is a single
+// block across its days.
+export function eventItems(e, from, to) {
+  if (e.repeats !== "daily") return eventTimes(e, from, to).map((one) => ({ ...eventItem(one), key: `e${e.id}-${one.event_date}` }));
+  return e.event_date > to ? [] : [{ ...eventItem(e), last: addDays(to, 1) }];
 }
 
 // A task with a time takes up its hours, on each of its days.

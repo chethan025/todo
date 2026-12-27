@@ -3,7 +3,7 @@ import { search, loadAllTags } from "../lib/api";
 import useLoader from "../hooks/useLoader";
 import { formatDate, taskDateText } from "../lib/date";
 import { plainText, snippet } from "../lib/text";
-import { eventStatus, eventWhen } from "../lib/events";
+import { currentTime, eventStatus, eventWhen } from "../lib/events";
 import Empty from "../ui/Empty";
 import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
@@ -179,7 +179,7 @@ export default function SearchPage({ param }) {
           </Group>
 
           <Group title="Events" items={results.events}>
-            {results.events.map((e) => (
+            {results.events.map((e) => currentTime(e)).map((e) => (
               <Result key={e.id} q={query} href={`#/events/${e.id}`} icon="hourglass" title={e.name}
                 context={`${eventWhen(e)} · ${EVENT_STATUS[eventStatus(e)]}`} body={bodyIf(e.description, query)} />
             ))}

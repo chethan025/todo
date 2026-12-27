@@ -317,6 +317,11 @@
 
 /* ----- Picking and making types ----- */
 .btn.types-open { margin-top: 12px; }
+/* A long "when" (with its repeat) wraps beside its icon, not under it. */
+.event-card .event-when { flex-wrap: nowrap; align-items: flex-start; }
+.event-card .event-when > .icon { flex: none; margin-top: 0.2em; }
+/* A repeat that's too short for the event's days. */
+.event-form .chip:disabled { opacity: 0.45; cursor: not-allowed; }
 .type-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .type-chips .chip { display: inline-flex; align-items: center; gap: 6px; }
 .type-chips .chip:not(.on) .icon { color: color-mix(in srgb, var(--et) 60%, var(--text)); }

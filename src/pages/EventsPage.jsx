@@ -2,7 +2,7 @@ import { memo, useEffect, useRef, useState } from "react";
 import useLoader from "../hooks/useLoader";
 import useNow from "../hooks/useNow";
 import { loadEvents, addEvent, updateEvent, deleteEvent, setEventDescription, eventNotes, noteCount } from "../lib/api";
-import { countdownProgress, daysFromToday, eventStatus, eventWhen, isMultiDay, timeLeft, shortLeft } from "../lib/events";
+import { countdownProgress, currentTime, daysFromToday, eventStart, eventStatus, eventWhen, isMultiDay, repeatText, timeLeft, shortLeft } from "../lib/events";
 import { formatDate, localDate } from "../lib/date";
 import { eventAnimation, typeIcon, typeLook } from "../lib/eventTypes";
 import EventMotion from "../ui/EventMotion";
@@ -51,6 +51,9 @@ const EventDetails = memo(function EventDetails({ event, onChanged, onDeleted })
           </ReadMore>
         )
         : <p className="muted small">No description.</p>}
+      {event.first && (
+        <p className="muted small">{repeatText(event.first)}{event.event_date !== event.first.event_date && `, since ${formatDate(event.first.event_date)}`}</p>
+      )}
       <p className="muted small">
         Countdown {new Date(event.countdown_from) > new Date() ? "starts" : "started"} {formatDate(localDate(new Date(event.countdown_from)))}
       </p>
@@ -167,7 +170,7 @@ export default function EventsPage({ param }) {
     if (param) setOpenId(param);
   }
 
-  const all = data ?? [];
+  const all = (data ?? []).map((e) => currentTime(e, now)).sort((a, b) => eventStart(a) - eventStart(b));
   const ongoing = all.filter((e) => eventStatus(e, now) === "ongoing");
   const counting = all.filter((e) => eventStatus(e, now) === "countdown");
   const upcoming = all.filter((e) => eventStatus(e, now) === "upcoming")

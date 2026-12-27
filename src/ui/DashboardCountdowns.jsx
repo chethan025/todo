@@ -2,7 +2,7 @@ import useLoader from "../hooks/useLoader";
 import useNow from "../hooks/useNow";
 import { loadEvents } from "../lib/api";
 import { sceneClass, typeColor, typeIcon } from "../lib/eventTypes";
-import { countdownProgress, eventDay, eventStart, eventStatus, timeLeft } from "../lib/events";
+import { countdownProgress, currentTime, eventDay, eventStart, eventStatus, timeLeft } from "../lib/events";
 
 import Icon from "./Icon";
 import Markdown from "./Markdown";
@@ -32,6 +32,7 @@ export default function DashboardCountdowns() {
   const now = useNow(1000);
 
   const running = (events.data ?? [])
+    .map((e) => currentTime(e, now))
     .filter((e) => ["countdown", "ongoing"].includes(eventStatus(e, now)))
     .sort((a, b) => eventStart(a) - eventStart(b));
 

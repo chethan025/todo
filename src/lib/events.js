@@ -3,7 +3,10 @@
 // its first day to its last. It's over at event_end_time on its last day, or
 // without one at the end of that day. Its countdown runs from
 // countdown_from to the start of the event.
-import { addDays, formatDate, hoursText, localDate } from "./date";
+//
+// A repeating event is saved once, with the dates of its first time. Take the
+// one that's on or comes next with currentTime() before asking about it.
+import { addDays, addMonths, daysBetween, formatDate, hoursText, localDate } from "./date";
 
 // A local Date for a YYYY-MM-DD date and optional "HH:MM[:SS]" time.
 export function localMoment(ymd, time = null) {
@@ -19,10 +22,88 @@ export const eventHours = (e) => (e.event_time ? hoursText({ task_time: e.event_
 export const isMultiDay = (e) => Boolean(e.end_date && e.end_date !== e.event_date);
 
 // "Sat, 20 Dec · 18:30 – 20:00", "20 Dec – 23 Dec" (or just the date for an
-// all-day, one-day event).
+// all-day, one-day event), and "Every week" if it repeats.
 export function eventWhen(e) {
   const days = isMultiDay(e) ? `${formatDate(e.event_date, { weekday: false })} – ${formatDate(e.end_date, { weekday: false })}` : formatDate(e.event_date);
-  return [days, eventHours(e)].filter(Boolean).join(" · ");
+  return [days, eventHours(e), repeatOf(e)?.every].filter(Boolean).join(" · ");
+}
+
+/* ---------- Repeating ---------- */
+// longest: the most days it can last without running into the next one.
+export const REPEATS = [
+  { value: "daily", label: "Daily", every: "Every day", longest: 1, nth: (day, n) => addDays(day, n), near: (days) => days },
+  { value: "weekly", label: "Weekly", every: "Every week", longest: 7, nth: (day, n) => addDays(day, n * 7), near: (days) => days / 7 },
+  // The 31st becomes the last day of a shorter month.
+  { value: "monthly", label: "Monthly", every: "Every month", longest: 28, nth: addMonths, near: (days) => days / 31 },
+  { value: "yearly", label: "Yearly", every: "Every year", longest: 365, nth: (day, n) => addMonths(day, n * 12), near: (days) => days / 366 },
+];
+export const repeatOf = (e) => REPEATS.find((r) => r.value === e.repeats);
+
+// How many days it covers.
+export const eventLength = (e) => (e.end_date ? daysBetween(e.event_date, e.end_date) + 1 : 1);
+
+// The event with the dates of its nth time (0 is the first).
+const nthTime = (e, repeat, n) => {
+  const event_date = repeat.nth(e.event_date, n);
+  return { ...e, event_date, end_date: e.end_date ? addDays(event_date, eventLength(e) - 1) : null };
+};
+// A time at or before a day, close to it, to count on from.
+const nearTime = (e, repeat, day) => Math.max(0, Math.floor(repeat.near(daysBetween(e.event_date, day) - eventLength(e))) - 1);
+
+// The one that's on or comes next, as an event of its own; `first` is the event
+// as saved. Its countdown starts when the one before is over (or at the
+// event's own countdown_from, if that's later). The same object until it's
+// over, so memoized parts don't redraw every second.
+const current = new WeakMap();
+export function currentTime(e, now = new Date()) {
+  const repeat = repeatOf(e);
+  if (!repeat) return e;
+  const known = current.get(e);
+  if (known && now < known.until && now >= known.since) return known.time;
+  let n = nearTime(e, repeat, localDate(now));
+  while (eventEnd(nthTime(e, repeat, n)) <= now) n += 1;
+  const time = { ...nthTime(e, repeat, n), first: e };
+  const before = n > 0 ? eventEnd(nthTime(e, repeat, n - 1)) : null;
+  if (before && before > new Date(e.countdown_from)) time.countdown_from = before.toISOString();
+  current.set(e, { time, since: before ?? new Date(0), until: eventEnd(time) });
+  return time;
+}
+
+// Every time it's on between two days.
+export function eventTimes(e, from, to) {
+  const repeat = repeatOf(e);
+  if (!repeat) return [e];
+  const times = [];
+  for (let n = nearTime(e, repeat, from); ; n += 1) {
+    const time = nthTime(e, repeat, n);
+    if (time.event_date > to) return times;
+    if ((time.end_date ?? time.event_date) >= from) times.push(time);
+  }
+}
+
+// The start of the next one that hasn't started yet.
+export function nextStart(e, now = new Date()) {
+  const repeat = repeatOf(e);
+  if (!repeat) return eventStart(e);
+  let n = nearTime(e, repeat, localDate(now));
+  while (eventStart(nthTime(e, repeat, n)) <= now) n += 1;
+  return eventStart(nthTime(e, repeat, n));
+}
+
+const ordinal = (n) => n + { one: "st", two: "nd", few: "rd", other: "th" }[new Intl.PluralRules("en", { type: "ordinal" }).select(n)];
+// "Every month on the 5th at 19:30".
+export function repeatText(e) {
+  const repeat = repeatOf(e);
+  if (!repeat || !e.event_date) return "";
+  const day = localMoment(e.event_date);
+  const date = Number(e.event_date.slice(8));
+  const on = {
+    daily: "",
+    weekly: ` on ${day.toLocaleDateString(undefined, { weekday: "long" })}`,
+    monthly: ` on the ${ordinal(date)}${date > 28 ? " (or the month's last day)" : ""}`,
+    yearly: ` on ${day.toLocaleDateString(undefined, { day: "numeric", month: "long" })}`,
+  }[repeat.value];
+  return `${repeat.every}${on}${e.event_time ? ` at ${e.event_time.slice(0, 5)}` : ""}`;
 }
 
 // When the countdown reaches zero.

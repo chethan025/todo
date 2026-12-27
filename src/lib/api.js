@@ -543,7 +543,7 @@ export const loadEvents = () => shared("events", () =>
     .order("event_date", { ascending: true })
     .order("event_time", { ascending: true, nullsFirst: true })));
 
-function eventRow({ name, description, event_date, end_date, event_time, event_end_time, countdown_from, type_id }) {
+function eventRow({ name, description, event_date, end_date, event_time, event_end_time, repeats, countdown_from, type_id }) {
   return {
     name,
     description: description || null,
@@ -551,6 +551,7 @@ function eventRow({ name, description, event_date, end_date, event_time, event_e
     end_date: end_date && end_date !== event_date ? end_date : null,
     event_time: event_time || null,
     event_end_time: (event_time && event_end_time) || null,
+    repeats: repeats || null,
     countdown_from,
     type_id: type_id || null,
   };
@@ -783,7 +784,7 @@ export async function search(q) {
     tag ? load("search", supabase.from("scheduled_tasks").select(TODO_SEARCH_FIELDS).contains("tags", [tag]).limit(25)) : [],
     searchTable("todos", "id, title, note, completed", ["title", "note"], q),
     searchTable("daily_routines", "id, title, note", ["title", "note"], q),
-    searchTable("events", "id, name, description, event_date, end_date, event_time, event_end_time, countdown_from", ["name", "description"], q),
+    searchTable("events", "id, name, description, event_date, end_date, event_time, event_end_time, repeats, countdown_from", ["name", "description"], q),
     searchTable("project_notes", NOTE_SEARCH_FIELDS, ["title", "details"], q),
     tag ? load("search", supabase.from("project_notes").select(NOTE_SEARCH_FIELDS).contains("tags", [tag]).limit(25)) : [],
     searchTable("task_notes", "id, body, note_date, task:scheduled_tasks(id, title, date, project_id, project:projects(id, name, hidden))", ["body"], q),
