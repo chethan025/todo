@@ -51,8 +51,9 @@ const nthTime = (e, repeat, n) => {
 const nearTime = (e, repeat, day) => Math.max(0, Math.floor(repeat.near(daysBetween(e.event_date, day) - eventLength(e))) - 1);
 
 // The one that's on or comes next, as an event of its own; `first` is the event
-// as saved. Its countdown starts when the one before is over (or at the
-// event's own countdown_from, if that's later). The same object until it's
+// as saved. Its countdown starts countdown_days before it, or without those
+// when the one before is over; never before that, or before the event's own
+// countdown_from. The same object until it's
 // over, so memoized parts don't redraw every second.
 const current = new WeakMap();
 export function currentTime(e, now = new Date()) {
@@ -64,7 +65,10 @@ export function currentTime(e, now = new Date()) {
   while (eventEnd(nthTime(e, repeat, n)) <= now) n += 1;
   const time = { ...nthTime(e, repeat, n), first: e };
   const before = n > 0 ? eventEnd(nthTime(e, repeat, n - 1)) : null;
-  if (before && before > new Date(e.countdown_from)) time.countdown_from = before.toISOString();
+  if (before) {
+    const own = e.countdown_days == null ? before : localMoment(addDays(time.event_date, -e.countdown_days));
+    time.countdown_from = new Date(Math.max(before, own, new Date(e.countdown_from))).toISOString();
+  }
   current.set(e, { time, since: before ?? new Date(0), until: eventEnd(time) });
   return time;
 }

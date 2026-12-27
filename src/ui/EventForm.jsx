@@ -8,11 +8,12 @@ import "../styles/event-types.css";
 import TimeRange from "./TimeRange";
 import MarkdownField from "./MarkdownField";
 import { REPEATS, countdownFromChoice, eventLength, nextStart, repeatOf, repeatText } from "../lib/events";
-import { formatDate, formatTime, localDate, minutes, timeOf } from "../lib/date";
+import { addDays, daysBetween, formatDate, formatTime, localDate, minutes, timeOf } from "../lib/date";
 
 const CHOICES = [
   { value: "now", label: "Now" },
   { value: "tomorrow", label: "Tomorrow" },
+  { value: "week", label: "Week before" },
   { value: "custom", label: "Custom date" },
 ];
 
@@ -23,8 +24,9 @@ const toast = (text) => window.dispatchEvent(new CustomEvent("app:toast", { deta
 
 // Form for a new or existing event.
 // "Countdown starts" decides when the event moves from Upcoming to Ongoing:
-// now, tomorrow, or on a chosen date. Editing keeps the current start
-// unless another choice is picked.
+// now, tomorrow, a week before it, or on a chosen date. The last two are kept
+// as days before the event, for each time it repeats. Editing keeps the
+// current start unless another choice is picked.
 // onSubmit(values) returns true on success; a new-event form then clears.
 // A repeating event is edited by the dates of its first time; set to repeat
 // no more, it stays on the date it had come to.
@@ -42,8 +44,8 @@ export default function EventForm({ initial: shown, defaults, defaultName = "", 
     event_end_time: initial ? formatTime(initial.event_end_time) : hourLater(defaults?.event_time),
     type_id: initial?.type_id ?? null,
     repeats: initial?.repeats ?? null,
-    from: editing ? "keep" : "now",
-    from_date: "",
+    from: !editing ? "now" : initial.countdown_days == null ? "keep" : initial.countdown_days === 7 ? "week" : "custom",
+    from_date: initial?.countdown_days == null ? "" : addDays(initial.event_date, -initial.countdown_days),
   }));
   const types = useLoader(loadEventTypes, "event-types");
   const [saving, setSaving] = useState(false);
@@ -53,8 +55,13 @@ export default function EventForm({ initial: shown, defaults, defaultName = "", 
     // Its own dates, first or latest, unless others were picked.
     const [was, next] = repeats ? [shown, initial] : [initial, shown];
     const moves = shown?.first && s.event_date === was.event_date && s.end_date === (was.end_date ?? "");
-    return { ...s, repeats, ...(moves && { event_date: next.event_date, end_date: next.end_date ?? "" }) };
+    if (!moves) return { ...s, repeats };
+    const from_date = s.from_date && addDays(s.from_date, daysBetween(was.event_date, next.event_date));
+    return { ...s, repeats, event_date: next.event_date, end_date: next.end_date ?? "", from_date };
   });
+  // The countdown's own date, if it has one, and how long before the event that is.
+  const fromDate = f.from === "custom" ? f.from_date : f.from === "week" && f.event_date ? addDays(f.event_date, -7) : "";
+  const daysBefore = fromDate && f.event_date ? Math.max(0, daysBetween(fromDate, f.event_date)) : null;
   const days = f.event_date ? eventLength(f) : 1;
   const tooLong = f.repeats && days > repeatOf(f).longest;
 
@@ -69,7 +76,7 @@ export default function EventForm({ initial: shown, defaults, defaultName = "", 
   const submit = async (e) => {
     e.preventDefault();
     if (!valid || saving) return;
-    const countdown_from = f.from === "keep" ? (f.repeats ? initial : shown).countdown_from : countdownFromChoice(f.from, f.from_date);
+    const countdown_from = f.from === "keep" ? (f.repeats ? initial : shown).countdown_from : countdownFromChoice(f.from, fromDate);
     const values = {
       name: f.name.trim(),
       description: f.description.trim(),
@@ -79,6 +86,7 @@ export default function EventForm({ initial: shown, defaults, defaultName = "", 
       event_end_time: f.event_end_time,
       repeats: f.repeats,
       countdown_from,
+      countdown_days: f.from === "keep" ? null : daysBefore,
       type_id: f.type_id,
     };
     if (new Date(countdown_from) >= nextStart(values) && f.from !== "keep") {
@@ -135,7 +143,9 @@ export default function EventForm({ initial: shown, defaults, defaultName = "", 
         </div>
         {tooLong
           ? <span className="muted small field-hint">An event over {days} days can't repeat {repeatOf(f).every.toLowerCase()}. Pick fewer days or another repeat.</span>
-          : f.repeats && f.event_date && <span className="muted small field-hint">{repeatText(f)}. The next countdown starts when the last one is over.</span>}
+          : f.repeats && f.event_date && <span className="muted small field-hint">{repeatText(f)}. {daysBefore === null || daysBefore >= repeatOf(f).longest
+            ? "The next countdown starts when the last one is over."
+            : `Each countdown starts ${daysBefore === 7 ? "a week" : daysBefore === 1 ? "a day" : `${daysBefore} days`} before.`}</span>}
       </div>
       <div className="field">Countdown starts
         <div className="choice-row" role="radiogroup" aria-label="Countdown starts">
@@ -149,9 +159,10 @@ export default function EventForm({ initial: shown, defaults, defaultName = "", 
         {f.from === "keep" && (
           <span className="muted small field-hint">Started {formatDate(localDate(new Date(shown.countdown_from)))}. Pick another option to change it.</span>
         )}
-        {f.from === "custom" && (
-          <DateRangePicker mode="single" required label="Countdown start date" start={f.from_date}
-            onChange={({ start }) => set("from_date", start)} placeholder="Pick a start date" />
+        {f.from === "week" && !f.event_date && <span className="muted small field-hint">Pick the event's date to see it.</span>}
+        {(f.from === "custom" || fromDate) && (
+          <DateRangePicker mode="single" required label="Countdown start date" start={fromDate}
+            onChange={({ start }) => setF((s) => ({ ...s, from: "custom", from_date: start }))} placeholder="Pick a start date" />
         )}
       </div>
       <div className="form-foot">
