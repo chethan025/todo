@@ -208,6 +208,35 @@
 }
 /* What leaps past the dialog's edge must not make the page scroll. */
 .modal-backdrop:has(> .event-dialog > .event-edge) { overflow: clip; }
+/* Dune: the bar is a worm crawling through a line of sand, mouth first.
+   --worm is its thickness; one wave of the body is 2.5 times as long. */
+.card-desert {
+  --worm: 16px;
+  --worm-body: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 16'%3E%3Cg fill='none'%3E%3Cpath d='M-20 8Q-10 3 0 8T20 8T40 8T60 8' stroke='%235a230b' stroke-width='11'/%3E%3Cpath d='M-20 8Q-10 3 0 8T20 8T40 8T60 8' stroke='%23b05c22' stroke-width='9'/%3E%3Cpath d='M-20 8Q-10 3 0 8T20 8T40 8T60 8' stroke='%23e09a4e' stroke-width='3' transform='translate(0 -2)'/%3E%3Cpath d='M2.5 4.5q2 4.6 0 9.2M7.5 5.7q2 4.6 0 9.2M12.5 5.7q2 4.6 0 9.2M17.5 4.5q2 4.6 0 9.2M22.5 2.3q2 4.6 0 9.2M27.5 1.1q2 4.6 0 9.2M32.5 1.1q2 4.6 0 9.2M37.5 2.3q2 4.6 0 9.2' stroke='%235a230b' stroke-width='1.1'/%3E%3C/g%3E%3C/svg%3E");
+  --worm-head: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 16'%3E%3Cpath d='M0 2.5Q6 2 11.5 .4V15.600Q6 14 0 13.500z' fill='%23b05c22' stroke='%235a230b'/%3E%3Cpath d='M1 4.500Q6 4 9 3' stroke='%23e09a4e' stroke-width='2' fill='none'/%3E%3Cellipse cx='11.500' cy='8' rx='5.400' ry='7.500' fill='%23d98a3f' stroke='%235a230b'/%3E%3Cellipse cx='11.500' cy='8' rx='4.300' ry='6.100' fill='%23240d05'/%3E%3Cpath d='M15.7 6.8L13.6 8.0L15.7 9.2zM15.4 10.5L13.2 9.9L14.4 12.4zM13.6 13.2L12.1 11.0L12.0 14.0zM11.0 14.0L10.9 11.0L9.4 13.2zM8.6 12.4L9.8 9.9L7.6 10.5zM7.3 9.2L9.4 8.0L7.3 6.8zM7.6 5.5L9.8 6.1L8.6 3.6zM9.4 2.8L10.9 5.0L11.0 2.0zM12.0 2.0L12.1 5.0L13.6 2.8zM14.4 3.6L13.2 6.1L15.4 5.5z' fill='%23fff3dc'/%3E%3C/svg%3E");
+}
+.strip-chip.card-desert { --worm: 10px; }
+.card-desert.card-desert.card-desert.card-desert.card-scene :is(.progress, .strip-bar) { height: var(--worm); padding: 0; border-radius: 0; background: linear-gradient(var(--groove), var(--groove)) center / 100% 30% no-repeat; overflow: visible; }
+.card-desert.card-desert.card-desert.card-desert.card-scene .strip-bar { margin-bottom: -3px; }
+/* Short dashboard rows: a slimmer worm, the text moved up to make room. */
+:is([data-look="planner"], [data-look="classic"], [data-look="stone"], [data-look^="cozy"]) .strip-chip.card-desert.card-desert.card-desert.card-desert.card-scene { --worm: 8px; padding-bottom: 9px; }
+:is([data-look="planner"], [data-look="classic"], [data-look="stone"], [data-look^="cozy"]) .card-desert.card-desert.card-desert.card-desert.card-scene .strip-bar { right: 14px; bottom: 2px; left: 14px; margin-bottom: 0; }
+.card-desert.card-desert.card-desert.card-desert.card-scene :is(.progress, .strip-bar) > span {
+  position: relative; display: block; box-sizing: border-box; min-width: calc(var(--worm) * 2); height: 100%;
+  border: 0 solid transparent; border-right-width: calc(var(--worm) * 0.7);
+  border-radius: calc(var(--worm) * 1.5) 0 0 calc(var(--worm) * 1.5) / 50%;
+  background: var(--worm-body) right 0 top 0 / calc(var(--worm) * 2.5) 100% repeat-x padding-box;
+  animation: worm-crawl 2.6s linear infinite;
+}
+.card-desert.card-desert.card-desert.card-desert.card-scene :is(.progress, .strip-bar) > span::after {
+  content: ""; position: absolute; inset: 0 auto 0 calc(100% - var(--worm) * 0.4); width: calc(var(--worm) * 1.125); height: 100%; border-radius: 0; opacity: 1;
+  background: var(--worm-head) center / 100% 100% no-repeat;
+  animation: worm-nod 2.6s ease-in-out infinite;
+}
+@keyframes worm-crawl { to { background-position: right calc(var(--worm) * 2.5) top 0; } }
+@keyframes worm-nod { 25% { transform: translateY(12%) rotate(4deg); } 50% { transform: none; } 75% { transform: translateY(-12%) rotate(-4deg); } }
+@media (prefers-reduced-motion: reduce) { .card-desert.card-desert.card-desert.card-desert.card-scene :is(.progress, .strip-bar) > span, .card-desert.card-desert.card-desert.card-desert.card-scene :is(.progress, .strip-bar) > span::after { animation: none; } }
+
 /* On phones an event is as tall as what it holds, up to the full sheet. */
 @media (max-width: 760px) { .modal.event-dialog { height: auto; } }
 
