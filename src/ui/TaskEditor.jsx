@@ -11,8 +11,12 @@ import TaskNotes from "./TaskNotes";
 import { ProjectTag } from "./TaskBits";
 import { InlineTitle, InlineDescription } from "./InlineEdit";
 import useLoader from "../hooks/useLoader";
-import { loadTaskNote, patchTask, noteCount, withDone, withStatus } from "../lib/api";
+import { loadTaskNote, noteCount } from "../lib/api";
+import { editTask, removeTask, tasksChanged, tickTask } from "../lib/changes";
+import { completedText, keepTimes } from "../lib/date";
 import { checklistProgress } from "../lib/markdown";
+import { withDone, withStatus } from "../lib/status";
+import LoadFailed from "./LoadFailed";
 
 // The description's checklist bar: blue up to 20% done, yellow up to 80%,
 // green from there to 100%.
@@ -23,7 +27,6 @@ const progressTone = ({ done, total }) => {
   if (pct <= 80) return "tone-mid";
   return "tone-end";
 };
-import { completedText, keepTimes } from "../lib/date";
 
 // A task opened from a list, in a modal. Everything is edited in place:
 // click the title or the description to change it; the status pill, the
@@ -33,8 +36,7 @@ import { completedText, keepTimes } from "../lib/date";
 // offers Undo.
 // - task: the row from the list (the description is loaded here)
 // - projects: offer a project picker (not on a project's own page)
-// - onChanged(): the list should reload; onToggle(task, done), onDelete()
-export default function TaskEditor({ task: listTask, projects, tagSuggestions, onChanged, onToggle, onDelete, onClose }) {
+export default function TaskEditor({ task: listTask, projects, tagSuggestions, onClose }) {
   const [task, setTask] = useState(listTask);
   const note = useLoader(() => loadTaskNote(listTask.id), `note:${listTask.id}`);
   const description = note.data ?? "";
@@ -45,9 +47,8 @@ export default function TaskEditor({ task: listTask, projects, tagSuggestions, o
   const save = async (fields, label) => {
     const before = task;
     setTask((t) => ("status" in fields ? withStatus({ ...t, ...fields }, fields.status) : { ...t, ...fields }));
-    const ok = await patchTask(before, fields, label);
-    if (ok) onChanged();
-    else setTask(before);
+    const ok = await editTask(before, fields, label);
+    if (!ok) setTask(before);
     return ok;
   };
 
@@ -58,13 +59,13 @@ export default function TaskEditor({ task: listTask, projects, tagSuggestions, o
       title={
         <div className="editor-title">
           <Checkbox checked={task.completed} label={`Mark "${task.title}" ${task.completed ? "not done" : "done"}`}
-            onChange={(d) => { setTask((t) => withDone(t, d)); onToggle(task, d); }} />
+            onChange={(d) => { setTask((t) => withDone(t, d)); tickTask(task, d); }} />
           <InlineTitle value={task.title} onSave={(title) => save({ title }, "Title edited")} />
         </div>
       }
       footer={
         <>
-          <button type="button" className="btn btn-danger-solid" onClick={() => { onDelete(); onClose(); }}>
+          <button type="button" className="btn btn-danger-solid" onClick={() => { removeTask(task.id); onClose(); }}>
             <Icon name="trash" size={16} /> Delete
           </button>
           <span className="spacer" />
@@ -130,7 +131,7 @@ export default function TaskEditor({ task: listTask, projects, tagSuggestions, o
             </span>
           )}
         </div>
-        {note.loading ? <Skeleton rows={1} /> : (
+        {note.loading ? <Skeleton rows={1} /> : note.failed ? <LoadFailed loader={note} /> : (
           <InlineDescription value={description} onSave={async (next) => {
             note.setData(() => next);
             const ok = await save({ note: next }, "Description edited");
@@ -144,7 +145,7 @@ export default function TaskEditor({ task: listTask, projects, tagSuggestions, o
         <div className="panel-section-head">
           <h3>Notes{count ? <span className="count">{count}</span> : null}</h3>
         </div>
-        <TaskNotes taskId={task.id} onChanged={onChanged} />
+        <TaskNotes taskId={task.id} onChanged={tasksChanged} />
       </section>
     </Modal>
   );

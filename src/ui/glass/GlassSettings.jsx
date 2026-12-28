@@ -1,6 +1,7 @@
 import { useId, useRef } from "react";
 import { updateProfile } from "../../lib/api";
-import { GLASS_DEFAULTS, setGlass, useGlass, useGlassKit } from "../../lib/look";
+import { GLASS_DEFAULTS, setGlass, useGlass } from "../../lib/glassFx";
+import { useGlassKit } from "../../lib/look";
 import { WALLS, isHex, setWall, spread, useAccents, wallPick } from "../../lib/accent";
 import Icon from "../Icon";
 import Modal from "../Modal";

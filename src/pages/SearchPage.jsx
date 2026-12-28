@@ -3,8 +3,10 @@ import { search, loadAllTags } from "../lib/api";
 import useLoader from "../hooks/useLoader";
 import { formatDate, taskDateText } from "../lib/date";
 import { plainText, snippet } from "../lib/text";
+import { taskLink } from "../lib/taskDates";
 import { currentTime, eventStatus, eventWhen } from "../lib/events";
 import Empty from "../ui/Empty";
+import LoadFailed from "../ui/LoadFailed";
 import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
 import { TodayLevel } from "../ui/brim/Level";
@@ -72,6 +74,8 @@ export default function SearchPage({ param }) {
     setQ(param ?? "");
   }
   const [results, setResults] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [tries, setTries] = useState(0);
   const [loading, setLoading] = useState(false);
   const latest = useRef(0);
   const input = useRef(null);
@@ -87,6 +91,7 @@ export default function SearchPage({ param }) {
       history.replaceState(null, "", query ? `#/search/${encodeURIComponent(query)}` : "#/search");
       if (query.length < MIN) {
         setResults(null);
+        setFailed(false);
         setLoading(false);
         return;
       }
@@ -94,11 +99,12 @@ export default function SearchPage({ param }) {
       const r = await search(query);
       if (id === latest.current) {
         setResults(r);
+        setFailed(r === null);
         setLoading(false);
       }
     }, 250);
     return () => clearTimeout(timer);
-  }, [query]);
+  }, [query, tries]);
 
   const tags = useLoader(loadAllTags, "all-tags");
   const total = results ? Object.values(results).reduce((n, list) => n + list.length, 0) : 0;
@@ -137,6 +143,8 @@ export default function SearchPage({ param }) {
             </section>
           )}
         </>
+      ) : failed ? (
+        <LoadFailed loader={{ reload: () => { setFailed(false); setTries((n) => n + 1); } }} />
       ) : !results ? (
         <Skeleton rows={4} />
       ) : total === 0 ? (
@@ -154,7 +162,7 @@ export default function SearchPage({ param }) {
 
           <Group title="Project todos" items={results.projectTodos}>
             {results.projectTodos.map((t) => (
-              <Result key={t.id} q={query} href={`#/projects/${t.project_id}/${t.id}`} icon="folder" done={t.completed}
+              <Result key={t.id} q={query} href={taskLink(t)} icon="folder" done={t.completed}
                 title={t.title} context={[projectName(t), taskDateText(t)].filter(Boolean).join(" · ")}
                 body={bodyIf(t.note, query)} tags={t.tags} />
             ))}
@@ -162,7 +170,7 @@ export default function SearchPage({ param }) {
 
           <Group title="Scheduled tasks" items={results.tasks}>
             {results.tasks.map((t) => (
-              <Result key={t.id} q={query} href={`#/scheduled/${t.date}/${t.id}`} icon="calendar" done={t.completed}
+              <Result key={t.id} q={query} href={taskLink(t)} icon="calendar" done={t.completed}
                 title={t.title} context={taskDateText(t)} body={bodyIf(t.note, query)} />
             ))}
           </Group>
@@ -196,7 +204,7 @@ export default function SearchPage({ param }) {
               <Result key={`p${n.id}`} q={query} href={`#/notes/${n.id}`} icon="note" tags={n.tags}
                 title={n.title} context={n.project ? `Note · ${plainText(n.project.name)}` : "Note"} body={bodyIf(n.text, query)} />
             ) : (
-              <Result key={`t${n.id}`} q={query} href={n.project ? `#/projects/${n.project.id}/${n.task.id}` : `#/scheduled/${n.task.date}/${n.task.id}`} icon="note"
+              <Result key={`t${n.id}`} q={query} href={taskLink(n.task)} icon="note"
                 title={snippet(n.text, query, 30, 60)}
                 context={`Note on "${plainText(n.task.title)}"${n.project ? ` · ${plainText(n.project.name)}` : ""} · ${formatDate(n.date, { weekday: false })}`} />
             ))}

@@ -12,10 +12,12 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import sharp from "sharp";
 import { createServer } from "vite";
-import { NOW, answer, breadId, checklistTask, session } from "./sample.mjs";
+import { LOOKS as THEMES, firstLook } from "../../src/lib/looks.js";
+import { STAND_IN_ENV, connectStandIn, createStandIn } from "../stand-in/supabase.mjs";
+import { NOW, TABLES, breadId, checklistTask, session } from "./sample.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
-const LOOKS = ["planner", "glass", "focus", "stone", "relief", "clay", "brim", "cozy-scarf", "classic"];
+const LOOKS = THEMES.map((t) => firstLook(t.value));
 
 // today and phone are the whole window. The rest are cropped to the part worth
 // looking at: `of` with a little room around it, the window narrowed until
@@ -35,8 +37,7 @@ const only = process.argv.slice(2);
 const looks = LOOKS.filter((l) => !only.some((o) => LOOKS.includes(o)) || only.includes(l));
 const scenes = Object.keys(SCENES).filter((s) => !only.some((o) => SCENES[o]) || only.includes(s));
 
-process.env.VITE_SUPABASE_URL = "https://sample.supabase.co";
-process.env.VITE_SUPABASE_ANON_KEY = "sample";
+Object.assign(process.env, STAND_IN_ENV);
 const server = await createServer({ root: ROOT, server: { port: 5199, hmr: false, watch: null }, logLevel: "error" });
 await server.listen();
 const url = server.resolvedUrls.local[0]; // another port if 5199 is taken
@@ -49,22 +50,13 @@ async function shoot(look, theme, name) {
     viewport, deviceScaleFactor: scene.phone ? 2 : 1.5, reducedMotion: "reduce", timezoneId: "UTC", locale: "en-GB", colorScheme: theme,
     isMobile: Boolean(scene.phone), hasTouch: Boolean(scene.phone),
   });
-  await context.addInitScript(([s, l, t]) => {
-    localStorage.setItem("sb-sample-auth-token", JSON.stringify(s));
+  await context.addInitScript(([l, t]) => {
     localStorage.setItem("look", l);
     localStorage.setItem("theme", t);
     localStorage.setItem("project-view", "board");
     localStorage.setItem("projects-sidebar", "closed");
-  }, [session, look, theme]);
-  await context.route("https://sample.supabase.co/**", (route) => {
-    const req = route.request();
-    const asked = new URL(req.url());
-    const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-expose-headers": "*" };
-    if (!asked.pathname.startsWith("/rest/")) return route.fulfill({ status: 200, headers: cors, json: session.user });
-    const rows = answer(asked);
-    const one = req.headers().accept?.includes("pgrst.object");
-    return route.fulfill({ status: 200, headers: { ...cors, "content-range": `0-${rows.length}/${rows.length}` }, json: one ? rows[0] ?? null : rows });
-  });
+  }, [look, theme]);
+  await connectStandIn(context, createStandIn(TABLES), session);
   const page = await context.newPage();
   page.on("pageerror", (e) => console.error(look, theme, name, e.message));
   await page.clock.install({ time: new Date(`${NOW}Z`) });

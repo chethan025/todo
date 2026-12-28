@@ -1,6 +1,6 @@
-// Made-up data for the landing page's screenshots, and just enough of
-// Supabase's REST API to serve it to the app. Nothing here is a real person
-// or a real task, and nothing leaves this machine.
+// Made-up data for the landing page's screenshots and the browser tests,
+// served to the app by scripts/stand-in/supabase.mjs. Nothing here is a real
+// person or a real task, and nothing leaves this machine.
 
 export const NOW = "2027-03-09T10:20:00"; // a Tuesday morning
 const TODAY = "2027-03-09";
@@ -124,65 +124,10 @@ for (let d = -1; d > -24; d--) {
   }));
 }
 
-const TABLES = {
-  projects, scheduled_tasks: tasks, daily_routines, events, todos, project_notes, daily_routine_history, task_notes: [], event_notes: [],
+export const TABLES = {
+  projects, scheduled_tasks: tasks, daily_routines, events, todos, project_notes, daily_routine_history, task_notes: [], event_notes: [], event_types: [],
   profiles: [{ id: USER, email: "sam@example.com", display_name: "Sam", quotes: ["Slow is smooth, smooth is fast."], bio: null, look: null, accents: {} }],
 };
-
-/* ---------- The bits of PostgREST the app uses ---------- */
-
-// "a,and(b,c)" -> ["a", "and(b,c)"]
-function split(s) {
-  const out = [];
-  let depth = 0, from = 0;
-  [...s].forEach((c, i) => {
-    if (c === "(" || c === "{") depth++;
-    if (c === ")" || c === "}") depth--;
-    if (c === "," && !depth) { out.push(s.slice(from, i)); from = i + 1; }
-  });
-  return [...out, s.slice(from)];
-}
-const list = (s) => s.slice(1, -1).split(",").filter(Boolean).map((x) => x.replace(/^"|"$/g, ""));
-function test(row, col, op, raw) {
-  if (op === "not") { const [o, ...rest] = raw.split("."); return !test(row, col, o, rest.join(".")); }
-  const v = row[col];
-  if (op === "is") return raw === "null" ? v == null : v === (raw === "true");
-  if (op === "neq" && Array.isArray(v)) return v.length > 0;
-  if (op === "cs") return list(raw).every((x) => v?.includes(x));
-  if (op === "in") return list(raw).includes(String(v));
-  if (v == null) return false;
-  if (op === "ilike") return String(v).toLowerCase().includes(raw.replace(/^[%*]|[%*]$/g, "").toLowerCase());
-  const time = (x) => (/T/.test(x) ? new Date(x).toISOString() : String(x));
-  const [a, b] = [time(v), time(raw)];
-  return { eq: a === b, neq: a !== b, gt: a > b, gte: a >= b, lt: a < b, lte: a <= b }[op];
-}
-function matches(row, clause) {
-  const group = clause.match(/^(and|or)\((.*)\)$/);
-  if (group) return split(group[2])[group[1] === "and" ? "every" : "some"]((c) => matches(row, c));
-  const [col, op, ...rest] = clause.split(".");
-  return test(row, col, op, rest.join("."));
-}
-
-export function answer(url) {
-  const table = url.pathname.split("/").pop();
-  let rows = [...(TABLES[table] ?? [])];
-  for (const [key, value] of url.searchParams) {
-    if (["select", "order", "limit", "offset", "columns"].includes(key)) continue;
-    rows = rows.filter((r) => (key === "or" ? matches(r, `or${value}`) : matches(r, `${key}.${value}`)));
-  }
-  for (const part of (url.searchParams.get("order") ?? "").split(",").filter(Boolean).reverse()) {
-    const [col, dir] = part.split(".");
-    const sign = dir === "desc" ? -1 : 1;
-    rows.sort((a, b) => sign * String(a[col] ?? "~").localeCompare(String(b[col] ?? "~")));
-  }
-  rows = rows.slice(0, Number(url.searchParams.get("limit") ?? 1000));
-  return rows.map((r) => ({
-    ...r,
-    ...(table === "projects" ? { tasks: tasks.filter((t) => t.project_id === r.id) } : {}),
-    ...("project_id" in r ? { project: projects.find((p) => p.id === r.project_id) ?? null } : {}),
-    ...(table === "events" || table === "scheduled_tasks" ? { notes: [{ count: 0 }] } : {}),
-  }));
-}
 
 const part = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const user = { id: USER, aud: "authenticated", role: "authenticated", email: "sam@example.com", app_metadata: {}, user_metadata: {}, created_at: at(-90) };

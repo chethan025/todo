@@ -14,6 +14,7 @@ import Empty from "../ui/Empty";
 import Modal from "../ui/Modal";
 import QuickAdd, { Fab } from "../ui/QuickAdd";
 import Skeleton from "../ui/Skeleton";
+import LoadFailed from "../ui/LoadFailed";
 import Icon from "../ui/Icon";
 import Level from "../ui/brim/Level";
 import Markdown from "../ui/Markdown";
@@ -158,7 +159,8 @@ function EventDialog({ event, now, onChanged, onClose }) {
 }
 
 export default function EventsPage({ param }) {
-  const { data, loading, reload } = useLoader(loadEvents, "events");
+  const events = useLoader(loadEvents, "events");
+  const { data, loading, reload } = events;
   const now = useNow(1000);
   const [showPast, setShowPast] = useState(null); // null: closed, unless opening a past event
   const [creating, setCreating] = useState(null); // the new-event form's name, or null
@@ -223,7 +225,7 @@ export default function EventsPage({ param }) {
 
           <section className="card">
             <h2>Counting down {counting.length > 0 && <span className="count">{counting.length}</span>}</h2>
-            {loading ? <Skeleton rows={2} /> : counting.length === 0 ? (
+            {loading ? <Skeleton rows={2} /> : events.failed ? <LoadFailed loader={events} /> : counting.length === 0 ? (
               <Empty icon="clock">No countdowns running. Add an event to start one.</Empty>
             ) : (
               <ul className="event-list">{counting.map(card("countdown"))}</ul>
@@ -233,7 +235,7 @@ export default function EventsPage({ param }) {
           <section className="card">
             <h2>Upcoming events {upcoming.length > 0 && <span className="count">{upcoming.length}</span>}</h2>
             <p className="muted small">Events whose countdown hasn't started yet.</p>
-            {loading ? <Skeleton rows={2} /> : upcoming.length === 0 ? (
+            {loading ? <Skeleton rows={2} /> : events.failed ? null : upcoming.length === 0 ? (
               <Empty icon="calendar">Nothing waiting to start.</Empty>
             ) : (
               <ul className="event-list">{upcoming.map(card("upcoming"))}</ul>
@@ -249,7 +251,7 @@ export default function EventsPage({ param }) {
                 </button>
               )}
             </div>
-            {loading ? <Skeleton rows={1} /> : past.length === 0 ? (
+            {loading ? <Skeleton rows={1} /> : events.failed ? null : past.length === 0 ? (
               <Empty icon="history">No past events yet.</Empty>
             ) : showPastNow ? (
               <ul className="event-list">{past.map(card("past"))}</ul>

@@ -1,10 +1,12 @@
 import { useState } from "react";
 import useLoader from "../hooks/useLoader";
 import {
-  loadScheduledOn, loadUpcoming, loadOverdue, loadCompletedOn, loadProjects, taskDay,
-  addScheduled, setScheduledDone, deleteScheduled, withDone, withStatus, setTaskStatus,
+  loadScheduledOn, loadUpcoming, loadOverdue, loadUndated, loadCompletedOn, loadProjects,
 } from "../lib/api";
+import { addTask, pickStatus, tickTask } from "../lib/changes";
 import { addDays, formatDate, localDate, relativeDay } from "../lib/date";
+import { daySummary } from "../lib/day";
+import { taskDay } from "../lib/taskDates";
 import TaskRow from "../ui/TaskRow";
 import TaskForm from "../ui/TaskForm";
 import TaskEditor from "../ui/TaskEditor";
@@ -12,6 +14,7 @@ import Modal from "../ui/Modal";
 import QuickAdd, { Fab } from "../ui/QuickAdd";
 import Empty, { Examples } from "../ui/Empty";
 import Skeleton from "../ui/Skeleton";
+import LoadFailed from "../ui/LoadFailed";
 import Icon from "../ui/Icon";
 import Level from "../ui/brim/Level";
 
@@ -19,7 +22,8 @@ const isDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d ?? "");
 
 const EXAMPLES = ["Plan the week", "Grocery run", "Pay bills"];
 
-// #/scheduled/<day>/<taskId> opens that day with the task open (from search).
+// #/scheduled/<day>/<taskId> opens that day with the task open (from search);
+// #/scheduled/undated/<taskId> one without a day (taskLink in lib/taskDates.js).
 export default function ScheduledPage({ param, focus }) {
   const today = localDate();
   const [day, setDay] = useState(isDay(param) ? param : today);
@@ -36,45 +40,27 @@ export default function ScheduledPage({ param, focus }) {
   const overdue = useLoader(() => loadOverdue(today), `overdue:${today}`);
   const upcoming = useLoader(() => loadUpcoming(today), `upcoming:${today}`);
   const finished = useLoader(() => loadCompletedOn(day), `completed-on:${day}`);
+  const undated = useLoader(loadUndated, "undated");
   const [showDone, setShowDone] = useState(true);
   const projects = useLoader(loadProjects, "projects");
 
   const goTo = (d) => { if (d) setDay(d); };
-  const loaders = [tasks, overdue, upcoming, finished];
-  const reloadAll = () => loaders.forEach((l) => l.reload());
-  const patchAll = (id, update) => loaders.forEach((l) => l.setData((list) => list?.map((t) => (t.id === id ? update(t) : t))));
-
-  const toggle = async (task, done) => {
-    patchAll(task.id, (t) => withDone(t, done));
-    if (await setScheduledDone(task, done)) { overdue.reload(); finished.reload(); }
-    else reloadAll();
-  };
-  const changeStatus = async (task, status) => {
-    patchAll(task.id, (t) => withStatus(t, status));
-    if (!(await setTaskStatus(task, status))) reloadAll();
-  };
-
-  const all = [...(tasks.data ?? []), ...(overdue.data ?? []), ...(upcoming.data ?? []), ...(finished.data ?? [])];
+  const all = [...(tasks.data ?? []), ...(overdue.data ?? []), ...(upcoming.data ?? []), ...(finished.data ?? []), ...(undated.data ?? [])];
   const opened = openId && all.find((t) => t.id === openId);
 
   const row = (t) => (
     <TaskRow key={t.id} task={t} today={today} focused={focus === t.id}
-      onToggle={(d) => toggle(t, d)} onStatus={(s) => changeStatus(t, s)} onOpen={() => setOpenId(t.id)} />
+      onToggle={(d) => tickTask(t, d)} onStatus={(s) => pickStatus(t, s)} onOpen={() => setOpenId(t.id)} />
   );
 
   const dayTasks = tasks.data ?? [];
-  // Open tasks first; completed ones (this day's, and any task ticked off
-  // on this day, e.g. an overdue one) in their own group below.
-  const list = dayTasks.filter((t) => !t.completed);
-  const done = [
-    ...dayTasks.filter((t) => t.completed),
-    ...(finished.data ?? []).filter((t) => t.completed && !dayTasks.some((x) => x.id === t.id)),
-  ];
   // Overdue tasks show at the top of today (not those already listed today).
-  const late = day === today ? (overdue.data ?? []).filter((t) => !dayTasks.some((x) => x.id === t.id)) : [];
-  // What the day still holds and what's done of it, for the level (Brim).
-  const lateDone = late.filter((t) => t.completed && !done.some((x) => x.id === t.id)).length;
-  const dayLeft = list.length + late.filter((t) => !t.completed).length;
+  // Then what's open, and what's done: this day's, and any task ticked off
+  // on this day, e.g. an overdue one, in a group of their own.
+  const { late, open: list, doneTasks: done, left, total } = daySummary({
+    tasks: dayTasks, overdue: day === today ? overdue.data ?? [] : [], finished: finished.data ?? [],
+  });
+  const noDate = (undated.data ?? []).filter((t) => !t.completed);
   // Group upcoming tasks by the day they start (or are due).
   const groups = [];
   for (const t of upcoming.data ?? []) {
@@ -84,11 +70,7 @@ export default function ScheduledPage({ param, focus }) {
     else groups.push({ date: d, items: [t] });
   }
 
-  const quickAdd = async (title) => {
-    const ok = await addScheduled({ title, date: day });
-    if (ok) reloadAll();
-    return ok;
-  };
+  const quickAdd = (title) => addTask({ title, date: day });
 
   return (
     <div className="page">
@@ -98,7 +80,7 @@ export default function ScheduledPage({ param, focus }) {
           <h1>Scheduled</h1>
           <p className="muted">Tasks with a start or due date, with or without a project.</p>
         </div>
-        {tasks.data && <Level left={dayLeft} total={dayLeft + lateDone + done.length} />}
+        {tasks.data && <Level left={left} total={total} />}
       </div>
 
       <section className="card">
@@ -124,6 +106,7 @@ export default function ScheduledPage({ param, focus }) {
         <QuickAdd placeholder={`Add a task for ${day === today ? "today" : formatDate(day, { weekday: false })}…`}
           onAdd={quickAdd} onDetails={(title) => setCreating({ title, date: day })} />
 
+        {day === today && overdue.failed && <LoadFailed loader={overdue} />}
         {late.length > 0 && (
           <div className="group overdue-group">
             <h3 className="group-title"><Icon name="flag" size={13} /> Overdue <span className="count">{late.length}</span></h3>
@@ -131,7 +114,7 @@ export default function ScheduledPage({ param, focus }) {
           </div>
         )}
 
-        {tasks.loading ? <Skeleton rows={3} /> : list.length === 0 ? (
+        {tasks.loading ? <Skeleton rows={3} /> : tasks.failed ? <LoadFailed loader={tasks} /> : list.length === 0 ? (
           late.length > 0 ? null : done.length > 0 ? (
             <p className="muted small">All done for {day === today ? "today" : formatDate(day)}.</p>
           ) : (
@@ -160,7 +143,7 @@ export default function ScheduledPage({ param, focus }) {
 
       <section className="card">
         <h2>Upcoming</h2>
-        {upcoming.loading ? <Skeleton rows={2} /> : groups.length === 0 ? (
+        {upcoming.loading ? <Skeleton rows={2} /> : upcoming.failed ? <LoadFailed loader={upcoming} /> : groups.length === 0 ? (
           <Empty icon="clock">Nothing planned after today.</Empty>
         ) : (
           groups.map((g) => (
@@ -172,25 +155,25 @@ export default function ScheduledPage({ param, focus }) {
         )}
       </section>
 
+      {noDate.length > 0 && (
+        <section className="card">
+          <h2>No date <span className="count">{noDate.length}</span></h2>
+          <ul className="list">{noDate.map(row)}</ul>
+        </section>
+      )}
+
       <Fab label="New task" onClick={() => setCreating({ date: day })} />
 
       {creating && (
         <Modal title="New task" onClose={() => setCreating(null)}>
           <TaskForm initial={creating} projects={projects.data ?? []} requireDate submitLabel="Add task"
             onCancel={() => setCreating(null)}
-            onSubmit={async (v) => {
-              const ok = await addScheduled(v);
-              if (ok) reloadAll();
-              return ok;
-            }} />
+            onSubmit={addTask} />
         </Modal>
       )}
 
       {opened && (
-        <TaskEditor key={opened.id} task={opened} projects={projects.data ?? []}
-          onClose={() => setOpenId(null)} onChanged={reloadAll}
-          onToggle={toggle}
-          onDelete={async () => { if (await deleteScheduled(opened.id)) reloadAll(); }} />
+        <TaskEditor key={opened.id} task={opened} projects={projects.data ?? []} onClose={() => setOpenId(null)} />
       )}
     </div>
   );

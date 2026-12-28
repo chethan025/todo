@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import useLoader from "../../hooks/useLoader";
 import { loadDaily, loadOverdue, loadScheduledOn } from "../../lib/api";
 import { localDate } from "../../lib/date";
-import useLook, { themeOf } from "../../lib/look";
+import { daySummary } from "../../lib/day";
+import useLook from "../../lib/look";
+import { themeOf } from "../../lib/looks";
 
 // The Brim look's level: a flat block of colour as high as what's left of
 // the page's work, which drains as things get done. In Lines it stands behind
@@ -73,9 +75,8 @@ function Today() {
   const tasks = useLoader(() => loadScheduledOn(today), `scheduled:${today}`).data;
   const overdue = useLoader(() => loadOverdue(today), `overdue:${today}`).data;
   if (!routines || !tasks || !overdue) return null;
-  const day = [...routines, ...tasks, ...overdue.filter((t) => !tasks.some((x) => x.id === t.id))];
-  const left = day.filter((t) => !t.completed).length;
-  return <Level left={left} total={day.length} label={`${left} left today`} />;
+  const day = daySummary({ routines, tasks, overdue });
+  return <Level left={day.left} total={day.total} label={`${day.left} left today`} />;
 }
 
 // For pages with nothing of their own to finish: today's.

@@ -1,18 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import useLoader from "../hooks/useLoader";
-import { projectNotes, loadProjects, setSortOrders, bySortOrder } from "../lib/api";
+import useNotesOrder from "../hooks/useNotesOrder";
+import { projectNotes, loadProjects } from "../lib/api";
 import { tagCounts, hasTags } from "../lib/tags";
-import useSortable from "../hooks/useSortable";
 import DragHandle from "./DragHandle";
 import { stampText, updatedText } from "../lib/date";
 import Icon from "./Icon";
+import LoadFailed from "./LoadFailed";
 import Markdown from "./Markdown";
 import MarkdownField from "./MarkdownField";
 import TagInput from "./TagInput";
 import { ProjectTag } from "./TaskBits";
 import Skeleton from "./Skeleton";
+import NoteGroups from "./NoteGroups";
 import ReadMore from "./ReadMore";
-
 
 // A one-line title that wraps and grows instead of being cut off.
 // Enter saves (titles have no line breaks).
@@ -102,6 +103,7 @@ function EditNote({ note, onSaved, ...formProps }) {
 function NoteDetails({ note, onSaved }) {
   const details = useDetails(note.id);
   if (details.loading) return <Skeleton rows={2} />;
+  if (details.failed) return <LoadFailed loader={details} />;
   if (!details.data) return <p className="muted small">No details.</p>;
   return (
     <ReadMore>
@@ -121,10 +123,10 @@ function NoteDetails({ note, onSaved }) {
 // when it was last updated, its project and tags; tap one to see its
 // details (with when it was created and last updated), edit or delete it.
 // Tags (and, on the Notes page, the project) filter the list.
-// Shows nothing if the notes can't be loaded.
 export default function ProjectNotes({ projectId = null, focusId = null }) {
   const onPage = !projectId;
-  const { data, loading, reload, setData } = useLoader(() => projectNotes.load(projectId), `notes:${projectId ?? "all"}`);
+  const notes = useLoader(() => projectNotes.load(projectId), `notes:${projectId ?? "all"}`);
+  const { data, loading, reload } = notes;
   const projects = useLoader(loadProjects, "projects");
   const [open, setOpen] = useState(focusId);
   const focusRef = useRef(null);
@@ -145,33 +147,15 @@ export default function ProjectNotes({ projectId = null, focusId = null }) {
   const filtering = activeTags.length > 0 || Boolean(projectFilter);
   const shown = all.filter((n) => hasTags(n, activeTags) && byProject(n));
 
-  // Pinned notes first. Within each group: the dragged order, then notes
-  // never dragged, newest change first.
-  const newestFirst = (a, b) => b.updated_at.localeCompare(a.updated_at);
-  const pinned = shown.filter((n) => n.pinned).sort(bySortOrder(newestFirst, true));
-  const others = shown.filter((n) => !n.pinned).sort(bySortOrder(newestFirst, true));
-
-  const reorder = (group) => async (ids) => {
-    setData((list) => list.map((n) => (ids.includes(n.id) ? { ...n, sort_order: ids.indexOf(n.id) } : n)));
-    if (!(await setSortOrders("project_notes", ids, group))) reload();
-  };
-  const { listRef: pinnedRef, start: pinnedStart, keyDown: pinnedKey } = useSortable(pinned.map((n) => n.id), reorder(pinned));
-  const { listRef: othersRef, start: othersStart, keyDown: othersKey } = useSortable(others.map((n) => n.id), reorder(others));
-
-  // A newly pinned note goes to the top of the pinned ones; an unpinned one
-  // to the top of the rest.
-  const togglePin = async (n) => {
-    const target = n.pinned ? others : pinned;
-    const top = Math.min(0, ...target.map((x) => x.sort_order ?? 0)) - 1;
-    setData((list) => list.map((x) => (x.id === n.id ? { ...x, pinned: !n.pinned, sort_order: top } : x)));
-    if (!(await projectNotes.pin(n.id, !n.pinned, top))) reload();
-  };
-
-  if (!loading && data === null) return null;
+  // Never dragged: newest change first.
+  const order = useNotesOrder({
+    notes: shown, compare: (a, b) => b.updated_at.localeCompare(a.updated_at),
+    table: "project_notes", pin: projectNotes.pin, loader: notes,
+  });
 
   const formProps = { projects: projects.data ?? null, tagSuggestions: tagList.map((x) => x.tag) };
 
-  const renderNote = (n, dragStart, dragKey, draggable) => {
+  const renderNote = (n, drag) => {
     const isOpen = open === n.id;
     const edited = n.updated_at !== n.created_at;
     return (
@@ -182,7 +166,7 @@ export default function ProjectNotes({ projectId = null, focusId = null }) {
         ) : (
           <>
             <div className="pnote-row">
-              {draggable && <DragHandle start={dragStart} keyDown={dragKey} id={n.id} label={n.title} />}
+              {drag && <DragHandle {...drag} id={n.id} label={n.title} />}
               <div className="pnote-main">
                 <button type="button" className="pnote-head" aria-expanded={isOpen}
                   onClick={() => setOpen(isOpen ? null : n.id)}>
@@ -207,7 +191,7 @@ export default function ProjectNotes({ projectId = null, focusId = null }) {
               )}
               <button type="button" className={`pin-btn ${n.pinned ? "on" : ""}`} aria-pressed={Boolean(n.pinned)}
                 aria-label={n.pinned ? `Unpin "${n.title}"` : `Pin "${n.title}" to the top`} title={n.pinned ? "Unpin" : "Pin to top"}
-                onClick={() => togglePin(n)}>
+                onClick={() => order.togglePin(n)}>
                 <Icon name="pin" size={15} filled={Boolean(n.pinned)} />
               </button>
               <button type="button" className="pin-btn chevron-btn" aria-expanded={isOpen}
@@ -284,15 +268,12 @@ export default function ProjectNotes({ projectId = null, focusId = null }) {
         </div>
       )}
 
-      {loading ? null : all.length === 0 ? (
+      {loading ? null : notes.failed ? <LoadFailed loader={notes} /> : all.length === 0 ? (
         !adding && <p className="muted small">No notes yet.</p>
       ) : shown.length === 0 ? (
         <p className="muted small">No notes match this filter.</p>
       ) : (
-        <>
-          {pinned.length > 0 && <ul className="note-list pinned-notes" ref={pinnedRef}>{pinned.map((n) => renderNote(n, pinnedStart, pinnedKey, !filtering && pinned.length > 1))}</ul>}
-          {others.length > 0 && <ul className="note-list" ref={othersRef}>{others.map((n) => renderNote(n, othersStart, othersKey, !filtering && others.length > 1))}</ul>}
-        </>
+        <NoteGroups order={order} render={renderNote} fixed={filtering} />
       )}
     </section>
   );

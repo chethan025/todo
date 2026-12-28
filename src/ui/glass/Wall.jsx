@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
-import { repaintKit, useGlass } from "../../lib/look";
+import { useGlass } from "../../lib/glassFx";
+import { repaintKit } from "../../lib/look";
 import useGlassColors from "./useGlassColors";
 import { pictureUrl } from "./wall";
 

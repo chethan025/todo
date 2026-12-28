@@ -1,4 +1,4 @@
-import { formatTime, hoursText, minutes, shortDate } from "../../lib/date";
+import { formatTime, hoursText, minutes } from "../../lib/date";
 import Checkbox from "../Checkbox";
 import Markdown from "../Markdown";
 import StatusPicker from "../StatusPicker";
@@ -15,7 +15,7 @@ export default function BrimDay({ late, tasks, routines, today, onToggleTask, on
   const taskLine = (t, kind) => ({
     key: `task-${t.id}`, kind, title: t.title, at: t.task_time, size: hours(t.task_time, t.task_end_time),
     toggle: () => onToggleTask(t, true), open: () => onOpen(t),
-    when: hoursText(t) || (kind === "late" && !t.due_date && shortDate(t.date, today)),
+    when: hoursText(t),
     due: <DueBadge task={t} today={today} />,
     status: <StatusPicker compact value={t.status} onChange={(s) => onStatus(t, s)} />,
   });

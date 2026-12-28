@@ -8,6 +8,7 @@ import {
 import EventMotion from "./EventMotion";
 import Icon from "./Icon";
 import Modal from "./Modal";
+import LoadFailed from "./LoadFailed";
 import Skeleton from "./Skeleton";
 
 function TypeRow({ type, children }) {
@@ -133,7 +134,7 @@ export default function EventTypes({ onChanged, onClose }) {
         </label>
         <section aria-labelledby="types-mine">
           <h3 id="types-mine">Yours</h3>
-          {types.loading ? <Skeleton rows={1} /> : mine.length === 0
+          {types.loading ? <Skeleton rows={1} /> : types.failed ? <LoadFailed loader={types} /> : mine.length === 0
             ? <p className="muted small">None yet. Make one, or copy one from below and change it.</p>
             : (
               <ul className="type-list">

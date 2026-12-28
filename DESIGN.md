@@ -351,7 +351,7 @@ components:
 
 The world replaced a generic dark SaaS look (rounded cards inside cards, an indigo accent). It must never read as plain or generic, and it must never drift back toward that look. Character comes from planner materials (cover, tabs, ribbon, ruled lines, grid paper, an oversize day numeral, an hour gutter), not from decoration: colour stays quiet except where it carries meaning (status, overdue, starred, today).
 
-**Three themes.** The sections from Overview to Do's and Don'ts describe **Planner**, the default theme (`src/styles/planner.css`, `data-look="planner"`). **Classic** (`src/styles/classic.css`) keeps the original indigo look and header layout unchanged, for people who prefer it; it is not designed further. **Stone** (`src/styles/stone.css`, `data-look="stone"`) is a third, complete look with its own type, colour and Today layout; it is recorded separately in **Stone theme** at the end of this file, and its tokens carry a `stone-` (or `night-`) prefix in the frontmatter. Nothing in the Planner sections applies to Stone, or the other way round. The theme is picked on the profile page and saved on the profile (`profiles.look`), with a copy in localStorage for the first paint (`src/lib/look.js`); light or dark is a separate choice that works with any theme. Pages read `useLook()` where the themes differ in markup. On desktop, Planner moves navigation into a cover-green sidebar (the spine): every page, starred projects and the header tools, with a notched marigold ribbon on the open page. The sidebar folds to icons between 761 and 1100px; phones keep the cover header and tab bar. Today on desktop is two columns: the day page and starred projects on the left, and an "Ahead" rail (countdowns, coming up, reminders, events) on the right.
+**Three themes.** The sections from Overview to Do's and Don'ts describe **Planner**, the default theme (`src/styles/planner.css`, `data-look="planner"`). **Classic** (`src/styles/classic.css`) keeps the original indigo look and header layout unchanged, for people who prefer it; it is not designed further. **Stone** (`src/styles/stone.css`, `data-look="stone"`) is a third, complete look with its own type, colour and Today layout; it is recorded separately in **Stone theme** at the end of this file, and its tokens carry a `stone-` (or `night-`) prefix in the frontmatter. Nothing in the Planner sections applies to Stone, or the other way round. The theme is picked on the profile page and saved on the profile (`profiles.look`), with a copy in localStorage for the first paint (`src/lib/look.js`); light or dark is a separate choice that works with any theme. What each theme is, is one record in `src/lib/looks.js`; pages read it with `useLookOf()` where the themes differ in markup, and each theme arranges Today in `src/ui/<theme>/Today.jsx`. On desktop, Planner moves navigation into a cover-green sidebar (the spine): every page, starred projects and the header tools, with a notched marigold ribbon on the open page. The sidebar folds to icons between 761 and 1100px; phones keep the cover header and tab bar. Today on desktop is two columns: the day page and starred projects on the left, and an "Ahead" rail (countdowns, coming up, reminders, events) on the right.
 
 Poppins is the only face, as a brand commitment. Figures that are read as data (the day numeral, times, countdowns, tallies, counts, due dates) set in tabular numerals so they don't jitter.
 
@@ -496,7 +496,7 @@ Ruled columns, no column fills: each column is separated by a hairline and heade
 
 ## Stone theme
 
-Everything below applies to **Stone** only (`src/styles/stone.css`, `data-look="stone"`), recorded from the shipped stylesheet. `stone.css` holds Stone's tokens at the top (dark on `:root`, light on `:root[data-theme="light"]`), then the structure shared with `classic.css`, then the section "Stone: the look's own rules", which redraws every component. That last section is the system; where it and the shared structure disagree, the last section wins.
+Everything below applies to **Stone** only (`src/styles/stone.css`, `data-look="stone"`), recorded from the shipped stylesheet. `stone.css` starts from `base.css` (what six looks share), then holds Stone's tokens at the top (dark on `:root`, light on `:root[data-theme="light"]`), then the section "Stone: the look's own rules", which redraws every component. That last section is the system; where it and anything before it disagree, the last section wins.
 
 ### Overview
 
@@ -653,7 +653,7 @@ Columns are Sheet Shade wells (12px corners, 10px padding) headed by an 8px stat
 
 ## Focus theme
 
-Everything below applies to **Focus** only (`src/styles/focus.css`, `data-look="focus"`). Like Stone, the file holds Focus's tokens at the top (dark on `:root`, light on `:root[data-theme="light"]`), then the structure shared with `classic.css`, then the section "Focus: the look's own rules", which wins where the two disagree. Focus also has markup of its own: the dock and page title in `AppShell.jsx`, and `FocusHead`, `NextUp` and `DayLine` on Today.
+Everything below applies to **Focus** only (`src/styles/focus.css`, `data-look="focus"`). Like Stone, the file holds Focus's tokens at the top (dark on `:root`, light on `:root[data-theme="light"]`), then the section "Focus: the look's own rules", which wins where the two disagree. Focus also has markup of its own: the dock and page title in `AppShell.jsx`, and `FocusHead`, `NextUp` and `DayLine` on Today.
 
 ### Overview
 
@@ -683,7 +683,7 @@ One curve, `cubic-bezier(0.23, 1, 0.32, 1)`, on colour, opacity and transform on
 
 ## Glass theme
 
-Everything below applies to **Glass** only (`src/styles/glass.css`, `data-look="glass"`), a look in the spirit of current desktop glass material. It is original: no system branding, window buttons or logos. The file is Glass's tokens, the shared structure (as in `classic.css`), the rules shared with Focus (quiet rows, status dots, sentence case, the task panel from the right, Next up, the day line), then "Glass: the look's own rules", which wins.
+Everything below applies to **Glass** only (`src/styles/glass.css`, `data-look="glass"`), a look in the spirit of current desktop glass material. It is original: no system branding, window buttons or logos. The file is Glass's tokens, the rules shared with Focus (quiet rows, status dots, sentence case, the task panel from the right, Next up, the day line), then "Glass: the look's own rules", which wins.
 
 ### Overview
 
@@ -729,7 +729,7 @@ Everything below applies to **Relief** only (`src/styles/relief.css`, `data-look
 
 ### Colors and type
 
-- Surface `#e3e8ed` by day, `#262b31` by night. Accent `#0a6577` and `#58c0d3`. A picked accent is moved lighter or darker until it reads on this surface (`GROUNDS` in `src/lib/accent.js`).
+- Surface `#e3e8ed` by day, `#262b31` by night. Accent `#0a6577` and `#58c0d3`. A picked accent is moved lighter or darker until it reads on this surface (`ground` in `src/lib/looks.js`).
 - Rubik throughout, 400 and 500, 600 only for the logo and small emphasis. Its rounded corners match the moulded shapes. Figures are tabular.
 
 ### Layout
@@ -856,7 +856,7 @@ With `prefers-reduced-motion` none of it applies. A new theme needs its four `--
 
 ## Cozy theme
 
-Everything below applies to **Cozy** only (`src/styles/cozy.css`, `data-look="cozy-<kind>"`): Scarf's tokens, the other kinds' tokens, the shared structure, Cozy's own rules, then what differs per kind.
+Everything below applies to **Cozy** only (`src/styles/cozy.css`, `data-look="cozy-<kind>"`): Scarf's tokens, the other kinds' tokens, Cozy's own rules, then what differs per kind.
 
 **Idea: "Cold outside, warm inside."** The page is the cold: a frosty blue (#dce7f1; night #111c2e). Everything you touch is wool in mulberry (#a12f57; night #f090ac).
 
@@ -881,4 +881,4 @@ One stylesheet, four looks, saved on the profile as `cozy-<name>` (the database 
 | `cozy-tea` | Wooden tray at the bottom | Rain teal | Rain, a teapot |
 | `cozy-lantern` | A cord across the top, the open page a lit lantern | Dusk violet, heather | Tent under the northern lights |
 
-To add a kind: a `COZY` entry, bar and page colours in `lib/look.js`; accents in `lib/accent.js`; boot colours in `index.html`; its token block (every token, dark and light) and differences in `cozy.css`; a scene in `ui/CozyWindow.jsx`; a small drawing in `look-picker.css`.
+To add a kind: a record under Cozy in `lib/looks.js` (names, navigation, bar colours, accents; `npm test` says what's missing); its token block (every token, dark and light) and differences in `cozy.css`; a scene in `ui/CozyWindow.jsx`; a small drawing in `look-picker.css`.

@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { addDays, formatTime } from "../../lib/date";
-import { taskDay } from "../../lib/api";
+import { taskDay } from "../../lib/taskDates";
 import Icon from "../Icon";
 import Markdown from "../Markdown";
 
-// The Relief look's own parts of Today (pages/Dashboard):
+// The Relief look's own parts of Today (Today.jsx):
 // - DayDial: how much of the day is done, as a dial (a knob in a groove).
 // - RoutinePads: a push-pad per routine; pressing it in ticks it.
 // - WeekAhead: a key per day for the next seven days. The pressed one shows

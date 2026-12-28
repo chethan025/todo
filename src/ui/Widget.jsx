@@ -1,4 +1,5 @@
-import { useGlass, useGlassKit } from "../lib/look";
+import { useGlass } from "../lib/glassFx";
+import { useGlassKit } from "../lib/look";
 import { useTheme } from "../lib/theme";
 import useGlassColors from "./glass/useGlassColors";
 

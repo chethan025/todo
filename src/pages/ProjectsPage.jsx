@@ -2,13 +2,11 @@ import { useRef, useState } from "react";
 import useLoader from "../hooks/useLoader";
 import MarkdownField from "../ui/MarkdownField";
 import { tagCounts, hasTags } from "../lib/tags";
-import {
-  loadProjects, addProject, updateProject, deleteProject,
-  loadProjectTasks, addScheduled, setScheduledDone, deleteScheduled,
-  withDone, withStatus, setSortOrders, setTaskStatus, bySortOrder, byStartDate,
-} from "../lib/api";
+import { loadProjects, loadProjectTasks, setSortOrders, bySortOrder } from "../lib/api";
+import { addNewProject, addTask, editProject, pickStatus, removeProject, tickTask } from "../lib/changes";
 import { localDate } from "../lib/date";
 import { PROJECT_COLORS, PROJECT_ICONS, projectColor } from "../lib/projectStyle";
+import { byStartDate, isUndated } from "../lib/taskDates";
 import ProjectIcon from "../ui/ProjectIcon";
 import ProjectNotes from "../ui/ProjectNotes";
 import TaskRow from "../ui/TaskRow";
@@ -20,6 +18,7 @@ import QuickAdd, { Fab } from "../ui/QuickAdd";
 import Progress from "../ui/Progress";
 import Empty, { Examples } from "../ui/Empty";
 import Skeleton from "../ui/Skeleton";
+import LoadFailed from "../ui/LoadFailed";
 import Icon from "../ui/Icon";
 import Level from "../ui/brim/Level";
 import useSortable from "../hooks/useSortable";
@@ -133,7 +132,7 @@ function StarButton({ starred, onClick }) {
 
 const VIEWS = [["list", "rows", "List"], ["board", "board", "Board"], ["notes", "note", "Notes"]];
 
-function ProjectView({ project, onChanged, focus, onHide, sidebarOpen, onToggleSidebar, showFab }) {
+function ProjectView({ project, focus, onHide, sidebarOpen, onToggleSidebar, showFab }) {
   const today = localDate();
   const tasks = useLoader(() => loadProjectTasks(project.id), `project-tasks:${project.id}`);
   const [editing, setEditing] = useState(false);
@@ -159,8 +158,8 @@ function ProjectView({ project, onChanged, focus, onHide, sidebarOpen, onToggleS
   const openAll = shown.filter((t) => !t.completed);
   // Dated todos (a start or due date) stay fixed at the top, in order of
   // their start date. The rest are in the order you drag them into.
-  const dueOpen = openAll.filter((t) => t.date || t.due_date).sort(byStartDate);
-  const freeOpen = openAll.filter((t) => !t.date && !t.due_date)
+  const dueOpen = openAll.filter((t) => !isUndated(t)).sort(byStartDate);
+  const freeOpen = openAll.filter(isUndated)
     .sort(bySortOrder((a, b) => a.created_at.localeCompare(b.created_at)));
   const open = [...dueOpen, ...freeOpen];
   const { listRef: freeListRef, start: dragStart, keyDown: dragKey } = useSortable(freeOpen.map((t) => t.id), async (ids) => {
@@ -170,31 +169,14 @@ function ProjectView({ project, onChanged, focus, onHide, sidebarOpen, onToggleS
   const done = shown.filter((t) => t.completed);
   // A completed todo opened from search shows the completed list.
   const showDoneNow = status === "done" || (status === "all" && (showDone ?? done.some((t) => t.id === focus)));
-  const refresh = () => { tasks.reload(); onChanged(); };
   const opened = openId && all.find((t) => t.id === openId);
 
-  const toggle = async (task, d) => {
-    tasks.setData((list) => list.map((t) => (t.id === task.id ? withDone(t, d) : t)));
-    if (await setScheduledDone(task, d)) onChanged();
-    else tasks.reload();
-  };
-
-  const changeStatus = async (task, s) => {
-    tasks.setData((list) => list.map((t) => (t.id === task.id ? withStatus(t, s) : t)));
-    if (await setTaskStatus(task, s)) onChanged();
-    else tasks.reload();
-  };
-
-  const add = async (v) => {
-    const ok = await addScheduled({ ...v, project_id: project.id });
-    if (ok) refresh();
-    return ok;
-  };
+  const add = (v) => addTask({ ...v, project_id: project.id });
 
   const row = (t, draggable = false) => (
     <TaskRow key={t.id} task={t} today={today} focused={focus === t.id}
       handle={draggable && <DragHandle start={dragStart} keyDown={dragKey} id={t.id} label={t.title} />}
-      onToggle={(d) => toggle(t, d)} onStatus={(s) => changeStatus(t, s)} onOpen={() => setOpenId(t.id)} />
+      onToggle={(d) => tickTask(t, d)} onStatus={(s) => pickStatus(t, s)} onOpen={() => setOpenId(t.id)} />
   );
 
   return (
@@ -207,9 +189,9 @@ function ProjectView({ project, onChanged, focus, onHide, sidebarOpen, onToggleS
             <h1 className="edit-heading"><span className="muted">Editing</span> <Markdown text={project.name} inline /></h1>
             <ProjectForm initial={project} submitLabel="Save" onCancel={() => setEditing(false)}
               onHide={(value) => onHide(project, value)}
-              onDelete={async () => { if (await deleteProject(project.id)) { onChanged(); go("#/projects"); } }}
+              onDelete={async () => { if (await removeProject(project.id)) go("#/projects"); }}
               onSubmit={async (fields) => {
-                if (await updateProject(project.id, fields)) { setEditing(false); onChanged(); }
+                if (await editProject(project.id, fields)) setEditing(false);
               }} />
           </>
         ) : (
@@ -223,9 +205,7 @@ function ProjectView({ project, onChanged, focus, onHide, sidebarOpen, onToggleS
               <ProjectIcon project={project} size={22} />
               <h1><Markdown text={project.name} inline /></h1>
               <div className="project-actions">
-                <StarButton starred={project.starred} onClick={async () => {
-                  if (await updateProject(project.id, { starred: !project.starred })) onChanged();
-                }} />
+                <StarButton starred={project.starred} onClick={() => editProject(project.id, { starred: !project.starred })} />
                 <button type="button" className="icon-btn" aria-label="Edit project" title="Edit project" onClick={() => setEditing(true)}>
                   <Icon name="edit" size={18} />
                 </button>
@@ -235,11 +215,8 @@ function ProjectView({ project, onChanged, focus, onHide, sidebarOpen, onToggleS
             {project.description
               ? (
                 <ReadMore>
-                  <Markdown text={project.description} className="project-desc" onChange={async (next) => {
-                    const ok = await updateProject(project.id, { description: next });
-                    if (ok) onChanged();
-                    return ok;
-                  }} />
+                  <Markdown text={project.description} className="project-desc"
+                    onChange={(next) => editProject(project.id, { description: next })} />
                 </ReadMore>
               )
               : <p className="muted">No description. <button type="button" className="link-btn" onClick={() => setEditing(true)}>Add one</button></p>}
@@ -308,13 +285,13 @@ function ProjectView({ project, onChanged, focus, onHide, sidebarOpen, onToggleS
           )}
 
           {view === "board" ? (
-            tasks.loading ? <Skeleton rows={3} /> : (
+            tasks.loading ? <Skeleton rows={3} /> : tasks.failed ? <LoadFailed loader={tasks} /> : (
               <Board tasks={status === "done" ? done : status === "open" ? openAll : shown} today={today}
-                onStatus={changeStatus} onToggle={toggle} onOpen={(t) => setOpenId(t.id)} />
+                onStatus={pickStatus} onToggle={tickTask} onOpen={(t) => setOpenId(t.id)} />
             )
           ) : (
             <>
-              {status === "done" ? null : tasks.loading ? <Skeleton rows={3} /> : open.length === 0 ? (
+              {tasks.failed ? <LoadFailed loader={tasks} /> : status === "done" ? null : tasks.loading ? <Skeleton rows={3} /> : open.length === 0 ? (
                 <Empty icon={filtering ? "filter" : "folder"}>
                   {filtering ? "No open todos with these tags." : all.length ? "All done here." : "No todos yet."}
                   {!filtering && !all.length && <Examples items={["Write a brief", "List the next steps"]} onPick={(title) => add({ title })} />}
@@ -329,7 +306,7 @@ function ProjectView({ project, onChanged, focus, onHide, sidebarOpen, onToggleS
                   )}
                 </>
               )}
-              {status === "done" && !tasks.loading && done.length === 0 && (
+              {status === "done" && tasks.data && done.length === 0 && (
                 <Empty icon="check">{filtering ? "No completed todos with these tags." : "Nothing completed yet."}</Empty>
               )}
               {status !== "open" && done.length > 0 && (
@@ -358,8 +335,7 @@ function ProjectView({ project, onChanged, focus, onHide, sidebarOpen, onToggleS
 
       {opened && (
         <TaskEditor key={opened.id} task={{ ...opened, project }} tagSuggestions={tagList.map((x) => x.tag)}
-          onClose={() => setOpenId(null)} onChanged={refresh} onToggle={toggle}
-          onDelete={async () => { if (await deleteScheduled(opened.id)) refresh(); }} />
+          onClose={() => setOpenId(null)} />
       )}
     </div>
   );
@@ -429,7 +405,7 @@ export default function ProjectsPage({ param, focus }) {
 
   const setHidden = async (p, value) => {
     projects.setData((all) => all.map((x) => (x.id === p.id ? { ...x, hidden: value } : x)));
-    if (!(await updateProject(p.id, { hidden: value }))) return projects.reload();
+    if (!(await editProject(p.id, { hidden: value }))) return projects.reload();
     if (value) {
       if (!showHidden) toast(`"${p.name}" hidden. Long-press New project to see hidden projects.`);
       if (selected?.id === p.id && !showHidden) go("#/projects");
@@ -461,7 +437,7 @@ export default function ProjectsPage({ param, focus }) {
               <Icon name="plus" size={18} /> New project
             </a>
           </div>
-          {projects.loading ? <Skeleton rows={4} /> : (
+          {projects.loading ? <Skeleton rows={4} /> : projects.failed ? <LoadFailed loader={projects} /> : (
             <>
               {starred.length > 0 && (
                 <div className="side-group">
@@ -497,15 +473,17 @@ export default function ProjectsPage({ param, focus }) {
               <h1 className="pane-title">New project</h1>
               <ProjectForm submitLabel="Create project" onCancel={() => go("#/projects")}
                 onSubmit={async (fields) => {
-                  const p = await addProject(fields);
-                  if (p) { projects.reload(); go(`#/projects/${p.id}`); }
+                  const p = await addNewProject(fields);
+                  if (p) go(`#/projects/${p.id}`);
                 }} />
             </section>
           ) : selected ? (
-            <ProjectView key={selected.id} project={selected} onChanged={projects.reload} focus={focus}
+            <ProjectView key={selected.id} project={selected} focus={focus}
               onHide={setHidden} sidebarOpen={sidebarOpen} onToggleSidebar={toggleSidebar} showFab={Boolean(param)} />
           ) : projects.loading ? (
             <section className="card"><Skeleton rows={4} /></section>
+          ) : projects.failed ? (
+            <section className="card"><LoadFailed loader={projects} /></section>
           ) : (
             <section className="card">
               <Empty icon="folder">

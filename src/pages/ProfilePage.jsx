@@ -4,8 +4,9 @@ import { loadProfile, updateProfile } from "../lib/api";
 import { supabase } from "../lib/supabase";
 import { clearUndo, dataChanged } from "../lib/undo";
 import { themePreference, setTheme } from "../lib/theme";
-import useLook, { LOOKS, accentOf, setLook, themeOf } from "../lib/look";
-import { ACCENTS, isHex, setAccent, useAccents } from "../lib/accent";
+import useLook, { setLook } from "../lib/look";
+import { LOOKS, accentOf, firstLook, lookOf, themeOf } from "../lib/looks";
+import { isHex, setAccent, useAccents } from "../lib/accent";
 import LookCards from "../ui/LookCards";
 import "../styles/look-picker.css";
 import Skeleton from "../ui/Skeleton";
@@ -112,7 +113,7 @@ function ThemeChoice() {
 function Kinds({ of, look, onPick }) {
   if (!of.kinds) return null;
   const on = of.kinds.find((k) => k.value === look || k.kinds?.some((x) => x.value === look));
-  const label = of.kindsLabel ?? "Kind";
+  const label = of.kindsLabel ?? lookOf(look).kindsLabel;
   return (
     <>
       <div className="field-group">
@@ -125,7 +126,7 @@ function Kinds({ of, look, onPick }) {
   );
 }
 
-// The app's look (lib/look.js): the themes in a row and, below them, the
+// The app's look (lib/looks.js): the themes in a row and, below them, the
 // settings of the one that is on: Cozy's kinds or Brim's layouts, its accent colour, and for
 // Glass a dialog with its picture and glass. The pick shows at once and is
 // saved on your profile so other devices use it too.
@@ -141,7 +142,7 @@ function LookChoice({ profile, userId }) {
   };
   // A theme with kinds starts on its first one.
   const pickTheme = (value) => {
-    if (value !== theme.value) pick(LOOKS.find((l) => l.value === value).kinds?.[0].value ?? value);
+    if (value !== theme.value) pick(firstLook(value));
   };
   return (
     <>
@@ -173,7 +174,7 @@ function LookChoice({ profile, userId }) {
 // colour you like.
 function AccentChoice({ look, profile, userId }) {
   const picks = useAccents();
-  const options = ACCENTS[look];
+  const options = lookOf(look).accents;
   const current = isHex(picks[look]) ? picks[look] : null;
   const custom = current && !options.some((o) => o.value === current);
 
