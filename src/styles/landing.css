@@ -15,13 +15,13 @@
   overflow-x: clip;
 }
 /* Planner: square paper corners. Stone and Focus: barely a shadow. Relief and
-   Clay: the same moulding as their own surfaces. Tiles: a flat frame. Glass: a rim of light.
+   Clay: the same moulding as their own surfaces. Brim: a plain ink line. Glass: a rim of light.
    Cozy: soft and round, with the theme's outdoor text colour. */
 :root[data-look="planner"] .land { --land-r: 8px; }
 :root[data-look="stone"] .land, :root[data-look="focus"] .land { --land-shadow: 0 0 0 1px var(--border), 0 12px 32px -20px rgba(0, 0, 0, 0.22); }
 :root[data-look="relief"] .land { --land-r: 28px; --land-shadow: var(--raise-3); --land-line: var(--border-strong); }
 :root[data-look="clay"] .land { --land-r: 32px; --land-phone-r: 40px; --land-shadow: 0 0 0 1px var(--border), var(--puff-l); --land-line: var(--border-strong); }
-:root[data-look="tiles"] .land { --land-r: 14px; --land-shadow: 0 0 0 4px var(--loud); --land-line: var(--border-strong); }
+:root[data-look^="brim"] .land { --land-r: 24px; --land-shadow: 0 0 0 2px var(--text); --land-line: var(--border-strong); }
 :root[data-look="glass"] .land { --land-r: 20px; --land-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35), 0 24px 56px -20px rgba(0, 0, 0, 0.45); --land-line: var(--border-strong); }
 :root[data-look^="cozy"] .land { --land-r: 22px; --land-soft: var(--frost-text); --land-shadow: 0 20px 44px -24px rgba(0, 0, 0, 0.4); --land-line: var(--border-strong); }
 

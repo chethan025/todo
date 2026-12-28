@@ -27,7 +27,8 @@ import { NextUp, DayLine } from "../ui/FocusToday";
 import { hasDayLine } from "../lib/dayLine";
 import { DayDial, RoutinePads, WeekAhead } from "../ui/relief/TodayParts";
 import DayBalls from "../ui/clay/DayBalls";
-import DayTiles, { DayBar, DayFigure } from "../ui/tiles/DayTiles";
+import BrimGrid from "../ui/brim/BrimGrid";
+import BrimDay, { BrimLevel } from "../ui/brim/BrimDay";
 import useLook, { themeOf } from "../lib/look";
 import CozyWindow from "../ui/CozyWindow";
 import Widget from "../ui/Widget";
@@ -92,9 +93,10 @@ function Panel({ title, href, count, children, className = "" }) {
 // - Clay: the date over a tray with a ball per thing to do, then a block of
 //   clay per part of the day in its page's colour: today's tasks and what's
 //   coming up beside routines, reminders and events, then starred projects.
-// - Tiles: how much of the day is done as one big figure and a bar, then
-//   what's left as a treemap (a tile per task and routine, bigger for more
-//   time planned), what's done below it, and the rest as flat blocks.
+// - Brim: a flat level behind the page stands as high as what's left of
+//   today and drains as things get done; the day is lines of type (bigger
+//   for more time planned), and the rest is plain columns under it. Its
+//   grids (ui/brim/BrimGrid) put the same parts in tiles, the level in one.
 export default function Dashboard({ user }) {
   const look = useLook();
   const planner = look === "planner";
@@ -103,7 +105,7 @@ export default function Dashboard({ user }) {
   const glass = look === "glass";
   const relief = look === "relief";
   const clay = look === "clay";
-  const tiles = look === "tiles";
+  const brim = themeOf(look) === "brim";
   const cozy = themeOf(look) === "cozy";
   const today = localDate();
   const weekEnd = addDays(today, 7);
@@ -198,7 +200,7 @@ export default function Dashboard({ user }) {
       : `${leftToday} thing${leftToday === 1 ? "" : "s"} left to do today${lateLeft ? `, ${lateLeft} overdue` : ""}.`;
 
   // Group headings sit under the page's h1 (Planner, Stone, Cozy) or the "Today" h2.
-  const G = planner || stone || focus || cozy || tiles ? "h2" : "h3";
+  const G = planner || stone || focus || cozy || brim ? "h2" : "h3";
   const routineList = daily.loading ? <Skeleton rows={1} /> : (
     <ul className="list">
       {routines.map((t) => (
@@ -216,8 +218,8 @@ export default function Dashboard({ user }) {
   const addTask = (
     <QuickAdd placeholder="Add a task for today…" onAdd={addToday} onDetails={(title) => setCreating({ title, date: today })} />
   );
-  // Tiles: finished things leave the map for a list below it.
-  const finished = tiles && [
+  // Brim: finished things leave the day for a small list below it.
+  const finished = brim && [
     ...[...late, ...todayTasks].filter((t) => t.completed).map(row),
     ...routines.filter((t) => t.completed).map((t) => (
       <TaskItem key={`routine-${t.id}`} title={t.title} done onToggle={(d) => toggleRoutine(t, d)} />
@@ -252,6 +254,27 @@ export default function Dashboard({ user }) {
         </div>
       )}
     </>
+  );
+
+  const brimLevel = brim && !loadingDay && (
+    <BrimLevel left={leftToday} total={todayTasks.length + routines.length + late.length} />
+  );
+  const brimToday = brim && (
+    <section className="brim-today" aria-label="Today">
+      {loadingDay ? <Skeleton rows={3} /> : leftToday > 0 ? (
+        <BrimDay late={late} tasks={todayTasks} routines={routines} today={today} onToggleTask={toggleTask}
+          onToggleRoutine={toggleRoutine} onStatus={changeStatus} onOpen={(t) => setOpenId(t.id)} />
+      ) : (
+        <p className="brim-clear">{finished.length > 0 ? "All clear. The rest of today is yours." : "Nothing planned for today."}</p>
+      )}
+      {addTask}
+      {finished.length > 0 && (
+        <div className="group">
+          <G className="group-title">Done today <span className="count">{finished.length}</span></G>
+          <ul className="list brim-done">{finished}</ul>
+        </div>
+      )}
+    </section>
   );
 
   const starredSection = (
@@ -425,36 +448,26 @@ export default function Dashboard({ user }) {
       </div>
       <div className="clay-projects">{starredSection}</div>
     </div>
-  ) : tiles ? (
-    <div className="wall">
-      <div className="wall-head">
-        {!loadingDay && <DayFigure done={todayDone + routinesDone + late.length - lateLeft} total={todayTasks.length + routines.length + late.length} />}
-        <FocusHead userId={user.id} subtitle={subtitle} />
-      </div>
-      <section className="wall-day" aria-label="Today">
-        {!loadingDay && <DayBar late={late} tasks={todayTasks} routines={routines} />}
-        {addTask}
-        {loadingDay ? <Skeleton rows={3} /> : leftToday > 0 ? (
-          <DayTiles late={late} tasks={todayTasks} routines={routines} today={today} onToggleTask={toggleTask}
-            onToggleRoutine={toggleRoutine} onStatus={changeStatus} onOpen={(t) => setOpenId(t.id)} />
-        ) : todayTasks.length + routines.length === 0 && (
-          <p className="wall-empty">Nothing planned for today. Add something above, or look ahead in <a className="link" href="#/scheduled">Scheduled</a>.</p>
-        )}
-        {finished.length > 0 && (
-          <div className="group">
-            <G className="group-title">Done today <span className="count">{finished.length}</span></G>
-            <ul className="list done-tiles">{finished}</ul>
-          </div>
-        )}
-      </section>
+  ) : brim ? (look === "brim" ? (
+    <div className="brim">
+      {brimLevel}
+      <FocusHead userId={user.id} subtitle={subtitle} />
+      {brimToday}
       <DashboardCountdowns />
-      <div className="wall-rest">
-        <div className="is-later">{comingUp}</div>
+      <div className="brim-rest">
+        {comingUp}
         {reminders}
         <DashboardUpcomingEvents />
       </div>
       {starredSection}
     </div>
+  ) : (
+    <BrimGrid layout={look.slice(5)} starred={starredSection} parts={{
+      glass: <>{brimLevel}<FocusHead userId={user.id} subtitle={subtitle} /></>,
+      today: brimToday, soon: comingUp, reminders,
+      countdowns: <DashboardCountdowns />, events: <DashboardUpcomingEvents />,
+    }} />
+  )
   ) : relief ? (
     <div className="desk">
       <div className="desk-top">

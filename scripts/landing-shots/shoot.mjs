@@ -15,7 +15,7 @@ import { createServer } from "vite";
 import { NOW, answer, breadId, checklistTask, session } from "./sample.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
-const LOOKS = ["planner", "glass", "focus", "stone", "relief", "clay", "tiles", "cozy-scarf", "classic"];
+const LOOKS = ["planner", "glass", "focus", "stone", "relief", "clay", "brim", "cozy-scarf", "classic"];
 
 // today and phone are the whole window. The rest are cropped to the part worth
 // looking at: `of` with a little room around it, the window narrowed until

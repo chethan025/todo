@@ -4,7 +4,7 @@ import { loadProfile, updateProfile } from "../lib/api";
 import { supabase } from "../lib/supabase";
 import { clearUndo, dataChanged } from "../lib/undo";
 import { themePreference, setTheme } from "../lib/theme";
-import useLook, { LOOKS, setLook, themeOf } from "../lib/look";
+import useLook, { LOOKS, accentOf, setLook, themeOf } from "../lib/look";
 import { ACCENTS, isHex, setAccent, useAccents } from "../lib/accent";
 import LookCards from "../ui/LookCards";
 import "../styles/look-picker.css";
@@ -107,7 +107,7 @@ function ThemeChoice() {
 }
 
 // The app's look (lib/look.js): the themes in a row and, below them, the
-// settings of the one that is on: Cozy's kinds, its accent colour, and for
+// settings of the one that is on: Cozy's kinds or Brim's layouts, its accent colour, and for
 // Glass a dialog with its picture and glass. The pick shows at once and is
 // saved on your profile so other devices use it too.
 function LookChoice({ profile, userId }) {
@@ -141,13 +141,13 @@ function LookChoice({ profile, userId }) {
         </div>
         {theme.kinds && (
           <div className="field-group">
-            <h4 className="field-label">Kind</h4>
-            <LookCards label={`Kind of ${theme.label}`} options={theme.kinds} value={look} onPick={pick} className="look-kinds" />
+            <h4 className="field-label">{theme.kindsLabel ?? "Kind"}</h4>
+            <LookCards label={`${theme.label}: ${theme.kindsLabel ?? "Kind"}`} options={theme.kinds} value={look} onPick={pick} className="look-kinds" />
           </div>
         )}
         <div className="field-group">
           <h4 className="field-label">Accent colour</h4>
-          <AccentChoice key={look} look={look} profile={profile} userId={userId} />
+          <AccentChoice key={accentOf(look)} look={accentOf(look)} profile={profile} userId={userId} />
         </div>
       </section>
       {editing && look === "glass" && <GlassSettings profile={profile} userId={userId} onClose={() => setEditing(false)} />}

@@ -1,5 +1,6 @@
 // The app's look (its theme): "planner", "glass", "focus", "stone",
-// "relief", "clay", "tiles", "classic" or one of the Cozy kinds ("cozy-scarf"…). Each
+// "relief", "clay", "classic", one of the Cozy kinds ("cozy-scarf"…) or Brim's
+// layouts ("brim", "brim-bento"…). Each
 // look is a whole stylesheet (styles/<theme>.css), and a few pages lay
 // themselves out differently per look (useLook). Light or dark is chosen
 // separately (lib/theme.js) and works in either look.
@@ -22,6 +23,14 @@ const COZY = [
   { value: "cozy-lantern", label: "Lantern", text: "The open page is a lit lantern. Northern lights outside." },
 ];
 
+// Brim's layouts for Today: no grid, or one of the bento grids.
+const BRIM = [
+  { value: "brim", label: "Lines", text: "No grid. Big type straight on the page, and the whole page drains." },
+  { value: "brim-bento", label: "Bento", text: "Your tasks in the big tile, the rest in smaller ones around it." },
+  { value: "brim-mosaic", label: "Mosaic", text: "Three columns, with your tasks in the middle." },
+  { value: "brim-banner", label: "Banner", text: "The day across the top, everything else in tiles below." },
+];
+
 export const LOOKS = [
   { value: "planner", label: "Planner", text: "Paper pages in a green cover, with a sidebar and a day page for Today." },
   { value: "glass", label: "Glass", text: "Liquid glass over a picture you choose: controls that bend what is behind them, widgets on Today." },
@@ -29,7 +38,7 @@ export const LOOKS = [
   { value: "stone", label: "Stone", text: "Pale stone and white pages, amber for today and progress. Small type, lots of air." },
   { value: "relief", label: "Relief", text: "One soft moulded surface. A console with a keypad on the right, a dial for your day and pads to press." },
   { value: "clay", label: "Clay", text: "Puffy modelling clay, a colour for every page. Pages on a shelf of blocks, a ball for each thing to do." },
-  { value: "tiles", label: "Tiles", text: "One loud colour and flat blocks on it. Today is a map of tiles: the longer a task takes, the bigger its tile." },
+  { value: "brim", label: "Brim", text: "The page fills up with what's left of your day and drains as you tick things off. Big type and open space, with or without a grid.", kinds: BRIM, kindsLabel: "Layout" },
   { value: "cozy", label: "Cozy", text: "Cold outside, warm inside. Soft plain cards, roomy rows and a small scene on Today. Pick the kind you like.", kinds: COZY },
   { value: "classic", label: "Classic", text: "The original look: indigo, rounded cards and tabs across the top." },
 ];
@@ -45,7 +54,7 @@ export const BAR_COLORS = {
   glass: { light: "#c9dcf5", dark: "#0c1433" },
   relief: { light: "#e3e8ed", dark: "#262b31" },
   clay: { light: "#fbe4da", dark: "#2a1f30" },
-  tiles: { light: "#ea4e3c", dark: "#1d0a08" },
+  brim: { light: "#eff3e4", dark: "#0d1510" },
   "cozy-scarf": { light: "#dce7f1", dark: "#111c2e" },
   "cozy-cabin": { light: "#e2e6ea", dark: "#221a15" },
   "cozy-tea": { light: "#dae9e9", dark: "#092020" },
@@ -53,8 +62,11 @@ export const BAR_COLORS = {
 };
 
 export const valid = (v) => LOOKS.some((l) => (l.kinds ?? [l]).some((k) => k.value === v));
-// The theme a look belongs to: "cozy" for its kinds, itself for the rest.
-export const themeOf = (v) => (v.startsWith("cozy-") ? "cozy" : v);
+// The theme a look belongs to: "cozy" or "brim" for their kinds, itself for the rest.
+export const themeOf = (v) => v.split("-")[0];
+// The look whose colours it uses: Brim's layouts share one accent, Cozy's
+// kinds each have their own.
+export const accentOf = (v) => (themeOf(v) === "brim" ? "brim" : v);
 
 function savedLook() {
   try {
@@ -78,7 +90,7 @@ const SHEETS = {
   glass: () => import("../styles/glass.css?inline"),
   relief: () => import("../styles/relief.css?inline"),
   clay: () => import("../styles/clay.css?inline"),
-  tiles: () => import("../styles/tiles.css?inline"),
+  brim: () => import("../styles/brim.css?inline"),
   cozy: () => import("../styles/cozy.css?inline"),
 };
 
@@ -109,7 +121,7 @@ async function applySheet(value) {
   await loadKit(value === "glass");
   document.documentElement.dataset.look = value;
   // Re-tinted to your colour for this look, if you picked one (lib/accent.js).
-  paintLook(value, css);
+  paintLook(accentOf(value), css);
   paintBar(value);
 }
 
@@ -122,7 +134,7 @@ const PAGE_COLORS = {
   glass: BAR_COLORS.glass,
   relief: BAR_COLORS.relief,
   clay: BAR_COLORS.clay,
-  tiles: BAR_COLORS.tiles,
+  brim: BAR_COLORS.brim,
   "cozy-scarf": BAR_COLORS["cozy-scarf"],
   "cozy-cabin": BAR_COLORS["cozy-cabin"],
   "cozy-tea": BAR_COLORS["cozy-tea"],
@@ -136,7 +148,7 @@ const PAGE_COLORS = {
 // first moment of the next visit.
 export function paintBar(value = look) {
   const sky = value === "glass" ? skyColors() : null;
-  const pair = (colors) => sky ?? [colors[value].dark, colors[value].light].map((c) => (value === "glass" || themeOf(value) === "cozy" ? c : tintColor(c, value)));
+  const pair = (colors) => sky ?? [colors[accentOf(value)].dark, colors[accentOf(value)].light].map((c) => (value === "glass" || themeOf(value) === "cozy" ? c : tintColor(c, accentOf(value))));
   const bar = pair(BAR_COLORS);
   try { localStorage.setItem("boot", JSON.stringify({ look: value, bar, page: pair(PAGE_COLORS) })); } catch { /* private mode */ }
   const color = bar[document.documentElement.dataset.theme === "light" ? 1 : 0];

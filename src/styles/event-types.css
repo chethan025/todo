@@ -170,8 +170,8 @@
 .event-dialog.has-type .event-dialog-title .event-icon { grid-row: span 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; }
 .event-dialog.card-tint.card-tint.card-tint .event-icon { background: color-mix(in srgb, var(--et) 20%, var(--surface)); }
 .event-dialog.has-type.has-type .progress span { background: var(--et); }
-:is([data-look="planner"], [data-look="classic"], [data-look="clay"], [data-look="tiles"], [data-look^="cozy"]) .event-dialog.has-type:not(.card-scene) .countdown-part { background: color-mix(in srgb, var(--et) 12%, var(--surface)); }
-:is([data-look="planner"], [data-look="classic"], [data-look="clay"], [data-look="tiles"], [data-look^="cozy"]) .event-dialog.has-type.card-tint .countdown-part { background: var(--surface-2); }
+:is([data-look="planner"], [data-look="classic"], [data-look="clay"], [data-look^="brim"], [data-look^="cozy"]) .event-dialog.has-type:not(.card-scene) .countdown-part { background: color-mix(in srgb, var(--et) 12%, var(--surface)); }
+:is([data-look="planner"], [data-look="classic"], [data-look="clay"], [data-look^="brim"], [data-look^="cozy"]) .event-dialog.has-type.card-tint .countdown-part { background: var(--surface-2); }
 
 /* A card with its own surfaces: every field and button in the dialog follows. */
 .event-dialog.card-scene.card-scene.card-scene {

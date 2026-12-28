@@ -773,35 +773,40 @@ Everything below applies to **Clay** only (`src/styles/clay.css`, `data-look="cl
 - No outlines on lumps, except in high contrast.
 - No text smaller than 14px on a slab.
 
-## Tiles theme
+## Brim theme
 
-Everything below applies to **Tiles** only (`src/styles/tiles.css`, `data-look="tiles"`), with its Today parts in `src/ui/tiles/DayTiles.jsx` and the layout maths in `src/lib/treemap.js`.
+Everything below applies to **Brim** only (`src/styles/brim.css`, `data-look` starting with `brim`), with its Today parts in `src/ui/brim/`.
 
 ### Overview
 
-**Idea: "The day as a map."** Flat colour-blocking: one loud colour for the page, solid blocks on it, very big type.
+**Idea: "The page empties as you do."** A full day fills the window with colour; a finished one leaves it clear.
 
-- **Three blocks.** Near-black, cream and pink, plus a softer tone of the page for fields and finished things. Nothing else.
-- **Colour is urgency on Today.** `--loud` (near-black; tomato at night) is overdue, `--today` (cream) is to do, `--later` (pink; brick at night) can wait: routines and what's coming up.
-- **Size is time (signature).** What's left is a treemap: a tile's area is the hours planned, from 1 to 4 (one without times), and half as much again when overdue. Finished things leave the map and the rest move together.
-- **The figure.** The share of the day done, up to 192px, then the same day as one bar with a legend.
+- **The level (signature).** One flat block behind Today, as high as the share of the day still open. Ticking something drains it over 1.1s; with reduced motion it just moves. On wide windows its edge says how many are left.
+- **No boxes on Today.** Tasks and routines are lines of type in the order of the day, overdue first. Size is time: 28px for an hour up to 52px for four (23 to 38px on phones). Tasks are bold, routines regular. Below that, plain columns with hairlines.
+- **An empty day is the reward:** a clear page and one large sentence.
+
+### Layouts
+
+Picked in Settings and saved as the look: `brim` (Lines, no grid), `brim-bento`, `brim-mosaic` and `brim-banner`. They share one accent and change only Today.
+
+- The grids put the same parts in tiles (`BrimGrid.jsx`): white for what you act on, a softer tone for what's ahead, ink for countdowns. The page stays clear and the level drains inside the first tile.
+- Each is rows of columns whose tiles stretch, so there are no holes when something is missing. One stack on phones, tasks always third at the latest.
 
 ### Colors and type
 
-- Page `#ea4e3c` by day, `#1d0a08` by night. An accent repaints the page and its blocks and keeps their lightness, so ink on it stays readable.
-- Text straight on the page is always full ink. Quieter and coloured text only on cream.
-- Main buttons are near-black pills; everything else has 8 to 18px corners. Links are underlined.
-- Host Grotesk (self-hosted, OFL): 800 for the figure and headings, 700 for titles, 500 and 600 for the rest.
+- Two tones of one colour: clear page `#eff3e4`, level `#cbe84c`; at night `#0d1510` and `#2b5230`. Text and controls on Today must be readable on both, because the edge can sit behind any of them. An accent turns both to its hue and keeps their lightness.
+- Other pages use white cards on the clear page. Main buttons and the open page are ink pills.
+- Gabarito (self-hosted, OFL): 700 for headings and tasks, 600 for labels, 500 for text, 400 for routines.
 
 ### Layout
 
-- Desktop: the pages as words in the header, the open one on a pink block; on their own row below 1240px. Phones: a near-black tab bar.
-- Today: figure and date, bar, add line, map, done, countdowns, then coming up, reminders and events, then starred projects.
+- Desktop: the pages as words in the header; on their own row below 1240px. Phones: a pill-shaped tab bar.
+- Today: date, the day, add line, done, countdowns, then coming up, reminders and events, then starred projects.
 
 ### Don'ts
 
-- No shadows, gradients or see-through panels. What opens over a block gets a 3px flat frame.
-- No fourth block colour. A project's colour shows only in its icon and calendar items.
+- No shadows, waves, bubbles or gradients: the level is flat.
+- In Lines, don't put a filled box on Today; it would hide the level's edge.
 
 ## Calendar in each theme
 
@@ -813,7 +818,7 @@ One set of components (`src/ui/calendar/`) and one geometry file (`calendar.css`
 - **Stone:** panels on the right, hour lines only, today a pane of amber, items with a dot of their colour.
 - **Relief:** the dates are keys, the picked one pressed in. Days are sunk channels, items raised pads with a lamp, filters switches.
 - **Clay:** seven slabs of the calendar's own clay. Items take the clay of the page they come from.
-- **Tiles:** soft columns straight on the page. Events are near-black tiles, tasks cream, routines pink; these follow a picked accent.
+- **Brim:** soft columns straight on the page. Events are dark, tasks white, routines the level's colour; these follow a picked accent.
 - **Cozy:** plain soft panels, the picked day in the theme's warm colour, items tinted with theirs; in Lantern today is lit.
 - **Classic:** white panels and grid, tinted items with their colour down the starting edge.
 

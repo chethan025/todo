@@ -179,13 +179,25 @@
 .look-preview-clay .lp-page span { height: 5px; border-radius: 3px; background: #fff8f1; }
 .look-preview-clay .lp-page span:first-child { width: 60%; background: #3d4fb8; }
 
-/* Tiles: the day's bar over a map of blocks. */
-.look-preview-tiles { grid-template-rows: 17px 1fr; background: #ea4e3c; }
-.look-preview-tiles .lp-bar { margin: 6px 7px 3px; border-radius: 3px; background: linear-gradient(90deg, #240806 45%, #fdf2e6 45% 72%, #f8aba0 72%); }
-.look-preview-tiles .lp-page { grid-template: 1fr 1fr / 3fr 2fr; gap: 2px; margin: 0 7px 7px; }
-.look-preview-tiles .lp-page span { width: auto; height: auto; border-radius: 4px; background: #f8aba0; }
-.look-preview-tiles .lp-page span:first-child { grid-row: span 2; width: auto; background: #240806; }
-.look-preview-tiles .lp-page span:nth-child(2) { background: #fdf2e6; }
+/* Brim: lines of type over a level that half fills the page. */
+.look-preview-brim { grid-template-rows: 14px 1fr; background: linear-gradient(#eff3e4 46%, #cbe84c 46%); }
+.look-preview-brim .lp-bar { width: 22px; height: 4px; margin: 7px 8px 0; border-radius: 2px; background: #14231a; }
+.look-preview-brim .lp-page { align-content: center; gap: 5px; padding: 0 8px; }
+.look-preview-brim .lp-page span { height: 5px; border-radius: 3px; background: #14231a; }
+.look-preview-brim .lp-page span:first-child { width: 80%; height: 8px; border-radius: 4px; }
+/* Its grids: the glass tile (the bar), then tasks and two more. */
+[class*="look-preview-brim-"] { gap: 3px; padding: 5px; background: #dfe6cd; }
+[class*="look-preview-brim-"] .lp-page { display: contents; }
+[class*="look-preview-brim-"] :is(.lp-bar, .lp-page span) { height: auto; border-radius: 4px; background: #fff; }
+[class*="look-preview-brim-"] .lp-bar.lp-bar.lp-bar { background: linear-gradient(#fff 35%, #cbe84c 35%); }
+[class*="look-preview-brim-"] .lp-page span:nth-child(2) { background: #14231a; }
+.look-preview-brim-bento { grid-template: "g t t" 2fr "a t t" 1fr "b b b" 1fr / 1fr 1fr 1fr; }
+.look-preview-brim-mosaic { grid-template: "g t b" 2fr "a t b" 1fr / 1fr 1.3fr 1fr; }
+.look-preview-brim-banner { grid-template: "g g a" 1fr "t t b" 1.3fr / 1fr 1fr 1fr; }
+[class*="look-preview-brim-"] .lp-bar { grid-area: g; }
+[class*="look-preview-brim-"] .lp-page span:nth-child(1) { grid-area: t; }
+[class*="look-preview-brim-"] .lp-page span:nth-child(2) { grid-area: a; }
+[class*="look-preview-brim-"] .lp-page span:nth-child(3) { grid-area: b; }
 
 /* Cozy and its Scarf: a scarf across a frosty page, a plain card. */
 :is(.look-preview-cozy, .look-preview-cozy-scarf) { grid-template-rows: 11px 1fr; background: #dce7f1; }

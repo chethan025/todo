@@ -14,7 +14,7 @@
 // The picks are remembered in this browser (localStorage) and on your
 // profile (profiles.accents).
 import { useEffect, useSyncExternalStore } from "react";
-import { currentLook } from "./look";
+import { accentOf, currentLook } from "./look";
 
 // The look's own colour first (value null), then suggestions.
 export const ACCENTS = {
@@ -66,13 +66,13 @@ export const ACCENTS = {
     { value: "#8a4a22", label: "Cocoa" },
     { value: "#4d4658", label: "Ink" },
   ],
-  tiles: [
-    { value: null, label: "Tomato", hex: "#ea4e3c" },
-    { value: "#e8931a", label: "Marigold" },
-    { value: "#2f9e63", label: "Green" },
-    { value: "#2f6fed", label: "Cobalt" },
-    { value: "#8a5cf0", label: "Violet" },
-    { value: "#e0529c", label: "Pink" },
+  brim: [
+    { value: null, label: "Lime", hex: "#cbe84c" },
+    { value: "#ffb38a", label: "Apricot" },
+    { value: "#ff9dbb", label: "Rose" },
+    { value: "#c3a6ff", label: "Lilac" },
+    { value: "#86cdf5", label: "Sky" },
+    { value: "#6fdcc0", label: "Mint" },
   ],
   "cozy-scarf": [
     { value: null, label: "Mulberry", hex: "#a12f57" },
@@ -120,7 +120,7 @@ export const ACCENTS = {
 const FILLS_BUTTONS = new Set(["planner", "classic", "relief", "clay", ...Object.keys(ACCENTS).filter((k) => k.startsWith("cozy-"))]);
 
 // The surface the accent must stay readable on, as [light, dark].
-const GROUNDS = { relief: ["#e3e8ed", "#262b31"], clay: ["#f3dcd2", "#4a3a52"], tiles: ["#f8e6d8", "#4a1d17"] };
+const GROUNDS = { relief: ["#e3e8ed", "#262b31"], clay: ["#f3dcd2", "#4a3a52"], brim: ["#cbe84c", "#2b5230"] };
 
 const KEY = "accents";
 export const isHex = (v) => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
@@ -372,7 +372,7 @@ export function paintLook(look, css) {
 }
 
 // Puts the current look's accent on the page (or takes it off).
-function applyAccent(look = currentLook()) {
+function applyAccent(look = accentOf(currentLook())) {
   const hex = picks[look];
   const root = document.documentElement;
   let el = document.getElementById("accent-css");
@@ -394,7 +394,7 @@ let frame = 0;
 function repaint() {
   cancelAnimationFrame(frame);
   frame = requestAnimationFrame(() => {
-    const look = currentLook();
+    const look = accentOf(currentLook());
     paintLook(look);
     window.dispatchEvent(new CustomEvent("app:accent", { detail: look }));
   });
@@ -407,7 +407,7 @@ export function setAccent(look, hex) {
   else delete next[look];
   picks = next;
   try { localStorage.setItem(KEY, JSON.stringify(picks)); } catch { /* private mode */ }
-  if (look === currentLook()) repaint();
+  if (look === accentOf(currentLook())) repaint();
   listeners.forEach((fn) => fn());
   return picks;
 }
