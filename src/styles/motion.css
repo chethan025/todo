@@ -127,6 +127,11 @@
   [data-look^="brim"] .brim-level > div { box-shadow: -16px 0 0 var(--level), 16px 0 0 var(--level), 0 24px 0 var(--level); }
   [data-look^="brim"] .brim-level.tide-0 > div { animation: brim-drain 0.7s var(--out), slosh-0 1.6s ease-out; }
   [data-look^="brim"] .brim-level.tide-1 > div { animation: brim-drain 0.7s var(--out), slosh-1 1.6s ease-out; }
+  /* The waves never stop. Level.jsx runs them faster for a moment after a tick. */
+  [data-look^="brim"] .brim-waves i { animation: wave-near 9s linear infinite; }
+  [data-look^="brim"] .brim-waves i:first-child { animation: wave-far 17s linear infinite; }
+  @keyframes wave-near { to { transform: translateX(-300px); } }
+  @keyframes wave-far { from { transform: translateX(-460px); } }
   @keyframes slosh-0 { 0%, 100% { rotate: 0deg; } 22% { rotate: 0.9deg; } 46% { rotate: -0.6deg; } 68% { rotate: 0.35deg; } 86% { rotate: -0.15deg; } }
   @keyframes slosh-1 { 0%, 100% { rotate: 0deg; } 22% { rotate: -0.9deg; } 46% { rotate: 0.6deg; } 68% { rotate: -0.35deg; } 86% { rotate: 0.15deg; } }
   [data-look^="brim"] .task.completing .check::before { content: ""; border: 2px solid var(--text); animation: ring-out 0.42s var(--out) both; }

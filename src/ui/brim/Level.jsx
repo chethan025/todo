@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import useLoader from "../../hooks/useLoader";
 import { loadDaily, loadOverdue, loadScheduledOn } from "../../lib/api";
 import { localDate } from "../../lib/date";
@@ -12,15 +12,44 @@ import useLook, { themeOf } from "../../lib/look";
 // How far the last one had drained, so the next page starts from there.
 let last = 1;
 
+// Ticking or unticking stirs the waves: they run several times faster and stand
+// taller, then calm down over about four seconds. More ticks in a row stir
+// them further. With reduced motion there are no waves to stir.
+function stir(el, state) {
+  const waves = el.getAnimations({ subtree: true }).filter((a) => a.animationName?.startsWith("wave-"));
+  if (!waves.length) return;
+  el.animate({ transform: ["none", "scaleY(1.9)", "none"], offset: [0, 0.15, 1] }, { duration: 2200, easing: "ease-out" });
+  cancelAnimationFrame(state.frame);
+  state.speed = Math.min((state.speed ?? 1) + 6, 12);
+  let then = performance.now();
+  const calm = (now) => {
+    state.speed = 1 + (state.speed - 1) * Math.exp((then - now) / 900);
+    then = now;
+    if (state.speed < 1.03) state.speed = 1;
+    waves.forEach((a) => { a.playbackRate = state.speed; });
+    if (state.speed > 1) state.frame = requestAnimationFrame(calm);
+  };
+  state.frame = requestAnimationFrame(calm);
+}
+
 export default function Level({ left, total, label = `${left} left` }) {
   const brim = themeOf(useLook()) === "brim";
   const [from] = useState(() => last);
   const drained = total > 0 ? 1 - left / total : 1;
   useEffect(() => { if (brim) last = drained; }, [brim, drained]);
+  const waves = useRef(null);
+  const state = useRef({ drained });
+  useEffect(() => {
+    const s = state.current;
+    // Not for the steady trickle of a countdown (Events).
+    if (waves.current && Math.abs(drained - s.drained) > 0.004) stir(waves.current, s);
+    s.drained = drained;
+  }, [drained]);
+  useEffect(() => { const s = state.current; return () => cancelAnimationFrame(s.frame); }, []);
   if (!brim) return null;
   return (
-    <div className={`brim-level ${drained === 0 ? "is-full" : `tide-${left % 2}`}`} aria-hidden="true" style={{ "--from": from, "--drained": drained }}>
-      <div />
+    <div className={`brim-level tide-${left % 2} ${left > 0 ? "" : "is-empty"}`} aria-hidden="true" style={{ "--from": from, "--drained": drained }}>
+      <div><div className="brim-waves" ref={waves}><i /><i /></div></div>
       {label && left > 0 && <p><span>{label}</span></p>}
     </div>
   );

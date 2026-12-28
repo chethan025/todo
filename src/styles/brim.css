@@ -194,19 +194,25 @@ kbd { display: inline-grid; place-items: center; min-width: 24px; height: 24px; 
 /* The level (ui/brim/Level): behind the whole window in Lines, inside the
    page's first card in Bento. Each page's starts where the last one stood. */
 .app { isolation: isolate; }
-/* In Lines the header stays clear: it covers a full level, and a draining one
-   starts under it (--top is the header's height). */
-:root { --top: 72px; }
+/* In Lines the header stays clear: a full level starts under it (--top is the
+   header's height and the waves'). */
+:root { --top: 84px; }
 :root[data-look="brim"] .header { background: var(--bg); }
-.brim-level.is-full > div { transform: none; }
-@media (max-width: 1240px) { :root { --top: 120px; } }
-@media (max-width: 760px) { :root { --top: calc(60px + env(safe-area-inset-top)); } }
-:root[data-look^="brim-"] { --top: 0px; }
+@media (max-width: 1240px) { :root { --top: 132px; } }
+@media (max-width: 760px) { :root { --top: calc(72px + env(safe-area-inset-top)); } }
+:root[data-look^="brim-"] { --top: 12px; }
 .brim-level { position: fixed; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
 .brim-level > * { position: absolute; inset: 0; transform: translateY(calc(var(--top) + (100% - var(--top)) * var(--drained))); transition: transform 1.1s cubic-bezier(0.5, 0, 0.15, 1); animation: brim-drain 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .brim-level > div { background: var(--level); }
+/* Its surface: two rows of waves standing on the block, the far one paler and
+   longer. They run in motion.css. None once there is nothing left. */
+.brim-waves { position: absolute; right: -16px; bottom: calc(100% - 1px); left: -16px; height: 14px; transform-origin: 50% 100%; transition: opacity 0.4s; }
+.brim-level.is-empty .brim-waves { opacity: 0; }
+.brim-waves i { --wave: 300px; position: absolute; inset: 4px calc(-1 * var(--wave)) 0 0; background: var(--level); -webkit-mask: var(--crest) 0 0 / var(--wave) 100% repeat-x; mask: var(--crest) 0 0 / var(--wave) 100% repeat-x;
+  --crest: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 16' preserveAspectRatio='none'%3E%3Cpath d='M0 8Q40-8 80 8T160 8V16H0Z'/%3E%3C/svg%3E"); }
+.brim-waves i:first-child { --wave: 460px; top: 0; opacity: 0.45; }
 @keyframes brim-drain { from { transform: translateY(calc(var(--top) + (100% - var(--top)) * var(--from))); } }
-.brim-level span { position: absolute; right: 20px; bottom: 100%; max-width: 46%; overflow: hidden; padding-bottom: 6px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+.brim-level span { position: absolute; right: 20px; bottom: 100%; max-width: 46%; overflow: hidden; padding-bottom: 18px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 1400px) { :root[data-look="brim"] .brim-level p { display: none; } }
 
 /* Bento: a page's title is its first card. */

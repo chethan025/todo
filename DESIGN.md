@@ -817,7 +817,7 @@ Two, picked in Settings and saved as the look: Lines (`brim`, no grid) and Bento
 
 ### Don'ts
 
-- No shadows, waves, bubbles or gradients: the level is flat.
+- No shadows, bubbles or gradients: the level is one flat colour. Its surface is two rows of low waves (14px) that never stop; a tick or untick runs them up to seven times faster and taller, and they calm down in about four seconds.
 - In Lines, don't put a filled box on Today; it would hide the level's edge.
 
 ## Calendar in each theme
@@ -848,7 +848,7 @@ One set of components (`src/ui/calendar/`) and one geometry file (`calendar.css`
 | Clay | Squash and stretch | A splat |
 | Cozy | Slow and soft; Lantern's lamp swings | An ember glows |
 | Classic | Cards dealt | Confetti |
-| Brim | Floats up | A ripple, and the level sloshes |
+| Brim | Floats up | A ripple, the level sloshes and its waves speed up |
 
 With `prefers-reduced-motion` none of it applies. A new theme needs `--arrive` and a tick there; a new page wrapper goes in the list at the top of the file.
 
