@@ -53,6 +53,7 @@ const MORE = [
 //   (ui/relief/Console).
 // - Clay: a shelf across the top with a coloured block per page
 //   (ui/clay/Shelf).
+// - Tiles: the header with the pages as words, the open one on a block.
 // On phones all of them use a slim top bar and a tab bar at the bottom of the
 // screen, which slides away while you scroll down and comes back when you
 // scroll up.
@@ -295,7 +296,7 @@ function Dock({ route }) {
 export default function AppShell({ route, param, user, children }) {
   // Planner, Stone, Glass and Cozy's Cabin put the navigation in a sidebar;
   // Focus and Cozy's Tea in a dock; Relief in a console on the right; Clay on
-  // a shelf across the top; Classic and the other Cozy kinds in the header.
+  // a shelf across the top; Classic, Tiles and the other Cozy kinds in the header.
   const look = useLook();
   const kit = useGlassKit();
   const sidebar = look === "planner" || look === "stone" || look === "glass" || look === "cozy-cabin";
@@ -354,7 +355,7 @@ export default function AppShell({ route, param, user, children }) {
                 title={n.label}
               >
                 <Icon name={n.icon} size={18} />
-                <span className="nav-label">{themeOf(look) === "cozy" ? n.short ?? n.label : n.label}</span>
+                <span className="nav-label">{themeOf(look) === "cozy" || look === "tiles" ? n.short ?? n.label : n.label}</span>
               </a>
             ))}
           </nav>

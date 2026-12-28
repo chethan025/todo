@@ -1,5 +1,5 @@
 // The app's look (its theme): "planner", "glass", "focus", "stone",
-// "relief", "clay", "classic" or one of the Cozy kinds ("cozy-scarf"…). Each
+// "relief", "clay", "tiles", "classic" or one of the Cozy kinds ("cozy-scarf"…). Each
 // look is a whole stylesheet (styles/<theme>.css), and a few pages lay
 // themselves out differently per look (useLook). Light or dark is chosen
 // separately (lib/theme.js) and works in either look.
@@ -29,6 +29,7 @@ export const LOOKS = [
   { value: "stone", label: "Stone", text: "Pale stone and white pages, amber for today and progress. Small type, lots of air." },
   { value: "relief", label: "Relief", text: "One soft moulded surface. A console with a keypad on the right, a dial for your day and pads to press." },
   { value: "clay", label: "Clay", text: "Puffy modelling clay, a colour for every page. Pages on a shelf of blocks, a ball for each thing to do." },
+  { value: "tiles", label: "Tiles", text: "One loud colour and flat blocks on it. Today is a map of tiles: the longer a task takes, the bigger its tile." },
   { value: "cozy", label: "Cozy", text: "Cold outside, warm inside. Soft plain cards, roomy rows and a small scene on Today. Pick the kind you like.", kinds: COZY },
   { value: "classic", label: "Classic", text: "The original look: indigo, rounded cards and tabs across the top." },
 ];
@@ -44,6 +45,7 @@ export const BAR_COLORS = {
   glass: { light: "#c9dcf5", dark: "#0c1433" },
   relief: { light: "#e3e8ed", dark: "#262b31" },
   clay: { light: "#fbe4da", dark: "#2a1f30" },
+  tiles: { light: "#ea4e3c", dark: "#1d0a08" },
   "cozy-scarf": { light: "#dce7f1", dark: "#111c2e" },
   "cozy-cabin": { light: "#e2e6ea", dark: "#221a15" },
   "cozy-tea": { light: "#dae9e9", dark: "#092020" },
@@ -76,6 +78,7 @@ const SHEETS = {
   glass: () => import("../styles/glass.css?inline"),
   relief: () => import("../styles/relief.css?inline"),
   clay: () => import("../styles/clay.css?inline"),
+  tiles: () => import("../styles/tiles.css?inline"),
   cozy: () => import("../styles/cozy.css?inline"),
 };
 
@@ -119,6 +122,7 @@ const PAGE_COLORS = {
   glass: BAR_COLORS.glass,
   relief: BAR_COLORS.relief,
   clay: BAR_COLORS.clay,
+  tiles: BAR_COLORS.tiles,
   "cozy-scarf": BAR_COLORS["cozy-scarf"],
   "cozy-cabin": BAR_COLORS["cozy-cabin"],
   "cozy-tea": BAR_COLORS["cozy-tea"],

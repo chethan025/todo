@@ -215,7 +215,7 @@ export default function LandingPage() {
         </section>
 
         <section className="land-themes" aria-labelledby="themes-title">
-          <h2 id="themes-title">Try the same Tuesday eight ways</h2>
+          <h2 id="themes-title">Try the same Tuesday nine ways</h2>
           <div onPointerOver={(e) => { const o = e.target.closest("[data-look-option]")?.dataset.lookOption; if (o) { warmLook(o); warmShot(o); } }}>
             <LookCards label="Theme" options={LOOKS} value={theme} onPick={pickTheme} />
           </div>

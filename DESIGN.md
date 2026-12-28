@@ -773,6 +773,36 @@ Everything below applies to **Clay** only (`src/styles/clay.css`, `data-look="cl
 - No outlines on lumps, except in high contrast.
 - No text smaller than 14px on a slab.
 
+## Tiles theme
+
+Everything below applies to **Tiles** only (`src/styles/tiles.css`, `data-look="tiles"`), with its Today parts in `src/ui/tiles/DayTiles.jsx` and the layout maths in `src/lib/treemap.js`.
+
+### Overview
+
+**Idea: "The day as a map."** Flat colour-blocking: one loud colour for the page, solid blocks on it, very big type.
+
+- **Three blocks.** Near-black, cream and pink, plus a softer tone of the page for fields and finished things. Nothing else.
+- **Colour is urgency on Today.** `--loud` (near-black; tomato at night) is overdue, `--today` (cream) is to do, `--later` (pink; brick at night) can wait: routines and what's coming up.
+- **Size is time (signature).** What's left is a treemap: a tile's area is the hours planned, from 1 to 4 (one without times), and half as much again when overdue. Finished things leave the map and the rest move together.
+- **The figure.** The share of the day done, up to 192px, then the same day as one bar with a legend.
+
+### Colors and type
+
+- Page `#ea4e3c` by day, `#1d0a08` by night. An accent repaints the page and its blocks and keeps their lightness, so ink on it stays readable.
+- Text straight on the page is always full ink. Quieter and coloured text only on cream.
+- Main buttons are near-black pills; everything else has 8 to 18px corners. Links are underlined.
+- Host Grotesk (self-hosted, OFL): 800 for the figure and headings, 700 for titles, 500 and 600 for the rest.
+
+### Layout
+
+- Desktop: the pages as words in the header, the open one on a pink block; on their own row below 1240px. Phones: a near-black tab bar.
+- Today: figure and date, bar, add line, map, done, countdowns, then coming up, reminders and events, then starred projects.
+
+### Don'ts
+
+- No shadows, gradients or see-through panels. What opens over a block gets a 3px flat frame.
+- No fourth block colour. A project's colour shows only in its icon and calendar items.
+
 ## Calendar in each theme
 
 One set of components (`src/ui/calendar/`) and one geometry file (`calendar.css`: hours down the side, dates on top, 56px an hour). Everything visible belongs to the theme, and no two are alike:
@@ -783,6 +813,7 @@ One set of components (`src/ui/calendar/`) and one geometry file (`calendar.css`
 - **Stone:** panels on the right, hour lines only, today a pane of amber, items with a dot of their colour.
 - **Relief:** the dates are keys, the picked one pressed in. Days are sunk channels, items raised pads with a lamp, filters switches.
 - **Clay:** seven slabs of the calendar's own clay. Items take the clay of the page they come from.
+- **Tiles:** soft columns straight on the page. Events are near-black tiles, tasks cream, routines pink; these follow a picked accent.
 - **Cozy:** plain soft panels, the picked day in the theme's warm colour, items tinted with theirs; in Lantern today is lit.
 - **Classic:** white panels and grid, tinted items with their colour down the starting edge.
 

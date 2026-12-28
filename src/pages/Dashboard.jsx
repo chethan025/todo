@@ -27,6 +27,7 @@ import { NextUp, DayLine } from "../ui/FocusToday";
 import { hasDayLine } from "../lib/dayLine";
 import { DayDial, RoutinePads, WeekAhead } from "../ui/relief/TodayParts";
 import DayBalls from "../ui/clay/DayBalls";
+import DayTiles, { DayBar, DayFigure } from "../ui/tiles/DayTiles";
 import useLook, { themeOf } from "../lib/look";
 import CozyWindow from "../ui/CozyWindow";
 import Widget from "../ui/Widget";
@@ -91,6 +92,9 @@ function Panel({ title, href, count, children, className = "" }) {
 // - Clay: the date over a tray with a ball per thing to do, then a block of
 //   clay per part of the day in its page's colour: today's tasks and what's
 //   coming up beside routines, reminders and events, then starred projects.
+// - Tiles: how much of the day is done as one big figure and a bar, then
+//   what's left as a treemap (a tile per task and routine, bigger for more
+//   time planned), what's done below it, and the rest as flat blocks.
 export default function Dashboard({ user }) {
   const look = useLook();
   const planner = look === "planner";
@@ -99,6 +103,7 @@ export default function Dashboard({ user }) {
   const glass = look === "glass";
   const relief = look === "relief";
   const clay = look === "clay";
+  const tiles = look === "tiles";
   const cozy = themeOf(look) === "cozy";
   const today = localDate();
   const weekEnd = addDays(today, 7);
@@ -119,6 +124,7 @@ export default function Dashboard({ user }) {
   const todayTasks = scheduled.data ?? [];
   const todayDone = todayTasks.filter((t) => t.completed).length;
   const late = (overdue.data ?? []).filter((t) => !todayTasks.some((x) => x.id === t.id));
+  const lateLeft = late.filter((t) => !t.completed).length;
   const openTodos = (todos.data ?? []).filter((t) => !t.completed);
   const thisWeek = (upcoming.data ?? []).filter((t) => taskDay(t, today) <= weekEnd);
 
@@ -174,7 +180,7 @@ export default function Dashboard({ user }) {
   const starred = starredProjects.data ?? [];
   const shownProjects = starred.slice(0, 2);
 
-  const leftToday = routines.length - routinesDone + todayTasks.length - todayDone + late.length;
+  const leftToday = routines.length - routinesDone + todayTasks.length - todayDone + lateLeft;
   const loadingDay = (daily.loading || scheduled.loading) && !daily.data && !scheduled.data;
 
   const allTasks = [...todayTasks, ...(overdue.data ?? []), ...(upcoming.data ?? [])];
@@ -189,10 +195,10 @@ export default function Dashboard({ user }) {
     ? "Loading your day…"
     : leftToday === 0
       ? "You're all done for today."
-      : `${leftToday} thing${leftToday === 1 ? "" : "s"} left to do today${late.length ? `, ${late.length} overdue` : ""}.`;
+      : `${leftToday} thing${leftToday === 1 ? "" : "s"} left to do today${lateLeft ? `, ${lateLeft} overdue` : ""}.`;
 
   // Group headings sit under the page's h1 (Planner, Stone, Cozy) or the "Today" h2.
-  const G = planner || stone || focus || cozy ? "h2" : "h3";
+  const G = planner || stone || focus || cozy || tiles ? "h2" : "h3";
   const routineList = daily.loading ? <Skeleton rows={1} /> : (
     <ul className="list">
       {routines.map((t) => (
@@ -207,9 +213,19 @@ export default function Dashboard({ user }) {
   // These looks give routines a card of their own.
   const routinesApart = glass || relief || clay;
   const hasRoutines = daily.loading || routines.length > 0;
+  const addTask = (
+    <QuickAdd placeholder="Add a task for today…" onAdd={addToday} onDetails={(title) => setCreating({ title, date: today })} />
+  );
+  // Tiles: finished things leave the map for a list below it.
+  const finished = tiles && [
+    ...[...late, ...todayTasks].filter((t) => t.completed).map(row),
+    ...routines.filter((t) => t.completed).map((t) => (
+      <TaskItem key={`routine-${t.id}`} title={t.title} done onToggle={(d) => toggleRoutine(t, d)} />
+    )),
+  ];
   const todayParts = (
     <>
-      <QuickAdd placeholder="Add a task for today…" onAdd={addToday} onDetails={(title) => setCreating({ title, date: today })} />
+      {addTask}
 
       {late.length > 0 && (
         <div className="group overdue-group">
@@ -408,6 +424,36 @@ export default function Dashboard({ user }) {
         </div>
       </div>
       <div className="clay-projects">{starredSection}</div>
+    </div>
+  ) : tiles ? (
+    <div className="wall">
+      <div className="wall-head">
+        {!loadingDay && <DayFigure done={todayDone + routinesDone + late.length - lateLeft} total={todayTasks.length + routines.length + late.length} />}
+        <FocusHead userId={user.id} subtitle={subtitle} />
+      </div>
+      <section className="wall-day" aria-label="Today">
+        {!loadingDay && <DayBar late={late} tasks={todayTasks} routines={routines} />}
+        {addTask}
+        {loadingDay ? <Skeleton rows={3} /> : leftToday > 0 ? (
+          <DayTiles late={late} tasks={todayTasks} routines={routines} today={today} onToggleTask={toggleTask}
+            onToggleRoutine={toggleRoutine} onStatus={changeStatus} onOpen={(t) => setOpenId(t.id)} />
+        ) : todayTasks.length + routines.length === 0 && (
+          <p className="wall-empty">Nothing planned for today. Add something above, or look ahead in <a className="link" href="#/scheduled">Scheduled</a>.</p>
+        )}
+        {finished.length > 0 && (
+          <div className="group">
+            <G className="group-title">Done today <span className="count">{finished.length}</span></G>
+            <ul className="list done-tiles">{finished}</ul>
+          </div>
+        )}
+      </section>
+      <DashboardCountdowns />
+      <div className="wall-rest">
+        <div className="is-later">{comingUp}</div>
+        {reminders}
+        <DashboardUpcomingEvents />
+      </div>
+      {starredSection}
     </div>
   ) : relief ? (
     <div className="desk">

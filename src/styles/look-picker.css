@@ -179,6 +179,14 @@
 .look-preview-clay .lp-page span { height: 5px; border-radius: 3px; background: #fff8f1; }
 .look-preview-clay .lp-page span:first-child { width: 60%; background: #3d4fb8; }
 
+/* Tiles: the day's bar over a map of blocks. */
+.look-preview-tiles { grid-template-rows: 17px 1fr; background: #ea4e3c; }
+.look-preview-tiles .lp-bar { margin: 6px 7px 3px; border-radius: 3px; background: linear-gradient(90deg, #240806 45%, #fdf2e6 45% 72%, #f8aba0 72%); }
+.look-preview-tiles .lp-page { grid-template: 1fr 1fr / 3fr 2fr; gap: 2px; margin: 0 7px 7px; }
+.look-preview-tiles .lp-page span { width: auto; height: auto; border-radius: 4px; background: #f8aba0; }
+.look-preview-tiles .lp-page span:first-child { grid-row: span 2; width: auto; background: #240806; }
+.look-preview-tiles .lp-page span:nth-child(2) { background: #fdf2e6; }
+
 /* Cozy and its Scarf: a scarf across a frosty page, a plain card. */
 :is(.look-preview-cozy, .look-preview-cozy-scarf) { grid-template-rows: 11px 1fr; background: #dce7f1; }
 :is(.look-preview-cozy, .look-preview-cozy-scarf) .lp-bar { margin: 5px 6px 0; height: 7px; background: #a12f57; }

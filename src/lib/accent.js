@@ -66,6 +66,14 @@ export const ACCENTS = {
     { value: "#8a4a22", label: "Cocoa" },
     { value: "#4d4658", label: "Ink" },
   ],
+  tiles: [
+    { value: null, label: "Tomato", hex: "#ea4e3c" },
+    { value: "#e8931a", label: "Marigold" },
+    { value: "#2f9e63", label: "Green" },
+    { value: "#2f6fed", label: "Cobalt" },
+    { value: "#8a5cf0", label: "Violet" },
+    { value: "#e0529c", label: "Pink" },
+  ],
   "cozy-scarf": [
     { value: null, label: "Mulberry", hex: "#a12f57" },
     { value: "#2f6b4f", label: "Pine" },
@@ -112,7 +120,7 @@ export const ACCENTS = {
 const FILLS_BUTTONS = new Set(["planner", "classic", "relief", "clay", ...Object.keys(ACCENTS).filter((k) => k.startsWith("cozy-"))]);
 
 // The surface the accent must stay readable on, as [light, dark].
-const GROUNDS = { relief: ["#e3e8ed", "#262b31"], clay: ["#f3dcd2", "#4a3a52"] };
+const GROUNDS = { relief: ["#e3e8ed", "#262b31"], clay: ["#f3dcd2", "#4a3a52"], tiles: ["#f8e6d8", "#4a1d17"] };
 
 const KEY = "accents";
 export const isHex = (v) => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
