@@ -5,12 +5,11 @@ import { addDays, formatDate, localDate } from "../lib/date";
 // Tasks at a glance (the first widget on Today in the Glass look): how many
 // you finished in the last 7 days, with a bar per day, how many are open and
 // how many are overdue. Tasks only: no reminders or routines.
-// - totals: { tasks, tasksDone } (loadTaskTotals); the week loads again when
-//   tasksDone changes, so a tick shows here too
+// - totals: { tasks, tasksDone } (loadTaskTotals)
 export default function TaskStats({ totals, overdue }) {
   const today = localDate();
   const from = addDays(today, -6);
-  const week = useLoader(async () => (totals ? loadCompletedSince(from) : null), `task-stats:${from}:${totals?.tasksDone}`);
+  const week = useLoader(() => loadCompletedSince(from), `completed-since:${from}`);
   const ready = week.data != null;
   const doneOn = (week.data ?? []).filter((x) => x.kind === "task").map((x) => localDate(new Date(x.completed_at)));
   const days = Array.from({ length: 7 }, (_, i) => addDays(from, i))

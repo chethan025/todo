@@ -17,8 +17,9 @@ const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce
 // - badge: a due badge, status: a status pill (<StatusPicker>), shown in that order
 // - handle: an optional drag handle, shown first
 // - gutter: a short label in the left margin (a routine's start time)
+// - children: more about it below the row (e.g. a routine's notes in History)
 // - focused: scroll to it and flash it (e.g. when coming from search)
-export default function TaskItem({ title, gutter, meta, status, badge, done, onToggle, onOpen, handle, focused = false, className = "" }) {
+export default function TaskItem({ title, gutter, meta, status, badge, done, onToggle, onOpen, handle, focused = false, className = "", children }) {
   const ref = useRef(null);
   const [completing, setCompleting] = useState(false);
   useEffect(() => {
@@ -58,6 +59,7 @@ export default function TaskItem({ title, gutter, meta, status, badge, done, onT
         {(status || badge) && <span className="task-side">{badge}{status}</span>}
         {onOpen && <Icon name="right" size={16} className="chevron" />}
       </div>
+      {children}
     </li>
   );
 }

@@ -6,6 +6,7 @@ import TaskItem from "../ui/TaskItem";
 import Progress from "../ui/Progress";
 import Empty from "../ui/Empty";
 import Skeleton from "../ui/Skeleton";
+import LoadFailed from "../ui/LoadFailed";
 import Icon from "../ui/Icon";
 import Level from "../ui/brim/Level";
 import WeeklySummary from "../ui/WeeklySummary";
@@ -17,13 +18,13 @@ function pct(done, total) {
 }
 
 function DayDetails({ date }) {
-  const { data, loading } = useLoader(() => loadHistoryDay(date), `history-day:${date}`);
-  const rows = data ?? [];
+  const logged = useLoader(() => loadHistoryDay(date), `history-day:${date}`);
+  const rows = logged.data ?? [];
 
-  if (loading) return <div className="day-details"><Skeleton rows={3} /></div>;
+  if (logged.loading) return <div className="day-details"><Skeleton rows={3} /></div>;
   return (
     <div className="day-details">
-      {rows.length === 0 ? (
+      {logged.failed ? <LoadFailed loader={logged} /> : rows.length === 0 ? (
         <Empty icon="history">Nothing logged for this day.</Empty>
       ) : (
         <ul className="list">
@@ -53,7 +54,8 @@ export default function HistoryPage() {
   // cursors[i] = the date page i starts before (null = newest).
   const [cursors, setCursors] = useState([null]);
   const page = cursors.length - 1;
-  const { data, loading } = useLoader(() => loadHistoryPage(cursors[page]), `history-${cursors[page]}`);
+  const history = useLoader(() => loadHistoryPage(cursors[page]), `history-${cursors[page]}`);
+  const { data, loading } = history;
   const stats = useLoader(() => loadHistoryStats(today), `history-stats:${today}`);
   const [open, setOpen] = useState(null);
 
@@ -85,7 +87,7 @@ export default function HistoryPage() {
           <h2>Routines, day by day</h2>
           <span className="muted">Page {page + 1}</span>
         </div>
-        {loading ? <Skeleton rows={5} /> : days.length === 0 ? (
+        {loading ? <Skeleton rows={5} /> : history.failed ? <LoadFailed loader={history} /> : days.length === 0 ? (
           <Empty icon="history">No history yet.</Empty>
         ) : (
           <ul className="day-list">

@@ -1,7 +1,9 @@
 import { useState } from "react";
 import useLoader from "../hooks/useLoader";
-import { loadTodos, addTodo, setTodoDone, updateTodo, deleteTodo, withDone } from "../lib/api";
+import { loadTodos } from "../lib/api";
+import { addReminder, editReminder, removeReminder, tickReminder } from "../lib/changes";
 import { completedText, localDate } from "../lib/date";
+import { withDone } from "../lib/status";
 import TaskItem from "../ui/TaskItem";
 import TaskForm from "../ui/TaskForm";
 import Modal from "../ui/Modal";
@@ -9,6 +11,7 @@ import Checkbox from "../ui/Checkbox";
 import QuickAdd, { Fab } from "../ui/QuickAdd";
 import Empty, { Examples } from "../ui/Empty";
 import Skeleton from "../ui/Skeleton";
+import LoadFailed from "../ui/LoadFailed";
 import Icon from "../ui/Icon";
 import Level from "../ui/brim/Level";
 import { InlineTitle, InlineDescription } from "../ui/InlineEdit";
@@ -16,15 +19,14 @@ import { InlineTitle, InlineDescription } from "../ui/InlineEdit";
 const EXAMPLES = ["Call the bank", "Book a dentist appointment", "Return the parcel"];
 
 // A reminder opened in a modal: edit the title and note in place.
-function ReminderEditor({ task: listTask, onToggle, onChanged, onClose }) {
+function ReminderEditor({ task: listTask, onClose }) {
   const [task, setTask] = useState(listTask);
   const save = async (fields) => {
     const before = task;
     const next = { ...task, ...fields };
     setTask(next);
-    const ok = await updateTodo(task.id, next);
-    if (ok) onChanged();
-    else setTask(before);
+    const ok = await editReminder(task.id, next);
+    if (!ok) setTask(before);
     return ok;
   };
   return (
@@ -32,16 +34,13 @@ function ReminderEditor({ task: listTask, onToggle, onChanged, onClose }) {
       title={
         <div className="editor-title">
           <Checkbox checked={task.completed} label={`Mark "${task.title}" ${task.completed ? "not done" : "done"}`}
-            onChange={(d) => { setTask((t) => withDone(t, d)); onToggle(task, d); }} />
+            onChange={(d) => { setTask((t) => withDone(t, d)); tickReminder(task, d); }} />
           <InlineTitle value={task.title} onSave={(title) => save({ title })} />
         </div>
       }
       footer={
         <>
-          <button type="button" className="btn btn-danger-solid" onClick={async () => {
-            onClose();
-            if (await deleteTodo(task.id)) onChanged();
-          }}>
+          <button type="button" className="btn btn-danger-solid" onClick={() => { onClose(); removeReminder(task.id); }}>
             <Icon name="trash" size={16} /> Delete
           </button>
           <span className="spacer" />
@@ -58,7 +57,8 @@ function ReminderEditor({ task: listTask, onToggle, onChanged, onClose }) {
 }
 
 export default function RemindersPage({ param }) {
-  const { data, loading, reload, setData } = useLoader(loadTodos, "todos");
+  const todos = useLoader(loadTodos, "todos");
+  const { data, loading } = todos;
   const [showDone, setShowDone] = useState(null); // null: closed, unless opening a completed item
   const [openId, setOpenId] = useState(param);
   const [linked, setLinked] = useState(param);
@@ -76,21 +76,10 @@ export default function RemindersPage({ param }) {
   const showDoneNow = showDone ?? done.some((t) => t.id === param);
   const opened = openId && all.find((t) => t.id === openId);
 
-  const toggle = async (task, d) => {
-    setData((list) => list.map((t) => (t.id === task.id ? withDone(t, d) : t)));
-    if (!(await setTodoDone(task, d))) reload();
-  };
-
-  const add = async (fields) => {
-    const ok = await addTodo(fields);
-    if (ok) reload();
-    return ok;
-  };
-
   const row = (t) => (
     <TaskItem key={t.id} title={t.title} done={t.completed}
       meta={t.completed ? completedText(t.completed_at) : null}
-      onToggle={(d) => toggle(t, d)} onOpen={() => setOpenId(t.id)} focused={param === t.id} />
+      onToggle={(d) => tickReminder(t, d)} onOpen={() => setOpenId(t.id)} focused={param === t.id} />
   );
 
   return (
@@ -106,12 +95,12 @@ export default function RemindersPage({ param }) {
 
       <section className="card">
         <QuickAdd placeholder="Add a reminder…" label="New reminder"
-          onAdd={(title) => add({ title })} onDetails={(title) => setCreating({ title })} />
+          onAdd={(title) => addReminder({ title })} onDetails={(title) => setCreating({ title })} />
         <h2>Open <span className="count">{open.length}</span></h2>
-        {loading ? <Skeleton rows={4} /> : open.length === 0 ? (
+        {loading ? <Skeleton rows={4} /> : todos.failed ? <LoadFailed loader={todos} /> : open.length === 0 ? (
           <Empty icon="bell">
             {done.length ? "Nothing open. Nice." : "No reminders yet."}
-            {!done.length && <Examples items={EXAMPLES} onPick={(title) => add({ title })} />}
+            {!done.length && <Examples items={EXAMPLES} onPick={(title) => addReminder({ title })} />}
           </Empty>
         ) : (
           <ul className="list">{open.map(row)}</ul>
@@ -132,12 +121,12 @@ export default function RemindersPage({ param }) {
       {creating && (
         <Modal title="New reminder" onClose={() => setCreating(null)}>
           <TaskForm kind="reminder" initial={creating} submitLabel="Add reminder"
-            onCancel={() => setCreating(null)} onSubmit={({ title, note }) => add({ title, note })} />
+            onCancel={() => setCreating(null)} onSubmit={({ title, note }) => addReminder({ title, note })} />
         </Modal>
       )}
 
       {opened && (
-        <ReminderEditor key={opened.id} task={opened} onToggle={toggle} onChanged={reload} onClose={() => setOpenId(null)} />
+        <ReminderEditor key={opened.id} task={opened} onClose={() => setOpenId(null)} />
       )}
     </div>
   );

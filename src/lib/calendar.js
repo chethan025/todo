@@ -3,6 +3,7 @@
 import { addDays, daysBetween, hoursText, localDate, minutes } from "./date";
 import { eventHours, eventTimes } from "./events";
 import { projectColor } from "./projectStyle";
+import { firstDay, lastDay } from "./taskDates";
 
 const parts = (ymd) => ymd.split("-").map(Number);
 const toDate = (ymd) => { const [y, m, d] = parts(ymd); return new Date(y, m - 1, d); };
@@ -79,15 +80,13 @@ export function eventItems(e, from, to) {
 
 // A task with a time takes up its hours, on each of its days.
 export function taskItem(t) {
-  const first = t.date ?? t.due_date;
-  const end = t.due_date ?? t.end_date ?? first;
   const from = minutes(t.task_time);
   const to = minutes(t.task_end_time);
   // With only an end time it's drawn just before it.
   const start = from ?? (to === null ? null : Math.max(0, to - TASK_LENGTH));
   const until = to !== null && to > start ? to : start + TASK_LENGTH;
   return {
-    key: `t${t.id}`, id: t.id, kind: "task", group: t.project_id ?? "task", title: t.title, first, last: end > first ? end : first,
+    key: `t${t.id}`, id: t.id, kind: "task", group: t.project_id ?? "task", title: t.title, first: firstDay(t), last: lastDay(t),
     start, end: start === null ? null : Math.min(1440, until),
     time: hoursText(t), done: t.completed, project: t.project ?? null,
     color: t.project ? projectColor(t.project) : null, task: t,

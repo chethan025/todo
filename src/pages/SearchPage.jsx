@@ -3,6 +3,7 @@ import { search, loadAllTags } from "../lib/api";
 import useLoader from "../hooks/useLoader";
 import { formatDate, taskDateText } from "../lib/date";
 import { plainText, snippet } from "../lib/text";
+import { taskLink } from "../lib/taskDates";
 import { currentTime, eventStatus, eventWhen } from "../lib/events";
 import Empty from "../ui/Empty";
 import Skeleton from "../ui/Skeleton";
@@ -154,7 +155,7 @@ export default function SearchPage({ param }) {
 
           <Group title="Project todos" items={results.projectTodos}>
             {results.projectTodos.map((t) => (
-              <Result key={t.id} q={query} href={`#/projects/${t.project_id}/${t.id}`} icon="folder" done={t.completed}
+              <Result key={t.id} q={query} href={taskLink(t)} icon="folder" done={t.completed}
                 title={t.title} context={[projectName(t), taskDateText(t)].filter(Boolean).join(" · ")}
                 body={bodyIf(t.note, query)} tags={t.tags} />
             ))}
@@ -162,7 +163,7 @@ export default function SearchPage({ param }) {
 
           <Group title="Scheduled tasks" items={results.tasks}>
             {results.tasks.map((t) => (
-              <Result key={t.id} q={query} href={`#/scheduled/${t.date}/${t.id}`} icon="calendar" done={t.completed}
+              <Result key={t.id} q={query} href={taskLink(t)} icon="calendar" done={t.completed}
                 title={t.title} context={taskDateText(t)} body={bodyIf(t.note, query)} />
             ))}
           </Group>
@@ -196,7 +197,7 @@ export default function SearchPage({ param }) {
               <Result key={`p${n.id}`} q={query} href={`#/notes/${n.id}`} icon="note" tags={n.tags}
                 title={n.title} context={n.project ? `Note · ${plainText(n.project.name)}` : "Note"} body={bodyIf(n.text, query)} />
             ) : (
-              <Result key={`t${n.id}`} q={query} href={n.project ? `#/projects/${n.project.id}/${n.task.id}` : `#/scheduled/${n.task.date}/${n.task.id}`} icon="note"
+              <Result key={`t${n.id}`} q={query} href={taskLink(n.task)} icon="note"
                 title={snippet(n.text, query, 30, 60)}
                 context={`Note on "${plainText(n.task.title)}"${n.project ? ` · ${plainText(n.project.name)}` : ""} · ${formatDate(n.date, { weekday: false })}`} />
             ))}

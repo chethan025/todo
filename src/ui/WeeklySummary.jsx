@@ -4,6 +4,7 @@ import { addDays, formatDate, localDate, relativeDay } from "../lib/date";
 import Empty from "./Empty";
 import Icon from "./Icon";
 import Markdown from "./Markdown";
+import LoadFailed from "./LoadFailed";
 import Skeleton from "./Skeleton";
 import { ProjectTag } from "./TaskBits";
 
@@ -27,7 +28,7 @@ export default function WeeklySummary() {
         <h2><Icon name="sparkle" size={18} /> This week</h2>
         <span className="muted small">{formatDate(from, { weekday: false })} – {formatDate(today, { weekday: false })}</span>
       </div>
-      {done.loading ? <Skeleton rows={2} /> : items.length === 0 ? (
+      {done.loading ? <Skeleton rows={2} /> : done.failed ? <LoadFailed loader={done} /> : items.length === 0 ? (
         <Empty icon="check">Nothing completed in the last 7 days yet. Tick a task and it shows up here.</Empty>
       ) : (
         <>

@@ -28,13 +28,6 @@ export function checklistProgress(text) {
   return { done: outer.filter((i) => i.done).length, total: outer.length };
 }
 
-// Progress from either Markdown text or counts already made ({ done, total },
-// e.g. by the database for task lists).
-export function progressOf(checklist) {
-  if (checklist == null || typeof checklist === "string") return checklistProgress(checklist);
-  return checklist.total ? checklist : null;
-}
-
 // Markdown as plain lines of text, for short previews (e.g. a card's first
 // two lines): drops formatting marks, link targets, images and code fences.
 export function plainText(text) {

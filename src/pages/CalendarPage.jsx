@@ -1,11 +1,12 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import useLoader from "../hooks/useLoader";
-import { deleteScheduled, loadDaily, loadEvents, loadOverdue, loadProjects, loadTasksBetween, setScheduledDone, withDone } from "../lib/api";
+import { loadDaily, loadEvents, loadOverdue, loadProjects, loadTasksBetween } from "../lib/api";
 import { addDays, addMonths, localDate } from "../lib/date";
 import { eventItems, monthText, monthWeeks, routineItem, taskItem, weekNumber, weekOf, weekText } from "../lib/calendar";
-import useLook from "../lib/look";
+import { useLookOf } from "../lib/look";
 import Icon from "../ui/Icon";
 import Level from "../ui/brim/Level";
+import LoadFailed from "../ui/LoadFailed";
 import Segmented from "../ui/Segmented";
 import TaskEditor from "../ui/TaskEditor";
 import { CreateDialog, Filters, MiniMonth, MonthStrip, Overdue } from "../ui/calendar/CalendarParts";
@@ -19,15 +20,13 @@ const useNarrow = () => useSyncExternalStore(
   (fn) => { phone.addEventListener("change", fn); return () => phone.removeEventListener("change", fn); },
   () => phone.matches, () => false);
 
-// How each look lays the page out (its colours and shapes are in its own
-// stylesheet, the grid's geometry in styles/calendar.css):
+// How a look lays the page out (`calendar` in lib/looks.js; its colours and
+// shapes are in its own stylesheet, the grid's geometry in styles/calendar.css):
 // - side: a month, the filters and what's overdue beside the calendar
 //   (Classic, Glass and Clay on the left, Stone on the right)
 // - strip: Planner, the month as a row of days above it, filters below that
 // - bare: Focus and Relief, only the filters above it. Focus also gives the
 //   picked day the widest column.
-const LAYOUT = { planner: "strip", focus: "bare", relief: "bare" };
-
 const VIEWS = [{ value: "week", label: "Week" }, { value: "month", label: "Month" }];
 
 // What's switched off in the filters, and the view, stay as you left them
@@ -44,8 +43,7 @@ function saved() {
 export default function CalendarPage() {
   const today = localDate();
   const narrow = useNarrow();
-  const look = useLook();
-  const layout = LAYOUT[look] ?? "side";
+  const { calendar: layout, spotlight = false } = useLookOf();
   const [picked, setPicked] = useState(today);
   const [{ view, off }, setPrefs] = useState(saved);
   const [creating, setCreating] = useState(null); // { kind, day, time }
@@ -106,15 +104,9 @@ export default function CalendarPage() {
   const stepMonth = (n) => setPicked((d) => addMonths(d, n));
   const showDay = (d) => { setPicked(d); change({ view: "week" }); };
 
-  const reload = () => { tasks.reload(); overdue.reload(); };
   const opened = openId && [...(tasks.data ?? []), ...(overdue.data ?? [])].find((t) => t.id === openId);
   const open = (t) => setOpenId(t.id);
-  const tick = async (task, done) => {
-    for (const l of [tasks, overdue]) l.setData((list) => list?.map((t) => (t.id === task.id ? withDone(t, done) : t)));
-    await setScheduledDone(task, done);
-    reload();
-  };
-
+  const failed = [tasks, events, routines].find((l) => l.failed);
   const filters = <Filters groups={groups} off={off} onToggle={toggle} />;
   const atNow = view === "week" ? week.includes(today) && (!narrow || picked === today) : picked.slice(0, 7) === today.slice(0, 7);
 
@@ -139,8 +131,9 @@ export default function CalendarPage() {
       {layout !== "side" && !narrow && filters}
 
       <div className="cv-main">
+        {failed && <LoadFailed loader={failed} />}
         {view === "week" ? (
-          <WeekGrid strip={week} days={narrow ? [picked] : week} picked={picked} spotlight={look === "focus"} items={items}
+          <WeekGrid strip={week} days={narrow ? [picked] : week} picked={picked} spotlight={spotlight} items={items}
             onPick={setPicked} onOpen={open} onAddAt={(day, time) => setCreating({ kind: "event", day, time })} />
         ) : (
           <MonthGrid weeks={weeks} month={picked.slice(0, 7)} picked={picked} items={items} narrow={narrow}
@@ -159,11 +152,10 @@ export default function CalendarPage() {
 
       {creating && (
         <CreateDialog start={creating} projects={projects.data ?? []} onClose={() => setCreating(null)}
-          onSaved={() => { reload(); events.reload(); }} />
+          onSaved={events.reload} />
       )}
       {opened && (
-        <TaskEditor key={opened.id} task={opened} projects={projects.data ?? []} onClose={() => setOpenId(null)} onChanged={reload}
-          onToggle={tick} onDelete={async () => { if (await deleteScheduled(opened.id)) reload(); }} />
+        <TaskEditor key={opened.id} task={opened} projects={projects.data ?? []} onClose={() => setOpenId(null)} />
       )}
     </div>
   );

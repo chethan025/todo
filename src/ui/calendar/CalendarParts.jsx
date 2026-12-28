@@ -4,8 +4,10 @@ import Icon from "../Icon";
 import Modal from "../Modal";
 import Segmented from "../Segmented";
 import TaskForm from "../TaskForm";
-import { addEvent, addScheduled } from "../../lib/api";
+import { addEvent } from "../../lib/api";
+import { addTask } from "../../lib/changes";
 import { dueText, localDate } from "../../lib/date";
+import { dueDay } from "../../lib/taskDates";
 import { plainText } from "../../lib/text";
 import { dayNumber, isOn, longDay, monthDays, monthText, weekdayText } from "../../lib/calendar";
 import { Dots } from "./MonthGrid";
@@ -91,7 +93,7 @@ export function Overdue({ tasks, onOpen }) {
           <li key={t.id}>
             <button type="button" aria-haspopup="dialog" onClick={() => onOpen(t)}>
               <span>{plainText(t.title)}</span>
-              <small>{dueText(t.due_date ?? t.end_date)}</small>
+              <small>{dueText(dueDay(t))}</small>
             </button>
           </li>
         ))}
@@ -115,7 +117,7 @@ export function CreateDialog({ start, projects, onSaved, onClose }) {
         options={[{ value: "task", label: "Task", icon: "check" }, { value: "event", label: "Event", icon: "hourglass" }]} />
       {kind === "event"
         ? <EventForm defaults={{ event_date: start.day, event_time: start.time }} submitLabel="Add event" onCancel={onClose} onSubmit={done(addEvent)} />
-        : <TaskForm initial={{ date: start.day, task_time: start.time ?? "" }} projects={projects} requireDate submitLabel="Add task" onCancel={onClose} onSubmit={done(addScheduled)} />}
+        : <TaskForm initial={{ date: start.day, task_time: start.time ?? "" }} projects={projects} requireDate submitLabel="Add task" onCancel={onClose} onSubmit={done(addTask)} />}
     </Modal>
   );
 }

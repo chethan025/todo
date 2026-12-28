@@ -1,14 +1,16 @@
 import { useState } from "react";
 import useLoader from "../hooks/useLoader";
-import { loadDaily, addDaily, setDailyDone, updateDaily, deleteDaily } from "../lib/api";
+import { loadDaily } from "../lib/api";
+import { addRoutine, editRoutine, removeRoutine, tickRoutine } from "../lib/changes";
 import { formatTime, localDate } from "../lib/date";
-import useLook from "../lib/look";
+import { useLookOf } from "../lib/look";
 import TaskItem from "../ui/TaskItem";
 import Progress from "../ui/Progress";
 import Modal from "../ui/Modal";
 import QuickAdd, { Fab } from "../ui/QuickAdd";
 import Empty, { Examples } from "../ui/Empty";
 import Skeleton from "../ui/Skeleton";
+import LoadFailed from "../ui/LoadFailed";
 import Icon from "../ui/Icon";
 import Level from "../ui/brim/Level";
 import PickerInput from "../ui/PickerInput";
@@ -32,7 +34,7 @@ function parseRoutine(text) {
 const timeText = (t) => [formatTime(t["start-time"]), formatTime(t["end-time"])].filter(Boolean).join(" – ");
 
 // A routine's form: new (no task) or editing one. In a modal.
-function RoutineForm({ task, onSaved, onDeleted, onCancel, initial }) {
+function RoutineForm({ task, onSaved, onCancel, initial }) {
   const [f, setF] = useState({
     title: task?.title ?? initial?.title ?? "",
     start: task ? formatTime(task["start-time"]) : initial?.start ?? "",
@@ -52,8 +54,8 @@ function RoutineForm({ task, onSaved, onDeleted, onCancel, initial }) {
         if (!valid || saving) return;
         setSaving(true);
         const ok = task
-          ? await updateDaily(task.id, { ...f, title: f.title.trim() })
-          : await addDaily({ ...f, title: f.title.trim() });
+          ? await editRoutine(task.id, { ...f, title: f.title.trim() })
+          : await addRoutine({ ...f, title: f.title.trim() });
         setSaving(false);
         if (ok) onSaved();
       }}
@@ -69,10 +71,7 @@ function RoutineForm({ task, onSaved, onDeleted, onCancel, initial }) {
         {!valid && <p className="form-hint">Add a title to save.</p>}
         <div className="actions">
           {task && (
-            <button type="button" className="btn btn-danger-solid actions-start" onClick={async () => {
-              onCancel();
-              if (await deleteDaily(task.id)) onDeleted();
-            }}>
+            <button type="button" className="btn btn-danger-solid actions-start" onClick={() => { onCancel(); removeRoutine(task.id); }}>
               <Icon name="trash" size={16} /> Delete
             </button>
           )}
@@ -85,10 +84,11 @@ function RoutineForm({ task, onSaved, onDeleted, onCancel, initial }) {
 }
 
 export default function DailyPage() {
-  // Planner shows each routine's start time in the margin; Classic as "start – end".
-  const planner = useLook() === "planner";
+  // Planner shows each routine's start time in the margin; the others as "start – end".
+  const { startTimes } = useLookOf();
   const today = localDate();
-  const { data, loading, reload, setData } = useLoader(() => loadDaily(today), `daily:${today}`);
+  const daily = useLoader(() => loadDaily(today), `daily:${today}`);
+  const { data, loading } = daily;
   const [openId, setOpenId] = useState(null);
   const [creating, setCreating] = useState(null);
 
@@ -96,16 +96,7 @@ export default function DailyPage() {
   const done = tasks.filter((t) => t.completed).length;
   const opened = openId && tasks.find((t) => t.id === openId);
 
-  const toggle = async (task, d) => {
-    setData((list) => list.map((t) => (t.id === task.id ? { ...t, completed: d } : t)));
-    if (!(await setDailyDone(task.id, d, today))) reload();
-  };
-
-  const quickAdd = async (text) => {
-    const ok = await addDaily(parseRoutine(text));
-    if (ok) reload();
-    return ok;
-  };
+  const quickAdd = (text) => addRoutine(parseRoutine(text));
 
   return (
     <div className="page">
@@ -126,7 +117,7 @@ export default function DailyPage() {
         <QuickAdd placeholder="Add a routine… (e.g. Morning walk 7:00)" label="New routine"
           onAdd={quickAdd} onDetails={(text) => setCreating(parseRoutine(text))} />
         <h2>Today</h2>
-        {loading ? <Skeleton rows={4} /> : tasks.length === 0 ? (
+        {loading ? <Skeleton rows={4} /> : daily.failed ? <LoadFailed loader={daily} /> : tasks.length === 0 ? (
           <Empty icon="daily">
             No routines yet.
             <Examples items={EXAMPLES} onPick={quickAdd} />
@@ -135,10 +126,10 @@ export default function DailyPage() {
           <ul className="list">
             {tasks.map((t) => (
               <TaskItem key={t.id} title={t.title} done={t.completed}
-                {...(planner
+                {...(startTimes
                   ? { gutter: formatTime(t["start-time"]) || "–", meta: t["end-time"] ? `until ${formatTime(t["end-time"])}` : null }
                   : { meta: timeText(t) || null })}
-                onToggle={(d) => toggle(t, d)} onOpen={() => setOpenId(t.id)} />
+                onToggle={(d) => tickRoutine(t, d, today)} onOpen={() => setOpenId(t.id)} />
             ))}
           </ul>
         )}
@@ -149,13 +140,13 @@ export default function DailyPage() {
       {creating && (
         <Modal title="New routine" onClose={() => setCreating(null)}>
           <RoutineForm initial={creating} onCancel={() => setCreating(null)}
-            onSaved={() => { setCreating(null); reload(); }} />
+            onSaved={() => setCreating(null)} />
         </Modal>
       )}
       {opened && (
         <Modal title="Edit routine" onClose={() => setOpenId(null)}>
           <RoutineForm key={opened.id} task={opened} onCancel={() => setOpenId(null)}
-            onSaved={() => { setOpenId(null); reload(); }} onDeleted={reload} />
+            onSaved={() => setOpenId(null)} />
         </Modal>
       )}
     </div>

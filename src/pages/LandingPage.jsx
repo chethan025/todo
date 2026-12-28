@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { requestInvitation } from "../lib/api";
-import useLook, { LOOKS, currentLook, setLook, themeOf, warmLook } from "../lib/look";
+import useLook, { currentLook, setLook, warmLook } from "../lib/look";
+import { LOOKS, firstLook, themeOf } from "../lib/looks";
 import { setTheme, useTheme } from "../lib/theme";
 import Icon from "../ui/Icon";
 import LookCards from "../ui/LookCards";
@@ -87,7 +88,7 @@ function useThemePick() {
       await Promise.race([Promise.all([warmLook(next), warmShot(next)]), new Promise((done) => setTimeout(done, 1500))]);
       if (next === latest.current) {
         try {
-          await putOn(LOOKS.find((l) => l.value === next).kinds?.[0].value ?? next, click);
+          await putOn(firstLook(next), click);
         } catch { // offline: stay as we are
           latest.current = themeOf(currentLook());
         }

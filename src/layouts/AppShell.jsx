@@ -8,7 +8,7 @@ import { installMarkdownShortcuts } from "../lib/mdShortcuts";
 import { undo, redo, undoState, subscribe } from "../lib/undo";
 import useLoader from "../hooks/useLoader";
 import { loadProfile, loadStarredProjects } from "../lib/api";
-import useLook, { themeOf, useGlassKit, useProfileLook } from "../lib/look";
+import { useGlassKit, useLookOf, useProfileLook } from "../lib/look";
 import { useProfileAccents } from "../lib/accent";
 import ProjectIcon from "../ui/ProjectIcon";
 import Markdown from "../ui/Markdown";
@@ -37,23 +37,20 @@ const MORE = [
   { route: "profile", label: "Settings", icon: "settings" },
 ];
 
-// The navigation, per look:
-// - Planner and Stone: a sidebar down the left (the planner's spine; a
-//   quiet stone column in Stone) with every page, search, your starred
+// The navigation, per look (`nav` in lib/looks.js):
+// - sidebar: down the left (the planner's spine; a quiet stone column in
+//   Stone; a floating panel in Glass) with every page, search, your starred
 //   projects, undo/redo, the theme and your profile. Narrower screens fold
 //   it to icons.
-// - Classic: a header with the logo and navigation across the top.
-// - Focus: a slim top bar with the page's name, search and tools, and the
-//   pages in a dock floating at the bottom of the screen.
-// - Glass: a floating sidebar panel, and a toolbar of liquid glass controls
-//   (ui/glass) over the content with the page's name, tools and search (the
-//   sidebar's own search and tools are hidden by CSS). On phones the tab
-//   bar is glass too, with a lens that travels to the open page.
-// - Relief: a console on the right with a clock and a keypad of pages
+// - header: the logo and the pages across the top.
+// - dock: a slim top bar with search and tools, and the pages floating at the
+//   bottom of the screen.
+// - console: on the right, with a clock and a keypad of pages
 //   (ui/relief/Console).
-// - Clay: a shelf across the top with a coloured block per page
-//   (ui/clay/Shelf).
-// - Brim: the header with the pages as words, the open one on a dark pill.
+// - shelf: across the top, a coloured block per page (ui/clay/Shelf).
+// Glass's top bar is a toolbar of liquid glass controls (ui/glass) over the
+// content (the sidebar's own search and tools are hidden by CSS). On phones
+// its tab bar is glass too, with a lens that travels to the open page.
 // On phones all of them use a slim top bar and a tab bar at the bottom of the
 // screen, which slides away while you scroll down and comes back when you
 // scroll up.
@@ -221,19 +218,19 @@ function UndoButtons() {
   );
 }
 
-// Planner, Stone, Glass and Cozy's Cabin: the sidebar.
+// The sidebar (which looks have one: `nav` in lib/looks.js).
 function Spine({ route, param, user, onHelp }) {
-  // Stone and Glass call the dashboard "Today", as the phone tab does.
-  const stone = ["stone", "glass", "cozy-cabin"].includes(useLook());
+  const { shortNames } = useLookOf();
+  const nameOf = (n) => (shortNames ? n.short ?? n.label : n.label);
   const starred = useLoader(loadStarredProjects, "starred");
   const profile = useLoader(() => loadProfile(user.id), `profile-${user.id}`);
   const name = profile.data?.display_name || user.email;
   const link = (n) => (
-    <a key={n.route} href={`#/${n.route}`} title={stone ? n.short ?? n.label : n.label}
+    <a key={n.route} href={`#/${n.route}`} title={nameOf(n)}
       className={`spine-link ${route === n.route ? "active" : ""}`}
       aria-current={route === n.route ? "page" : undefined}>
       <Icon name={n.icon} size={18} />
-      <span className="spine-label">{stone ? n.short ?? n.label : n.label}</span>
+      <span className="spine-label">{nameOf(n)}</span>
     </a>
   );
   return (
@@ -276,7 +273,7 @@ function Spine({ route, param, user, onHelp }) {
   );
 }
 
-// Focus and Cozy's Tea: every page in a dock at the bottom of the screen (desktop; phones
+// Every page in a dock at the bottom of the screen (desktop; phones
 // use the tab bar).
 function Dock({ route }) {
   return (
@@ -294,16 +291,9 @@ function Dock({ route }) {
 }
 
 export default function AppShell({ route, param, user, children }) {
-  // Planner, Stone, Glass and Cozy's Cabin put the navigation in a sidebar;
-  // Focus and Cozy's Tea in a dock; Relief in a console on the right; Clay on
-  // a shelf across the top; Classic, Brim and the other Cozy kinds in the header.
-  const look = useLook();
+  // Where this look has the navigation, and what it calls the pages.
+  const { nav, shortNames, pageInHeader } = useLookOf();
   const kit = useGlassKit();
-  const sidebar = look === "planner" || look === "stone" || look === "glass" || look === "cozy-cabin";
-  const focus = look === "focus";
-  const dock = focus || look === "cozy-tea";
-  const relief = look === "relief";
-  const clay = look === "clay";
   const here = [...NAV, ...MORE].find((n) => n.route === route);
   // The theme saved on your profile wins over this browser's copy.
   const profile = useLoader(() => loadProfile(user.id), `profile-${user.id}`);
@@ -329,10 +319,10 @@ export default function AppShell({ route, param, user, children }) {
   const inMore = MORE.some((n) => n.route === route);
 
   return (
-    <div className={`app ${sidebar ? "has-spine" : ""} ${dock ? "has-dock" : ""} ${relief ? "has-console" : ""} ${clay ? "has-shelf" : ""}`}>
+    <div className={`app ${nav === "sidebar" ? "has-spine" : ""} ${nav === "dock" ? "has-dock" : ""} ${nav === "console" ? "has-console" : ""} ${nav === "shelf" ? "has-shelf" : ""}`}>
       <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>Skip to content</a>
-      {sidebar && <Spine route={route} param={param} user={user} onHelp={() => setHelp(true)} />}
-      {clay && (
+      {nav === "sidebar" && <Spine route={route} param={param} user={user} onHelp={() => setHelp(true)} />}
+      {nav === "shelf" && (
         <Shelf pages={NAV} route={route} user={user}>
           <UndoButtons />
           <ThemeButton />
@@ -344,7 +334,7 @@ export default function AppShell({ route, param, user, children }) {
       <header className="header">
         <div className="header-inner">
           <Logo />
-          {(focus || look === "glass") && here && <span className="header-title">{here.short ?? here.label}</span>}
+          {pageInHeader && here && <span className="header-title">{here.short ?? here.label}</span>}
           <nav className="nav" aria-label="Main">
             {NAV.map((n) => (
               <a
@@ -355,7 +345,7 @@ export default function AppShell({ route, param, user, children }) {
                 title={n.label}
               >
                 <Icon name={n.icon} size={18} />
-                <span className="nav-label">{themeOf(look) === "cozy" || themeOf(look) === "brim" ? n.short ?? n.label : n.label}</span>
+                <span className="nav-label">{shortNames ? n.short ?? n.label : n.label}</span>
               </a>
             ))}
           </nav>
@@ -382,8 +372,8 @@ export default function AppShell({ route, param, user, children }) {
 
       <main id="main" tabIndex={-1} className={`main route-${route}`}>{children}</main>
 
-      {dock && <Dock route={route} />}
-      {relief && (
+      {nav === "dock" && <Dock route={route} />}
+      {nav === "console" && (
         <Console pages={NAV} route={route} param={param} user={user}>
           <UndoButtons />
           <ThemeButton />

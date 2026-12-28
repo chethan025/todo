@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase, authLink } from "../lib/supabase";
-import { clearLoaderCache, openLoaderCache } from "./useLoader";
+import { clearLoaderCache, openLoaderCache } from "../lib/live";
 
 // The signed-in session: undefined while it's being checked, null when
 // signed out. needsPassword: opened from an invite or password-reset email,

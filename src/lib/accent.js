@@ -14,113 +14,7 @@
 // The picks are remembered in this browser (localStorage) and on your
 // profile (profiles.accents).
 import { useEffect, useSyncExternalStore } from "react";
-import { accentOf, currentLook } from "./look";
-
-// The look's own colour first (value null), then suggestions.
-export const ACCENTS = {
-  planner: [
-    { value: null, label: "Ink green", hex: "#1d6b53" },
-    { value: "#0f766e", label: "Teal" },
-    { value: "#1f63a8", label: "Ocean" },
-    { value: "#7c3a8c", label: "Plum" },
-    { value: "#b4532a", label: "Rust" },
-    { value: "#4a5568", label: "Slate" },
-  ],
-  focus: [
-    { value: null, label: "Cobalt", hex: "#3157e0" },
-    { value: "#6d4fd8", label: "Violet" },
-    { value: "#0d8a7d", label: "Teal" },
-    { value: "#c93e66", label: "Rose" },
-    { value: "#d0611b", label: "Orange" },
-    { value: "#2f8a4e", label: "Green" },
-  ],
-  stone: [
-    { value: null, label: "Amber", hex: "#c27712" },
-    { value: "#b4532f", label: "Terracotta" },
-    { value: "#6b7a2a", label: "Olive" },
-    { value: "#4f7d5c", label: "Sage" },
-    { value: "#b04a62", label: "Clay rose" },
-    { value: "#4b58a8", label: "Dusk blue" },
-  ],
-  glass: [
-    { value: null, label: "Blue", hex: "#0066d6" },
-    { value: "#8e44d9", label: "Purple" },
-    { value: "#d6336c", label: "Pink" },
-    { value: "#e07000", label: "Orange" },
-    { value: "#2e9c48", label: "Green" },
-    { value: "#6e6e78", label: "Graphite" },
-  ],
-  relief: [
-    { value: null, label: "Petrol", hex: "#0a6577" },
-    { value: "#a3266d", label: "Magenta" },
-    { value: "#6a46c9", label: "Violet" },
-    { value: "#a8501c", label: "Copper" },
-    { value: "#4d6b1f", label: "Moss" },
-    { value: "#4c5561", label: "Graphite" },
-  ],
-  clay: [
-    { value: null, label: "Blueberry", hex: "#3d4fb8" },
-    { value: "#b0245c", label: "Raspberry" },
-    { value: "#7a3fa0", label: "Plum" },
-    { value: "#1f6b57", label: "Pine" },
-    { value: "#8a4a22", label: "Cocoa" },
-    { value: "#4d4658", label: "Ink" },
-  ],
-  brim: [
-    { value: null, label: "Lime", hex: "#cbe84c" },
-    { value: "#ffb38a", label: "Apricot" },
-    { value: "#ff9dbb", label: "Rose" },
-    { value: "#c3a6ff", label: "Lilac" },
-    { value: "#86cdf5", label: "Sky" },
-    { value: "#6fdcc0", label: "Mint" },
-  ],
-  "cozy-scarf": [
-    { value: null, label: "Mulberry", hex: "#a12f57" },
-    { value: "#2f6b4f", label: "Pine" },
-    { value: "#2f5d92", label: "Fjord" },
-    { value: "#6a4a9c", label: "Heather" },
-    { value: "#a4551c", label: "Cinnamon" },
-    { value: "#5c6470", label: "Grey wool" },
-  ],
-  "cozy-cabin": [
-    { value: null, label: "Ember", hex: "#9d3e00" },
-    { value: "#2f6b4f", label: "Pine" },
-    { value: "#8c2f39", label: "Cranberry" },
-    { value: "#2f5d92", label: "Denim" },
-    { value: "#7a6a1c", label: "Moss" },
-    { value: "#5c6470", label: "Stone" },
-  ],
-  "cozy-tea": [
-    { value: null, label: "Rain", hex: "#0c6d72" },
-    { value: "#4d7a35", label: "Matcha" },
-    { value: "#a4551c", label: "Rooibos" },
-    { value: "#a13d6a", label: "Hibiscus" },
-    { value: "#4a5fa8", label: "Earl Grey" },
-    { value: "#6b5a4c", label: "Oolong" },
-  ],
-  "cozy-lantern": [
-    { value: null, label: "Heather", hex: "#6e48a4" },
-    { value: "#1f7a63", label: "Aurora" },
-    { value: "#2f5fae", label: "Polar blue" },
-    { value: "#b03a6b", label: "Fireweed" },
-    { value: "#a4551c", label: "Campfire" },
-    { value: "#5a6072", label: "Slate" },
-  ],
-  classic: [
-    { value: null, label: "Indigo", hex: "#5b5bd6" },
-    { value: "#2563eb", label: "Blue" },
-    { value: "#0f8b8d", label: "Teal" },
-    { value: "#c7368f", label: "Pink" },
-    { value: "#dc5f1c", label: "Orange" },
-    { value: "#2f9e5b", label: "Green" },
-  ],
-};
-
-// Looks whose primary buttons are filled with the accent.
-const FILLS_BUTTONS = new Set(["planner", "classic", "relief", "clay", ...Object.keys(ACCENTS).filter((k) => k.startsWith("cozy-"))]);
-
-// The surface the accent must stay readable on, as [light, dark].
-const GROUNDS = { relief: ["#e3e8ed", "#262b31"], clay: ["#f3dcd2", "#4a3a52"], brim: ["#cbe84c", "#2b5230"] };
+import { lookOf } from "./looks";
 
 const KEY = "accents";
 export const isHex = (v) => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
@@ -167,11 +61,11 @@ export function shades(hex, [onLight, onDark] = ["#ffffff", "#151618"]) {
 }
 
 function css(hex, look) {
-  const s = shades(hex, GROUNDS[look]);
+  const s = shades(hex, lookOf(look).ground);
   const vars = (v) => [
     `--accent: ${v.accent};`, `--accent-hover: ${v.hover};`, `--accent-strong: ${v.strong};`,
     `--accent-soft: ${v.soft};`, `--accent-ink: ${v.ink};`, `--focus: ${v.accent};`, `--brand-hash: ${v.accent};`,
-    FILLS_BUTTONS.has(look) ? `--primary-text: ${v.ink};` : "",
+    lookOf(look).fillsButtons ? `--primary-text: ${v.ink};` : "",
   ].join(" ");
   return [
     `:root[data-accent] { ${vars(s.dark)} }`,
@@ -226,7 +120,7 @@ const COLOR = /#([0-9a-f]{6}|[0-9a-f]{3})\b|rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\
 
 // A function that re-tints one colour from the look's hue to the pick's.
 function tinter(look, hex) {
-  const [, baseC, baseH] = toOklch(rgb(ACCENTS[look][0].hex));
+  const [, baseC, baseH] = toOklch(rgb(lookOf(look).accents[0].hex));
   const [, pickC, pickH] = toOklch(rgb(hex));
   const greyPick = pickC < 0.02; // a grey pick: no tint at all
   // A grey has no hue to speak of (the maths says yellow), so it must not be
@@ -353,10 +247,13 @@ const listeners = new Set();
 // The look's stylesheet as loaded (look.js hands it over), so a new pick
 // can re-tint it without loading it again.
 const sheets = {};
+// The look on the page now.
+let painted = null;
 
 // Puts the look's stylesheet on the page, re-tinted to your colour if you
 // picked one, and the accent on top of it.
 export function paintLook(look, css) {
+  painted = look;
   if (css != null) sheets[look] = css;
   if (sheets[look] == null) return;
   let sheet = document.getElementById("look-css");
@@ -372,7 +269,7 @@ export function paintLook(look, css) {
 }
 
 // Puts the current look's accent on the page (or takes it off).
-function applyAccent(look = accentOf(currentLook())) {
+function applyAccent(look) {
   const hex = picks[look];
   const root = document.documentElement;
   let el = document.getElementById("accent-css");
@@ -394,9 +291,9 @@ let frame = 0;
 function repaint() {
   cancelAnimationFrame(frame);
   frame = requestAnimationFrame(() => {
-    const look = accentOf(currentLook());
-    paintLook(look);
-    window.dispatchEvent(new CustomEvent("app:accent", { detail: look }));
+    if (!painted) return;
+    paintLook(painted);
+    window.dispatchEvent(new CustomEvent("app:accent", { detail: painted }));
   });
 }
 
@@ -407,7 +304,7 @@ export function setAccent(look, hex) {
   else delete next[look];
   picks = next;
   try { localStorage.setItem(KEY, JSON.stringify(picks)); } catch { /* private mode */ }
-  if (look === accentOf(currentLook())) repaint();
+  if (look === painted) repaint();
   listeners.forEach((fn) => fn());
   return picks;
 }
@@ -422,7 +319,7 @@ export function setWall(colors) {
   });
   picks = next;
   try { localStorage.setItem(KEY, JSON.stringify(picks)); } catch { /* private mode */ }
-  if (currentLook() === "glass") repaint();
+  if (painted === "glass") repaint();
   listeners.forEach((fn) => fn());
   return picks;
 }

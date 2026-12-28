@@ -7,6 +7,7 @@ import { localDate } from "../lib/date";
 import Empty from "./Empty";
 import Icon from "./Icon";
 import Markdown from "./Markdown";
+import LoadFailed from "./LoadFailed";
 import Skeleton from "./Skeleton";
 import "../styles/event-types.css";
 
@@ -27,7 +28,7 @@ export default function DashboardUpcomingEvents() {
         <h2>Upcoming events{upcoming.length > 0 && <span className="count">{upcoming.length}</span>}</h2>
         <a className="link" href="#/events">View all <Icon name="arrow" size={14} /></a>
       </div>
-      {events.loading ? <Skeleton rows={2} /> : upcoming.length === 0 ? (
+      {events.loading ? <Skeleton rows={2} /> : events.failed ? <LoadFailed loader={events} /> : upcoming.length === 0 ? (
         <Empty icon="hourglass">No upcoming events. <a className="link" href="#/events">Add one</a></Empty>
       ) : (
         <ul className="list">

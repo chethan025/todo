@@ -44,3 +44,15 @@ export function statusFields(task, status) {
   else if (status !== "completed" && task.completed && FINISHED.includes(task.status)) fields.completed = false;
   return fields;
 }
+
+// A task ticked or unticked, or with another status, as it will be once
+// saved (the database sets the real completed_at).
+export const withDone = (t, done) => ({
+  ...t,
+  ...doneFields(t, done),
+  completed_at: done ? t.completed_at ?? new Date().toISOString() : null,
+});
+export const withStatus = (t, status) => {
+  const next = { ...t, ...statusFields(t, status) };
+  return next.completed === t.completed ? next : withDone(next, next.completed);
+};

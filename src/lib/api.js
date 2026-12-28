@@ -7,6 +7,7 @@ import { supabase } from "./supabase";
 import { normalizeTag, tagCounts } from "./tags";
 import { logLoadError, reportSaveError } from "./errors";
 import { addDays } from "./date";
+import { byDueDay, byStartDate, byTaskDay, endDate, onDay, onDays, overdue, upcoming } from "./taskDates";
 import { record } from "./undo";
 import { doneFields, statusFields } from "./status";
 import { plainText } from "./text";
@@ -42,20 +43,6 @@ async function save(what, query) {
   }
   return true;
 }
-
-// A task with its done state changed locally, before the save returns
-// (the database sets the real completed_at).
-export const withDone = (t, done) => ({
-  ...t,
-  ...doneFields(t, done),
-  completed_at: done ? t.completed_at ?? new Date().toISOString() : null,
-});
-
-// A task with a new status, as the database will have it (see statusFields).
-export const withStatus = (t, status) => {
-  const next = { ...t, ...statusFields(t, status) };
-  return next.completed === t.completed ? next : withDone(next, next.completed);
-};
 
 /* ---------- Undoable changes ---------- */
 
@@ -175,9 +162,6 @@ async function updateTracked(table, id, fields, what, label, extra = [], recordO
 
 const DONE_FIELDS = ["completed_at"];
 
-/* ---------- Your profile (the profiles table) ---------- */
-// One row per user, made when the invite is accepted: name and quotes.
-
 /* ---------- Invitation requests (landing page) ---------- */
 // Anyone, signed in or not, can ask for an invitation; nobody can read the
 // requests back through the API. Returns "sent", "duplicate" (this address
@@ -193,6 +177,9 @@ export async function requestInvitation({ name, email, message }) {
   logLoadError("the invitation request", error);
   return "error";
 }
+
+/* ---------- Your profile (the profiles table) ---------- */
+// One row per user, made when the invite is accepted: name and quotes.
 
 export const loadProfile = (userId) => shared(`profile:${userId}`, () =>
   load("your profile", supabase.from("profiles").select("*").eq("id", userId).maybeSingle()));
@@ -259,37 +246,17 @@ export const deleteDaily = (id) =>
 const LIST_FIELDS = "id, title, status, date, end_date, due_date, task_time, task_end_time, completed, completed_at, created_at, project_id, sort_order, tags, note_preview, checklist_done, checklist_total, notes:task_notes(count)";
 const TASK_FIELDS = `${LIST_FIELDS}, project:projects(id, name, hidden, color, icon)`;
 
-// { done, total } of a list row's checklist, or null.
-export const taskChecklist = (t) => (t.checklist_total ? { done: t.checklist_done, total: t.checklist_total } : null);
-
 // The full description of one task ("" if it has none), or null on failure.
 export async function loadTaskNote(id) {
   const data = await load("the description", supabase.from("scheduled_tasks").select("note").eq("id", id).maybeSingle());
   return data ? data.note ?? "" : null;
 }
 
-// Dated tasks in order of their start ("from") date, soonest first; a task
-// with only a due date counts from that. Ties: due date, then time (tasks
-// without one last), then oldest first.
-const startOf = (t) => t.date ?? t.due_date ?? "9999-12-31";
-const timeOfDay = (t) => t.task_time ?? t.task_end_time ?? "99";
-const byTime = (a, b) => timeOfDay(a).localeCompare(timeOfDay(b));
-export const byStartDate = (a, b) =>
-  startOf(a).localeCompare(startOf(b))
-  || (a.due_date ?? "9999-12-31").localeCompare(b.due_date ?? "9999-12-31")
-  || byTime(a, b)
-  || a.created_at.localeCompare(b.created_at);
-
-// When a task belongs on the calendar: its first day if it has one,
-// otherwise its due date.
-export const taskDay = (t, after) =>
-  (t.date && (!after || t.date > after) ? t.date : t.due_date) ?? t.date;
-
 // Tasks whose date range covers the given day, or that are due that day,
 // in order of their start date (not those of hidden projects).
 export async function loadScheduledOn(date) {
   const data = await load("scheduled tasks", supabase.from("scheduled_tasks").select(TASK_FIELDS)
-    .or(`and(date.lte.${date},end_date.gte.${date}),and(date.eq.${date},end_date.is.null),due_date.eq.${date}`)
+    .or(onDay(date))
     .order("date", { nullsFirst: false }));
   return data?.filter(notHidden).sort(byStartDate) ?? null;
 }
@@ -298,21 +265,46 @@ export async function loadScheduledOn(date) {
 // (not those of hidden projects).
 export async function loadTasksBetween(from, to) {
   const data = await load("the calendar's tasks", supabase.from("scheduled_tasks").select(TASK_FIELDS)
-    .or(`and(date.lte.${to},end_date.gte.${from}),and(date.gte.${from},date.lte.${to},end_date.is.null),and(due_date.gte.${from},due_date.lte.${to})`)
+    .or(onDays(from, to))
     .limit(1000));
   return data?.filter(notHidden).sort(byStartDate) ?? null;
 }
 
-// Open tasks whose due date (or, with none, last day) is before the given
-// day, oldest first (not those of hidden projects).
-export async function loadOverdue(today) {
-  const data = await load("overdue tasks", supabase.from("scheduled_tasks").select(TASK_FIELDS)
-    .eq("completed", false)
-    .or(`due_date.lt.${today},and(due_date.is.null,end_date.lt.${today})`)
-    .limit(100));
-  const day = (t) => t.due_date ?? t.end_date ?? t.date;
-  return data?.filter(notHidden).sort((a, b) => day(a).localeCompare(day(b))) ?? null;
+// The first `limit` tasks, in the database's order, outside hidden projects.
+// When hidden ones took up too much of the answer, asks for more.
+async function firstTasks(what, query, limit) {
+  for (let size = limit; ; size *= 4) {
+    const data = await load(what, query().limit(size));
+    if (!data) return null;
+    const shown = data.filter(notHidden);
+    if (shown.length >= limit || data.length < size) return shown;
+  }
 }
+
+// A list in two parts (see lib/taskDates.js), as one.
+async function inParts(what, parts, narrow, order, limit) {
+  const lists = await Promise.all(parts.map((part) => firstTasks(what, () =>
+    narrow(supabase.from("scheduled_tasks").select(TASK_FIELDS))
+      .or(part.filter).order(part.order, { nullsFirst: true }), limit)));
+  return lists.includes(null) ? null : lists.flat().sort(order).slice(0, limit);
+}
+
+// Open tasks that should have been done before the given day, longest
+// overdue first (not those of hidden projects).
+export const loadOverdue = (today, limit = 100) =>
+  inParts("overdue tasks", overdue(today), (q) => q.eq("completed", false), byDueDay, limit);
+
+// Tasks starting, or due, after the given day, soonest first (not those of
+// hidden projects).
+export const loadUpcoming = (after, limit = 100) =>
+  inParts("upcoming tasks", upcoming(after), (q) => q, byTaskDay(after), limit);
+
+// Tasks with no date and no project, open ones first. (With a project they're
+// on its page.)
+export const loadUndated = () =>
+  load("tasks without a date", supabase.from("scheduled_tasks").select(TASK_FIELDS)
+    .is("project_id", null).is("date", null).is("due_date", null)
+    .order("completed").order("created_at", { ascending: false }).limit(200));
 
 // Tasks ticked off on the given day (local time), latest first (not
 // those of hidden projects).
@@ -325,17 +317,6 @@ export async function loadCompletedOn(day) {
   return data?.filter(notHidden) ?? null;
 }
 
-// Tasks starting, or due, after the given date, soonest first (not those
-// of hidden projects).
-export async function loadUpcoming(after, limit = 100) {
-  const data = await load("upcoming tasks", supabase.from("scheduled_tasks").select(TASK_FIELDS)
-    .or(`date.gt.${after},due_date.gt.${after}`)
-    .limit(limit * 2));
-  return data?.filter(notHidden)
-    .sort((a, b) => taskDay(a, after).localeCompare(taskDay(b, after)) || byTime(a, b))
-    .slice(0, limit) ?? null;
-}
-
 // Fields for a new or edited task; empty dates become null.
 // A task runs from its start (date) to its due date. end_date mirrors the
 // due date (or the start, for a one-day task) so day queries can use it.
@@ -346,7 +327,7 @@ function taskRow({ title, status, date, note, due_date, task_time, task_end_time
     title,
     status: status || null,
     date: start,
-    end_date: start ? (due && due >= start ? due : start) : null,
+    end_date: endDate(start, due),
     note: note || null,
     due_date: due,
     task_time: (start || due) && task_time ? task_time : null, // times need a day
@@ -366,7 +347,7 @@ export function patchTask(task, fields, label = "Task edited") {
     const due = ("due_date" in fields ? fields.due_date : task.due_date) || null;
     next.date = start;
     next.due_date = due;
-    next.end_date = start ? (due && due >= start ? due : start) : null;
+    next.end_date = endDate(start, due);
   }
   for (const k of ["task_time", "task_end_time"]) if (k in fields) next[k] = fields[k] || null;
   if ("status" in fields) Object.assign(next, statusFields(task, fields.status));
@@ -380,9 +361,6 @@ const taskLabel = (task, verb) => `${task.project_id ? "Todo" : "Task"} ${verb}`
 
 export const addScheduled = async (task) =>
   !!(await insertTracked("scheduled_tasks", [taskRow(task)], "add the task", taskLabel(task, "added")));
-
-export const updateTask = (id, task) =>
-  updateTracked("scheduled_tasks", id, taskRow(task), "save the task", taskLabel(task, "edited"));
 
 // Sets a todo's status (null = none). Picking Launched ticks it; Completed
 // leaves the tick as it is (see statusFields).
@@ -416,10 +394,6 @@ export const bySortOrder = (fallback, nullsFirst = false) => (a, b) => {
   if (y === null) return nullsFirst ? 1 : -1;
   return x - y || fallback(a, b);
 };
-
-// Just the description (e.g. after ticking a "- [ ]" box in it).
-export const setTaskNote = (id, note) =>
-  updateTracked("scheduled_tasks", id, { note }, "save the task", "Description edited");
 
 // Ticks or unticks a task (and moves its status along, see doneFields).
 // Completing shows a toast with Undo.
@@ -527,9 +501,6 @@ export const setTodoDone = (task, done) =>
 
 export const updateTodo = (id, { title, note }) =>
   updateTracked("todos", id, { title, note: note || null }, "save the reminder", "Reminder edited");
-
-export const setTodoNote = (id, note) =>
-  updateTracked("todos", id, { note }, "save the reminder", "Reminder edited");
 
 export const deleteTodo = (id) =>
   deleteTracked("todos", id, "delete the reminder", "Reminder deleted");
@@ -788,7 +759,7 @@ export async function search(q) {
     searchTable("events", "id, name, description, event_date, end_date, event_time, event_end_time, repeats, countdown_from, countdown_days", ["name", "description"], q),
     searchTable("project_notes", NOTE_SEARCH_FIELDS, ["title", "details"], q),
     tag ? load("search", supabase.from("project_notes").select(NOTE_SEARCH_FIELDS).contains("tags", [tag]).limit(25)) : [],
-    searchTable("task_notes", "id, body, note_date, task:scheduled_tasks(id, title, date, project_id, project:projects(id, name, hidden))", ["body"], q),
+    searchTable("task_notes", "id, body, note_date, task:scheduled_tasks(id, title, date, due_date, project_id, project:projects(id, name, hidden))", ["body"], q),
     searchTable("event_notes", "id, body, note_date, event:events(id, name)", ["body"], q),
   ]);
   const tasks = [...new Map([...textTasks, ...(tagTasks ?? [])].map((t) => [t.id, t])).values()];
