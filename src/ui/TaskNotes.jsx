@@ -1,15 +1,16 @@
 import { useState } from "react";
 import useLoader from "../hooks/useLoader";
-import { taskNotes, setSortOrders, bySortOrder } from "../lib/api";
-import useSortable from "../hooks/useSortable";
+import useNotesOrder from "../hooks/useNotesOrder";
+import { taskNotes } from "../lib/api";
 import DragHandle from "./DragHandle";
 import { formatDate, localDate, relativeDay } from "../lib/date";
 import DateRangePicker from "./DateRangePicker";
 import Icon from "./Icon";
+import LoadFailed from "./LoadFailed";
 import Markdown from "./Markdown";
 import MarkdownField from "./MarkdownField";
+import NoteGroups from "./NoteGroups";
 import ReadMore from "./ReadMore";
-
 
 // A note's text, and its date: today unless you pick another ("Set date"),
 // which most notes don't need.
@@ -54,34 +55,18 @@ function NoteForm({ initial, submitLabel, onSubmit, onCancel }) {
 // Pinned notes come first; both groups can be dragged into any order.
 // api / table: another notes table with the same columns (e.g. event notes).
 export default function TaskNotes({ taskId, onChanged, api = taskNotes, table = "task_notes" }) {
-  const { data, loading, reload, setData } = useLoader(() => api.load(taskId), `${table}:${taskId}`);
+  const notes = useLoader(() => api.load(taskId), `${table}:${taskId}`);
+  const { loading, reload } = notes;
   const [editing, setEditing] = useState(null);
   const changed = () => { reload(); onChanged?.(); };
 
-  // Within each group: the dragged order, then notes never dragged, latest
-  // note date first (the order the API returns).
-  const all = data ?? [];
-  const byDate = (a, b) => all.indexOf(a) - all.indexOf(b);
-  const pinned = all.filter((n) => n.pinned).sort(bySortOrder(byDate, true));
-  const others = all.filter((n) => !n.pinned).sort(bySortOrder(byDate, true));
+  const all = notes.data ?? [];
+  // Never dragged: latest note date first (the order the API returns).
+  const order = useNotesOrder({
+    notes: all, compare: (a, b) => all.indexOf(a) - all.indexOf(b), table, pin: api.pin, loader: notes,
+  });
 
-  const reorder = (group) => async (ids) => {
-    setData((list) => list.map((n) => (ids.includes(n.id) ? { ...n, sort_order: ids.indexOf(n.id) } : n)));
-    if (!(await setSortOrders(table, ids, group))) reload();
-  };
-  const { listRef: pinnedRef, start: pinnedStart, keyDown: pinnedKey } = useSortable(pinned.map((n) => n.id), reorder(pinned));
-  const { listRef: othersRef, start: othersStart, keyDown: othersKey } = useSortable(others.map((n) => n.id), reorder(others));
-
-  // A newly pinned note goes to the top of the pinned ones; an unpinned one
-  // to the top of the rest.
-  const togglePin = async (n) => {
-    const target = n.pinned ? others : pinned;
-    const top = Math.min(0, ...target.map((x) => x.sort_order ?? 0)) - 1;
-    setData((list) => list.map((x) => (x.id === n.id ? { ...x, pinned: !n.pinned, sort_order: top } : x)));
-    if (!(await api.pin(n.id, !n.pinned, top))) reload();
-  };
-
-  const renderNote = (n, dragStart, dragKey, draggable) => (
+  const renderNote = (n, drag) => (
     <li key={n.id} className={`note ${n.pinned ? "pinned" : ""}`}>
       {editing === n.id ? (
         <NoteForm initial={n} submitLabel="Save" onCancel={() => setEditing(null)}
@@ -93,13 +78,13 @@ export default function TaskNotes({ taskId, onChanged, api = taskNotes, table = 
       ) : (
         <>
           <div className="note-head">
-            {draggable && <DragHandle start={dragStart} keyDown={dragKey} id={n.id} label={`note from ${formatDate(n.note_date)}`} />}
+            {drag && <DragHandle {...drag} id={n.id} label={`note from ${formatDate(n.note_date)}`} />}
             <span className="note-when" title={formatDate(n.note_date)}>{relativeDay(n.note_date)}</span>
             {n.updated_at && n.updated_at.slice(0, 19) !== n.created_at.slice(0, 19) && <span className="muted small">edited</span>}
             <span className="spacer" />
             <button type="button" className={`icon-btn sm note-pin ${n.pinned ? "on" : ""}`} aria-pressed={Boolean(n.pinned)}
               aria-label={n.pinned ? "Unpin note" : "Pin note to the top"} title={n.pinned ? "Unpin" : "Pin to top"}
-              onClick={() => togglePin(n)}>
+              onClick={() => order.togglePin(n)}>
               <Icon name="pin" size={15} filled={Boolean(n.pinned)} />
             </button>
             <button type="button" className="icon-btn sm" aria-label="Edit note" onClick={() => setEditing(n.id)}>
@@ -131,12 +116,11 @@ export default function TaskNotes({ taskId, onChanged, api = taskNotes, table = 
         return ok;
       }} />
 
-      {loading ? null : all.length === 0 ? (
+      {loading ? null : notes.failed ? <LoadFailed loader={notes} /> : all.length === 0 ? (
         <p className="muted small">No notes yet.</p>
       ) : (
         <div className="note-groups">
-          {pinned.length > 0 && <ul className="note-list pinned-notes" ref={pinnedRef}>{pinned.map((n) => renderNote(n, pinnedStart, pinnedKey, pinned.length > 1))}</ul>}
-          {others.length > 0 && <ul className="note-list" ref={othersRef}>{others.map((n) => renderNote(n, othersStart, othersKey, others.length > 1))}</ul>}
+          <NoteGroups order={order} render={renderNote} />
         </div>
       )}
     </div>
