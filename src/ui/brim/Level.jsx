@@ -19,7 +19,7 @@ export default function Level({ left, total, label = `${left} left` }) {
   useEffect(() => { if (brim) last = drained; }, [brim, drained]);
   if (!brim) return null;
   return (
-    <div className={`brim-level ${drained === 0 ? "is-full" : ""}`} aria-hidden="true" style={{ "--from": from, "--drained": drained }}>
+    <div className={`brim-level ${drained === 0 ? "is-full" : `tide-${left % 2}`}`} aria-hidden="true" style={{ "--from": from, "--drained": drained }}>
       <div />
       {label && left > 0 && <p><span>{label}</span></p>}
     </div>
