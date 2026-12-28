@@ -26,7 +26,7 @@ export function DueBadge({ task, today = localDate() }) {
   if (task.completed) return null;
   const left = at === null ? 0 : Math.ceil((at - now) / 60000);
   const soon = left > 0 && left <= 60;
-  const overdue = isOverdue(task, today);
+  const overdue = task.due_date ? task.due_date < today : isOverdue(task, today);
   if (!task.due_date && !soon && !overdue) return null;
   const state = overdue ? "overdue" : soon || task.due_date === today ? "today" : "";
   const day = dueDay(task);

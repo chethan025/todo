@@ -6,6 +6,7 @@ import { plainText, snippet } from "../lib/text";
 import { taskLink } from "../lib/taskDates";
 import { currentTime, eventStatus, eventWhen } from "../lib/events";
 import Empty from "../ui/Empty";
+import LoadFailed from "../ui/LoadFailed";
 import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
 import { TodayLevel } from "../ui/brim/Level";
@@ -73,6 +74,8 @@ export default function SearchPage({ param }) {
     setQ(param ?? "");
   }
   const [results, setResults] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [tries, setTries] = useState(0);
   const [loading, setLoading] = useState(false);
   const latest = useRef(0);
   const input = useRef(null);
@@ -88,6 +91,7 @@ export default function SearchPage({ param }) {
       history.replaceState(null, "", query ? `#/search/${encodeURIComponent(query)}` : "#/search");
       if (query.length < MIN) {
         setResults(null);
+        setFailed(false);
         setLoading(false);
         return;
       }
@@ -95,11 +99,12 @@ export default function SearchPage({ param }) {
       const r = await search(query);
       if (id === latest.current) {
         setResults(r);
+        setFailed(r === null);
         setLoading(false);
       }
     }, 250);
     return () => clearTimeout(timer);
-  }, [query]);
+  }, [query, tries]);
 
   const tags = useLoader(loadAllTags, "all-tags");
   const total = results ? Object.values(results).reduce((n, list) => n + list.length, 0) : 0;
@@ -138,6 +143,8 @@ export default function SearchPage({ param }) {
             </section>
           )}
         </>
+      ) : failed ? (
+        <LoadFailed loader={{ reload: () => { setFailed(false); setTries((n) => n + 1); } }} />
       ) : !results ? (
         <Skeleton rows={4} />
       ) : total === 0 ? (

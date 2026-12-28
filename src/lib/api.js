@@ -719,8 +719,9 @@ async function searchTable(table, select, columns, q, extra = (query) => query) 
   const pattern = likePattern(q);
   const pages = await Promise.all(columns.map((col) =>
     load("search", extra(supabase.from(table).select(select).ilike(col, pattern)).limit(25))));
+  if (pages.includes(null)) return null;
   const byId = new Map();
-  for (const rows of pages) for (const r of rows ?? []) byId.set(r.id, r);
+  for (const rows of pages) for (const r of rows) byId.set(r.id, r);
   return [...byId.values()];
 }
 
@@ -736,21 +737,29 @@ export async function loadAllTags() {
   return rows ? tagCounts(rows.filter((r) => visible(r.project))) : null;
 }
 
-// "#tag" finds the todos and notes with that tag; other searches also match tag names.
+// "#tag" finds the todos and notes with that tag; other searches also match
+// tag names. Shows what it could find if a part fails; null if that's nothing.
 export async function search(q) {
+  let failed = false;
+  const orNone = (rows) => { failed ||= rows === null; return rows ?? []; };
+  const found = await searchAll(q, orNone);
+  return failed && Object.values(found).every((list) => list.length === 0) ? null : found;
+}
+
+async function searchAll(q, orNone) {
   if (q.startsWith("#")) {
     const tag = normalizeTag(q);
-    const rows = tag ? await load("search", supabase.from("scheduled_tasks").select(TODO_SEARCH_FIELDS)
-      .contains("tags", [tag]).limit(100)) : [];
-    const noteRows = tag ? await load("search", supabase.from("project_notes").select(NOTE_SEARCH_FIELDS)
-      .contains("tags", [tag]).limit(100)) : [];
-    const tasks = (rows ?? []).filter((t) => visible(t.project));
-    const notes = (noteRows ?? []).filter((n) => visible(n.project))
+    const rows = tag ? orNone(await load("search", supabase.from("scheduled_tasks").select(TODO_SEARCH_FIELDS)
+      .contains("tags", [tag]).limit(100))) : [];
+    const noteRows = tag ? orNone(await load("search", supabase.from("project_notes").select(NOTE_SEARCH_FIELDS)
+      .contains("tags", [tag]).limit(100))) : [];
+    const tasks = rows.filter((t) => visible(t.project));
+    const notes = noteRows.filter((n) => visible(n.project))
       .map((n) => ({ id: n.id, kind: "project", title: n.title, text: n.details, tags: n.tags, project: n.project }));
     return { projects: [], projectTodos: tasks.filter((t) => t.project_id), tasks: tasks.filter((t) => !t.project_id), reminders: [], routines: [], events: [], notes };
   }
   const tag = normalizeTag(q);
-  const [projects, textTasks, tagTasks, reminders, routines, events, projectNoteRows, tagNoteRows, taskNoteRows, eventNoteRows] = await Promise.all([
+  const [projects, textTasks, tagTasks, reminders, routines, events, projectNoteRows, tagNoteRows, taskNoteRows, eventNoteRows] = (await Promise.all([
     searchTable("projects", "id, name, description, starred", ["name", "description"], q, (x) => x.eq("hidden", false)),
     searchTable("scheduled_tasks", TODO_SEARCH_FIELDS, ["title", "note"], q),
     tag ? load("search", supabase.from("scheduled_tasks").select(TODO_SEARCH_FIELDS).contains("tags", [tag]).limit(25)) : [],
@@ -761,8 +770,8 @@ export async function search(q) {
     tag ? load("search", supabase.from("project_notes").select(NOTE_SEARCH_FIELDS).contains("tags", [tag]).limit(25)) : [],
     searchTable("task_notes", "id, body, note_date, task:scheduled_tasks(id, title, date, due_date, project_id, project:projects(id, name, hidden))", ["body"], q),
     searchTable("event_notes", "id, body, note_date, event:events(id, name)", ["body"], q),
-  ]);
-  const tasks = [...new Map([...textTasks, ...(tagTasks ?? [])].map((t) => [t.id, t])).values()];
+  ])).map(orNone);
+  const tasks = [...new Map([...textTasks, ...tagTasks].map((t) => [t.id, t])).values()];
   const visibleTasks = tasks.filter((t) => visible(t.project));
   return {
     projects,
@@ -772,7 +781,7 @@ export async function search(q) {
     routines,
     events: events.sort((a, b) => b.event_date.localeCompare(a.event_date)),
     notes: [
-      ...[...new Map([...projectNoteRows, ...(tagNoteRows ?? [])].map((n) => [n.id, n])).values()]
+      ...[...new Map([...projectNoteRows, ...tagNoteRows].map((n) => [n.id, n])).values()]
         .filter((n) => visible(n.project))
         .map((n) => ({ id: n.id, kind: "project", title: n.title, text: n.details, tags: n.tags, project: n.project })),
       ...taskNoteRows.filter((n) => n.task && visible(n.task.project))

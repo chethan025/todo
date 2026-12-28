@@ -149,6 +149,16 @@ test("a list that can't load says so, and can try again", async () => {
   await close();
 });
 
+test("a search that fails doesn't say nothing matches", async () => {
+  let down = true;
+  const { page, close } = await openApp("#/search/library", { fails: ({ url }) => down && url.searchParams.has("title") });
+  await page.getByText("Couldn't load this.").waitFor();
+  down = false;
+  await page.getByRole("button", { name: "Try again" }).click();
+  await page.locator(".result", { hasText: "Return the library books" }).waitFor();
+  await close();
+});
+
 test("a tick that can't be saved is put back", async () => {
   const { page, close } = await openApp("#/scheduled", { fails: ({ method }) => method === "PATCH" });
   await checkbox(page, "Reply to Noor about Saturday").click();
