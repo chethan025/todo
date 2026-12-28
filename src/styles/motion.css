@@ -124,7 +124,7 @@
   [data-look="brim"] .brim-line:nth-child(2) { animation-delay: 40ms; }
   [data-look="brim"] .brim-line:nth-child(3) { animation-delay: 80ms; }
   [data-look="brim"] .brim-line:nth-child(n + 4) { animation-delay: 115ms; }
-  [data-look^="brim"] .brim-level > div { box-shadow: -16px 24px 0 var(--level), 16px 24px 0 var(--level); }
+  [data-look^="brim"] .brim-level > div { box-shadow: -16px 0 0 var(--level), 16px 0 0 var(--level), 0 24px 0 var(--level); }
   [data-look^="brim"] .brim-level.tide-0 > div { animation: brim-drain 0.7s var(--out), slosh-0 1.6s ease-out; }
   [data-look^="brim"] .brim-level.tide-1 > div { animation: brim-drain 0.7s var(--out), slosh-1 1.6s ease-out; }
   @keyframes slosh-0 { 0%, 100% { rotate: 0deg; } 22% { rotate: 0.9deg; } 46% { rotate: -0.6deg; } 68% { rotate: 0.35deg; } 86% { rotate: -0.15deg; } }
