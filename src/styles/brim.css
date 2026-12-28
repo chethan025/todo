@@ -194,14 +194,20 @@ kbd { display: inline-grid; place-items: center; min-width: 24px; height: 24px; 
 /* The level (ui/brim/Level): behind the whole window in Lines, inside the
    page's first card in Bento. Each page's starts where the last one stood. */
 .app { isolation: isolate; }
+/* In Lines the header stays clear: it covers a full level, and a draining one
+   starts under it (--top is the header's height). */
+:root { --top: 72px; }
+:root[data-look="brim"] .header { background: var(--bg); }
+.brim-level.is-full > div { transform: none; }
+@media (max-width: 1240px) { :root { --top: 120px; } }
+@media (max-width: 760px) { :root { --top: calc(60px + env(safe-area-inset-top)); } }
+:root[data-look^="brim-"] { --top: 0px; }
 .brim-level { position: fixed; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
-.brim-level > * { position: absolute; inset: 0; transform: translateY(var(--drained)); transition: transform 1.1s cubic-bezier(0.5, 0, 0.15, 1); animation: brim-drain 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.brim-level > * { position: absolute; inset: 0; transform: translateY(calc(var(--top) + (100% - var(--top)) * var(--drained))); transition: transform 1.1s cubic-bezier(0.5, 0, 0.15, 1); animation: brim-drain 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .brim-level > div { background: var(--level); }
-@keyframes brim-drain { from { transform: translateY(var(--from)); } }
+@keyframes brim-drain { from { transform: translateY(calc(var(--top) + (100% - var(--top)) * var(--from))); } }
 .brim-level span { position: absolute; right: 20px; bottom: 100%; max-width: 46%; overflow: hidden; padding-bottom: 6px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 1400px) { :root[data-look="brim"] .brim-level p { display: none; } }
-/* The projects list is a page of its own only on phones. */
-@media (min-width: 761px) { .sidebar > .brim-level { display: none; } }
 
 /* Bento: a page's title is its first card. */
 :root[data-look^="brim-"] :is(.page-head, .cv-head, .project-head, .brim-tile.is-glass) { position: relative; isolation: isolate; }
@@ -212,13 +218,12 @@ kbd { display: inline-grid; place-items: center; min-width: 24px; height: 24px; 
 :root[data-look^="brim-"] .brim-level p { transform: none; transition: none; animation: none; }
 :root[data-look^="brim-"] .brim-level span { right: 26px; bottom: 20px; padding: 0; }
 /* Where the card already says how much is left, or has no room to. */
-:root[data-look^="brim-"] :is(.is-glass, .cv-head, .project-head, .sidebar, .page-head:has(.head-progress)) > .brim-level p { display: none; }
+:root[data-look^="brim-"] :is(.is-glass, .cv-head, .project-head, .page-head:has(.head-progress)) > .brim-level p { display: none; }
 @media (max-width: 760px) {
   :root[data-look^="brim-"] :is(.page-head, .cv-head) { padding: 20px 18px; }
   :root[data-look^="brim-"] .page-head { min-height: 164px; }
   :root[data-look^="brim-"] .page-head:has(> .brim-level p):not(:has(.head-progress)) { padding-bottom: 54px; }
   :root[data-look^="brim-"] .brim-level span { right: 18px; bottom: 18px; max-width: calc(100% - 36px); }
-  :root[data-look^="brim-"] .sidebar { position: relative; top: auto; isolation: isolate; }
 }
 
 .focus-head { display: grid; gap: 6px; }
@@ -923,13 +928,25 @@ body.modal-open { overflow: hidden; }
 
 .cv-main { margin: 0 -8px; }
 .cv-scroll { --gap: 4px; padding: 0 8px 20px; }
-.cv-top { padding: 8px 0; border-radius: 24px; background: var(--bg); }
+.cv-top { padding: 8px 0; background: var(--bg); }
+:root[data-look="brim"] .cv-top { border-radius: 0 0 24px 24px; }
 .cv-date { height: 64px; border-radius: var(--r-row); }
 .cv-date:hover { background: var(--soft); }
 .cv-date-name { font-size: 14px; font-weight: 600; }
 .cv-date-num { font: 700 26px/28px var(--head); letter-spacing: -0.03em; }
 .cv-date.is-today { background: var(--later); color: var(--later-text); }
 .cv-date.is-picked { background: var(--primary); color: var(--primary-text); }
+/* Bento: each date is a small glass of its own tasks (DateLevel). The picked
+   one gets a frame and today an ink number, so both leave the level in view. */
+.cv-date, .cv-cell { position: relative; isolation: isolate; }
+.brim-date { position: absolute; z-index: -1; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.brim-date > span { position: absolute; inset: 0; background: var(--level); transform: translateY(calc(100% * var(--drained))); transition: transform 1.1s cubic-bezier(0.5, 0, 0.15, 1); }
+.cv-cell.is-out .brim-date { opacity: 0.5; }
+:root[data-look^="brim-"] .cv-date { border: 3px solid transparent; background: var(--soft) border-box; color: var(--text); }
+:root[data-look^="brim-"] .cv-date .brim-date { inset: -3px; }
+:root[data-look^="brim-"] .cv-date.is-picked { border-color: var(--ring); }
+:root[data-look^="brim-"] .cv-date.is-picked .brim-date { inset: 0; border-radius: calc(var(--r-row) - 3px); }
+:root[data-look^="brim-"] .cv-date.is-today .cv-date-num { padding: 0 10px; border-radius: 999px; background: var(--primary); color: var(--primary-text); }
 .cv-allday { margin-top: 6px; }
 .cv-bars { gap: 4px var(--gap); }
 .cv-bar { margin: 0; }

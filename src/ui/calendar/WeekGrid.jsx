@@ -2,8 +2,9 @@ import { useLayoutEffect, useRef, useState } from "react";
 import Icon from "../Icon";
 import useNow from "../../hooks/useNow";
 import { localDate } from "../../lib/date";
-import { allDayBars, dayNumber, hourText, longDay, timedBlocks, timedSpans, weekdayText } from "../../lib/calendar";
+import { allDayBars, dayNumber, hourText, isOn, longDay, timedBlocks, timedSpans, weekdayText } from "../../lib/calendar";
 import CalendarItem from "./CalendarItem";
+import { DateLevel } from "../brim/Level";
 
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
 // How many lines of a title fit in this many minutes, with its time (which
@@ -79,6 +80,7 @@ export default function WeekGrid({ strip, days, picked, spotlight, items, onPick
             {strip.map((d) => (
               <button key={d} type="button" className={`cv-date ${dayClass(d)}`} aria-pressed={d === picked}
                 aria-current={d === today ? "date" : undefined} aria-label={longDay(d)} onClick={() => onPick(d)}>
+                <DateLevel items={items.filter((i) => isOn(i, d))} />
                 <span className="cv-date-name">{weekdayText(d)}</span>
                 <span className="cv-date-num">{dayNumber(d)}</span>
               </button>

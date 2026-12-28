@@ -1,6 +1,7 @@
 import { localDate } from "../../lib/date";
 import { dayNumber, isOn, longDay, monthLines, weekdayText, weekNumber } from "../../lib/calendar";
 import CalendarItem from "./CalendarItem";
+import { DateLevel } from "../brim/Level";
 
 const ROOM = 3; // lines in a week before "+N more"
 const THREADS = 2; // thin lines on phones
@@ -34,6 +35,7 @@ export default function MonthGrid({ weeks, month, picked, items, narrow, onPick,
                 const on = list.filter((i) => isOn(i, d));
                 return (
                   <div key={d} style={{ "--col": c }} className={`cv-cell ${d.slice(0, 7) === month ? "" : "is-out"} ${d === today ? "is-today" : ""} ${d === picked ? "is-picked" : ""}`}>
+                    <DateLevel items={on} />
                     <button type="button" className="cv-cell-num" aria-pressed={narrow ? d === picked : undefined}
                       aria-label={`${longDay(d)}${on.length ? `, ${on.length} ${on.length === 1 ? "item" : "items"}` : ""}`}
                       aria-current={d === today ? "date" : undefined} onClick={() => (narrow ? onPick(d) : onShowDay(d))}>
