@@ -836,7 +836,7 @@ One set of components (`src/ui/calendar/`) and one geometry file (`calendar.css`
 
 `--cal-event`, `--cal-routine` and `--cal-task` are set per theme and mode, and a picked accent never changes them. A task in a project takes the project's colour. Over several days an item is one bar, rounded where it starts and ends and cut straight at the edge of a week it goes on past. In the week, a timed item over several days is one block across them at its hours. A block that lies within a longer one is drawn inside it under its title; blocks that only partly overlap share the width. Past items lighten their background and keep readable text (4.5:1).
 
-**Motion** (`src/styles/motion.css`, loaded with every theme). Each theme moves like what it is made of, at the same few moments: a page's blocks arriving (0.28–0.5s, 40ms apart), a tick (0.42s), the open page in the navigation, and a dialog on wide screens.
+**Motion** (`src/styles/motion.css`, loaded with every theme). Each theme moves like what it is made of, at the same moments: a page's blocks arriving (0.28–0.5s, 40ms apart), then the rows and cards inside them; bars and graphs filling (0.8s); a tab, chip or page becoming the chosen one; a card lifting 2–4px under a mouse; every button dipping to 96% when pressed; a tick (0.42s); and a dialog on wide screens. Everything has arrived within about 0.8s and nothing loops but Brim's waves and Cozy's window. Plain rows don't lift: you pass over them all day.
 
 | Theme | Arriving | A tick |
 | --- | --- | --- |
@@ -850,7 +850,7 @@ One set of components (`src/ui/calendar/`) and one geometry file (`calendar.css`
 | Classic | Cards dealt | Confetti |
 | Brim | Floats up | A ripple, the level sloshes and its waves speed up |
 
-With `prefers-reduced-motion` none of it applies. A new theme needs `--arrive` and a tick there; a new page wrapper goes in the list at the top of the file.
+With `prefers-reduced-motion` none of it applies. A new theme needs its four `--m-…` settings and a tick there; a new page wrapper goes in the list at the top of the file.
 
 **Event types** (`src/styles/event-types.css`, shared by every theme). A type's colour is `--et`: 16% of it into the surface behind the icon, 11% for a tinted card, a 1.5px inner line for an outlined one, and the type's colour for its calendar blocks. What moves stays behind the text (32 to 65% opacity), uses only transform and opacity, pauses off screen and lies still under reduced motion. **Scene cards** (`.card-scene`: Dark magic, Snowy white, Party night, Gold and cash, Desert sun, Haunted, White and gold) are the one exception to a theme's own surfaces: each is a palette in `event-types.css`, the same in light and dark. Their scenes are drawn on a canvas behind the text (`src/lib/edgeScenes.js`, `src/lib/worldScenes.js`); scenery stands in a strip (`--band`) kept free of text. An event's dialog wears its type as well: `.event-dialog` re-points the look's variables (accent, surfaces, borders), and the animation fills or surrounds the whole dialog.
 
