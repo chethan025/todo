@@ -300,6 +300,8 @@ h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.
   align-content: start;
   min-width: 0;
 }
+
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .count {
   font-size: 12px;
   font-weight: 500;
@@ -363,6 +365,9 @@ h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.
 .group-title { color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-size: 11px; font-weight: 600; }
 input:focus, textarea:focus { outline: none; border-color: var(--text-2); background: var(--surface-3); }
 .btn-primary { background: var(--primary); color: var(--primary-text); }
+.btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+.btn-ghost { background: transparent; color: var(--text-2); border-color: var(--border-strong); }
+.btn-ghost:hover { color: var(--text); background: var(--surface-2); }
 
 .icon-btn {
   display: grid;
@@ -405,6 +410,8 @@ input:focus, textarea:focus { outline: none; border-color: var(--text-2); backgr
   .undo-btns .icon-btn { border: 0; background: transparent; }
   :root { --header-h: 60px; }
   .nav { display: none; }
+  .main { padding: 20px 16px calc(var(--tabbar-h) + 32px + env(safe-area-inset-bottom)); }
+  .page { gap: 18px; }
   .stack { gap: 18px; }
   h1 { font-size: 26px; }
   .card { padding: 18px; border-radius: 22px; }
@@ -451,7 +458,12 @@ input:focus, textarea:focus { outline: none; border-color: var(--text-2); backgr
   white-space: nowrap;
 }
 .due.overdue { color: var(--danger); border-color: rgba(255, 107, 107, 0.35); background: var(--danger-soft); }
+
+.small { font-size: 13px; }
 .star-icon { color: var(--star); }
+
+/* ===== Projects page ===== */
+.projects { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; align-items: start; }
 /* The project list scrolls with the page (no scroll areas inside it) and
    can be folded away with the button in the project's header. */
 .sidebar { padding: 14px; gap: 14px; grid-template-columns: minmax(0, 1fr); }
@@ -481,8 +493,10 @@ input:focus, textarea:focus { outline: none; border-color: var(--text-2); backgr
   font-weight: 500;
   border: 1px solid transparent;
 }
+.project-link .star-icon { color: var(--star); }
 .project-link:hover { background: var(--surface-2); color: var(--text); }
 .project-link.active { background: var(--surface-2); border-color: var(--border-strong); color: var(--text); }
+.project-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .project-head { gap: 12px; }
 .icon-btn.star.on { color: var(--star); border-color: var(--star-line); background: var(--star-soft); }
 .icon-btn.danger:hover { color: var(--danger); }
@@ -490,6 +504,8 @@ input:focus, textarea:focus { outline: none; border-color: var(--text-2); backgr
 
 /* ===== Dashboard: starred projects ===== */
 .starred { display: grid; gap: 14px; }
+/* Two starred projects side by side; a placeholder fills an empty slot. */
+.project-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
 .add-starred {
   place-content: center;
   justify-items: center;
@@ -504,15 +520,108 @@ input:focus, textarea:focus { outline: none; border-color: var(--text-2); backgr
   transition: border-color 0.15s, color 0.15s;
 }
 .project-card { gap: 12px; padding: 18px; }
+.project-card-head { display: flex; align-items: center; gap: 10px; font-weight: 600; }
 
 @media (max-width: 760px) {
+  .projects { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .project-cards { grid-template-columns: minmax(0, 1fr); }
   .add-starred { min-height: 0; }
 }
+
+/* ===== Date & time pickers (incl. iPhone Safari) ===== */
+.picker { position: relative; display: block; min-width: 0; }
 
 @media (max-width: 360px) {
   /* Narrowest phones: icons only in the tab bar (the active tab is the white pill) */
   .tabbar { height: 60px; }
   :root { --tabbar-h: 60px; }
+}
+.drp-trigger .icon { color: var(--muted); }
+.drp-trigger.is-empty .drp-text { color: var(--muted); }
+.drp-pop {
+  position: fixed;
+  z-index: 261;
+  overflow-y: auto;
+  width: 600px;
+  max-width: calc(100vw - 32px);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-xl);
+  box-shadow: var(--pop-shadow);
+  padding: 18px;
+  display: grid;
+  gap: 14px;
+  color: var(--text);
+  font-weight: 400;
+  animation: rise 0.15s ease;
+}
+.drp-draft { font-size: 14px; font-weight: 500; color: var(--text); }
+
+.drp-presets { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.chip:hover { color: var(--text); background: var(--surface-3); }
+
+.drp-nav { display: grid; grid-template-columns: auto 1fr 1fr auto; align-items: center; gap: 12px; }
+.drp-month-label { text-align: center; font-weight: 600; font-size: 15px; }
+.drp-months { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+.cal-weekdays, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+.cal-grid { row-gap: 4px; }
+.cal-day {
+  position: relative;
+  height: 38px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: var(--r-sm);
+  z-index: 0;
+}
+.cal-day:hover { background: var(--surface-3); }
+/* Days inside the range get a continuous band */
+.cal-day.in-range { background: var(--surface-3); border-radius: 0; }
+.cal-day.selected { background: var(--primary); color: var(--primary-text); font-weight: 600; box-shadow: none; }
+
+.drp-foot { display: flex; align-items: center; gap: 8px; }
+
+/* Narrower screens and phones: one month, as a sheet from the bottom */
+@media (max-width: 760px) {
+  .drp-backdrop { background: var(--overlay); }
+  .drp-pop {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    max-width: none;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: var(--r-xl) var(--r-xl) 0 0;
+    padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+    animation: sheet 0.2s ease;
+  }
+  .drp-nav { grid-template-columns: auto 1fr auto; }
+  .drp-months { grid-template-columns: minmax(0, 1fr); }
+  .cal-day { height: 44px; font-size: 15px; }
+  .drp-foot .btn { height: 42px; padding: 0 18px; }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .drp-pop { width: 340px; }
+  .drp-nav { grid-template-columns: auto 1fr auto; }
+  .drp-months { grid-template-columns: minmax(0, 1fr); }
 }
 .task-desc { color: var(--text-2); font-size: 14px; }
 .note-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -564,6 +673,9 @@ input:focus, textarea:focus { outline: none; border-color: var(--text-2); backgr
   background: transparent;
 }
 .search-tags { margin-top: 16px; display: grid; gap: 12px; }
+
+/* ===== Events and countdowns ===== */
+.chip.on { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
 /* Desktop and tablets: two cards per row */
 .event-card {
   background: var(--surface-2);
@@ -573,6 +685,50 @@ input:focus, textarea:focus { outline: none; border-color: var(--text-2); backgr
   align-content: start;
   transition: border-color 0.15s;
 }
+.event-card:hover, .event-card.open { border-color: var(--border-strong); }
+.event-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  background: none;
+  border: 0;
+  border-radius: inherit;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.event-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-md);
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+.event-card.is-ongoing { border-color: var(--success-soft); }
+.event-when, .event-sub { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; flex-wrap: wrap; }
+.event-desc {
+  margin-top: 4px;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.45;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.event-when { flex-wrap: nowrap; align-items: flex-start; }
+.event-notes-count { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; }
+.event-details { display: grid; gap: 12px; padding: 4px 14px 16px; border-top: 1px solid var(--border); padding-top: 14px; }
+.add-countdown .icon { color: var(--muted); }
 .event-row .task-meta { white-space: normal; }
 
 /* ===== Undo / redo (lib/undo.js) ===== */
@@ -639,14 +795,18 @@ input:focus, textarea:focus { outline: none; border-color: var(--text-2); backgr
   line-height: 18px;
   white-space: nowrap;
 }
+.todo-status.st-none { border-style: dashed; background: transparent; font-weight: 500; }
 /* The real <select> sits invisibly on top, so the native menu opens. */
 .task-panel-body .todo-status, .form .todo-status { font-size: 13px; line-height: 26px; padding: 0 12px; }
 
 /* =====================================================================
    UI refresh: modal editor, quick-add, slimmer rows, board, dashboard
    ===================================================================== */
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .skip-link { position: absolute; left: 12px; top: -60px; z-index: 400; background: var(--accent); color: #fff; padding: 8px 14px; border-radius: var(--r-sm); font-weight: 500; }
 .main:focus { outline: none; }
+.spacer { flex: 1; }
 
 /* ----- Task rows: title, status, due ----- */
 .task-title.task-open {
@@ -667,7 +827,15 @@ input:focus, textarea:focus { outline: none; border-color: var(--text-2); backgr
 
 /* Completing: the tick pops, then the row fades and folds away. */
 .check.checked .icon { animation: tick-pop 0.32s cubic-bezier(0.23, 1, 0.32, 1); }
+
+/* Due dates: one style everywhere. */
+.due { display: inline-flex; align-items: center; gap: 4px; }
+.due.overdue { border-color: color-mix(in srgb, var(--danger) 40%, transparent); font-weight: 600; }
+.overdue-group .group-title { color: var(--danger); display: flex; align-items: center; gap: 6px; }
 .group-title { display: flex; align-items: center; gap: 6px; }
+
+/* ----- Buttons ----- */
+.btn-danger-solid { background: var(--danger); color: #fff; }
 .check-field input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--accent); }
 
 /* ----- Quick-add bar and the phone "+" button ----- */
@@ -766,6 +934,9 @@ input:focus, textarea:focus { outline: none; border-color: var(--text-2); backgr
 .inline-title { padding: 4px 8px; margin-left: -8px; border: 1px solid transparent; background: transparent; cursor: text; overflow-wrap: anywhere; }
 .inline-title-input { height: auto; padding: 4px 8px; margin-left: -8px; border-color: var(--accent); }
 .editor-props .todo-status { font-size: 13px; line-height: 28px; padding: 0 12px; }
+
+/* Phones: More sheet */
+.more-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .more-list a:hover { background: var(--surface-2); color: var(--text); }
 .more-list a.active { background: var(--accent-soft); color: var(--accent-strong); }
 .more-sheet .modal-lg, .more-sheet { height: auto; }
@@ -776,6 +947,8 @@ input:focus, textarea:focus { outline: none; border-color: var(--text-2); backgr
 .project-link.active { background: var(--accent-soft); border-color: transparent; color: var(--accent-strong); }
 .project-head { border-top: 4px solid var(--pc, var(--border)); }
 .sidebar-toggle { width: 34px; height: 34px; margin-right: -2px; }
+.project-tag { display: inline-flex; align-items: center; gap: 6px; }
+.project-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--pc, var(--muted)); flex: none; }
 
 .view-tabs { display: flex; gap: 4px; padding: 4px; background: var(--surface-2); border-radius: var(--r-pill); justify-self: start; }
 .view-tab {
@@ -793,6 +966,7 @@ input:focus, textarea:focus { outline: none; border-color: var(--text-2); backgr
   font-weight: 500;
   cursor: pointer;
 }
+.view-tab:hover { color: var(--text); }
 .view-tab.on { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
 
 @media (max-width: 760px) {
@@ -811,7 +985,10 @@ input:focus, textarea:focus { outline: none; border-color: var(--text-2); backgr
   scroll-snap-align: start;
   transition: border-color 0.15s, background 0.15s;
 }
+.board-col.drop { border-color: var(--st); background: color-mix(in srgb, var(--st) 10%, var(--surface-2)); }
+.board-col-head { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text); }
 .board-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--st); }
+.board-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; min-height: 40px; }
 .board-card {
   display: grid;
   gap: 8px;
@@ -822,6 +999,13 @@ input:focus, textarea:focus { outline: none; border-color: var(--text-2); backgr
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
   cursor: grab;
 }
+.board-card-top { display: flex; gap: 10px; align-items: flex-start; }
+.board-card-foot { display: flex; align-items: center; gap: 8px; min-height: 24px; }
+.board-move { position: relative; margin-left: auto; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; color: var(--muted); }
+.board-move:hover, .board-move:focus-within { background: var(--surface-2); color: var(--text); }
+.board-empty { font-size: 12.5px; color: var(--muted); text-align: center; padding: 12px; border: 1px dashed var(--border-strong); border-radius: var(--r-md); }
+.board-add { position: relative; flex: 0 0 160px; display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px; border-radius: var(--r-lg); border: 1px dashed var(--border-strong); color: var(--muted); font-size: 14px; }
+.board-add:hover { color: var(--text); border-color: var(--text-2); }
 
 /* ----- Dashboard ----- */
 .dashboard .hello .quote { max-width: 420px; }
@@ -870,12 +1054,40 @@ input:focus, textarea:focus { outline: none; border-color: var(--text-2); backgr
 @container (max-width: 420px) {
   .task-side .todo-status { width: 24px; height: 24px; padding: 0; justify-content: center; }
 }
+.due-short { display: none; }
+@media (max-width: 760px) {
+  .task .chevron { display: none; }
+}
+
+/* Status pill as a button, and its menu of coloured statuses. */
+.status-menu {
+  position: fixed;
+  z-index: 270;
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  min-width: 180px;
+  max-height: min(420px, calc(100vh - 16px));
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  box-shadow: var(--pop-shadow);
+  animation: rise 0.12s ease;
+}
 .status-option { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 8px; border-radius: 8px; cursor: pointer; color: var(--text-2); }
 .status-option:hover, .status-option:focus { background: var(--surface-2); outline: none; }
 .status-option:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .status-option .todo-status { font-size: 12.5px; line-height: 22px; padding: 0 10px; gap: 6px; }
+
+/* Dashboard rows: the two sections side by side are the same height. A
+   shorter one stretches, with its empty message or cards filling the
+   space. */
+.dash-row > .panel { display: flex; flex-direction: column; }
 .group-toggle { background: none; border: 0; padding: 4px 0; font-family: inherit; cursor: pointer; justify-self: start; }
+.group-toggle:hover { color: var(--text); }
 .group-chevron { transition: transform 0.2s; }
+.event-dialog-title .muted { display: inline-flex; align-items: center; gap: 6px; }
 /* =====================================================================
    Shared with Focus: quiet rows, status dots, sentence case, the task
    panel from the right, Next up and the day line. Glass's own layer
