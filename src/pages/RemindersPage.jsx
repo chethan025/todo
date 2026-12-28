@@ -1,7 +1,7 @@
 import { useState } from "react";
 import useLoader from "../hooks/useLoader";
 import { loadTodos, addTodo, setTodoDone, updateTodo, deleteTodo, withDone } from "../lib/api";
-import { completedText } from "../lib/date";
+import { completedText, localDate } from "../lib/date";
 import TaskItem from "../ui/TaskItem";
 import TaskForm from "../ui/TaskForm";
 import Modal from "../ui/Modal";
@@ -10,6 +10,7 @@ import QuickAdd, { Fab } from "../ui/QuickAdd";
 import Empty, { Examples } from "../ui/Empty";
 import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
+import Level from "../ui/brim/Level";
 import { InlineTitle, InlineDescription } from "../ui/InlineEdit";
 
 const EXAMPLES = ["Call the bank", "Book a dentist appointment", "Return the parcel"];
@@ -70,6 +71,8 @@ export default function RemindersPage({ param }) {
   const all = data ?? [];
   const open = all.filter((t) => !t.completed);
   const done = all.filter((t) => t.completed);
+  // The level is what was open today: older finished ones don't count.
+  const doneToday = done.filter((t) => t.completed_at && localDate(new Date(t.completed_at)) === localDate()).length;
   const showDoneNow = showDone ?? done.some((t) => t.id === param);
   const opened = openId && all.find((t) => t.id === openId);
 
@@ -98,6 +101,7 @@ export default function RemindersPage({ param }) {
           <h1>Reminders</h1>
           <p className="muted">Things to do without a fixed date.</p>
         </div>
+        {data && <Level left={open.length} total={open.length + doneToday} label={`${open.length} open`} />}
       </div>
 
       <section className="card">

@@ -23,12 +23,15 @@ const COZY = [
   { value: "cozy-lantern", label: "Lantern", text: "The open page is a lit lantern. Northern lights outside." },
 ];
 
-// Brim's layouts for Today: no grid, or one of the bento grids.
+// Brim's layouts: no grid, or a bento grid, which has a few arrangements of
+// Today's tiles.
 const BRIM = [
   { value: "brim", label: "Lines", text: "No grid. Big type straight on the page, and the whole page drains." },
-  { value: "brim-bento", label: "Bento", text: "Your tasks in the big tile, the rest in smaller ones around it." },
-  { value: "brim-mosaic", label: "Mosaic", text: "Three columns, with your tasks in the middle." },
-  { value: "brim-banner", label: "Banner", text: "The day across the top, everything else in tiles below." },
+  { value: "brim-bento", label: "Bento", text: "Today in tiles. The first card of every page drains.", kindsLabel: "Bento style", kinds: [
+    { value: "brim-bento", label: "Normal", text: "Your tasks in the big tile, the rest in smaller ones around it." },
+    { value: "brim-mosaic", label: "Mosaic", text: "Three columns, with your tasks in the middle." },
+    { value: "brim-banner", label: "Banner", text: "The day across the top, everything else in tiles below." },
+  ] },
 ];
 
 export const LOOKS = [
@@ -38,7 +41,7 @@ export const LOOKS = [
   { value: "stone", label: "Stone", text: "Pale stone and white pages, amber for today and progress. Small type, lots of air." },
   { value: "relief", label: "Relief", text: "One soft moulded surface. A console with a keypad on the right, a dial for your day and pads to press." },
   { value: "clay", label: "Clay", text: "Puffy modelling clay, a colour for every page. Pages on a shelf of blocks, a ball for each thing to do." },
-  { value: "brim", label: "Brim", text: "The page fills up with what's left of your day and drains as you tick things off. Big type and open space, with or without a grid.", kinds: BRIM, kindsLabel: "Layout" },
+  { value: "brim", label: "Brim", text: "The page fills up with what's left and drains as you tick things off. Big type and open space, with or without a grid.", kinds: BRIM, kindsLabel: "Layout" },
   { value: "cozy", label: "Cozy", text: "Cold outside, warm inside. Soft plain cards, roomy rows and a small scene on Today. Pick the kind you like.", kinds: COZY },
   { value: "classic", label: "Classic", text: "The original look: indigo, rounded cards and tabs across the top." },
 ];
@@ -61,7 +64,8 @@ export const BAR_COLORS = {
   "cozy-lantern": { light: "#e6e3f4", dark: "#1e172e" },
 };
 
-export const valid = (v) => LOOKS.some((l) => (l.kinds ?? [l]).some((k) => k.value === v));
+const has = (l, v) => (l.kinds ? l.kinds.some((k) => has(k, v)) : l.value === v);
+export const valid = (v) => LOOKS.some((l) => has(l, v));
 // The theme a look belongs to: "cozy" or "brim" for their kinds, itself for the rest.
 export const themeOf = (v) => v.split("-")[0];
 // The look whose colours it uses: Brim's layouts share one accent, Cozy's

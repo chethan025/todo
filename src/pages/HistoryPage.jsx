@@ -7,6 +7,7 @@ import Progress from "../ui/Progress";
 import Empty from "../ui/Empty";
 import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
+import Level from "../ui/brim/Level";
 import WeeklySummary from "../ui/WeeklySummary";
 import Markdown from "../ui/Markdown";
 import ReadMore from "../ui/ReadMore";
@@ -74,6 +75,7 @@ export default function HistoryPage() {
             <div><strong>{stats.data.month.pct}%</strong><span>done, last 30 days</span></div>
           </div>
         )}
+        {stats.data?.week.days > 0 && <Level left={100 - stats.data.week.pct} total={100} label={null} />}
       </div>
 
       <WeeklySummary />

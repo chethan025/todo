@@ -191,12 +191,35 @@ kbd { display: inline-grid; place-items: center; min-width: 24px; height: 24px; 
 
 /* ===== Today ===== */
 .brim { display: grid; grid-template-columns: minmax(0, 1fr); gap: 56px; }
-/* The level: fixed to the window, behind everything (ui/brim/BrimDay). */
+/* The level (ui/brim/Level): behind the whole window in Lines, inside the
+   page's first card in Bento. Each page's starts where the last one stood. */
 .app { isolation: isolate; }
-.brim-level { position: fixed; z-index: -1; inset: 0; background: var(--level); transition: transform 1.1s cubic-bezier(0.5, 0, 0.15, 1); animation: brim-fill 1.1s cubic-bezier(0.2, 0.8, 0.2, 1); }
-@keyframes brim-fill { from { transform: translateY(100%); } }
-.brim-level span { position: absolute; right: 20px; bottom: 100%; padding-bottom: 6px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
-@media (max-width: 1400px) { .brim-level span { display: none; } }
+.brim-level { position: fixed; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
+.brim-level > * { position: absolute; inset: 0; transform: translateY(var(--drained)); transition: transform 1.1s cubic-bezier(0.5, 0, 0.15, 1); animation: brim-drain 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.brim-level > div { background: var(--level); }
+@keyframes brim-drain { from { transform: translateY(var(--from)); } }
+.brim-level span { position: absolute; right: 20px; bottom: 100%; max-width: 46%; overflow: hidden; padding-bottom: 6px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 1400px) { :root[data-look="brim"] .brim-level p { display: none; } }
+/* The projects list is a page of its own only on phones. */
+@media (min-width: 761px) { .sidebar > .brim-level { display: none; } }
+
+/* Bento: a page's title is its first card. */
+:root[data-look^="brim-"] :is(.page-head, .cv-head, .project-head, .brim-tile.is-glass) { position: relative; isolation: isolate; }
+:root[data-look^="brim-"] :is(.page-head, .cv-head) { padding: 26px; border-radius: var(--r-card); background: var(--surface); }
+:root[data-look^="brim-"] .page-head { align-items: flex-start; min-height: 184px; }
+:root[data-look^="brim-"] .head-stats > div { background: color-mix(in srgb, var(--text) 9%, transparent); }
+:root[data-look^="brim-"] .brim-level { position: absolute; border-radius: inherit; }
+:root[data-look^="brim-"] .brim-level p { transform: none; transition: none; animation: none; }
+:root[data-look^="brim-"] .brim-level span { right: 26px; bottom: 20px; padding: 0; }
+/* Where the card already says how much is left, or has no room to. */
+:root[data-look^="brim-"] :is(.is-glass, .cv-head, .project-head, .sidebar, .page-head:has(.head-progress)) > .brim-level p { display: none; }
+@media (max-width: 760px) {
+  :root[data-look^="brim-"] :is(.page-head, .cv-head) { padding: 20px 18px; }
+  :root[data-look^="brim-"] .page-head { min-height: 164px; }
+  :root[data-look^="brim-"] .page-head:has(> .brim-level p):not(:has(.head-progress)) { padding-bottom: 54px; }
+  :root[data-look^="brim-"] .brim-level span { right: 18px; bottom: 18px; max-width: calc(100% - 36px); }
+  :root[data-look^="brim-"] .sidebar { position: relative; top: auto; isolation: isolate; }
+}
 
 .focus-head { display: grid; gap: 6px; }
 .focus-head h1 { font-size: clamp(44px, 6.4vw, 88px); line-height: 1; }
@@ -260,9 +283,7 @@ button.brim-title:hover { text-decoration: underline; text-decoration-thickness:
 .brim-tile:empty, .brim-stack:not(:has(.brim-tile:not(:empty))) { display: none; }
 .brim-tile:is(.is-soon, .is-events) { background: var(--soft); }
 .brim-tile.is-countdowns { --text: var(--primary-text); --ring: var(--primary-text); background: var(--primary); color: var(--text); }
-.brim-tile.is-glass { position: relative; isolation: isolate; display: grid; align-content: start; min-height: 340px; overflow: hidden; }
-.brim-tile .brim-level { position: absolute; }
-.brim-tile .brim-level span { display: none; }
+.brim-tile.is-glass { display: grid; align-content: start; min-height: 340px; }
 .brim-tile .focus-head h1 { font-size: 48px; }
 .brim-grid .brim-line { --type: calc(18px + 5px * var(--size)); gap: 14px; }
 .brim-grid .brim-day { gap: 16px; }
@@ -902,7 +923,7 @@ body.modal-open { overflow: hidden; }
 
 .cv-main { margin: 0 -8px; }
 .cv-scroll { --gap: 4px; padding: 0 8px 20px; }
-.cv-top { padding: 8px 0; background: var(--bg); }
+.cv-top { padding: 8px 0; border-radius: 24px; background: var(--bg); }
 .cv-date { height: 64px; border-radius: var(--r-row); }
 .cv-date:hover { background: var(--soft); }
 .cv-date-name { font-size: 14px; font-weight: 600; }

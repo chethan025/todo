@@ -7,6 +7,7 @@ import { currentTime, eventStatus, eventWhen } from "../lib/events";
 import Empty from "../ui/Empty";
 import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
+import { TodayLevel } from "../ui/brim/Level";
 
 const MIN = 2;
 
@@ -110,6 +111,7 @@ export default function SearchPage({ param }) {
           <p className="eyebrow">Find anything</p>
           <h1>Search</h1>
         </div>
+        <TodayLevel />
       </div>
 
       <label className="search-box">

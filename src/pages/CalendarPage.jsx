@@ -5,6 +5,7 @@ import { addDays, addMonths, localDate } from "../lib/date";
 import { eventItems, monthText, monthWeeks, routineItem, taskItem, weekNumber, weekOf, weekText } from "../lib/calendar";
 import useLook from "../lib/look";
 import Icon from "../ui/Icon";
+import Level from "../ui/brim/Level";
 import Segmented from "../ui/Segmented";
 import TaskEditor from "../ui/TaskEditor";
 import { CreateDialog, Filters, MiniMonth, MonthStrip, Overdue } from "../ui/calendar/CalendarParts";
@@ -98,6 +99,9 @@ export default function CalendarPage() {
     ...[...byProject.values()].map((i) => ({ id: i.group, kind: "task", label: plainText(i.project.name), color: i.color })),
   ].map((g) => ({ ...g, count: count(g.id) }));
 
+  const viewTasks = seen.filter((i) => i.kind === "task");
+  const viewLeft = viewTasks.filter((i) => !i.done).length;
+
   const step = (n) => setPicked((d) => (view === "month" ? addMonths(d, n) : addDays(d, n * 7)));
   const stepMonth = (n) => setPicked((d) => addMonths(d, n));
   const showDay = (d) => { setPicked(d); change({ view: "week" }); };
@@ -128,6 +132,7 @@ export default function CalendarPage() {
         <button type="button" className="btn btn-primary cv-create" onClick={() => setCreating({ kind: "task", day: picked })}>
           <Icon name="plus" size={18} /> <span>Create</span>
         </button>
+        {tasks.data && <Level left={viewLeft} total={viewTasks.length} />}
       </div>
 
       {layout === "strip" && !narrow && <MonthStrip picked={picked} week={week} items={items} onPick={setPicked} onMonth={stepMonth} />}

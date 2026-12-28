@@ -13,6 +13,7 @@ import QuickAdd, { Fab } from "../ui/QuickAdd";
 import Empty, { Examples } from "../ui/Empty";
 import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
+import Level from "../ui/brim/Level";
 
 const isDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d ?? "");
 
@@ -71,6 +72,9 @@ export default function ScheduledPage({ param, focus }) {
   ];
   // Overdue tasks show at the top of today (not those already listed today).
   const late = day === today ? (overdue.data ?? []).filter((t) => !dayTasks.some((x) => x.id === t.id)) : [];
+  // What the day still holds and what's done of it, for the level (Brim).
+  const lateDone = late.filter((t) => t.completed && !done.some((x) => x.id === t.id)).length;
+  const dayLeft = list.length + late.filter((t) => !t.completed).length;
   // Group upcoming tasks by the day they start (or are due).
   const groups = [];
   for (const t of upcoming.data ?? []) {
@@ -94,6 +98,7 @@ export default function ScheduledPage({ param, focus }) {
           <h1>Scheduled</h1>
           <p className="muted">Tasks with a start or due date, with or without a project.</p>
         </div>
+        {tasks.data && <Level left={dayLeft} total={dayLeft + lateDone + done.length} />}
       </div>
 
       <section className="card">

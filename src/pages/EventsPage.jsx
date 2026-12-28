@@ -15,6 +15,7 @@ import Modal from "../ui/Modal";
 import QuickAdd, { Fab } from "../ui/QuickAdd";
 import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
+import Level from "../ui/brim/Level";
 import Markdown from "../ui/Markdown";
 import { plainText } from "../lib/markdown";
 import ReadMore from "../ui/ReadMore";
@@ -175,6 +176,8 @@ export default function EventsPage({ param }) {
   const counting = all.filter((e) => eventStatus(e, now) === "countdown");
   const upcoming = all.filter((e) => eventStatus(e, now) === "upcoming")
     .sort((a, b) => a.countdown_from.localeCompare(b.countdown_from));
+  // The wait for the next event is what drains here.
+  const next = counting[0];
   const past = all.filter((e) => eventStatus(e, now) === "past").reverse();
   const showPastNow = showPast ?? past.some((e) => e.id === param);
   const opened = openId && all.find((e) => e.id === openId);
@@ -202,6 +205,7 @@ export default function EventsPage({ param }) {
             <div><strong>{past.length}</strong><span>past</span></div>
           </div>
         )}
+        {next && <Level left={100 - countdownProgress(next, now)} total={100} label={`${shortLeft(timeLeft(eventStart(next), now))} to go`} />}
       </div>
 
       <div className="stack events">

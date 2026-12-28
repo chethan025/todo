@@ -10,6 +10,7 @@ import LookCards from "../ui/LookCards";
 import "../styles/look-picker.css";
 import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
+import { TodayLevel } from "../ui/brim/Level";
 import Segmented from "../ui/Segmented";
 import GlassSettings from "../ui/glass/GlassSettings";
 import Avatar from "../ui/Avatar";
@@ -106,6 +107,24 @@ function ThemeChoice() {
   );
 }
 
+// The kinds of a theme (Cozy) or its layouts (Brim), and below them the ones
+// the chosen layout has of its own (Bento).
+function Kinds({ of, look, onPick }) {
+  if (!of.kinds) return null;
+  const on = of.kinds.find((k) => k.value === look || k.kinds?.some((x) => x.value === look));
+  const label = of.kindsLabel ?? "Kind";
+  return (
+    <>
+      <div className="field-group">
+        <h4 className="field-label">{label}</h4>
+        <LookCards label={`${of.label}: ${label}`} options={of.kinds} value={on.value}
+          onPick={(value) => { if (value !== on.value) onPick(value); }} className="look-kinds" />
+      </div>
+      <Kinds of={on} look={look} onPick={onPick} />
+    </>
+  );
+}
+
 // The app's look (lib/look.js): the themes in a row and, below them, the
 // settings of the one that is on: Cozy's kinds or Brim's layouts, its accent colour, and for
 // Glass a dialog with its picture and glass. The pick shows at once and is
@@ -139,12 +158,7 @@ function LookChoice({ profile, userId }) {
             </button>
           )}
         </div>
-        {theme.kinds && (
-          <div className="field-group">
-            <h4 className="field-label">{theme.kindsLabel ?? "Kind"}</h4>
-            <LookCards label={`${theme.label}: ${theme.kindsLabel ?? "Kind"}`} options={theme.kinds} value={look} onPick={pick} className="look-kinds" />
-          </div>
-        )}
+        <Kinds of={theme} look={look} onPick={pick} />
         <div className="field-group">
           <h4 className="field-label">Accent colour</h4>
           <AccentChoice key={accentOf(look)} look={accentOf(look)} profile={profile} userId={userId} />
@@ -203,6 +217,7 @@ export default function ProfilePage({ user }) {
           <p className="muted">{user.email}</p>
           {p?.bio && <p className="profile-bio">{p.bio}</p>}
         </div>
+        <TodayLevel />
       </div>
 
       <section className="card">

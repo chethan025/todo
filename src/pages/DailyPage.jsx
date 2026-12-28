@@ -10,6 +10,7 @@ import QuickAdd, { Fab } from "../ui/QuickAdd";
 import Empty, { Examples } from "../ui/Empty";
 import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
+import Level from "../ui/brim/Level";
 import PickerInput from "../ui/PickerInput";
 import MarkdownField from "../ui/MarkdownField";
 
@@ -118,6 +119,7 @@ export default function DailyPage() {
           <span><strong>{done}</strong> of {tasks.length} done</span>
           <Progress value={done} max={tasks.length} />
         </div>
+        {data && <Level left={tasks.length - done} total={tasks.length} />}
       </div>
 
       <section className="card day-sheet">

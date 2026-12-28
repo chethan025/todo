@@ -779,15 +779,27 @@ Everything below applies to **Brim** only (`src/styles/brim.css`, `data-look` st
 
 ### Overview
 
-**Idea: "The page empties as you do."** A full day fills the window with colour; a finished one leaves it clear.
+**Idea: "The page empties as you do."** A full day fills the page with colour; a finished one leaves it clear.
 
-- **The level (signature).** One flat block behind Today, as high as the share of the day still open. Ticking something drains it over 1.1s; with reduced motion it just moves. On wide windows its edge says how many are left.
+- **The level (signature).** One flat block as high as the share of the page's work still open (`ui/brim/Level.jsx`, rendered in the page's head). Ticking something drains it over 1.1s; with reduced motion it just moves. A page's level starts where the last page's stood. In Lines it is behind the whole window, and on wide windows its edge says how many are left; in Bento it is inside the first card, with the count in the corner unless the card already gives it.
 - **No boxes on Today.** Tasks and routines are lines of type in the order of the day, overdue first. Size is time: 28px for an hour up to 52px for four (23 to 38px on phones). Tasks are bold, routines regular. Below that, plain columns with hairlines.
 - **An empty day is the reward:** a clear page and one large sentence.
 
+| Page | What drains |
+|---|---|
+| Today | Today's tasks and routines, and what's overdue |
+| Daily | Today's routines |
+| Scheduled | The picked day |
+| Projects | The open project (the list on phones: today) |
+| Reminders | Open ones, against those plus the ones done today |
+| Calendar | Tasks in the week or month on screen |
+| Events | The wait for the next event |
+| History | Routines missed in the last 7 days |
+| Notes, Search, Settings | Today, as on Today |
+
 ### Layouts
 
-Picked in Settings and saved as the look: `brim` (Lines, no grid), `brim-bento`, `brim-mosaic` and `brim-banner`. They share one accent and change only Today.
+Two, picked in Settings and saved as the look: Lines (`brim`, no grid) and Bento, which has three styles (`brim-bento` Normal, `brim-mosaic`, `brim-banner`). They share one accent. The styles only arrange Today; on every other page Bento turns the title into the first card.
 
 - The grids put the same parts in tiles (`BrimGrid.jsx`): white for what you act on, a softer tone for what's ahead, ink for countdowns. The page stays clear and the level drains inside the first tile.
 - Each is rows of columns whose tiles stretch, so there are no holes when something is missing. One stack on phones, tasks always third at the latest.

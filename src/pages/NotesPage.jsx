@@ -1,4 +1,5 @@
 import ProjectNotes from "../ui/ProjectNotes";
+import { TodayLevel } from "../ui/brim/Level";
 
 // Every note, with or without a project (not those of hidden projects):
 // a title, rich-text details, tags and an optional project; pinned notes
@@ -13,6 +14,7 @@ export default function NotesPage({ param }) {
           <h1>Notes</h1>
           <p className="muted">Ideas, meeting notes and anything else worth keeping.</p>
         </div>
+        <TodayLevel />
       </div>
       <ProjectNotes focusId={param} />
     </div>

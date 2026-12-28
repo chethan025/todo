@@ -28,7 +28,8 @@ import { hasDayLine } from "../lib/dayLine";
 import { DayDial, RoutinePads, WeekAhead } from "../ui/relief/TodayParts";
 import DayBalls from "../ui/clay/DayBalls";
 import BrimGrid from "../ui/brim/BrimGrid";
-import BrimDay, { BrimLevel } from "../ui/brim/BrimDay";
+import BrimDay from "../ui/brim/BrimDay";
+import Level from "../ui/brim/Level";
 import useLook, { themeOf } from "../lib/look";
 import CozyWindow from "../ui/CozyWindow";
 import Widget from "../ui/Widget";
@@ -257,7 +258,7 @@ export default function Dashboard({ user }) {
   );
 
   const brimLevel = brim && !loadingDay && (
-    <BrimLevel left={leftToday} total={todayTasks.length + routines.length + late.length} />
+    <Level left={leftToday} total={todayTasks.length + routines.length + late.length} />
   );
   const brimToday = brim && (
     <section className="brim-today" aria-label="Today">

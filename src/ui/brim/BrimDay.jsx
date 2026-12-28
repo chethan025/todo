@@ -6,17 +6,6 @@ import { DueBadge } from "../TaskBits";
 
 // The Brim look's day (pages/Dashboard).
 
-// The page is a glass: what's left of the day stands in it as a flat level,
-// full to the brim in the morning, and it drains as things get done.
-export function BrimLevel({ left, total }) {
-  const share = total ? left / total : 0;
-  return (
-    <div className="brim-level" aria-hidden="true" style={{ transform: `translateY(${(1 - share) * 100}%)` }}>
-      {share > 0 && share < 1 && <span>{left} left</span>}
-    </div>
-  );
-}
-
 // Hours planned for it, from 1 to 4; one hour when it has no times.
 const hours = (from, to) => (from && to ? Math.min(4, Math.max(1, (minutes(to) - minutes(from)) / 60)) : 1);
 

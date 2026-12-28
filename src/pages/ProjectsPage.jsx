@@ -21,6 +21,7 @@ import Progress from "../ui/Progress";
 import Empty, { Examples } from "../ui/Empty";
 import Skeleton from "../ui/Skeleton";
 import Icon from "../ui/Icon";
+import Level, { TodayLevel } from "../ui/brim/Level";
 import useSortable from "../hooks/useSortable";
 import DragHandle from "../ui/DragHandle";
 import Markdown from "../ui/Markdown";
@@ -199,6 +200,7 @@ function ProjectView({ project, onChanged, focus, onHide, sidebarOpen, onToggleS
   return (
     <div className="project-view">
       <section className="card project-head" style={{ "--pc": projectColor(project) }}>
+        {!editing && tasks.data && <Level left={all.filter((t) => !t.completed).length} total={all.length} />}
         <a className="back-link" href="#/projects"><Icon name="left" size={16} /> Projects</a>
         {editing ? (
           <>
@@ -454,6 +456,7 @@ export default function ProjectsPage({ param, focus }) {
     <div className="page">
       <div className={`projects ${param ? "has-param" : ""} ${sidebarOpen ? "" : "sidebar-closed"}`}>
         <aside className="card sidebar" aria-label="Projects">
+          <TodayLevel />
           <div className="sidebar-head">
             <a href="#/projects/new" className={`new-project ${creating ? "active" : ""}`} {...longPress}>
               <Icon name="plus" size={18} /> New project
