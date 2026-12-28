@@ -97,6 +97,7 @@ test("a tick in a starred project shows under Coming up too", async () => {
 test("Launched counts as done everywhere on Today", async () => {
   const { page, task, close } = await openApp("#/");
   const all = page.locator(".tally strong").first();
+  await until(async () => parseInt(await all.innerText(), 10) > 0, "the total has loaded"); // it's 0 until then
   const before = parseInt(await all.innerText(), 10);
   const row = page.locator(".day-page li", { hasText: "Timer keeps running" });
   await row.getByRole("button", { name: /^Status/ }).click();
