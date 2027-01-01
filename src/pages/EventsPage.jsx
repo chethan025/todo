@@ -133,7 +133,7 @@ function EventDialog({ event, now, onChanged, onClose }) {
   const motion = eventAnimation(event, now);
   const look = typeLook(event.type);
   return (
-    <Modal size="lg" onClose={onClose} ariaLabel={`Event: ${event.name}`} className={`event-dialog ${look.className}`}
+    <Modal size="lg" rises onClose={onClose} ariaLabel={`Event: ${event.name}`} className={`event-dialog ${look.className}`}
       style={look.style} backdrop={motion && <EventMotion {...motion} />}
       title={
         <div className="event-dialog-title">

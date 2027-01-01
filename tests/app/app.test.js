@@ -302,12 +302,14 @@ test("glass: panes bend what's behind their edges, and only there", async () => 
   await close();
 });
 
-test("a task's details are text until the pencil is pressed", async () => {
-  const { page, close } = await openApp("#/scheduled");
+test("a task's status can be changed at once, its other details after the pencil", async () => {
+  const { page, task, close } = await openApp("#/scheduled");
   await page.locator("main").getByText("Open the beta to six bakers").first().click();
   const details = page.getByRole("dialog").locator(".task-details");
-  await details.getByText("Status").waitFor();
-  assert.equal(await details.locator("select, input, .picker").count(), 0);
+  await details.getByRole("button", { name: "Status: Building" }).click();
+  await page.getByRole("option", { name: "Testing" }).click();
+  await until(() => task("Open the beta to six bakers").status === "testing", "the status is saved");
+  assert.equal(await details.locator("select, input").count(), 0);
   await details.getByRole("button", { name: "Edit details" }).click();
   await details.getByLabel("Project").selectOption({ label: "New flat" });
   await details.getByRole("button", { name: "Done editing details" }).click();
@@ -329,8 +331,21 @@ for (const look of ["glass", "planner"]) {
     const note = dialog.getByRole("button", { name: "Add note" });
     const first = (await box(dialog)).height;
     assert.ok((await box(note)).y > (await box(done)).y, "the notes start folded");
-    await swipe(page, { y: 500, down: -250 });
-    await until(async () => (await box(dialog)).height > first, "it grows");
+    // The dialog rises with the finger, its content along with it.
+    const touch = await page.context().newCDPSession(page);
+    const finger = async (type, y) => {
+      await touch.send("Input.dispatchTouchEvent", { type, touchPoints: y ? [{ x: 200, y }] : [] });
+      await page.waitForTimeout(150);
+    };
+    const tops = async () => [(await box(dialog)).y, (await box(dialog.locator(".task-details"))).y];
+    await finger("touchStart", 600);
+    await finger("touchMove", 560); // past what the browser takes for a tap
+    const before = await tops();
+    await finger("touchMove", 530);
+    const after = await tops();
+    await finger("touchEnd");
+    for (const i of [0, 1]) assert.ok(Math.abs(before[i] - after[i] - 30) < 2, `30px up, not ${before[i] - after[i]}`);
+    assert.ok((await box(dialog)).height > first);
     await swipe(page, { y: 500, down: -250 });
     await until(async () => { const b = await box(note); return b.y + b.height < (await box(done)).y; }, "the notes can be scrolled to");
     await close();

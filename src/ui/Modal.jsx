@@ -10,8 +10,9 @@ import useSlideOut from "../hooks/useSlideOut";
 // - title: the heading (a string or a node); ariaLabel when it isn't text
 // - footer: actions shown at the bottom
 // - backdrop: decoration behind the content; style: for its colours
+// - rises: on phones it opens lower and rises as you scroll; needs a DialogNotes inside
 // - size: "md" (forms) or "lg" (the task editor)
-export default function Modal({ title, ariaLabel, onClose, children, footer, size = "md", className = "", style, backdrop }) {
+export default function Modal({ title, ariaLabel, onClose, children, footer, size = "md", className = "", style, backdrop, rises = false }) {
   const ref = useRef(null);
   const all = useRef(null);
   useSlideOut(all);
@@ -60,7 +61,8 @@ export default function Modal({ title, ariaLabel, onClose, children, footer, siz
             <Icon name="close" size={18} />
           </button>
         </div>
-        <div className="modal-body">{children}</div>
+        {rises ? <div className="modal-scroll"><div className="modal-body">{children}</div></div>
+          : <div className="modal-body">{children}</div>}
         {footer && <div className="modal-foot">{footer}</div>}
         {backdrop}
       </div>

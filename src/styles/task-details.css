@@ -6,13 +6,20 @@
 .task-details > .editor-props { margin: 0; padding-block: 10px; gap: 10px 12px; grid-template-columns: 76px minmax(0, 1fr); }
 .task-details .editor-props dd { margin: 0; }
 .task-details.is-info > .editor-props { gap: 4px 12px; padding-right: 40px; }
-.task-details > p.editor-props { display: block; }
 .task-details.is-info dt, .task-details.is-info dd { min-height: 28px; line-height: 28px; }
 .task-details.is-info dt { align-self: start; }
 .task-details.is-info dd { display: flex; flex-wrap: wrap; align-items: center; overflow-wrap: anywhere; }
-/* Themes whose status and tags are bare words: no room for a pill. */
-:is([data-look="glass"], [data-look="focus"], [data-look="relief"], [data-look="brim"]) .task-details.is-info :is(.todo-status, .todo-tag) { margin: 0; padding: 0; }
+/* Themes whose tags are bare words: no room for a pill. */
+:is([data-look="glass"], [data-look="focus"], [data-look="relief"], [data-look="brim"]) .task-details.is-info .todo-tag { margin: 0; padding: 0; }
 .task-details-tags { display: flex; flex-wrap: wrap; gap: 0 10px; }
 
-/* Scrolling to a dialog's end doesn't go on to the page. */
-.modal-body { overscroll-behavior: contain; }
+/* A dialog that ends in notes (ui/DialogNotes.jsx). On phones its height
+   follows the scrolling: the content stays pinned for the first --run px,
+   while the dialog rises by as much, and only then moves itself. */
+.modal-scroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; overflow-anchor: none; }
+.modal-scroll > .modal-body { overflow: visible; }
+@media (min-width: 761px) { .notes-more { display: none; } }
+@media (max-width: 760px) {
+  .modal-scroll > .modal-body { position: sticky; top: 0; }
+  .modal-scroll::after { content: ""; display: block; height: var(--run, 0px); }
+}

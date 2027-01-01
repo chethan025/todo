@@ -24,8 +24,8 @@ const progressTone = ({ done, total }) => {
 };
 
 // A task opened from a list, in a modal. Click the title or the description to
-// change it; the pencil beside the details (TaskDetails) does so for the
-// status, project, dates, times and tags. Delete sits apart, in
+// change it; the status opens its menu, and the pencil beside the details
+// (TaskDetails) is for the project, dates, times and tags. Delete sits apart, in
 // red, in the bottom-left corner; it deletes straight away and the toast
 // offers Undo.
 // - task: the row from the list (the description is loaded here)
@@ -49,7 +49,7 @@ export default function TaskEditor({ task: listTask, projects, tagSuggestions, o
   const project = projects?.find((p) => p.id === task.project_id) ?? listTask.project;
 
   return (
-    <Modal size="lg" onClose={onClose} ariaLabel={`Task: ${task.title}`} className="task-editor"
+    <Modal size="lg" rises onClose={onClose} ariaLabel={`Task: ${task.title}`} className="task-editor"
       title={
         <div className="editor-title">
           <Checkbox checked={task.completed} label={`Mark "${task.title}" ${task.completed ? "not done" : "done"}`}
