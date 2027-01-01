@@ -22,10 +22,9 @@ precision highp float;
 uniform sampler2D behind;
 uniform vec2 size, at, view;     // the pane and where it is, and the window, in px
 uniform vec2 slice, origin;      // the part drawn: from, height; and where on the sheet
-uniform float scale, radius, rim, soft, bright, vivid, lit;
+uniform float scale, radius, rim, blur, bright, vivid, lit;
 uniform vec4 fill, dim;
 out vec4 color;
-vec3 look(vec2 p, float lod) { return textureLod(behind, clamp(p / view, .002, .998), lod).rgb; }
 void main() {
   vec2 f = gl_FragCoord.xy - origin;
   vec2 p = vec2(f.x / scale, slice.x + slice.y - f.y / scale);
@@ -34,23 +33,33 @@ void main() {
   float inside = -(length(max(k, 0.)) + min(max(k.x, k.y), 0.) - radius);
   float t = clamp(1. - inside / rim, 0., 1.);
   if (t <= 0. || inside < -1.) { color = vec4(0.); return; }
-  vec2 out_ = max(k.x, k.y) > 0. && min(k.x, k.y) > 0. ? normalize(k) : k.x > k.y ? vec2(1., 0.) : vec2(0., 1.);
+  vec2 out_ = k.x > 0. && k.y > 0. ? normalize(k) : k.x > k.y ? vec2(1., 0.) : vec2(0., 1.);
   out_ *= mix(vec2(-1.), vec2(1.), step(0., q));
   // A round edge: hardly any bend at first, the most at the very rim.
-  float bend = (1. - sqrt(1. - t * t)) * rim * 2.2;
-  vec2 from = at + p;
-  float lod = soft * smoothstep(.95, .35, t);
-  vec3 c = vec3(look(from - out_ * bend * .92, lod).r, look(from - out_ * bend, lod).g, look(from - out_ * bend * 1.08, lod).b) * bright;
-  c = mix(vec3(dot(c, vec3(.213, .715, .072))), c, vivid);
+  float bend = (1. - sqrt(1. - t * t)) * rim * 2.;
+  // As blurred as the pane's own glass, so the two run into each other. Each
+  // look is a little further in or out for another colour: the fringe.
+  vec3 c = vec3(0.), sum = vec3(0.);
+  float lod = log2(1. + blur * .5);
+  for (int i = 0; i < 20; i++) {
+    float n = float(i) + .5, u = fract(n * .618034);
+    vec2 off = vec2(cos(n * 2.399963), sin(n * 2.399963)) * sqrt(n / 20.) * blur * 1.9;
+    vec2 from = at + p - out_ * bend * (.93 + .14 * u) + off;
+    vec3 w = vec3(1. - u, 1. - abs(2. * u - 1.), u) * exp(-1.6 * n / 20.);
+    c += w * textureLod(behind, clamp(from / view, .002, .998), lod).rgb;
+    sum += w;
+  }
+  c /= sum;
+  // Then what the browser does to the rest of the pane, in the same order.
   c = mix(c, dim.rgb, dim.a);
-  c = mix(c, fill.rgb, fill.a * mix(.3, 1., smoothstep(0., .8, 1. - t)));
-  // Light from the upper left, its echo at the lower right, shade between.
+  c = clamp(mix(vec3(dot(c, vec3(.213, .715, .072))), c, vivid) * bright, 0., 1.);
+  c = mix(c, fill.rgb, fill.a * mix(.45, 1., smoothstep(1., .25, t)));
+  // Light from the upper left, its echo at the lower right, a little all round.
   float l = dot(out_, normalize(vec2(-.55, -.83)));
-  float glint = pow(max(l, 0.), 2.) + .55 * pow(max(-l, 0.), 2.);
-  c *= 1. - .16 * t * t * (1. - glint);
-  c += glint * (lit * smoothstep(2.4, .4, inside) + .14 * t * t * t);
-  float a = smoothstep(0., .15, t) * clamp(inside + .5, 0., 1.);
-  color = vec4(clamp(c, 0., 1.) * a, a);
+  float glint = .3 + .7 * (l > 0. ? l * l : .6 * l * l);
+  c += (1. - c) * glint * lit * (smoothstep(1.7, .5, inside) + .22 * t * t * t * t);
+  float a = smoothstep(0., .6, t) * clamp(inside * scale + .5, 0., 1.);
+  color = vec4(c * a, a);
 }`;
 
 function program(gl) {
@@ -92,10 +101,10 @@ export function bendEdges() {
   const gl = shared.getContext("webgl2", { premultipliedAlpha: true, antialias: false });
   const made = gl && program(gl);
   if (!made) return () => {};
-  const uniform = Object.fromEntries(["size", "at", "view", "slice", "origin", "scale", "radius", "rim", "soft", "bright", "vivid", "lit", "fill", "dim"]
+  const uniform = Object.fromEntries(["size", "at", "view", "slice", "origin", "scale", "radius", "rim", "blur", "bright", "vivid", "lit", "fill", "dim"]
     .map((name) => [name, gl.getUniformLocation(made, name)]));
 
-  const rims = new Map(); // pane -> { canvas, ctx, page: its own picture of the page, drawn: what it shows }
+  const rims = new Map(); // pane -> { canvas, ctx, in: how far inside the pane, page: its own picture of the page, drawn: what it shows }
   let wall = null; // { texture, key }
   let until = 0, frame = 0, next = 0;
 
@@ -152,8 +161,11 @@ export function bendEdges() {
       canvas.setAttribute("aria-hidden", "true");
       const page = pane.matches(ON_PAGE) ? paintPage(pane) : null;
       pane.dataset.bends = "";
+      // It takes the place of the pane's border, except where a pane clips.
+      const border = pane.clientLeft, clips = getComputedStyle(pane).overflow !== "visible";
+      if (!clips) Object.assign(canvas.style, { inset: `${-border}px`, width: `calc(100% + ${2 * border}px)`, height: `calc(100% + ${2 * border}px)` });
       pane.append(canvas);
-      rims.set(pane, { canvas, ctx: canvas.getContext("2d"), page, drawn: "" });
+      rims.set(pane, { canvas, ctx: canvas.getContext("2d"), in: clips ? border : 0, page, drawn: "" });
     }
   }
 
@@ -164,7 +176,7 @@ export function bendEdges() {
     const [w, h] = [rim.canvas.offsetWidth, rim.canvas.offsetHeight];
     if (w < 8 || h < 8 || box.bottom < -40 || box.top > innerHeight + 40) return null;
     const style = getComputedStyle(pane);
-    const filter = style.backdropFilter ?? "";
+    const filter = `${style.backdropFilter} ${getComputedStyle(pane, "::before").backdropFilter}`;
     const back = pane.parentElement.matches(".modal-backdrop") ? getComputedStyle(pane.parentElement).backgroundColor : "transparent";
     const scrolled = pane.scrollTop;
     const key = [box.x, box.y, w, h, scrolled, style.backgroundColor, back, style.borderTopLeftRadius, filter, wall.key].join();
@@ -173,7 +185,7 @@ export function bendEdges() {
     // A pane that scrolls inside takes the canvas along: bring it back.
     rim.canvas.style.transform = scrolled ? `translateY(${scrolled}px)` : "";
 
-    const sharp = Math.min(devicePixelRatio, 1.5, Math.sqrt(1.2e6 / (w * h)));
+    const sharp = Math.min(devicePixelRatio, 2, Math.sqrt(1.5e6 / (w * h)));
     const [cw, ch] = [Math.round(w * sharp), Math.round(h * sharp)];
     if (rim.canvas.width !== cw || rim.canvas.height !== ch) Object.assign(rim.canvas, { width: cw, height: ch });
     else rim.ctx.clearRect(0, 0, cw, ch);
@@ -183,19 +195,20 @@ export function bendEdges() {
     const from = Math.max(0, Math.floor((-box.y - 60) * sharp));
     const tall = Math.min(ch, Math.ceil((innerHeight - box.y + 60) * sharp)) - from;
     if (tall <= 0) return null;
+    const radius = Math.min(Math.max(0, parseFloat(style.borderTopLeftRadius) - rim.in), w / 2, h / 2);
     const amount = (name, or) => parseFloat(filter.split(`${name}(`)[1] ?? or);
     return {
       rim, cw, ch, from, tall, sharp, size: [w, h], at: [box.x, box.y], fill, dim: rgba(back),
-      deep: Math.min(RIM, Math.min(w, h) * 0.3),
-      radius: Math.min(Math.max(0, parseFloat(style.borderTopLeftRadius) - parseFloat(style.borderTopWidth)), w / 2, h / 2),
-      soft: Math.log2(1 + amount("blur", 0)), bright: amount("brightness", 1), vivid: amount("saturate", 1),
+      // No deeper than the corners are round, or its inside would have a notch.
+      deep: Math.min(RIM, Math.max(8, radius), Math.min(w, h) * 0.3), radius,
+      blur: Math.max(1, amount("blur", 0)), bright: amount("brightness", 1), vivid: amount("saturate", 1),
     };
   }
 
   // All of them on one sheet, side by side and then below, and from there to
   // each pane: taking a picture out of WebGL is what costs, so once a frame.
   function drawRims(plans) {
-    const room = Math.max(...plans.map((p) => p.cw), Math.ceil(innerWidth * 1.5));
+    const room = Math.max(...plans.map((p) => p.cw), Math.ceil(innerWidth * 2));
     let x = 0, y = 0, row = 0;
     for (const p of plans) {
       if (x + p.cw > room) { x = 0; y += row; row = 0; }
@@ -218,7 +231,7 @@ export function bendEdges() {
       gl.uniform2f(uniform.slice, p.from / p.sharp, p.tall / p.sharp);
       gl.uniform1f(uniform.scale, p.sharp);
       gl.uniform1f(uniform.rim, p.deep);
-      for (const name of ["radius", "soft", "bright", "vivid"]) gl.uniform1f(uniform[name], p[name]);
+      for (const name of ["radius", "blur", "bright", "vivid"]) gl.uniform1f(uniform[name], p[name]);
       gl.uniform4fv(uniform.fill, p.fill);
       gl.uniform4fv(uniform.dim, p.dim);
       gl.viewport(0, 0, shared.width, shared.height);

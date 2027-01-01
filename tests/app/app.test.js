@@ -295,5 +295,7 @@ test("glass: panes bend what's behind their edges, and only there", async () => 
   assert.equal((await drawn("main .card")).middle, 0);
   await page.locator(".task-open").first().tap();
   await until(async () => (await drawn(".modal"))?.edge > 200, "a dialog has one too");
+  // Glass can't blur the page through a layer with a blur of its own.
+  assert.equal(await page.locator(".modal-backdrop").evaluate((e) => getComputedStyle(e).backdropFilter), "none");
   await close();
 });
