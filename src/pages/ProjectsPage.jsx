@@ -348,9 +348,11 @@ const toast = (text) => window.dispatchEvent(new CustomEvent("app:toast", { deta
 function useLongPress(onLongPress, ms = 600) {
   const timer = useRef(null);
   const fired = useRef(false);
+  const from = useRef({ x: 0, y: 0 });
   const cancel = () => clearTimeout(timer.current);
   return {
-    onPointerDown: () => {
+    onPointerDown: (e) => {
+      from.current = { x: e.clientX, y: e.clientY };
       fired.current = false;
       cancel();
       timer.current = setTimeout(() => {
@@ -359,6 +361,7 @@ function useLongPress(onLongPress, ms = 600) {
         onLongPress();
       }, ms);
     },
+    onPointerMove: (e) => { if (Math.hypot(e.clientX - from.current.x, e.clientY - from.current.y) > 10) cancel(); }, // a swipe
     onPointerUp: cancel,
     onPointerLeave: cancel,
     onPointerCancel: cancel,

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { addDays, formatDate, localDate } from "../lib/date";
+import useSlideOut from "../hooks/useSlideOut";
 import Icon from "./Icon";
 
 // One calendar for a date or a date range (like Shopify's analytics picker).
@@ -218,6 +219,7 @@ export default function DateRangePicker({
 
       {open && createPortal(
         <>
+          <SlideOut of={popRef} />
           <div className="drp-backdrop" onClick={close} />
           <div className="drp-pop" ref={popRef} role="dialog" aria-label={label || "Choose dates"}>
             <div className="drp-head">
@@ -274,4 +276,10 @@ export default function DateRangePicker({
       )}
     </div>
   );
+}
+
+// In what opens and closes, as the picker itself stays.
+function SlideOut({ of }) {
+  useSlideOut(of);
+  return null;
 }

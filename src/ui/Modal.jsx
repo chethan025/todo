@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Icon from "./Icon";
+import useSlideOut from "../hooks/useSlideOut";
 
 // A dialog over a dimmed page: centred on wide screens, a sheet from
 // the bottom on phones. Escape, the close button or a tap on the backdrop close it.
@@ -12,6 +13,8 @@ import Icon from "./Icon";
 // - size: "md" (forms) or "lg" (the task editor)
 export default function Modal({ title, ariaLabel, onClose, children, footer, size = "md", className = "", style, backdrop }) {
   const ref = useRef(null);
+  const all = useRef(null);
+  useSlideOut(all);
   const close = useRef(onClose);
   // What had focus before opening (read before a field inside autofocuses).
   const [before] = useState(() => document.activeElement);
@@ -27,7 +30,7 @@ export default function Modal({ title, ariaLabel, onClose, children, footer, siz
     const onKey = (e) => {
       if (e.key === "Escape") {
         // A date picker or menu inside handles its own Escape first.
-        if (e.defaultPrevented || document.querySelector(".drp-pop, .status-menu")) return;
+        if (e.defaultPrevented || document.querySelector(".drp-pop:not(.leaving), .status-menu")) return;
         e.stopPropagation();
         close.current();
       } else if (e.key === "Tab" && el) {
@@ -42,13 +45,13 @@ export default function Modal({ title, ariaLabel, onClose, children, footer, siz
     document.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("keydown", onKey);
-      if (!document.querySelector(".modal")) document.body.classList.remove("modal-open");
+      if (!document.querySelector(".modal-backdrop:not(.leaving)")) document.body.classList.remove("modal-open");
       if (before instanceof HTMLElement && document.contains(before)) before.focus({ preventScroll: true });
     };
   }, [before]);
 
   return createPortal(
-    <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div ref={all} className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div ref={ref} className={`modal modal-${size} ${className}`} style={style} role="dialog" aria-modal="true"
         aria-label={ariaLabel ?? (typeof title === "string" ? title : undefined)} tabIndex={-1}>
         <div className="modal-head">

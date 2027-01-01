@@ -711,7 +711,13 @@ Desktop: sidebar (236px, icons only at 761–1100px) beside a toolbar and the co
 
 - **The open page's highlight** (sidebar, starred projects, phone tab bar; `ui/glass/StretchHighlight.jsx`) stretches: its front edge reaches the next page first, the pill thinning a little, then the back edge snaps after it, slightly too far, and settles. 0.65s in all. It can change its mind halfway.
 - **Panels slide in past their place and back.** On phones, More is a frosted panel from the left, 10px clear of the screen's edges with 30px corners all round, its rows following 33ms apart; it slides back out in 0.2s. On wide screens a task or event does the same from the right, more quietly, with 28px corners.
-- With reduced motion the highlight jumps and the panels fade.
+- **Dialogs on phones come up the same way**, as panels from below: 10px clear of the edges, 30px corners all round, a little past their place and back in 0.5s. Every panel leaves the way it came (`hooks/useSlideOut.js`).
+- **The phone tab bar folds into one icon** while you scroll down: the bar closes to a 64px disc at the lower left showing the open page, and the add button comes down beside it. Scrolling up, or pressing the disc, opens it again.
+- With reduced motion the highlight jumps, the panels fade and the bar folds at once.
+
+### Bent edges
+
+Every pane bends what lies behind its outer 22px, as the rim of thick glass does, with a slight colour fringe, a bright line at the upper left and its echo at the lower right. The pane's fill is full again by 18px in, where the text starts. `ui/glass/bend.js` draws it for the sidebar, cards, widgets, calendar panes, dialogs and menus; the toolbar, tab bar and buttons get it from the kit. Without WebGL 2 panes keep a plain edge.
 
 ### Don'ts
 

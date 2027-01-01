@@ -7,3 +7,4 @@ export { GlassCard } from "../../components/liquid-glass/glass-card";
 export { GlassTabs } from "../../components/liquid-glass/glass-tabs";
 export { GlassToaster, toast } from "../../components/liquid-glass/glass-toast";
 export { RangeSlider } from "../../components/liquid-glass/controls/RangeSlider";
+export { bendEdges } from "./bend";
