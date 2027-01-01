@@ -17,6 +17,7 @@ import { setTheme, useTheme } from "../lib/theme";
 import Console from "../ui/relief/Console";
 import Shelf from "../ui/clay/Shelf";
 import { GlassSearchLink, GlassTabBar, GlassTools } from "../ui/glass/GlassTools";
+import StretchHighlight from "../ui/glass/StretchHighlight";
 
 const NAV = [
   { route: "dashboard", label: "Dashboard", short: "Today", icon: "dashboard", tab: true },
@@ -50,7 +51,8 @@ const MORE = [
 // - shelf: across the top, a coloured block per page (ui/clay/Shelf).
 // Glass's top bar is a toolbar of liquid glass controls (ui/glass) over the
 // content (the sidebar's own search and tools are hidden by CSS). On phones
-// its tab bar is glass too, with a lens that travels to the open page.
+// its tab bar is glass too, and More a panel that slides in from the left. The
+// highlight of the open page stretches to the next one in both.
 // On phones all of them use a slim top bar and a tab bar at the bottom of the
 // screen, which slides away while you scroll down and comes back when you
 // scroll up.
@@ -220,7 +222,7 @@ function UndoButtons() {
 
 // The sidebar (which looks have one: `nav` in lib/looks.js).
 function Spine({ route, param, user, onHelp }) {
-  const { shortNames } = useLookOf();
+  const { shortNames, stretchNav } = useLookOf();
   const nameOf = (n) => (shortNames ? n.short ?? n.label : n.label);
   const starred = useLoader(loadStarredProjects, "starred");
   const profile = useLoader(() => loadProfile(user.id), `profile-${user.id}`);
@@ -243,9 +245,10 @@ function Spine({ route, param, user, onHelp }) {
           <kbd className="spine-label">/</kbd>
         </a>
       </div>
-      <nav className="spine-nav" aria-label="Pages">{NAV.map(link)}</nav>
+      <nav className="spine-nav" aria-label="Pages">{stretchNav && <StretchHighlight />}{NAV.map(link)}</nav>
       {starred.data?.length > 0 && (
         <div className="spine-starred">
+          {stretchNav && <StretchHighlight />}
           <h2 className="spine-heading spine-label">Starred</h2>
           {starred.data.map((p) => (
             <a key={p.id} href={`#/projects/${p.id}`} title={p.name}
@@ -292,7 +295,7 @@ function Dock({ route }) {
 
 export default function AppShell({ route, param, user, children }) {
   // Where this look has the navigation, and what it calls the pages.
-  const { nav, shortNames, pageInHeader } = useLookOf();
+  const { nav, shortNames, pageInHeader, sideMenu } = useLookOf();
   const kit = useGlassKit();
   const here = [...NAV, ...MORE].find((n) => n.route === route);
   // The theme saved on your profile wins over this browser's copy.
@@ -300,7 +303,13 @@ export default function AppShell({ route, param, user, children }) {
   useProfileLook(profile.data?.look);
   useProfileAccents(profile.data?.accents);
   const [help, setHelp] = useState(false);
-  const [more, setMore] = useState(false);
+  const [more, setMore] = useState(null); // "open", or "leaving" while it slides out
+  const closeMore = () => setMore(sideMenu && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "leaving" : null);
+  useEffect(() => {
+    if (more !== "leaving") return;
+    const gone = setTimeout(() => setMore(null), 200); // menu-out in styles/motion.css
+    return () => clearTimeout(gone);
+  }, [more]);
   const hideBar = useScrollingDown();
   useEffect(installMarkdownShortcuts, []);
   useEffect(() => {
@@ -384,7 +393,7 @@ export default function AppShell({ route, param, user, children }) {
       )}
 
       <nav className={`tabbar ${hideBar && !more ? "tucked" : ""}`} aria-label="Main">
-        {kit ? <GlassTabBar kit={kit} tabs={TABS} value={inMore ? "more" : route} moreOpen={more} onMore={() => setMore(true)} /> : (
+        {kit ? <GlassTabBar kit={kit} tabs={TABS} value={inMore ? "more" : route} moreOpen={more === "open"} onMore={() => setMore("open")} /> : (
           <>
             {TABS.map((n) => (
               <a
@@ -398,8 +407,8 @@ export default function AppShell({ route, param, user, children }) {
                 <span>{n.short ?? n.label}</span>
               </a>
             ))}
-            <button type="button" className={`tab ${inMore ? "active" : ""}`} aria-haspopup="dialog" aria-expanded={more}
-              onClick={() => setMore(true)}>
+            <button type="button" className={`tab ${inMore ? "active" : ""}`} aria-haspopup="dialog" aria-expanded={more === "open"}
+              onClick={() => setMore("open")}>
               <Icon name="more" size={22} />
               <span>More</span>
             </button>
@@ -408,11 +417,11 @@ export default function AppShell({ route, param, user, children }) {
       </nav>
 
       {more && (
-        <Modal title="More" onClose={() => setMore(false)} className="more-sheet">
+        <Modal title="More" onClose={closeMore} className={`more-sheet ${more === "leaving" ? "leaving" : ""}`}>
           <ul className="more-list">
             {MORE.map((n) => (
               <li key={n.route}>
-                <a href={`#/${n.route}`} className={route === n.route ? "active" : ""} onClick={() => setMore(false)}
+                <a href={`#/${n.route}`} className={route === n.route ? "active" : ""} onClick={closeMore}
                   aria-current={route === n.route ? "page" : undefined}>
                   <Icon name={n.icon} size={20} /> {n.label}
                 </a>

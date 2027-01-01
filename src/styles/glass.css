@@ -1693,6 +1693,10 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
   backdrop-filter: blur(var(--blur)) saturate(170%) brightness(var(--bright));
 }
 
+/* The pill behind the open page (ui/glass/StretchHighlight.jsx), in the
+   sidebar and the tab bar. */
+.stretch-highlight { opacity: 0; position: absolute; z-index: -1; inset: -4px; pointer-events: none; background: color-mix(in srgb, var(--text) 13%, transparent); }
+
 /* ----- The window: a floating sidebar, controls over the content ----- */
 .main { max-width: none; }
 .header { background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -1736,7 +1740,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
   .spine .logo-mark { height: 28px; padding: 0; border: 0; background: transparent; font-size: 17px; font-weight: 650; letter-spacing: -0.02em; }
   /* Search and the tools live in the toolbar. */
   .spine-search, .spine-foot { display: none; }
-  .spine-nav, .spine-starred { display: grid; gap: 2px; }
+  .spine-nav, .spine-starred { position: relative; isolation: isolate; display: grid; gap: 2px; }
   .spine-link {
     display: flex;
     align-items: center;
@@ -1751,7 +1755,7 @@ input:focus, textarea:focus, select:focus { border-color: var(--accent); box-sha
   }
   .spine-link .icon { color: var(--accent); }
   .spine-link:hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
-  .spine-link.active { background: color-mix(in srgb, var(--text) 13%, transparent); font-weight: 600; }
+  .spine-link.active { background: none; font-weight: 600; }
   .spine-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .spine-heading { padding: 0 10px 4px; color: var(--muted); font-size: 12px; font-weight: 600; }
   .spine-project .folder-icon { width: 18px; height: 18px; border-radius: 5px; background: transparent; }
@@ -1935,10 +1939,9 @@ select option { background: var(--surface); color: var(--text); }
   }
   .tabbar.tucked { transform: translate(-50%, calc(100% + 24px)); }
   .tabbar-glass { height: 100%; padding: 5px; }
-  .tabbar-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: 100%; }
+  .tabbar-row { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: 100%; }
   .tab { border-radius: var(--r-pill); color: var(--text-2); }
   .tab.active { color: var(--accent-strong); background: none; }
-  .tab-lens { background: color-mix(in srgb, var(--text) 13%, transparent); }
   .fab { z-index: 55; background: var(--primary); box-shadow: none; padding: 0; }
   /* White on the fill in every accent, like the other main buttons. */
   :root:root:root .fab { color: var(--primary-text); }
@@ -1947,7 +1950,16 @@ select option { background: var(--surface); color: var(--text); }
   .task-stats { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .task-figures { justify-content: space-between; }
   .modal, .modal-lg { border-radius: 28px 28px 0 0; }
+  /* More: a panel over the left of the page, clear of the screen's edges. */
+  .modal-backdrop:has(.more-sheet) {
+    place-items: stretch start;
+    padding: calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));
+    overflow: hidden;
+  }
+  .modal.more-sheet { width: min(300px, 78%); height: 100%; max-height: none; border-radius: 30px; }
 }
+/* A task or event opens in a panel of the same shape, on the right. */
+@media (min-width: 761px) { .modal.task-editor, .modal.event-dialog { border-radius: 28px; } }
 
 /* ===== Calendar (pages/CalendarPage.jsx; its geometry is in calendar.css) =====
    Two quiet panes over the picture. Items are panes of coloured glass

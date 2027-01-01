@@ -1,4 +1,5 @@
 import Icon from "../Icon";
+import StretchHighlight from "./StretchHighlight";
 import useGlassColors from "./useGlassColors";
 
 // Glass: the toolbar's actions as one body of glass, and search beside it.
@@ -37,33 +38,23 @@ export function GlassSearchLink({ kit }) {
   );
 }
 
-// Glass, on phones: the tab bar as a floating pill whose selection travels
-// as a lens. The tabs stay links; the lens finds them by their tab role.
+// Glass, on phones: the tab bar as a floating pill.
 export function GlassTabBar({ kit, tabs, value, moreOpen, onMore }) {
   const { pane } = useGlassColors();
-  const item = "tab relative";
-  const label = (icon, text, on) => (
-    <>
-      {on && <span aria-hidden="true" data-glass-highlight="" className="tab-lens absolute inset-0 rounded-full [[data-glass-moving]_&]:opacity-0" />}
-      <span className="relative z-20 grid justify-items-center gap-0.5">
-        <Icon name={icon} size={21} />
-        <span>{text}</span>
-      </span>
-    </>
-  );
   return (
     <kit.GlassCard className="tabbar-glass rounded-full" tint={0.6} blur={4} optics={{ dark: { tint: 0.55, tintColor: pane, borderAlpha: 0.28 } }}>
-      <div role="tablist" aria-label="Pages" data-glass-host="" className="tabbar-row relative isolate rounded-full">
-        <kit.GlassLens value={value} />
+      <div className="tabbar-row">
+        <StretchHighlight />
         {tabs.map((n) => (
-          <a key={n.route} href={`#/${n.route}`} role="tab" aria-selected={value === n.route} aria-label={n.label}
-            className={`${item} ${value === n.route ? "active" : ""}`}>
-            {label(n.icon, n.short ?? n.label, value === n.route)}
+          <a key={n.route} href={`#/${n.route}`} aria-label={n.label} aria-current={value === n.route ? "page" : undefined}
+            className={`tab ${value === n.route ? "active" : ""}`}>
+            <Icon name={n.icon} size={21} />
+            <span>{n.short ?? n.label}</span>
           </a>
         ))}
-        <button type="button" role="tab" aria-selected={value === "more"} aria-haspopup="dialog" aria-expanded={moreOpen}
-          className={`${item} ${value === "more" ? "active" : ""}`} onClick={onMore}>
-          {label("more", "More", value === "more")}
+        <button type="button" aria-haspopup="dialog" aria-expanded={moreOpen} className={`tab ${value === "more" ? "active" : ""}`} onClick={onMore}>
+          <Icon name="more" size={21} />
+          <span>More</span>
         </button>
       </div>
     </kit.GlassCard>

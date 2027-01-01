@@ -10,7 +10,7 @@
    - a card under the pointer: --m-lift
    - a tick: the box, in the 0.42s before the task moves away (TaskItem)
    - the open page in the navigation
-   - a dialog (wide screens; on phones it stays a sheet from the bottom)
+   - a dialog (wide screens; on phones it stays a sheet from the bottom; Glass's More comes from the left)
    A theme sets --m-arrive, --m-row, --m-pick and --m-lift; the rest is shared.
    Only transform, opacity, rotate, scale and clip-path move (and Relief's shadows, which are
    its material). Arriving is in :where(), so a theme's own animation on the
@@ -81,6 +81,33 @@
   :where([data-look="glass"] .app main) :where(.page-head, .focus-head, .cv-head, .view-tabs, .starred > .panel-head, .glass-widgets > *, .card:not(.card .card)) { animation: pane 0.4s var(--m-out) backwards; }
   @keyframes pane { from { opacity: 0; transform: translateY(8px) scale(0.975); } }
   [data-look="glass"] .task.completing .check::before { content: ""; border: 2px solid var(--accent); animation: ring-out 0.42s var(--m-out) both; }
+  /* Its panels slide in past their place and back: More from the left, its
+     rows after it, and a task or event from the right. */
+  :root[data-look="glass"] {
+    --m-menu: linear(0, 0.076, 0.25, 0.459, 0.66, 0.828, 0.953, 1.035, 1.079, 1.094, 1.09, 1.076, 1.056, 1.037, 1.02, 1.007, 0.998, 0.993, 0.991, 0.991, 0.992, 0.994, 0.996, 0.998, 1);
+    --m-drawer: linear(0, 0.052, 0.174, 0.326, 0.48, 0.62, 0.739, 0.835, 0.906, 0.958, 0.992, 1.013, 1.024, 1.028, 1.028, 1.025, 1.021, 1.017, 1.012, 1.009, 1.006, 1.003, 1.002, 1.001, 1);
+  }
+  @media (max-width: 760px) {
+    [data-look="glass"] .modal.more-sheet { animation: menu-in 0.6s var(--m-menu) both; }
+    [data-look="glass"] .modal.more-sheet.leaving { animation: menu-out 0.2s ease-in both; }
+    [data-look="glass"] .modal-backdrop:has(.leaving) { pointer-events: none; animation: dim-out 0.2s ease-in both !important; }
+    [data-look="glass"] .more-list > li { animation: menu-row 0.3s var(--m-out) 0.16s backwards; }
+    [data-look="glass"] .more-list > li:nth-child(2) { animation-delay: 196ms; }
+    [data-look="glass"] .more-list > li:nth-child(3) { animation-delay: 229ms; }
+    [data-look="glass"] .more-list > li:nth-child(4) { animation-delay: 262ms; }
+    [data-look="glass"] .more-list > li:nth-child(5) { animation-delay: 295ms; }
+    [data-look="glass"] .more-list > li:nth-child(6) { animation-delay: 328ms; }
+    [data-look="glass"] .more-list > li:nth-child(7) { animation-delay: 361ms; }
+  }
+  @media (min-width: 761px) {
+    [data-look="glass"] .modal:is(.task-editor, .event-dialog) { animation: drawer-in 0.5s var(--m-drawer) both; }
+  }
+  @keyframes menu-in { from { transform: translateX(calc(-100% - 20px)); } }
+  @keyframes menu-out { to { transform: translateX(calc(-100% - 20px)); } }
+  @keyframes menu-row { from { opacity: 0; transform: translateX(-10px); } }
+  @keyframes dim-out { to { background-color: transparent; } }
+  /* The pill behind the open page moves (ui/glass/StretchHighlight.jsx), not the page's name. */
+  [data-look="glass"] .app :is(.spine-link, .tab).active { animation: none; }
   @keyframes ring-out { from { opacity: 0.9; } to { opacity: 0; transform: scale(2.6); } }
 
   /* Focus: a lens. Everything closes in on the one thing. */

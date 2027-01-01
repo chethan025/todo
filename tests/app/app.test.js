@@ -77,6 +77,7 @@ for (const [look, count] of [["stone", ".calm-progress strong"], ["cozy-scarf", 
   test(`${look}: a late task that's ticked counts as done`, async () => {
     const { page, close } = await openApp("#/", { look });
     const done = async () => Number((await page.locator(count).first().innerText()).match(/\d+/)[0]);
+    await page.waitForLoadState("networkidle"); // the count goes up as each list loads
     const before = await done();
     await checkbox(page, "Return the library books").click();
     await until(async () => (await done()) === before + 1, "one more done");
@@ -165,5 +166,42 @@ test("a tick that can't be saved is put back", async () => {
   await checkbox(page, "Reply to Noor about Saturday").click();
   await page.locator(".toast").first().waitFor();
   await page.getByRole("checkbox", { name: 'Mark "Reply to Noor about Saturday" done' }).waitFor();
+  await close();
+});
+
+// Where the pill behind the open page is drawn, against where that page's link is.
+const pillIsBehind = (page, list, link) => page.evaluate(([list, link]) => {
+  const pill = document.querySelector(`${list} > .stretch-highlight`), to = document.querySelector(`${list} > ${link}`).getBoundingClientRect();
+  const around = pill.getBoundingClientRect();
+  const [top, right, bottom, left] = getComputedStyle(pill).clipPath.match(/inset\((.*?) round/)[1].split(" ").map(parseFloat).reduce((v, x, i, all) => (i ? v : [all[0], all[1] ?? all[0], all[2] ?? all[0], all[3] ?? all[1] ?? all[0]]), null);
+  return getComputedStyle(pill).opacity === "1" && [around.top + top - to.top, around.bottom - bottom - to.bottom, around.left + left - to.left, around.right - right - to.right].every((d) => Math.abs(d) < 1);
+}, [list, link]);
+
+test("glass: the sidebar's highlight ends behind the open page, also when you change your mind", async () => {
+  const { page, close } = await openApp("#/", { look: "glass", motion: true });
+  const pages = page.locator(".spine-nav");
+  await until(() => pillIsBehind(page, ".spine-nav", "[href='#/dashboard']"), "it starts behind Today");
+  await pages.getByRole("link", { name: "History" }).click();
+  await pages.getByRole("link", { name: "Daily" }).click();
+  await until(() => pillIsBehind(page, ".spine-nav", "[href='#/daily']"), "it's behind Daily");
+  assert.equal(await page.locator(".spine-starred > .stretch-highlight").evaluate((e) => getComputedStyle(e).opacity), "0");
+  await page.getByRole("link", { name: "Search" }).first().click();
+  await until(() => page.locator(".spine-nav > .stretch-highlight").evaluate((e) => getComputedStyle(e).opacity === "0"), "it's gone on a page that isn't listed");
+  await close();
+});
+
+test("glass: on a phone More slides in from the left and out again", async () => {
+  const { page, close } = await openApp("#/", { look: "glass", phone: true, motion: true });
+  const menu = page.getByRole("dialog", { name: "More" });
+  await page.getByRole("button", { name: "More" }).tap();
+  await until(async () => Math.abs((await menu.boundingBox())?.x - 10) < 0.5, "it's in its place");
+  assert.equal(await menu.evaluate((e) => getComputedStyle(e).outlineStyle), "none");
+  await page.keyboard.press("Escape");
+  await menu.waitFor({ state: "detached" });
+  await page.getByRole("button", { name: "More" }).tap();
+  await menu.getByRole("link", { name: "Notes" }).tap();
+  await menu.waitFor({ state: "detached" });
+  await page.getByRole("heading", { level: 1, name: "Notes" }).waitFor();
+  await until(() => pillIsBehind(page, ".tabbar-row", "button"), "the highlight is behind More");
   await close();
 });
