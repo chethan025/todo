@@ -12,7 +12,7 @@ import { repaintKit } from "./look";
 // the first draw.
 export const GLASS_DEFAULTS = {
   win: { opacity: 50, blur: 28, bright: 100 },
-  card: { opacity: 50, blur: 0, bright: 100 },
+  card: { opacity: 50, blur: 6, bright: 100 },
   wall: "hills",
   soft: 0,
 };
@@ -53,9 +53,13 @@ export function glassCss({ win, card }) {
   const [clo, chi] = split(card.opacity);
   const [l, la] = lift(win.bright);
   const [cl, cla] = lift(card.bright);
-  const cardFilter = card.blur > 0 || card.bright !== 100 ? `blur(${card.blur}px) brightness(${card.bright}%)` : "none";
+  // Blur alone goes on a layer inside the card (see .card::before in
+  // glass.css); with a brightness both have to be on the card itself.
+  const plain = card.bright === 100;
+  const cardFilter = plain ? "none" : `blur(${card.blur}px) brightness(${card.bright}%)`;
+  const cardBlur = plain && card.blur > 0 ? `blur(${card.blur}px)` : "none";
   return `:root:root:root{--o-lo:${lo};--o-hi:${hi};--blur:${win.blur}px;--blur-main:${Math.round((win.blur * 10) / 7)}px;` +
-    `--bright:${win.bright}%;--lift:${l};--lift-a:${la};--c-lo:${clo};--c-hi:${chi};--card-filter:${cardFilter};` +
+    `--bright:${win.bright}%;--lift:${l};--lift-a:${la};--c-lo:${clo};--c-hi:${chi};--card-filter:${cardFilter};--card-blur:${cardBlur};` +
     `--card-lift:${cl};--card-lift-a:${cla}}`;
 }
 let glass = readGlass();
