@@ -8,9 +8,10 @@ import { ProjectTag } from "./TaskBits";
 import { completedText, keepTimes, taskDateText } from "../lib/date";
 import "../styles/task-details.css";
 
-// A task's status, project, dates, time and tags: shown as short lines, only
-// those that are set. The pencil turns them all into fields, which save as
-// soon as they change; the tick turns them back.
+// A task's status, project, dates, time and tags. The status can always be
+// changed; the others are short lines, only those that are set, until the
+// pencil turns them into fields. Everything saves as soon as it changes; the
+// tick turns the fields back into lines.
 // - save(fields, label): as in TaskEditor
 // - project: the task's own; projects: offer a picker
 export default function TaskDetails({ task, project, projects, tagSuggestions, save }) {
@@ -20,8 +21,9 @@ export default function TaskDetails({ task, project, projects, tagSuggestions, s
   const label = editing ? "Done editing details" : "Edit details";
 
   const done = task.completed && ["Done", <span key="done" className="muted small">{completedText(task.completed_at)}</span>];
+  const status = ["Status", <StatusPicker key="status" value={task.status} onChange={(next) => save({ status: next }, "Status changed")} />];
   const lines = editing ? [
-    ["Status", <StatusPicker key="status" value={task.status} onChange={(status) => save({ status }, "Status changed")} />],
+    status,
     projects ? [<label key="label" htmlFor={`project-${task.id}`}>Project</label>, (
       <select key="project" id={`project-${task.id}`} value={task.project_id ?? ""}
         onChange={(e) => save({ project_id: e.target.value }, "Project changed")}>
@@ -36,21 +38,18 @@ export default function TaskDetails({ task, project, projects, tagSuggestions, s
       onChange={(next) => save({ tags: next }, "Tags changed")} />],
     done,
   ] : [
-    task.status && ["Status", <StatusPicker key="status" value={task.status} />],
+    status,
     project && ["Project", <ProjectTag key="project" project={project} />],
     dated && ["Dates", taskDateText(task)],
     tags.length > 0 && ["Tags", <span key="tags" className="task-details-tags">{tags.map((t) => <span key={t} className="todo-tag">#{t}</span>)}</span>],
     done,
   ];
-  const shown = lines.filter(Boolean);
 
   return (
     <div className={`task-details ${editing ? "" : "is-info"}`}>
-      {shown.length ? (
-        <dl className="editor-props">
-          {shown.map(([name, value], i) => [<dt key={`t${i}`}>{name}</dt>, <dd key={`d${i}`}>{value}</dd>])}
-        </dl>
-      ) : <p className="editor-props muted small">No status, project or dates yet.</p>}
+      <dl className="editor-props">
+        {lines.filter(Boolean).map(([name, value], i) => [<dt key={`t${i}`}>{name}</dt>, <dd key={`d${i}`}>{value}</dd>])}
+      </dl>
       <button type="button" className="icon-btn sm" aria-label={label} title={label} aria-pressed={editing}
         onClick={() => setEditing(!editing)}>
         <Icon name={editing ? "check" : "edit"} size={16} />
