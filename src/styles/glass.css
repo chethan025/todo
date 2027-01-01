@@ -171,6 +171,7 @@
   --win-a: calc(var(--win-base) * var(--o-lo) + (100% - var(--win-base)) * var(--o-hi));
   --blur: 28px; --blur-main: 40px; --bright: 100%;
   --lift: white; --lift-a: 0%;
+  --pop-a: calc(var(--win-a) * 0.5 + 50%); /* what opens over the page: halfway to solid */
   --glass-window: color-mix(in srgb, var(--window), var(--lift) var(--lift-a));
   --glass-surface: color-mix(in srgb, var(--surface), var(--lift) var(--lift-a));
   --card-base: 72%;
@@ -1682,6 +1683,9 @@ body {
 
 /* The bent edge of a pane (ui/glass/bend.js): over its fill, under its content. */
 [data-bends][data-bends] { isolation: isolate; border-color: transparent; }
+/* The bright line is the outline: no dark one around it. */
+[data-bends] { --pop-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.6), 0 2px 10px rgba(0, 0, 0, 0.25); }
+:root[data-theme="light"] [data-bends] { --pop-shadow: 0 22px 48px -14px rgba(20, 24, 40, 0.28), 0 2px 8px rgba(20, 24, 40, 0.1); }
 :where([data-bends]) { position: relative; }
 .bend { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; }
 
@@ -1695,9 +1699,16 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, [tabindex]
 input:focus, textarea:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 35%, transparent); }
 
 /* Plain panels that float over the page: frosted, with a light rim. */
-.spine, .modal, .status-menu, .accent-menu, .drp-pop {
+.spine {
   -webkit-backdrop-filter: blur(var(--blur)) saturate(170%) brightness(var(--bright));
   backdrop-filter: blur(var(--blur)) saturate(170%) brightness(var(--bright));
+}
+
+/* Over the page's own text and buttons: blurred more and tinted less, so they
+   melt into the glass instead of showing as smudges. */
+.modal, .status-menu, .accent-menu, .drp-pop {
+  -webkit-backdrop-filter: blur(calc(var(--blur) * 1.8)) saturate(120%) brightness(var(--bright));
+  backdrop-filter: blur(calc(var(--blur) * 1.8)) saturate(120%) brightness(var(--bright));
 }
 
 /* The pill behind the open page (ui/glass/StretchHighlight.jsx), in the
@@ -1922,9 +1933,9 @@ select option { background: var(--surface); color: var(--text); }
 }
 
 /* ----- Dialogs and menus ----- */
-.drp-pop { background: color-mix(in srgb, var(--glass-window) var(--win-a), transparent); }
+.drp-pop { background: color-mix(in srgb, var(--glass-window) var(--pop-a), transparent); }
 .modal {
-  background: color-mix(in srgb, var(--glass-window) var(--win-a), transparent);
+  background: color-mix(in srgb, var(--glass-window) var(--pop-a), transparent);
   border: 1px solid var(--glass-light);
   border-radius: 28px;
   box-shadow: var(--pop-shadow);

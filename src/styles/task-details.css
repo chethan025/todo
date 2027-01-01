@@ -1,0 +1,15 @@
+/* A task's details in its dialog (ui/TaskDetails.jsx), in every theme: short
+   lines, or fields after the pencil, which sits on the first line. */
+.task-details { display: grid; }
+.task-details > * { grid-area: 1 / 1; }
+.task-details > .icon-btn { place-self: start end; margin-top: 9px; }
+.task-details > .editor-props { margin: 0; padding-block: 10px; gap: 10px 12px; grid-template-columns: 76px minmax(0, 1fr); }
+.task-details .editor-props dd { margin: 0; }
+.task-details.is-info > .editor-props { gap: 4px 12px; padding-right: 40px; }
+.task-details > p.editor-props { display: block; }
+.task-details.is-info dt, .task-details.is-info dd { min-height: 28px; line-height: 28px; }
+.task-details.is-info dt { align-self: start; }
+.task-details.is-info dd { display: flex; flex-wrap: wrap; align-items: center; overflow-wrap: anywhere; }
+/* Themes whose status and tags are bare words: no room for a pill. */
+:is([data-look="glass"], [data-look="focus"], [data-look="relief"], [data-look="brim"]) .task-details.is-info :is(.todo-status, .todo-tag) { margin: 0; padding: 0; }
+.task-details-tags { display: flex; flex-wrap: wrap; gap: 0 10px; }

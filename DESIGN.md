@@ -717,6 +717,8 @@ Desktop: sidebar (236px, icons only at 761–1100px) beside a toolbar and the co
 
 ### Bent edges
 
+Dialogs, menus and the date picker open over text, so they are quieter: blurred 1.8 times as much, halfway more solid (`--pop-a`), and their edges bend without a colour fringe.
+
 The layer that dims the page behind a dialog has no blur and no opacity animation: glass inside such a layer can't blur what is behind it.
 
 Every pane bends what lies behind its outer 22px, as the rim of thick glass does, with a slight colour fringe, a bright line at the upper left and its echo at the lower right. The bend is as blurred as the pane itself and fades into it, no deeper than the corners are round, and takes the place of the border. `ui/glass/bend.js` draws it for the sidebar, cards, widgets, calendar panes, dialogs and menus; the toolbar, tab bar and buttons get it from the kit. Without WebGL 2 panes keep a plain edge.

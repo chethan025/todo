@@ -22,7 +22,7 @@ precision highp float;
 uniform sampler2D behind;
 uniform vec2 size, at, view;     // the pane and where it is, and the window, in px
 uniform vec2 slice, origin;      // the part drawn: from, height; and where on the sheet
-uniform float scale, radius, rim, blur, bright, vivid, lit;
+uniform float scale, radius, rim, blur, bright, vivid, lit, fringe, clear;
 uniform vec4 fill, dim;
 out vec4 color;
 void main() {
@@ -44,8 +44,8 @@ void main() {
   for (int i = 0; i < 20; i++) {
     float n = float(i) + .5, u = fract(n * .618034);
     vec2 off = vec2(cos(n * 2.399963), sin(n * 2.399963)) * sqrt(n / 20.) * blur * 1.9;
-    vec2 from = at + p - out_ * bend * (.93 + .14 * u) + off;
-    vec3 w = vec3(1. - u, 1. - abs(2. * u - 1.), u) * exp(-1.6 * n / 20.);
+    vec2 from = at + p - out_ * bend * (1. + fringe * (u - .5)) + off;
+    vec3 w = mix(vec3(1.), vec3(1. - u, 1. - abs(2. * u - 1.), u), step(.001, fringe)) * exp(-1.6 * n / 20.);
     c += w * textureLod(behind, clamp(from / view, .002, .998), lod).rgb;
     sum += w;
   }
@@ -53,7 +53,7 @@ void main() {
   // Then what the browser does to the rest of the pane, in the same order.
   c = mix(c, dim.rgb, dim.a);
   c = clamp(mix(vec3(dot(c, vec3(.213, .715, .072))), c, vivid) * bright, 0., 1.);
-  c = mix(c, fill.rgb, fill.a * mix(.45, 1., smoothstep(1., .25, t)));
+  c = mix(c, fill.rgb, fill.a * mix(1. - clear, 1., smoothstep(1., .25, t)));
   // Light from the upper left, its echo at the lower right, a little all round.
   float l = dot(out_, normalize(vec2(-.55, -.83)));
   float glint = .3 + .7 * (l > 0. ? l * l : .6 * l * l);
@@ -101,10 +101,10 @@ export function bendEdges() {
   const gl = shared.getContext("webgl2", { premultipliedAlpha: true, antialias: false });
   const made = gl && program(gl);
   if (!made) return () => {};
-  const uniform = Object.fromEntries(["size", "at", "view", "slice", "origin", "scale", "radius", "rim", "blur", "bright", "vivid", "lit", "fill", "dim"]
+  const uniform = Object.fromEntries(["size", "at", "view", "slice", "origin", "scale", "radius", "rim", "blur", "bright", "vivid", "lit", "fringe", "clear", "fill", "dim"]
     .map((name) => [name, gl.getUniformLocation(made, name)]));
 
-  const rims = new Map(); // pane -> { canvas, ctx, in: how far inside the pane, page: its own picture of the page, drawn: what it shows }
+  const rims = new Map(); // pane -> { canvas, ctx, in: how far inside the pane, over: is it over the page, page: its own picture of the page, drawn: what it shows }
   let wall = null; // { texture, key }
   let until = 0, frame = 0, next = 0;
 
@@ -159,13 +159,13 @@ export function bendEdges() {
       const canvas = document.createElement("canvas");
       canvas.className = "bend";
       canvas.setAttribute("aria-hidden", "true");
-      const page = pane.matches(ON_PAGE) ? paintPage(pane) : null;
+      const over = pane.matches(ON_PAGE), page = over ? paintPage(pane) : null;
       pane.dataset.bends = "";
       // It takes the place of the pane's border, except where a pane clips.
       const border = pane.clientLeft, clips = getComputedStyle(pane).overflow !== "visible";
       if (!clips) Object.assign(canvas.style, { inset: `${-border}px`, width: `calc(100% + ${2 * border}px)`, height: `calc(100% + ${2 * border}px)` });
       pane.append(canvas);
-      rims.set(pane, { canvas, ctx: canvas.getContext("2d"), in: clips ? border : 0, page, drawn: "" });
+      rims.set(pane, { canvas, ctx: canvas.getContext("2d"), in: clips ? border : 0, over, page, drawn: "" });
     }
   }
 
@@ -201,6 +201,9 @@ export function bendEdges() {
       rim, cw, ch, from, tall, sharp, size: [w, h], at: [box.x, box.y], fill, dim: rgba(back),
       // No deeper than the corners are round, or its inside would have a notch.
       deep: Math.min(RIM, Math.max(8, radius), Math.min(w, h) * 0.3), radius,
+      // Over the page (text, buttons) only softly: a clear edge or a colour
+      // fringe there makes specks of what's behind it.
+      fringe: rim.over ? 0 : 0.14, clear: rim.over ? 0.15 : 0.55,
       blur: Math.max(1, amount("blur", 0)), bright: amount("brightness", 1), vivid: amount("saturate", 1),
     };
   }
@@ -231,7 +234,7 @@ export function bendEdges() {
       gl.uniform2f(uniform.slice, p.from / p.sharp, p.tall / p.sharp);
       gl.uniform1f(uniform.scale, p.sharp);
       gl.uniform1f(uniform.rim, p.deep);
-      for (const name of ["radius", "blur", "bright", "vivid"]) gl.uniform1f(uniform[name], p[name]);
+      for (const name of ["radius", "blur", "bright", "vivid", "fringe", "clear"]) gl.uniform1f(uniform[name], p[name]);
       gl.uniform4fv(uniform.fill, p.fill);
       gl.uniform4fv(uniform.dim, p.dim);
       gl.viewport(0, 0, shared.width, shared.height);

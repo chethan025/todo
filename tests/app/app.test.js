@@ -47,6 +47,7 @@ test("delete a task and take it back", async () => {
 test("move a task to another day", async () => {
   const { page, task, close } = await openApp("#/scheduled");
   await page.getByText("Reply to Noor about Saturday").click();
+  await page.getByRole("button", { name: "Edit details" }).click();
   await page.getByRole("button", { name: /^Start → Due/ }).click();
   await page.getByRole("button", { name: "Fri 12 Mar" }).click();
   await page.getByRole("button", { name: "Apply" }).click();
@@ -60,6 +61,7 @@ test("move a task to another day", async () => {
 test("a task without a date stays in reach", async () => {
   const { page, task, close } = await openApp("#/scheduled");
   await page.getByText("Reply to Noor about Saturday").click();
+  await page.getByRole("button", { name: "Edit details" }).click();
   await page.getByRole("button", { name: /^Start → Due/ }).click();
   await page.getByRole("button", { name: "Clear" }).click();
   await page.getByRole("button", { name: "Apply" }).click();
@@ -297,5 +299,19 @@ test("glass: panes bend what's behind their edges, and only there", async () => 
   await until(async () => (await drawn(".modal"))?.edge > 200, "a dialog has one too");
   // Glass can't blur the page through a layer with a blur of its own.
   assert.equal(await page.locator(".modal-backdrop").evaluate((e) => getComputedStyle(e).backdropFilter), "none");
+  await close();
+});
+
+test("a task's details are text until the pencil is pressed", async () => {
+  const { page, close } = await openApp("#/scheduled");
+  await page.locator(".task-open").first().click();
+  const details = page.getByRole("dialog").locator(".task-details");
+  await details.getByText("Status").waitFor();
+  assert.equal(await details.locator("select, input, .picker").count(), 0);
+  await details.getByRole("button", { name: "Edit details" }).click();
+  await details.getByLabel("Project").selectOption({ label: "New flat" });
+  await details.getByRole("button", { name: "Done editing details" }).click();
+  await details.getByRole("link", { name: "New flat" }).waitFor();
+  assert.equal(await details.locator("select").count(), 0);
   await close();
 });

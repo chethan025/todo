@@ -3,17 +3,12 @@ import Modal from "./Modal";
 import Checkbox from "./Checkbox";
 import Icon from "./Icon";
 import Skeleton from "./Skeleton";
-import StatusPicker from "./StatusPicker";
-import StartDuePicker from "./StartDuePicker";
-import TimeRange from "./TimeRange";
-import TagInput from "./TagInput";
+import TaskDetails from "./TaskDetails";
 import TaskNotes from "./TaskNotes";
-import { ProjectTag } from "./TaskBits";
 import { InlineTitle, InlineDescription } from "./InlineEdit";
 import useLoader from "../hooks/useLoader";
 import { loadTaskNote, noteCount } from "../lib/api";
 import { editTask, removeTask, tasksChanged, tickTask } from "../lib/changes";
-import { completedText, keepTimes } from "../lib/date";
 import { checklistProgress } from "../lib/markdown";
 import { withDone, withStatus } from "../lib/status";
 import LoadFailed from "./LoadFailed";
@@ -28,10 +23,9 @@ const progressTone = ({ done, total }) => {
   return "tone-end";
 };
 
-// A task opened from a list, in a modal. Everything is edited in place:
-// click the title or the description to change it; the status pill, the
-// Start → Due dates and times, the project and the tags save as soon as they change.
-// There's one status control (the pill at the top). Delete sits apart, in
+// A task opened from a list, in a modal. Click the title or the description to
+// change it; the pencil beside the details (TaskDetails) does so for the
+// status, project, dates, times and tags. Delete sits apart, in
 // red, in the bottom-left corner; it deletes straight away and the toast
 // offers Undo.
 // - task: the row from the list (the description is loaded here)
@@ -72,54 +66,7 @@ export default function TaskEditor({ task: listTask, projects, tagSuggestions, o
           <button type="button" className="btn btn-primary" onClick={onClose}>Done</button>
         </>
       }>
-      <dl className="editor-props">
-        <dt>Status</dt>
-        <dd><StatusPicker value={task.status} onChange={(status) => save({ status }, "Status changed")} /></dd>
-
-        {projects ? (
-          <>
-            <dt><label htmlFor={`project-${task.id}`}>Project</label></dt>
-            <dd>
-              <select id={`project-${task.id}`} value={task.project_id ?? ""}
-                onChange={(e) => save({ project_id: e.target.value }, "Project changed")}>
-                <option value="">No project</option>
-                {projects.filter((p) => !p.hidden || p.id === task.project_id).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-              </select>
-            </dd>
-          </>
-        ) : project ? (
-          <>
-            <dt>Project</dt>
-            <dd><ProjectTag project={project} /></dd>
-          </>
-        ) : null}
-
-        <dt>Dates</dt>
-        <dd><StartDuePicker date={task.date ?? ""} due={task.due_date ?? ""}
-          onChange={({ date, due_date }) => save({ date, due_date, ...keepTimes({ ...task, date, due_date }) }, "Dates changed")} /></dd>
-
-        {(task.date || task.due_date) && (
-          <>
-            <dt>Time</dt>
-            <dd><TimeRange task={task} onChange={(times) => save(times, "Time changed")} /></dd>
-          </>
-        )}
-
-        {task.project_id && (
-          <>
-            <dt>Tags</dt>
-            <dd><TagInput value={task.tags ?? []} suggestions={tagSuggestions}
-              onChange={(tags) => save({ tags }, "Tags changed")} /></dd>
-          </>
-        )}
-
-        {task.completed && (
-          <>
-            <dt>Done</dt>
-            <dd className="muted small">{completedText(task.completed_at)}</dd>
-          </>
-        )}
-      </dl>
+      <TaskDetails task={task} project={project} projects={projects} tagSuggestions={tagSuggestions} save={save} />
 
       <section className="panel-section">
         <div className="panel-section-head">
