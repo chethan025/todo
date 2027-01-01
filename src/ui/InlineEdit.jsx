@@ -67,7 +67,8 @@ export function InlineDescription({ value, onSave, placeholder = "Add a descript
         if (window.getSelection()?.toString()) return; // selecting text
         setDraft(value);
       }}>
-      <ReadMore><Markdown text={value} className="task-desc" onChange={onSave} /></ReadMore>
+      {/* Shorter on a low screen, so the notes below still show. */}
+      <ReadMore lines={window.innerHeight < 720 ? 5 : 7}><Markdown text={value} className="task-desc" onChange={onSave} /></ReadMore>
       <button type="button" className="link-btn inline-desc-btn" onClick={() => setDraft(value)}>Edit description</button>
     </div>
   );

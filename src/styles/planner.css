@@ -869,7 +869,6 @@ input:focus, textarea:focus { outline: none; border-color: var(--accent); backgr
     padding-bottom: env(safe-area-inset-bottom);
     animation: sheet 0.25s cubic-bezier(.2, .8, .2, 1);
   }
-  .modal-lg { height: calc(100dvh - 24px); }
   .modal-head { padding: 16px 14px 8px 18px; }
   .modal-body { padding: 4px 18px 18px; }
   .modal-foot { padding: 12px 18px; }

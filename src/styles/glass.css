@@ -915,7 +915,6 @@ input:focus, textarea:focus { outline: none; border-color: var(--text-2); backgr
     padding-bottom: env(safe-area-inset-bottom);
     animation: sheet 0.25s cubic-bezier(.2, .8, .2, 1);
   }
-  .modal-lg { height: calc(100dvh - 24px); }
   .modal-head { padding: 16px 14px 8px 18px; }
   .modal-body { padding: 4px 18px 18px; }
   .modal-foot { padding: 12px 18px; }
@@ -1995,9 +1994,8 @@ select option { background: var(--surface); color: var(--text); }
   .task-stats { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .task-figures { justify-content: space-between; }
   /* Dialogs are panels clear of the screen's edges, More's on the left. */
-  .modal-backdrop { padding: calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom)); overflow: hidden; }
+  .modal-backdrop { grid-template-rows: minmax(0, 1fr); padding: calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom)); overflow: hidden; }
   .modal, .modal-lg { max-height: 100%; padding-bottom: 0; border: 1px solid var(--glass-light); border-radius: 30px; }
-  .modal-lg { height: 100%; }
   .modal-backdrop:has(.more-sheet) { place-items: stretch start; }
   .modal.more-sheet { width: min(300px, 78%); height: 100%; }
   .drp-pop { right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); left: 10px; padding-bottom: 20px; border-radius: 30px; }

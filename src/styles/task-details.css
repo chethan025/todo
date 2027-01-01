@@ -13,3 +13,6 @@
 /* Themes whose status and tags are bare words: no room for a pill. */
 :is([data-look="glass"], [data-look="focus"], [data-look="relief"], [data-look="brim"]) .task-details.is-info :is(.todo-status, .todo-tag) { margin: 0; padding: 0; }
 .task-details-tags { display: flex; flex-wrap: wrap; gap: 0 10px; }
+
+/* Scrolling to a dialog's end doesn't go on to the page. */
+.modal-body { overscroll-behavior: contain; }
