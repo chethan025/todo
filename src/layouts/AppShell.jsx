@@ -6,6 +6,7 @@ import Toaster from "../ui/Toaster";
 import { formatDate, localDate } from "../lib/date";
 import { installMarkdownShortcuts } from "../lib/mdShortcuts";
 import { undo, redo, undoState, subscribe } from "../lib/undo";
+import useSwipePages from "../hooks/useSwipePages";
 import useLoader from "../hooks/useLoader";
 import { loadProfile, loadStarredProjects } from "../lib/api";
 import { useGlassKit, useLookOf, useProfileLook } from "../lib/look";
@@ -38,6 +39,10 @@ const MORE = [
   { route: "profile", label: "Settings", icon: "settings" },
 ];
 
+// Phones: swiping sideways goes through the pages in this order, the tab
+// bar's and then More's (hooks/useSwipePages).
+const SWIPED = [...TABS, ...NAV.filter((n) => !n.tab)].map((n) => n.route);
+
 // The navigation, per look (`nav` in lib/looks.js):
 // - sidebar: down the left (the planner's spine; a quiet stone column in
 //   Stone; a floating panel in Glass) with every page, search, your starred
@@ -52,7 +57,8 @@ const MORE = [
 // Glass's top bar is a toolbar of liquid glass controls (ui/glass) over the
 // content (the sidebar's own search and tools are hidden by CSS). On phones
 // its tab bar is glass too, and More a panel that slides in from the left. The
-// highlight of the open page stretches to the next one in both.
+// highlight of the open page stretches to the next one in both. It doesn't slide
+// away while you scroll, but folds into the open tab's icon.
 // On phones all of them use a slim top bar and a tab bar at the bottom of the
 // screen, which slides away while you scroll down and comes back when you
 // scroll up.
@@ -68,9 +74,11 @@ const MOD = isMac ? "⌘" : "Ctrl+";
 
 const typingIn = (t) => t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement || t?.isContentEditable;
 
+const OPEN_DIALOG = ".modal-backdrop:not(.leaving) .modal";
+
 // The task rows on screen (not those behind an open modal).
 function taskRows() {
-  const scope = document.querySelector(".modal") ?? document;
+  const scope = document.querySelector(OPEN_DIALOG) ?? document;
   return [...scope.querySelectorAll("[data-task-row]")].filter((el) => el.offsetParent !== null);
 }
 
@@ -97,7 +105,7 @@ function onKey(e, showHelp) {
   } else if (mod && key === "y" && !e.metaKey) {
     e.preventDefault();
     redo();
-  } else if (mod || document.querySelector(".modal")) {
+  } else if (mod || document.querySelector(OPEN_DIALOG)) {
     // Other shortcuts don't apply with a modifier or while a dialog is open.
   } else if (key === "n") {
     e.preventDefault();
@@ -139,7 +147,7 @@ function ShortcutsHelp({ onClose }) {
   );
 }
 
-// True while the page is scrolling down (to tuck the tab bar away).
+// [is the page scrolling down?, set it], to put the tab bar out of the way.
 function useScrollingDown() {
   const [down, setDown] = useState(false);
   const last = useRef(0);
@@ -154,7 +162,7 @@ function useScrollingDown() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  return down;
+  return [down, setDown];
 }
 
 
@@ -295,7 +303,7 @@ function Dock({ route }) {
 
 export default function AppShell({ route, param, user, children }) {
   // Where this look has the navigation, and what it calls the pages.
-  const { nav, shortNames, pageInHeader, sideMenu } = useLookOf();
+  const { nav, shortNames, pageInHeader } = useLookOf();
   const kit = useGlassKit();
   const here = [...NAV, ...MORE].find((n) => n.route === route);
   // The theme saved on your profile wins over this browser's copy.
@@ -303,14 +311,10 @@ export default function AppShell({ route, param, user, children }) {
   useProfileLook(profile.data?.look);
   useProfileAccents(profile.data?.accents);
   const [help, setHelp] = useState(false);
-  const [more, setMore] = useState(null); // "open", or "leaving" while it slides out
-  const closeMore = () => setMore(sideMenu && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "leaving" : null);
-  useEffect(() => {
-    if (more !== "leaving") return;
-    const gone = setTimeout(() => setMore(null), 200); // menu-out in styles/motion.css
-    return () => clearTimeout(gone);
-  }, [more]);
-  const hideBar = useScrollingDown();
+  const [more, setMore] = useState(false);
+  const main = useRef(null);
+  useSwipePages(main, SWIPED, route);
+  const [hideBar, setHideBar] = useScrollingDown();
   useEffect(installMarkdownShortcuts, []);
   useEffect(() => {
     const handler = (e) => onKey(e, () => setHelp(true));
@@ -379,7 +383,7 @@ export default function AppShell({ route, param, user, children }) {
         </div>
       </header>
 
-      <main id="main" tabIndex={-1} className={`main route-${route}`}>{children}</main>
+      <main ref={main} id="main" tabIndex={-1} className={`main route-${route}`}>{children}</main>
 
       {nav === "dock" && <Dock route={route} />}
       {nav === "console" && (
@@ -392,8 +396,9 @@ export default function AppShell({ route, param, user, children }) {
         </Console>
       )}
 
-      <nav className={`tabbar ${hideBar && !more ? "tucked" : ""}`} aria-label="Main">
-        {kit ? <GlassTabBar kit={kit} tabs={TABS} value={inMore ? "more" : route} moreOpen={more === "open"} onMore={() => setMore("open")} /> : (
+      <nav className={`tabbar ${hideBar && !more ? (kit ? "folded" : "tucked") : ""}`} aria-label="Main">
+        {kit ? <GlassTabBar kit={kit} tabs={TABS} value={inMore ? "more" : route} moreOpen={more} onMore={() => setMore(true)}
+          folded={hideBar && !more} onUnfold={() => setHideBar(false)} /> : (
           <>
             {TABS.map((n) => (
               <a
@@ -407,8 +412,8 @@ export default function AppShell({ route, param, user, children }) {
                 <span>{n.short ?? n.label}</span>
               </a>
             ))}
-            <button type="button" className={`tab ${inMore ? "active" : ""}`} aria-haspopup="dialog" aria-expanded={more === "open"}
-              onClick={() => setMore("open")}>
+            <button type="button" className={`tab ${inMore ? "active" : ""}`} aria-haspopup="dialog" aria-expanded={more}
+              onClick={() => setMore(true)}>
               <Icon name="more" size={22} />
               <span>More</span>
             </button>
@@ -417,11 +422,11 @@ export default function AppShell({ route, param, user, children }) {
       </nav>
 
       {more && (
-        <Modal title="More" onClose={closeMore} className={`more-sheet ${more === "leaving" ? "leaving" : ""}`}>
+        <Modal title="More" onClose={() => setMore(false)} className="more-sheet">
           <ul className="more-list">
             {MORE.map((n) => (
               <li key={n.route}>
-                <a href={`#/${n.route}`} className={route === n.route ? "active" : ""} onClick={closeMore}
+                <a href={`#/${n.route}`} className={route === n.route ? "active" : ""} onClick={() => setMore(false)}
                   aria-current={route === n.route ? "page" : undefined}>
                   <Icon name={n.icon} size={20} /> {n.label}
                 </a>

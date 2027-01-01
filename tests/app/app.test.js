@@ -205,3 +205,95 @@ test("glass: on a phone More slides in from the left and out again", async () =>
   await until(() => pillIsBehind(page, ".tabbar-row", "button"), "the highlight is behind More");
   await close();
 });
+
+// A finger over the screen, from one place by so much, let go after `hold` ms.
+async function swipe(page, { x = 300, y = 300, by = 0, down = 0, hold = 0 }) {
+  const touch = await page.context().newCDPSession(page);
+  const send = (type, touchPoints) => touch.send("Input.dispatchTouchEvent", { type, touchPoints });
+  await send("touchStart", [{ x, y }]);
+  for (let i = 1; i <= 8; i++) { await send("touchMove", [{ x: x + (by * i) / 8, y: y + (down * i) / 8 }]); await page.waitForTimeout(16); }
+  await page.waitForTimeout(hold);
+  await send("touchEnd", []);
+}
+const opens = (page, route) => until(() => page.url().endsWith(`#/${route}`), `it opens ${route}`);
+
+for (const look of ["glass", "planner"]) {
+  test(`${look}: on a phone a swipe turns to the next page and back`, async () => {
+    const { page, close } = await openApp("#/scheduled", { look, phone: true, motion: true });
+    await swipe(page, { by: -200 });
+    await opens(page, "projects");
+    await until(async () => await page.locator("main").count() === 1, "the old page is gone");
+    assert.equal(await page.locator("main").evaluate((e) => e.style.translate), "");
+    await swipe(page, { x: 90, by: 200 });
+    await opens(page, "scheduled");
+    await until(async () => await page.locator("main").count() === 1, "the old page is gone");
+    // Not far enough, or up and down: it stays.
+    await swipe(page, { by: -60, hold: 300 });
+    await swipe(page, { y: 500, by: -40, down: -250 });
+    await page.waitForTimeout(400);
+    assert.match(page.url(), /#\/scheduled$/);
+    await until(() => page.evaluate(() => scrollY > 50), "it scrolled");
+    await close();
+  });
+}
+
+test("on a phone the project board keeps its own swipe", async () => {
+  const { page, close } = await openApp("#/scheduled", { phone: true, motion: true });
+  await page.evaluate(() => { location.hash = "#/projects"; });
+  await page.locator("main").getByRole("link", { name: /Sourdough timer/ }).first().tap();
+  await page.getByText("Board", { exact: true }).first().tap();
+  const board = page.locator(".board");
+  await board.scrollIntoViewIfNeeded();
+  const { y } = await board.boundingBox();
+  const url = page.url();
+  await swipe(page, { y: y + 60, by: -200 });
+  await until(() => board.evaluate((e) => e.scrollLeft > 20), "the board scrolled");
+  assert.equal(page.url(), url);
+  await close();
+});
+
+test("glass: on a phone a task comes up from the bottom and goes down again", async () => {
+  const { page, close } = await openApp("#/scheduled", { look: "glass", phone: true, motion: true });
+  await page.getByText("Reply to Noor about Saturday").first().tap();
+  const dialog = page.locator(".modal");
+  await until(async () => Math.abs((await dialog.boundingBox()).y - 10) < 0.5, "it's in its place");
+  await dialog.getByRole("button", { name: "Close" }).tap();
+  await page.locator(".modal-backdrop.leaving").waitFor();
+  assert.equal(await page.getByRole("dialog").count(), 0, "out of reach while it leaves");
+  await dialog.waitFor({ state: "detached" });
+  assert.equal(await page.evaluate(() => document.body.classList.contains("modal-open")), false);
+  await close();
+});
+
+test("glass: the tab bar folds into one icon while you scroll down", async () => {
+  const { page, close } = await openApp("#/scheduled", { look: "glass", phone: true, motion: true });
+  const bar = page.locator(".tabbar");
+  const width = async () => Math.round((await bar.boundingBox()).width);
+  const tab = (name) => bar.getByRole("link", { name });
+  await swipe(page, { y: 600, down: -350 });
+  await until(async () => await width() === 64, "it's as wide as it is high");
+  // What is left is the open tab, in the middle.
+  const middle = async (l) => { const b = await l.boundingBox(); return b.x + b.width / 2; };
+  await until(async () => Math.abs(await middle(bar) - await middle(bar.locator(".tab.active .icon"))) < 1, "the icon is in the middle");
+  await page.getByRole("button", { name: "Show the tabs" }).tap();
+  await until(async () => await width() === 366, "it's open again");
+  await tab("Reminders").tap();
+  await opens(page, "reminders");
+  await close();
+});
+
+test("glass: panes bend what's behind their edges, and only there", async () => {
+  const { page, close } = await openApp("#/scheduled", { look: "glass", phone: true });
+  // How much is drawn at the edge of a pane and in its middle, 0 to 255.
+  const drawn = (pane) => page.evaluate((pane) => {
+    const rim = document.querySelector(`${pane} > canvas.bend`);
+    if (!rim) return null;
+    const at = (x, y) => rim.getContext("2d").getImageData(x, y, 1, 1).data[3];
+    return { edge: at(3, 120), middle: at(rim.width >> 1, 120) };
+  }, pane);
+  await until(async () => (await drawn("main .card"))?.edge > 200, "a card has a bent edge");
+  assert.equal((await drawn("main .card")).middle, 0);
+  await page.locator(".task-open").first().tap();
+  await until(async () => (await drawn(".modal"))?.edge > 200, "a dialog has one too");
+  await close();
+});

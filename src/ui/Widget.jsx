@@ -1,11 +1,10 @@
 import { useGlass } from "../lib/glassFx";
-import { useGlassKit } from "../lib/look";
 import { useTheme } from "../lib/theme";
 import useGlassColors from "./glass/useGlassColors";
 
 // A card of glass over the desktop picture (Today's widgets in the Glass
-// look), following the "Window glass" sliders in Settings. The kit's own
-// glass is made for any photo; this picture is quiet, so more shows through.
+// look), following the "Window glass" sliders in Settings. This picture is
+// quiet, so much of it shows through; glass/bend.js bends it at the edges.
 const FACE = { light: 0.5, dark: 0.4 };
 const calmGlass = window.matchMedia("(prefers-reduced-transparency: reduce)").matches;
 
@@ -19,16 +18,18 @@ const shade = (hex, bright) => {
   return `rgb(${color.map((c) => Math.round(c + ((bright >= 100 ? 255 : 0) - c) * amount)).join(", ")})`;
 };
 
-export default function Widget({ children, className = "", ...rest }) {
-  const kit = useGlassKit();
+export default function Widget({ children, className = "", style, ...rest }) {
   const theme = useTheme();
   const { pane } = useGlassColors();
   const { opacity, blur, bright } = useGlass().win;
-  if (!kit) return <div className={`widget ${className}`} {...rest}>{children}</div>;
+  const filter = blur ? `blur(${blur / 7}px) saturate(150%)` : "none";
   return (
-    <kit.GlassCard className={`widget rounded-[24px] ${className}`} tint={cover(FACE[theme], opacity)} blur={blur / 7}
-      optics={{ tintColor: shade(theme === "light" ? "#ffffff" : pane, bright), dark: { borderAlpha: 0.28 } }} {...rest}>
+    <div className={`widget ${className}`} {...rest} style={{
+      ...style,
+      background: `color-mix(in srgb, ${shade(theme === "light" ? "#ffffff" : pane, bright)} ${Math.round(cover(FACE[theme], opacity) * 100)}%, transparent)`,
+      backdropFilter: filter, WebkitBackdropFilter: filter,
+    }}>
       {children}
-    </kit.GlassCard>
+    </div>
   );
 }

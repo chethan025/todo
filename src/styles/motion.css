@@ -10,7 +10,7 @@
    - a card under the pointer: --m-lift
    - a tick: the box, in the 0.42s before the task moves away (TaskItem)
    - the open page in the navigation
-   - a dialog (wide screens; on phones it stays a sheet from the bottom; Glass's More comes from the left)
+   - a dialog (wide screens; on phones it stays a sheet from the bottom)
    A theme sets --m-arrive, --m-row, --m-pick and --m-lift; the rest is shared.
    Only transform, opacity, rotate, scale and clip-path move (and Relief's shadows, which are
    its material). Arriving is in :where(), so a theme's own animation on the
@@ -82,15 +82,24 @@
   @keyframes pane { from { opacity: 0; transform: translateY(8px) scale(0.975); } }
   [data-look="glass"] .task.completing .check::before { content: ""; border: 2px solid var(--accent); animation: ring-out 0.42s var(--m-out) both; }
   /* Its panels slide in past their place and back: More from the left, its
-     rows after it, and a task or event from the right. */
+     rows after it, other dialogs on phones from the bottom, and on wide
+     screens a task or event from the right. The larger the panel, the less it
+     goes past. They go the way they came (hooks/useSlideOut). */
   :root[data-look="glass"] {
     --m-menu: linear(0, 0.076, 0.25, 0.459, 0.66, 0.828, 0.953, 1.035, 1.079, 1.094, 1.09, 1.076, 1.056, 1.037, 1.02, 1.007, 0.998, 0.993, 0.991, 0.991, 0.992, 0.994, 0.996, 0.998, 1);
+    --m-sheet: linear(0, 0.053, 0.178, 0.334, 0.495, 0.642, 0.767, 0.866, 0.939, 0.99, 1.021, 1.039, 1.045, 1.045, 1.04, 1.034, 1.026, 1.019, 1.013, 1.008, 1.004, 1.001, 1, 0.998, 1);
     --m-drawer: linear(0, 0.052, 0.174, 0.326, 0.48, 0.62, 0.739, 0.835, 0.906, 0.958, 0.992, 1.013, 1.024, 1.028, 1.028, 1.025, 1.021, 1.017, 1.012, 1.009, 1.006, 1.003, 1.002, 1.001, 1);
   }
+  [data-look="glass"] :is(.leaving > .modal, .drp-pop.leaving) :is(*, *::before, *::after) { animation: none !important; }
+  [data-look="glass"] .modal-backdrop.leaving { pointer-events: none; animation: leave-dim 0.2s ease-in both !important; }
+  [data-look="glass"] .modal-backdrop.leaving > .modal { animation: leave-fade 0.15s ease-in both; }
   @media (max-width: 760px) {
+    [data-look="glass"] .modal { animation: panel-up 0.5s var(--m-sheet) both; }
+    [data-look="glass"] .modal-lg { animation-timing-function: var(--m-drawer); }
+    [data-look="glass"] .drp-pop { animation: panel-up 0.5s var(--m-sheet) both; }
+    [data-look="glass"] .modal-backdrop.leaving > .modal, [data-look="glass"] .drp-pop.leaving { animation: leave-down 0.2s ease-in both; }
     [data-look="glass"] .modal.more-sheet { animation: menu-in 0.6s var(--m-menu) both; }
-    [data-look="glass"] .modal.more-sheet.leaving { animation: menu-out 0.2s ease-in both; }
-    [data-look="glass"] .modal-backdrop:has(.leaving) { pointer-events: none; animation: dim-out 0.2s ease-in both !important; }
+    [data-look="glass"] .modal-backdrop.leaving > .modal.more-sheet { animation: leave-left 0.2s ease-in both; }
     [data-look="glass"] .more-list > li { animation: menu-row 0.3s var(--m-out) 0.16s backwards; }
     [data-look="glass"] .more-list > li:nth-child(2) { animation-delay: 196ms; }
     [data-look="glass"] .more-list > li:nth-child(3) { animation-delay: 229ms; }
@@ -101,11 +110,24 @@
   }
   @media (min-width: 761px) {
     [data-look="glass"] .modal:is(.task-editor, .event-dialog) { animation: drawer-in 0.5s var(--m-drawer) both; }
+    [data-look="glass"] .modal-backdrop.leaving > .modal:is(.task-editor, .event-dialog) { animation: leave-right 0.2s ease-in both; }
   }
+  /* The tab bar folding into one icon, and back. */
+  @media (max-width: 760px) {
+    [data-look="glass"] .tabbar { transition: width 0.5s var(--m-drawer), left 0.5s var(--m-drawer), transform 0.25s ease, opacity 0.25s ease; }
+    [data-look="glass"] .tabbar-row { transition: transform 0.5s var(--m-drawer); }
+    [data-look="glass"] .tabbar-row :is(.tab, .tab > span, .stretch-highlight) { transition: opacity 0.2s ease; }
+    [data-look="glass"] .tabbar-row .tab > .icon { transition: transform 0.5s var(--m-drawer); }
+    [data-look="glass"] .fab { transition: translate 0.5s var(--m-drawer); }
+  }
+  @keyframes panel-up { from { transform: translateY(calc(100% + 20px)); } }
   @keyframes menu-in { from { transform: translateX(calc(-100% - 20px)); } }
-  @keyframes menu-out { to { transform: translateX(calc(-100% - 20px)); } }
   @keyframes menu-row { from { opacity: 0; transform: translateX(-10px); } }
-  @keyframes dim-out { to { background-color: transparent; } }
+  @keyframes leave-dim { to { background-color: transparent; } }
+  @keyframes leave-fade { to { opacity: 0; transform: scale(0.98); } }
+  @keyframes leave-down { to { transform: translateY(calc(100% + 20px)); } }
+  @keyframes leave-left { to { transform: translateX(calc(-100% - 20px)); } }
+  @keyframes leave-right { to { transform: translateX(calc(100% + 24px)); } }
   /* The pill behind the open page moves (ui/glass/StretchHighlight.jsx), not the page's name. */
   [data-look="glass"] .app :is(.spine-link, .tab).active { animation: none; }
   @keyframes ring-out { from { opacity: 0.9; } to { opacity: 0; transform: scale(2.6); } }
@@ -230,4 +252,14 @@
   :where(.app main :is(ul, .project-cards, .board, .cv-dates)) > :where(:nth-child(4)) { animation-delay: 175ms; }
   :where(.app main :is(ul, .project-cards, .board, .cv-dates)) > :where(:nth-child(5)) { animation-delay: 205ms; }
   :where(.app main :is(ul, .project-cards, .board, .cv-dates)) > :where(:nth-child(n + 6)) { animation-delay: 230ms; }
+}
+
+/* Phones: swiping between pages (hooks/useSwipePages.js). Up and down is the
+   browser's, sideways is ours; the page that leaves is a copy that stays
+   where it was on the screen. */
+@media (max-width: 760px) {
+  .app > main { touch-action: pan-y pinch-zoom; }
+  html:has(.swiped-away), .app:has(> .swiped-away) { overflow-x: clip; }
+  .app > main.swiped-away { position: fixed; z-index: 1; right: 0; left: 0; margin: 0; overflow: hidden; pointer-events: none; }
+  .app > main.swiped-away :is(*, *::before, *::after) { animation: none !important; }
 }

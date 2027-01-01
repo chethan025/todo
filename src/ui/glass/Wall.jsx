@@ -1,6 +1,6 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { useGlass } from "../../lib/glassFx";
-import { repaintKit } from "../../lib/look";
+import { repaintKit, useGlassKit } from "../../lib/look";
 import useGlassColors from "./useGlassColors";
 import { pictureUrl } from "./wall";
 
@@ -15,6 +15,8 @@ export default function Wall() {
   const { wall, soft } = useGlass();
   const colors = useGlassColors().wall;
   const portrait = useSyncExternalStore(watch, () => tall.matches);
+  const kit = useGlassKit();
+  useEffect(() => kit?.bendEdges(), [kit]); // the edges of the panes in front of it
   const size = portrait ? { width: 500, height: 1000 } : { width: 1600, height: 1000 };
   return (
     <div className="glass-wall" aria-hidden="true">

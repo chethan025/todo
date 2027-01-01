@@ -16,7 +16,7 @@
 // - shortNames: the navigation says "Today" for Dashboard, as phones do
 // - stretchNav: the sidebar's highlight stretches to the page you open
 //   (glass/StretchHighlight)
-// - sideMenu: on phones, More slides in from the left and back out
+// - panelsLeave: dialogs move away when they close (hooks/useSlideOut)
 // - pageInHeader: the top bar shows the open page's name
 // - calendar: "side" (a month, the filters and what's overdue beside it),
 //   "strip" (the month as a row of days above it) or "bare" (only the
@@ -52,7 +52,7 @@ export const LOOKS = [
     value: "glass", label: "Glass",
     text: "Liquid glass over a picture you choose: controls that bend what is behind them, widgets on Today.",
     sheet: () => import("../styles/glass.css?inline"),
-    nav: "sidebar", shortNames: true, pageInHeader: true, coldBar: true, stretchNav: true, sideMenu: true,
+    nav: "sidebar", shortNames: true, pageInHeader: true, coldBar: true, stretchNav: true, panelsLeave: true,
     today: { routinesApart: true },
     bar: ["#0c1433", "#c9dcf5"],
     accents: [
