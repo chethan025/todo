@@ -304,7 +304,7 @@ test("glass: panes bend what's behind their edges, and only there", async () => 
 
 test("a task's details are text until the pencil is pressed", async () => {
   const { page, close } = await openApp("#/scheduled");
-  await page.locator(".task-open").first().click();
+  await page.locator("main").getByText("Open the beta to six bakers").first().click();
   const details = page.getByRole("dialog").locator(".task-details");
   await details.getByText("Status").waitFor();
   assert.equal(await details.locator("select, input, .picker").count(), 0);
