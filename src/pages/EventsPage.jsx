@@ -9,7 +9,7 @@ import EventMotion from "../ui/EventMotion";
 import EventTypes from "../ui/EventTypes";
 import Countdown from "../ui/Countdown";
 import EventForm from "../ui/EventForm";
-import TaskNotes from "../ui/TaskNotes";
+import DialogNotes from "../ui/DialogNotes";
 import Empty from "../ui/Empty";
 import Modal from "../ui/Modal";
 import QuickAdd, { Fab } from "../ui/QuickAdd";
@@ -70,12 +70,7 @@ const EventDetails = memo(function EventDetails({ event, onChanged, onDeleted })
           <Icon name="edit" size={15} /> Edit
         </button>
       </div>
-      <section className="panel-section">
-        <div className="panel-section-head">
-          <h3>Notes{count ? <span className="count">{count}</span> : null}</h3>
-        </div>
-        <TaskNotes taskId={event.id} api={eventNotes} table="event_notes" onChanged={onChanged} />
-      </section>
+      <DialogNotes count={count} taskId={event.id} api={eventNotes} table="event_notes" onChanged={onChanged} />
     </div>
   );
 });

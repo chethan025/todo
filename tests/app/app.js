@@ -43,7 +43,8 @@ export async function openApp(hash, { look = "planner", phone = false, motion = 
     viewport: phone ? { width: 390, height: 800 } : { width: 1280, height: 900 }, isMobile: phone, hasTouch: phone,
     reducedMotion: motion ? "no-preference" : "reduce", timezoneId: "UTC", locale: "en-GB",
   });
-  context.setDefaultTimeout(8000);
+  // Without a graphics card the glass library needs 5 s for its first draw.
+  context.setDefaultTimeout(look === "glass" ? 25000 : 8000);
   await context.addInitScript((l) => localStorage.setItem("look", l), look);
   const tables = structuredClone(TABLES);
   change?.(tables);

@@ -258,7 +258,7 @@ test("glass: on a phone a task comes up from the bottom and goes down again", as
   const { page, close } = await openApp("#/scheduled", { look: "glass", phone: true, motion: true });
   await page.getByText("Reply to Noor about Saturday").first().tap();
   const dialog = page.locator(".modal");
-  await until(async () => Math.abs((await dialog.boundingBox()).y - 10) < 0.5, "it's in its place");
+  await until(async () => { const b = await dialog.boundingBox(); return Math.abs(b.y + b.height - 790) < 0.5; }, "it's in its place");
   await dialog.getByRole("button", { name: "Close" }).tap();
   await page.locator(".modal-backdrop.leaving").waitFor();
   assert.equal(await page.getByRole("dialog").count(), 0, "out of reach while it leaves");
@@ -315,3 +315,24 @@ test("a task's details are text until the pencil is pressed", async () => {
   assert.equal(await details.locator("select").count(), 0);
   await close();
 });
+
+for (const look of ["glass", "planner"]) {
+  test(`${look}: on a phone a task first ends at its notes, and scrolls`, async () => {
+    const { page, close } = await openApp("#/scheduled", { look, phone: true });
+    await page.locator("main").getByText("Open the beta to six bakers").first().tap();
+    const dialog = page.getByRole("dialog");
+    const box = (l) => l.boundingBox();
+    await dialog.getByRole("button", { name: "Show notes" }).waitFor();
+    const done = dialog.getByRole("button", { name: "Done", exact: true });
+    const screen = page.viewportSize().height;
+    await until(async () => { const b = await box(done); return b.y + b.height <= screen; }, "the buttons are on the screen");
+    const note = dialog.getByRole("button", { name: "Add note" });
+    const first = (await box(dialog)).height;
+    assert.ok((await box(note)).y > (await box(done)).y, "the notes start folded");
+    await swipe(page, { y: 500, down: -250 });
+    await until(async () => (await box(dialog)).height > first, "it grows");
+    await swipe(page, { y: 500, down: -250 });
+    await until(async () => { const b = await box(note); return b.y + b.height < (await box(done)).y; }, "the notes can be scrolled to");
+    await close();
+  });
+}

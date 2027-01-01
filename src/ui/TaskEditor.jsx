@@ -4,7 +4,7 @@ import Checkbox from "./Checkbox";
 import Icon from "./Icon";
 import Skeleton from "./Skeleton";
 import TaskDetails from "./TaskDetails";
-import TaskNotes from "./TaskNotes";
+import DialogNotes from "./DialogNotes";
 import { InlineTitle, InlineDescription } from "./InlineEdit";
 import useLoader from "../hooks/useLoader";
 import { loadTaskNote, noteCount } from "../lib/api";
@@ -88,12 +88,7 @@ export default function TaskEditor({ task: listTask, projects, tagSuggestions, o
         )}
       </section>
 
-      <section className="panel-section">
-        <div className="panel-section-head">
-          <h3>Notes{count ? <span className="count">{count}</span> : null}</h3>
-        </div>
-        <TaskNotes taskId={task.id} onChanged={tasksChanged} />
-      </section>
+      <DialogNotes count={count} taskId={task.id} onChanged={tasksChanged} />
     </Modal>
   );
 }
