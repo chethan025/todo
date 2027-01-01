@@ -707,6 +707,12 @@ Everything below applies to **Glass** only (`src/styles/glass.css`, `data-look="
 
 Desktop: sidebar (236px, icons only at 761–1100px) beside a toolbar and the content, which spans the column with its text capped at 1240px. Today: the date and greeting, the widgets row (Next up wider, Your day, Events; empty widgets drop out), then today's lists in one grouped box beside a 340px sticky column (coming up, starred projects, reminders, events). Phones: a glass top bar, the content on the window surface, and a floating glass tab bar.
 
+### Motion
+
+- **The open page's highlight** (sidebar, starred projects, phone tab bar; `ui/glass/StretchHighlight.jsx`) stretches: its front edge reaches the next page first, the pill thinning a little, then the back edge snaps after it, slightly too far, and settles. 0.65s in all. It can change its mind halfway.
+- **Panels slide in past their place and back.** On phones, More is a frosted panel from the left, 10px clear of the screen's edges with 30px corners all round, its rows following 33ms apart; it slides back out in 0.2s. On wide screens a task or event does the same from the right, more quietly, with 28px corners.
+- With reduced motion the highlight jumps and the panels fade.
+
 ### Don'ts
 
 - No system logos, window buttons or product names.

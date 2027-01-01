@@ -36,10 +36,12 @@ export const TODAY = NOW.slice(0, 10);
 
 // Opens a page of the app: { page, db, task(title) }.
 // - hash: which page. look: which theme.
+// - phone: on a small touch screen. motion: with animations.
 // - change(tables): prepares the sample data. fails(request): requests that fail.
-export async function openApp(hash, { look = "planner", change, fails } = {}) {
+export async function openApp(hash, { look = "planner", phone = false, motion = false, change, fails } = {}) {
   const context = await browser.newContext({
-    viewport: { width: 1280, height: 900 }, reducedMotion: "reduce", timezoneId: "UTC", locale: "en-GB",
+    viewport: phone ? { width: 390, height: 800 } : { width: 1280, height: 900 }, isMobile: phone, hasTouch: phone,
+    reducedMotion: motion ? "no-preference" : "reduce", timezoneId: "UTC", locale: "en-GB",
   });
   context.setDefaultTimeout(8000);
   await context.addInitScript((l) => localStorage.setItem("look", l), look);
